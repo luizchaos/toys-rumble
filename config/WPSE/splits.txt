@@ -143,6 +143,11 @@ revolution/base/PPCArch.c:
 	.text       start:0x802B1800 end:0x802B1A10
 	.data       start:0x803C7280 end:0x803C72B8
 
+revolution/os/OSAlarm.c:
+	.text       start:0x802B2F50 end:0x802B3810
+	.data       start:0x803C7760 end:0x803C7770
+	.sbss       start:0x804B9488 end:0x804B9490
+
 revolution/os/OSAlloc.c:
 	.text       start:0x802B3810 end:0x802B3A38 align:16
 	.sdata      start:0x804B8A58 end:0x804B8A60
@@ -152,6 +157,19 @@ revolution/os/OSArena.c:
 	.text       start:0x802B3A40 end:0x802B3B60
 	.sdata      start:0x804B8A60 end:0x804B8A68
 	.sbss       start:0x804B9498 end:0x804B94A0
+
+revolution/os/OSCache.c:
+	.text       start:0x802B4020 end:0x802B46C8
+	.data       start:0x803C77F0 end:0x803C7A28
+
+revolution/os/OSContext.c:
+	.text       start:0x802B46D0 end:0x802B4FB0
+	.data       start:0x803C7A28 end:0x803C7C08
+
+revolution/os/OSInterrupt.c:
+	.text       start:0x802B8C90 end:0x802B9460
+	.data       start:0x803C8A68 end:0x803C8A98
+	.sbss       start:0x804B94C8 end:0x804B94E0
 
 revolution/os/OSLink.c:
 	.text       start:0x802B9460 end:0x802B9480
@@ -163,7 +181,6 @@ revolution/os/OSMutex.c:
 	.text       start:0x802B9F00 end:0x802BA314 align:16
 
 revolution/os/OSReboot.c:
-	.text       start:0x802BA314 end:0x802BA320 skip
 	.text       start:0x802BA320 end:0x802BA3A4
 	.sbss       start:0x804B94E8 end:0x804B94F0
 
@@ -173,15 +190,31 @@ revolution/os/OSSemaphore.c:
 revolution/os/OSSync.c:
 	.text       start:0x802BBA60 end:0x802BBAE0
 
+revolution/os/OSTime.c:
+	.text       start:0x802BD060 end:0x802BD730
+	.data       start:0x803C8D10 end:0x803C8D70
+
 revolution/os/OSIpc.c:
 	.text       start:0x802BD980 end:0x802BD9B8
 	.sdata      start:0x804B8AA0 end:0x804B8AA8
 	.sbss       start:0x804B9510 end:0x804B9518
 
+revolution/os/OSStateFlags.c:
+	.text       start:0x802BE7F0 end:0x802BEA08
+	.data       start:0x803D4CC0 end:0x803D4CE8
+	.bss        start:0x80453600 end:0x80453620
+
+revolution/os/OSNandbootInfo.c:
+	.text       start:0x802BEFB0 end:0x802BF1B8
+	.data       start:0x803D4E50 end:0x803D4E70
+
 revolution/os/OSCrc.c:
-	.text       start:0x802BF998 end:0x802BF9A0 skip
 	.text       start:0x802BF9A0 end:0x802BFAD4
 	.rodata     start:0x80371630 end:0x80371670
+
+revolution/os/__ppc_eabi_init.c:
+	.init       start:0x80004300 end:0x80004364
+	.text       start:0x802C0A00 end:0x802C0ABC
 
 revolution/db/db.c:
 	.text       start:0x802C3F80 end:0x802C4080

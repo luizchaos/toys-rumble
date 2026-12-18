@@ -340,6 +340,12 @@ config.libs = [
             Object(Matching, "revolution/os/OSSync.c"),
             Object(Matching, "revolution/os/OSIpc.c"),
             Object(Matching, "revolution/os/OSCrc.c"),
+            Object(Matching, "revolution/os/OSTime.c"),
+            Object(Matching, "revolution/os/__ppc_eabi_init.c"),
+            Object(Matching, "revolution/os/OSStateFlags.c"),
+            Object(Matching, "revolution/os/OSNandbootInfo.c"),
+            Object(Matching, "revolution/os/OSInterrupt.c"),
+            Object(Matching, "revolution/os/OSAlarm.c"),
         ],
     ),
     RevolutionLib(
