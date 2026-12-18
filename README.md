@@ -147,6 +147,8 @@ Notes for this game:
 
 - [decomp-toolkit](https://github.com/encounter/decomp-toolkit), [dtk-template](https://github.com/encounter/dtk-template) and [objdiff](https://github.com/encounter/objdiff) by encounter.
 - [wibo](https://github.com/decompals/wibo) by decompals.
+- The complete matching decompilation of this game by [revvmp](https://github.com/revvmp) (MIT License), used here as a reference for function names, types and unit boundaries. Its code is not copied into this repository.
+- [veryfat-dungeon](https://github.com/Tanline666/veryfat-dungeon) by Tanline666, whose SDK sources helped confirm which SDK build this game uses.
 - The GC/Wii decompilation community at [decomp.dev](https://decomp.dev).
 
 ## License
