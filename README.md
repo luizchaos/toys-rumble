@@ -4,7 +4,7 @@
 
 # Toys Rumble
 
-A work-in-progress **matching decompilation** of *Cute Animals Rumble*, a 2009 WiiWare game (USA, game ID `WPSE`).
+A work-in-progress **matching decompilation** of *Toys Rumble*, a 2009 WiiWare game (USA, game ID `WPSE`).
 
 The goal is C and C++ source code that compiles, with the original Metrowerks compilers, back into a `main.dol` that is byte-for-byte identical to the original. Every build checks this: the rebuilt `main.dol` must match the SHA-1 in [`config/WPSE/build.sha1`](config/WPSE/build.sha1).
 
