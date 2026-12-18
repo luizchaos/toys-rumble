@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="998" height="304" viewBox="0 0 998 304" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
 <rect width="998" height="304" rx="10" fill="#ffffff" stroke="#e2e2e2"/>
 <text x="20" y="32" font-size="18" font-weight="600" fill="#191919">Code progress</text>
-<text x="20" y="54" font-size="13" fill="#666666">0.031% decompiled · 976 of 3,098,940 bytes · 46 of 17,034 functions</text>
+<text x="20" y="54" font-size="13" fill="#666666">0.083% decompiled · 2,576 of 3,099,356 bytes · 88 of 17,076 functions</text>
 <rect x="20" y="66" width="11" height="11" rx="2" fill="#257de0"/>
 <text x="36" y="76" font-size="12" fill="#666666">Game code</text>
 <rect x="114" y="66" width="11" height="11" rx="2" fill="#f47230"/>
@@ -929,9 +929,13 @@
 <rect x="540" y="182" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
 <rect x="550" y="182" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
 <rect x="560" y="182" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
+<rect x="560" y="189.67" width="8" height="0.33" rx="1.5" fill="#f47230"/>
 <rect x="570" y="182" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
+<rect x="570" y="186.68" width="8" height="3.32" rx="1.5" fill="#f47230"/>
 <rect x="580" y="182" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
+<rect x="580" y="187.55" width="8" height="2.45" rx="1.5" fill="#f47230"/>
 <rect x="590" y="182" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
+<rect x="590" y="189.71" width="8" height="0.29" rx="1.5" fill="#f47230"/>
 <rect x="600" y="182" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
 <rect x="610" y="182" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
 <rect x="620" y="182" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>

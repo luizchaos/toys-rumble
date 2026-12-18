@@ -1,0 +1,74 @@
+#ifndef REVOLUTION_FA_H
+#define REVOLUTION_FA_H
+
+#include <types.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct PF_FILE PF_FILE;
+typedef struct PF_DIR PF_DIR;
+typedef struct PF_DTA PF_DTA;
+typedef struct PF_DIRENT PF_DIRENT;
+typedef struct PF_INFO PF_INFO;
+typedef struct PF_DEV_INF PF_DEV_INF;
+typedef struct PF_VOL_INF PF_VOL_INF;
+typedef struct PF_VOL_CFG PF_VOL_CFG;
+typedef struct PF_CLUSTER_LINK PF_CLUSTER_LINK;
+typedef struct PF_CHARCODE PF_CHARCODE;
+typedef struct PF_TAIL_BUF PF_TAIL_BUF;
+
+int PFAPI_convertError(int err);
+int PFAPI_convertDriverError(int err);
+int PFAPI_convertReturnValue(int err);
+int PFAPI_convertReturnValue4feof(int err);
+int PFAPI_convertReturnValue4unmount(int err);
+
+int PFFILE_fadjust(PF_FILE* file);
+int PFFILE_fappend(PF_FILE* file, u32 count, u32* appended);
+int PFFILE_fclose(PF_FILE* file);
+int PFFILE_feof(PF_FILE* file);
+int PFFILE_ferror(PF_FILE* file);
+int PFFILE_finfo(PF_FILE* file, PF_INFO* info);
+int PFFILE_flock(PF_FILE* file, u32 mode);
+int PFFILE_fread(void* buf, u32 size, u32 count, PF_FILE* file, u32* done);
+int PFFILE_fseek(PF_FILE* file, s32 offset, int origin);
+int PFFILE_fsetclstlink(PF_FILE* file, u32 mode, PF_CLUSTER_LINK* link);
+int PFFILE_fsync(PF_FILE* file);
+int PFFILE_fwrite(void* buf, u32 size, u32 count, PF_FILE* file, u32* done);
+
+int PFDIR_closedir(PF_DIR* dir);
+int PFDIR_fchdir(PF_DIR* dir);
+int PFDIR_fsexec(PF_DTA* dta, u32 mode, u8 attr);
+int PFDIR_fsnext(PF_DTA* dta);
+int PFDIR_readdir(PF_DIR* dir, PF_DIRENT* entry);
+int PFDIR_seekdir(PF_DIR* dir, u32 offset);
+int PFDIR_telldir(PF_DIR* dir, u32* offset);
+
+int PFVOL_buffering(s8 drive, u8 mode);
+int PFVOL_derrnum(s8 drive);
+int PFVOL_detach(s8 drive);
+int PFVOL_errnum(void);
+int PFVOL_format(s8 drive, u8* param);
+int PFVOL_getdev(s8 drive, PF_DEV_INF* info);
+int PFVOL_getvol(s8 drive, PF_VOL_INF* info);
+int PFVOL_getvolcfg(s8 drive, PF_VOL_CFG* cfg);
+int PFVOL_mount(char drive);
+int PFVOL_regctx(void);
+int PFVOL_rmvvol(char drive);
+int PFVOL_setclstlink(char drive, u32 mode, PF_CLUSTER_LINK* link);
+int PFVOL_setcode(PF_CHARCODE* code);
+int PFVOL_setencode(u32 mode);
+int PFVOL_settailbuf(char drive, u32 size, PF_TAIL_BUF* buf);
+int PFVOL_setupfsi(char drive, u16 flags);
+int PFVOL_setvolcfg(char drive, PF_VOL_CFG* cfg);
+int PFVOL_sync(char drive, u32 mode);
+int PFVOL_unmount(char drive, u32 mode);
+int PFVOL_unregctx(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

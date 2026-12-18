@@ -13,6 +13,132 @@ Sections:
 	.sdata2     type:rodata align:32
 	.sbss2      type:bss align:8
 
+revolution/fa/pf_buffering.c:
+	.text       start:0x8021A520 end:0x8021A54C
+
+revolution/fa/pf_closedir.c:
+	.text       start:0x8021A760 end:0x8021A784
+
+revolution/fa/pf_derrnum.c:
+	.text       start:0x8021A980 end:0x8021A9A8
+
+revolution/fa/pf_detach.c:
+	.text       start:0x8021A9B0 end:0x8021A9D8
+
+revolution/fa/pf_errnum.c:
+	.text       start:0x8021AA70 end:0x8021AA94
+
+revolution/fa/pf_fadjust.c:
+	.text       start:0x8021AAA0 end:0x8021AAC4
+
+revolution/fa/pf_fappend.c:
+	.text       start:0x8021AAD0 end:0x8021AAF8
+
+revolution/fa/pf_fchdir.c:
+	.text       start:0x8021AB00 end:0x8021AB24
+
+revolution/fa/pf_fclose.c:
+	.text       start:0x8021AB30 end:0x8021AB54
+
+revolution/fa/pf_feof.c:
+	.text       start:0x8021ABE0 end:0x8021AC04
+
+revolution/fa/pf_ferror.c:
+	.text       start:0x8021AC10 end:0x8021AC34
+
+revolution/fa/pf_finfo.c:
+	.text       start:0x8021AC40 end:0x8021AC64
+
+revolution/fa/pf_flock.c:
+	.text       start:0x8021AC70 end:0x8021AC98
+
+revolution/fa/pf_format.c:
+	.text       start:0x8021AD40 end:0x8021AD68
+
+revolution/fa/pf_fread.c:
+	.text       start:0x8021AD70 end:0x8021AD98
+
+revolution/fa/pf_fseek.c:
+	.text       start:0x8021ADA0 end:0x8021ADC4
+
+revolution/fa/pf_fsetclstlink.c:
+	.text       start:0x8021ADD0 end:0x8021ADF4
+
+revolution/fa/pf_fsexec.c:
+	.text       start:0x8021AE00 end:0x8021AE24
+
+revolution/fa/pf_fsnext.c:
+	.text       start:0x8021AEB0 end:0x8021AED4
+
+revolution/fa/pf_fsync.c:
+	.text       start:0x8021AF40 end:0x8021AF64
+
+revolution/fa/pf_fwrite.c:
+	.text       start:0x8021AF70 end:0x8021AF98
+
+revolution/fa/pf_getdev.c:
+	.text       start:0x8021AFA0 end:0x8021AFC8
+
+revolution/fa/pf_getvol.c:
+	.text       start:0x8021AFD0 end:0x8021AFF8
+
+revolution/fa/pf_getvolcfg.c:
+	.text       start:0x8021B000 end:0x8021B028
+
+revolution/fa/pf_mount.c:
+	.text       start:0x8021B1E0 end:0x8021B208
+
+revolution/fa/pf_readdir.c:
+	.text       start:0x8021B2F0 end:0x8021B314
+
+revolution/fa/pf_regctx.c:
+	.text       start:0x8021B320 end:0x8021B344
+
+revolution/fa/pf_rewinddir.c:
+	.text       start:0x8021B420 end:0x8021B448
+
+revolution/fa/pf_rmvvol.c:
+	.text       start:0x8021B4A0 end:0x8021B4C8
+
+revolution/fa/pf_seekdir.c:
+	.text       start:0x8021B4D0 end:0x8021B4F4
+
+revolution/fa/pf_setclstlink.c:
+	.text       start:0x8021B500 end:0x8021B528
+
+revolution/fa/pf_setcode.c:
+	.text       start:0x8021B530 end:0x8021B554
+
+revolution/fa/pf_setencode.c:
+	.text       start:0x8021B560 end:0x8021B584
+
+revolution/fa/pf_settailbuf.c:
+	.text       start:0x8021B590 end:0x8021B5B8
+
+revolution/fa/pf_setupfsi.c:
+	.text       start:0x8021B5C0 end:0x8021B5EC
+
+revolution/fa/pf_setvolcfg.c:
+	.text       start:0x8021B650 end:0x8021B678
+
+revolution/fa/pf_sync.c:
+	.text       start:0x8021B680 end:0x8021B6A8
+
+revolution/fa/pf_telldir.c:
+	.text       start:0x8021B6B0 end:0x8021B6D4
+
+revolution/fa/pf_unmount.c:
+	.text       start:0x8021B6E0 end:0x8021B708
+
+revolution/fa/pf_unregctx.c:
+	.text       start:0x8021B710 end:0x8021B734
+
+revolution/fa/pf_w_fsexec.c:
+	.text       start:0x8021BE40 end:0x8021BE64
+
+revolution/fa/pf_w_fsnext.c:
+	.text       start:0x8021BEF0 end:0x8021BF14
+
 revolution/base/PPCArch.c:
 	.text       start:0x802B1800 end:0x802B1A10
 	.data       start:0x803C7280 end:0x803C72B8

@@ -15,12 +15,12 @@ This repository contains **no game code, data or assets**. To build it you need 
 ![Code progress map](docs/progress-map.svg)
 
 <!-- progress:start -->
-**0.031% of the code is decompiled** (976 of 3,098,940 bytes, 46 of 17,034 functions).
+**0.083% of the code is decompiled** (2,576 of 3,099,356 bytes, 88 of 17,076 functions).
 
 | Part | Code | Functions done | Done |
 |---|---:|---:|---:|
 | Game code | 1,541,672 B | 0 / 10,836 | 0% |
-| Nintendo libraries | 1,477,656 B | 42 / 5,874 | 0.052% |
+| Nintendo libraries | 1,478,072 B | 84 / 5,916 | 0.2% |
 | Metrowerks runtime and C library | 58,768 B | 4 / 181 | 0.4% |
 | Debugger (MetroTRK) | 20,844 B | 0 / 143 | 0% |
 
@@ -34,7 +34,7 @@ This repository contains **no game code, data or assets**. To build it you need 
 | RevoEX, NCD and CNT (approx.) | `801770F4`–`8017B000` | 15,508 B | 0 / 111 | 0% |
 | HBM (HOME button menu) (approx.) | `8017B000`–`8019DC50` | 139,652 B | 0 / 473 | 0% |
 | Game: engine | `8019DC50`–`801F6060` | 359,156 B | 0 / 1,693 | 0% |
-| JPEG (RVL_MWM) and FA (SD card FAT) | `801F6060`–`80226DD0` | 196,140 B | 0 / 714 | 0% |
+| JPEG (RVL_MWM) and FA (SD card FAT) | `801F6060`–`80226DD0` | 196,556 B | 42 / 756 | 0.8% |
 | NW4R EF (effects) (approx.) | `80226DD0`–`8023CDF8` | 89,416 B | 0 / 138 | 0% |
 | NW4R G3D (3D) (approx.) | `8023CDF8`–`80273650` | 218,360 B | 0 / 877 | 0% |
 | NW4R SND (sound) (approx.) | `80273650`–`80294488` | 130,004 B | 0 / 787 | 0% |
