@@ -1,0 +1,12 @@
+# See config.example.yml for documentation.
+# main.dol is the LZ11-decompressed content 1 of the WiiWare WAD (title 00010001-57505345).
+object_base: orig/WPSE
+object: main.dol
+hash: fd9a2c00c97e420a42355e2c27f3dc0ebbd3d8f9
+symbols: config/WPSE/symbols.txt
+splits: config/WPSE/splits.txt
+mw_comment_version: 14
+detect_objects: true
+detect_strings: true
+write_asm: true
+fill_gaps: true

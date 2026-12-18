@@ -156,6 +156,7 @@ class ProjectConfig:
         self.compilers_path: Optional[Path] = None  # If None, download
         self.wibo_tag: Optional[str] = None  # Git tag
         self.wrapper: Optional[Path] = None  # If None, download wibo on Linux
+        self.chunked_link: Optional[Path] = None  # Script that links the DOL in cached partial-link chunks
         self.sjiswrap_tag: Optional[str] = None  # Git tag
         self.sjiswrap_path: Optional[Path] = None  # If None, download
         self.ninja_path: Optional[Path] = None  # If None, use system PATH
@@ -698,6 +699,9 @@ def generate_build_ninja(
     mwld = compiler_path / "mwldeppc.exe"
     mwld_cmd = f"{wrapper_cmd}{mwld} $ldflags -o $out @$out.rsp"
     mwld_implicit: List[Optional[Path]] = [compilers_implicit or mwld, wrapper_implicit]
+    if config.chunked_link is not None:
+        mwld_cmd = f"$python {config.chunked_link} {wrapper_cmd}{mwld} $ldflags -o $out @$out.rsp"
+        mwld_implicit.append(config.chunked_link)
 
     # GNU as
     gnu_as = binutils / f"powerpc-eabi-as{EXE}"

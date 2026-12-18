@@ -1,66 +1,156 @@
-decomp-toolkit Project Template
-===============================
+<p align="center">
+  <img src="docs/logo.png" alt="Toys Rumble" width="520">
+</p>
 
-If starting a new GameCube / Wii decompilation project, this repository can be used as a scaffold.
+# Toys Rumble
 
-See [decomp-toolkit](https://github.com/encounter/decomp-toolkit) for background on the concept and more information on the tooling used.
+A work-in-progress **matching decompilation** of *Cute Animals Rumble*, a 2009 WiiWare game (USA, game ID `WPSE`).
 
-Documentation
--------------
+The goal is C and C++ source code that compiles, with the original Metrowerks compilers, back into a `main.dol` that is byte-for-byte identical to the original. Every build checks this: the rebuilt `main.dol` must match the SHA-1 in [`config/WPSE/build.sha1`](config/WPSE/build.sha1).
 
-- [Dependencies](docs/dependencies.md)
-- [Getting Started](docs/getting_started.md)
-- [`symbols.txt`](docs/symbols.md)
-- [`splits.txt`](docs/splits.md)
-- [GitHub Actions](docs/github_actions.md)
+This repository contains **no game code, data or assets**. To build it you need your own copy of the game.
 
-General:
+## Progress
 
-- [Common BSS](docs/common_bss.md)
-- [`.comment` section](docs/comment_section.md)
+![Code progress map](docs/progress-map.svg)
 
-References
---------
+<!-- progress:start -->
+**0.031% of the code is decompiled** (976 of 3,098,940 bytes, 46 of 17,034 functions).
 
-- [Discord: GC/Wii Decompilation](https://discord.gg/hKx3FJJgrV) (Come to `#dtk` for help!)
-- [objdiff](https://github.com/encounter/objdiff) (Local diffing tool)
-- [decomp.me](https://decomp.me) (Collaborate on matches)
-- [decomp.dev](https://decomp.dev) (Decompilation progress hub and API)
-- [wibo](https://github.com/decompals/wibo) (Minimal Win32 wrapper for Linux)
-- [sjiswrap](https://github.com/encounter/sjiswrap) (UTF-8 to Shift JIS wrapper)
+| Part | Code | Functions done | Done |
+|---|---:|---:|---:|
+| Game code | 1,541,672 B | 0 / 10,836 | 0% |
+| Nintendo libraries | 1,477,656 B | 42 / 5,874 | 0.052% |
+| Metrowerks runtime and C library | 58,768 B | 4 / 181 | 0.4% |
+| Debugger (MetroTRK) | 20,844 B | 0 / 143 | 0% |
 
-Nearly all active GC/Wii decompilation projects use this structure, and will be useful
-for reference. A list of active GC/Wii projects can be found on [decomp.dev](https://decomp.dev).
+<details>
+<summary>By library</summary>
 
-Features
---------
+| Library | Range | Code | Functions done | Done |
+|---|---|---:|---:|---:|
+| Startup | `80004000`–`800066C0` | 1,720 B | 0 / 11 | 0% |
+| Game: logic and screens | `80052500`–`801770F4` | 1,182,516 B | 0 / 9,143 | 0% |
+| RevoEX, NCD and CNT (approx.) | `801770F4`–`8017B000` | 15,508 B | 0 / 111 | 0% |
+| HBM (HOME button menu) (approx.) | `8017B000`–`8019DC50` | 139,652 B | 0 / 473 | 0% |
+| Game: engine | `8019DC50`–`801F6060` | 359,156 B | 0 / 1,693 | 0% |
+| JPEG (RVL_MWM) and FA (SD card FAT) | `801F6060`–`80226DD0` | 196,140 B | 0 / 714 | 0% |
+| NW4R EF (effects) (approx.) | `80226DD0`–`8023CDF8` | 89,416 B | 0 / 138 | 0% |
+| NW4R G3D (3D) (approx.) | `8023CDF8`–`80273650` | 218,360 B | 0 / 877 | 0% |
+| NW4R SND (sound) (approx.) | `80273650`–`80294488` | 130,004 B | 0 / 787 | 0% |
+| NW4R LYT, UT and math (approx.) | `80294488`–`802B1800` | 116,236 B | 0 / 563 | 0% |
+| SDK base (PPCArch) | `802B1800`–`802B1A10` | 356 B | 23 / 23 | 100.0% |
+| SDK OS | `802B1A10`–`802C0AC0` | 59,952 B | 14 / 273 | 0.3% |
+| SDK EXI (approx.) | `802C0AC0`–`802C2BF0` | 8,324 B | 0 / 25 | 0% |
+| SDK SI (approx.) | `802C2BF0`–`802C3F80` | 4,892 B | 0 / 19 | 0% |
+| SDK DB | `802C3F80`–`802C4080` | 232 B | 5 / 5 | 100.0% |
+| SDK VI (approx.) | `802C4080`–`802C9DE0` | 23,400 B | 0 / 76 | 0% |
+| SDK GX (approx.) | `802C9DE0`–`802D1850` | 30,300 B | 0 / 171 | 0% |
+| SDK DVD (approx.) | `802D1850`–`802DA020` | 33,992 B | 0 / 125 | 0% |
+| SDK AI (approx.) | `802DA020`–`802DA490` | 1,112 B | 0 / 4 | 0% |
+| SDK AX (approx.) | `802DA490`–`802E3B40` | 37,684 B | 0 / 163 | 0% |
+| SDK DSP (approx.) | `802E3B40`–`802E4000` | 1,648 B | 0 / 6 | 0% |
+| SDK NAND (approx.) | `802E4000`–`802E7C50` | 14,484 B | 0 / 71 | 0% |
+| SDK SC (approx.) | `802E7C50`–`802E9FF0` | 8,804 B | 0 / 43 | 0% |
+| SDK ENC (approx.) | `802E9FF0`–`802EE000` | 16,088 B | 0 / 54 | 0% |
+| SDK ARC, ESP, IPC, FS (approx.) | `802EE000`–`802F5D00` | 31,220 B | 0 / 122 | 0% |
+| SDK PAD (approx.) | `802F5D00`–`802F89A0` | 11,244 B | 0 / 31 | 0% |
+| SDK WPAD, KPAD, WUD (approx.) | `802F89A0`–`80310000` | 94,516 B | 0 / 224 | 0% |
+| SDK BTE (Bluetooth) (approx.) | `80310000`–`8033E1B0` | 188,068 B | 0 / 749 | 0% |
+| SDK TPL and remaining (approx.) | `8033E1B0`–`8033F974` | 6,024 B | 0 / 27 | 0% |
+| Runtime and MSL (approx.) | `8033F974`–`8034D84C` | 57,048 B | 4 / 170 | 0.4% |
+| MetroTRK | `8034D84C`–`803529C0` | 20,844 B | 0 / 143 | 0% |
 
-- Few external dependencies: Just `python` for the generator and `ninja` for the build system. See [Dependencies](docs/dependencies.md).
-- Simple configuration: Everything lives in `config.yml`, `symbols.txt`, and `splits.txt`.
-- Multi-version support: Separate configurations for each game version, and a `configure.py --version` flag to switch between them.
-- Feature-rich analyzer: Many time-consuming tasks are automated, allowing you to focus on the decompilation itself. See [Analyzer features](https://github.com/encounter/decomp-toolkit#analyzer-features).
-- REL support: RELs each have their own `symbols.txt` and `splits.txt`, and will automatically be built and linked against the main binary.
-- No manual assembly: decomp-toolkit handles splitting the DOL into relocatable objects based on the configuration. No game assets are committed to the repository.
-- Progress calculation and integration with [decomp.dev](https://decomp.dev).
-- Integration with [objdiff](https://github.com/encounter/objdiff) for a diffing workflow.
-- CI workflow template for GitHub Actions.
+"approx." means the start or end of the range is estimated from the library's version string and decomp-toolkit's object split, not confirmed by a symbol.
 
-Project structure
------------------
+</details>
+<!-- progress:end -->
 
-- `configure.py` - Project configuration and generator script.
-- `config/[GAMEID]` - Configuration files for each game version.
-- `config/[GAMEID]/build.sha1` - SHA-1 hashes for each built artifact, for final verification.
-- `build/` - Build artifacts generated by the the build process. Ignored by `.gitignore`.
-- `orig/[GAMEID]` - Original game files, extracted from the disc. Ignored by `.gitignore`.
-- `orig/[GAMEID]/.gitkeep` - Empty checked-in file to ensure the directory is created on clone.
-- `src/` - C/C++ source files.
-- `include/` - C/C++ header files.
-- `tools/` - Scripts shared between projects.
+Run `python3 tools/progress_map.py` after a build to refresh the map, the table above and an interactive version at `build/WPSE/progress-map.html`.
 
-Temporary, delete when done:
+## The original file
 
-- `config/GAMEID/config.example.yml` - Example configuration file and documentation.
-- `docs/` - Documentation for decomp-toolkit configuration.
-- `README.md` - This file, replace with your own. For a template, see [`README.example.md`](README.example.md).
-- `LICENSE` - This repository is licensed under the CC0 license. Replace with your own if desired.
+Only `main.dol` is needed. It is the main executable inside the WiiWare WAD (content 1, LZ11-compressed).
+
+| File | Size | SHA-1 | SHA-256 |
+|---|---:|---|---|
+| WiiWare WAD (title `00010001-57505345`) | 27,330,304 B | `fa02ca7a05596498f5980ce0faf351533a1c1b91` | `3edf8518c33ea03a04a0c519ae586a29e9b40a32327be72623277773ac88f680` |
+| `main.dol` (decompressed content 1) | 4,094,880 B | `fd9a2c00c97e420a42355e2c27f3dc0ebbd3d8f9` | `ad1a59896d3ade6b2ac35c24faa578fb3cdf8c2e2d3a9040ba8784cd033053da` |
+
+Never commit the WAD, `main.dol` or any other game file. `.gitignore` already excludes `orig/*/*`, `*.dol` and `build/`.
+
+### Getting `main.dol` from your WAD
+
+Choose one of these:
+
+- **With Dolphin** (no keys needed): install the WAD into Dolphin's NAND (*Tools → Install WAD to the NAND*), then copy the decrypted contents out:
+
+  ```bash
+  python3 tools/import_dolphin_nand.py path/to/your.wad --out extracted
+  ```
+
+  `--nand` points at another Dolphin user folder. The tool only copies files whose SHA-1 matches the WAD's TMD.
+
+- **With the Wii common key**, which you must supply yourself:
+
+  ```bash
+  python3 tools/wad_extract.py path/to/your.wad --common-key path/to/common-key.bin --out extracted
+  ```
+
+Then decompress content 1 into place:
+
+```bash
+python3 tools/lz11.py extracted/00000001.app orig/WPSE/main.dol
+```
+
+## Building
+
+You need Python 3 and [Ninja](https://ninja-build.org/). The first build downloads decomp-toolkit, objdiff, wibo, sjiswrap and the Metrowerks compilers into `build/`. On an Apple Silicon Mac, wibo runs through Rosetta 2 (`softwareupdate --install-rosetta`).
+
+```bash
+python3 configure.py
+ninja
+```
+
+A good build ends with `build/WPSE/main.dol: OK`.
+
+### Fast linking
+
+`mwldeppc.exe` gets slower with the square of the number of objects: linking all ~8,800 objects in one call takes 4 to 10 minutes. So the build links in cached groups with [`tools/chunked_link.py`](tools/chunked_link.py). A cold link takes about 11 seconds, and a build after changing one file about 3 seconds. Groups are cut only where every section is already aligned, and `.ctors`/`.dtors` references stay force-active, so the result is identical to a single link.
+
+The grouped link uses `build/WPSE/main.reference.elf` to plan the groups. If it is missing, the first link runs the slow single link once and saves it. To always link in one call, run `python3 configure.py --direct-link`.
+
+## Decompiling a unit
+
+1. Pick a unit in the progress map or with [objdiff](https://github.com/encounter/objdiff) (`objdiff.json` is generated by `configure.py`).
+2. Add its ranges to [`config/WPSE/splits.txt`](config/WPSE/splits.txt) and fix names in [`config/WPSE/symbols.txt`](config/WPSE/symbols.txt).
+3. Add the source file to `configure.py` as `NonMatching`, write it under `src/`, and iterate in objdiff until every function is 100%.
+4. Run `python3 tools/precheck_units.py .` to catch what objdiff does not score: padding between functions and dead-stripped `.ctors`/`.dtors` references.
+5. Switch it to `Matching` and run `ninja` until `main.dol: OK`.
+
+Notes for this game:
+
+- The version strings report compiler 4.3 build 145 for the Revolution SDK (use `Wii/1.0`) and build 151 for NW4R (`Wii/1.1`). The compiler for the game code itself is not confirmed yet.
+- The Metrowerks runtime needs `-func_align 4`.
+- Library ranges and how each was found are in [`config/WPSE/regions.json`](config/WPSE/regions.json).
+
+## Project layout
+
+| Path | What it holds |
+|---|---|
+| `config/WPSE/` | decomp-toolkit configuration, symbols, splits and library ranges |
+| `src/`, `include/` | decompiled source and headers |
+| `tools/` | build helpers: `project.py` (from dtk-template), `chunked_link.py`, `precheck_units.py`, `progress_map.py`, `wad_extract.py`, `import_dolphin_nand.py`, `lz11.py` |
+| `docs/` | dtk-template guides ([getting started](docs/getting_started.md), [splits](docs/splits.md), [symbols](docs/symbols.md)) and README images |
+
+## Credits
+
+- [decomp-toolkit](https://github.com/encounter/decomp-toolkit), [dtk-template](https://github.com/encounter/dtk-template) and [objdiff](https://github.com/encounter/objdiff) by encounter.
+- [wibo](https://github.com/decompals/wibo) by decompals.
+- The GC/Wii decompilation community at [decomp.dev](https://decomp.dev).
+
+## License
+
+[CC0 1.0 Universal](LICENSE), like dtk-template and most GameCube and Wii decompilation projects.
+
+This project is not affiliated with or endorsed by Nintendo or any of the game's rights holders. It contains no original game code or assets.

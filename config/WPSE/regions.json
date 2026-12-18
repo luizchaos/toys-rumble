@@ -1,0 +1,43 @@
+{
+  "text_start": "0x80004000",
+  "text_end": "0x803529C0",
+  "groups": {
+    "game": {"label": "Game code", "color": "#257de0"},
+    "sdk": {"label": "Nintendo libraries", "color": "#f47230"},
+    "runtime": {"label": "Metrowerks runtime and C library", "color": "#00b894"},
+    "debug": {"label": "Debugger (MetroTRK)", "color": "#8a8a8a"}
+  },
+  "regions": [
+    {"start": "0x80004000", "end": "0x800066C0", "group": "runtime", "name": "Startup", "detail": "__start, memcpy, memset (.init)", "evidence": "names from decomp-toolkit signatures", "exact": true},
+    {"start": "0x80052500", "end": "0x801770F4", "group": "game", "name": "Game: logic and screens", "detail": "main, battles, toy animals (Pii), menus, maps, save data", "evidence": "C++ with exception tables from 0x800526D0 to 0x80176C60; strings such as CPauseMenu, CSaveManager, CPlayerPii", "exact": true},
+    {"start": "0x801770F4", "end": "0x8017B000", "group": "sdk", "name": "RevoEX, NCD and CNT", "detail": "network (NCD), channel content (CNT)", "evidence": "version strings '<< REX-PPC', '<< RVL_SDK - NCD' and '- CNT' registered from 0x801770F4 to 0x801778F0", "exact": false},
+    {"start": "0x8017B000", "end": "0x8019DC50", "group": "sdk", "name": "HBM (HOME button menu)", "detail": "HOME menu, HomeButtonSe sounds, P1_Def.brlyt layout", "evidence": "version string '<< RVL_SDK - HBM' at 0x8017C220", "exact": false},
+    {"start": "0x8019DC50", "end": "0x801F6060", "group": "game", "name": "Game: engine", "detail": "CFiber, CFileData, CPath, CModel, CLayout, CHBMParam, sound", "evidence": "C++ with exception tables from 0x8019DC50 to 0x801F5D10; strings CFileData.cpp, CPath.cpp, CLayout.cpp", "exact": true},
+    {"start": "0x801F6060", "end": "0x80226DD0", "group": "sdk", "name": "JPEG (RVL_MWM) and FA (SD card FAT)", "detail": "JPEG decoder, FAT file system", "evidence": "version strings '<< RVL_MWM - TMC_JPEG' at 0x801F618C and '<< RVL_SDK - FA' at 0x8021DB30", "exact": true},
+    {"start": "0x80226DD0", "end": "0x8023CDF8", "group": "sdk", "name": "NW4R EF (effects)", "detail": "particles and effects", "evidence": "version string '<< NW4R - EF' at 0x80226DD0; end estimated from decomp-toolkit's object split", "exact": false},
+    {"start": "0x8023CDF8", "end": "0x80273650", "group": "sdk", "name": "NW4R G3D (3D)", "detail": "models, animation, DrawOpa/DrawXlu", "evidence": "version string '<< NW4R - G3D' at 0x80270990; strings NodeTree/NodeMix", "exact": false},
+    {"start": "0x80273650", "end": "0x80294488", "group": "sdk", "name": "NW4R SND (sound)", "detail": "sequences, streams, sound effects", "evidence": "version string '<< NW4R - SND' at 0x802889B0", "exact": false},
+    {"start": "0x80294488", "end": "0x802B1800", "group": "sdk", "name": "NW4R LYT, UT and math", "detail": "2D layout, fonts, utilities", "evidence": "version string '<< NW4R - LYT' at 0x802A4B60", "exact": false},
+    {"start": "0x802B1800", "end": "0x802B1A10", "group": "sdk", "name": "SDK base (PPCArch)", "detail": "processor registers", "evidence": "names from decomp-toolkit signatures", "exact": true},
+    {"start": "0x802B1A10", "end": "0x802C0AC0", "group": "sdk", "name": "SDK OS", "detail": "threads, alarms, memory, interrupts, reset", "evidence": "OSInit, OSCreateAlarm, OSSleepThread...", "exact": true},
+    {"start": "0x802C0AC0", "end": "0x802C2BF0", "group": "sdk", "name": "SDK EXI", "detail": "expansion bus", "evidence": "version string in EXIInit at 0x802C1C30", "exact": false},
+    {"start": "0x802C2BF0", "end": "0x802C3F80", "group": "sdk", "name": "SDK SI", "detail": "GameCube controller ports", "evidence": "version string in SIInit at 0x802C3150", "exact": false},
+    {"start": "0x802C3F80", "end": "0x802C4080", "group": "sdk", "name": "SDK DB", "detail": "debugger interface", "evidence": "DBInit, DBPrintf", "exact": true},
+    {"start": "0x802C4080", "end": "0x802C9DE0", "group": "sdk", "name": "SDK VI", "detail": "video output", "evidence": "version string at 0x802C4DF0", "exact": false},
+    {"start": "0x802C9DE0", "end": "0x802D1850", "group": "sdk", "name": "SDK GX", "detail": "graphics processor", "evidence": "version string in GXInit at 0x802C9F10", "exact": false},
+    {"start": "0x802D1850", "end": "0x802DA020", "group": "sdk", "name": "SDK DVD", "detail": "disc and file reads", "evidence": "version string in DVDInit at 0x802D1B40", "exact": false},
+    {"start": "0x802DA020", "end": "0x802DA490", "group": "sdk", "name": "SDK AI", "detail": "audio interface", "evidence": "version string at 0x802DA020", "exact": false},
+    {"start": "0x802DA490", "end": "0x802E3B40", "group": "sdk", "name": "SDK AX", "detail": "audio mixer", "evidence": "version string at 0x802DA490", "exact": false},
+    {"start": "0x802E3B40", "end": "0x802E4000", "group": "sdk", "name": "SDK DSP", "detail": "audio DSP", "evidence": "version string at 0x802E3B40", "exact": false},
+    {"start": "0x802E4000", "end": "0x802E7C50", "group": "sdk", "name": "SDK NAND", "detail": "internal storage (save data)", "evidence": "version string in NANDInit at 0x802E6770", "exact": false},
+    {"start": "0x802E7C50", "end": "0x802E9FF0", "group": "sdk", "name": "SDK SC", "detail": "console settings", "evidence": "version string in SCInit at 0x802E7C50", "exact": false},
+    {"start": "0x802E9FF0", "end": "0x802EE000", "group": "sdk", "name": "SDK ENC", "detail": "text encodings", "evidence": "version string at 0x802E9FF0", "exact": false},
+    {"start": "0x802EE000", "end": "0x802F5D00", "group": "sdk", "name": "SDK ARC, ESP, IPC, FS", "detail": "archives, IOS calls", "evidence": "ARCInitHandle, ESP_*, IPC*, ISFS_*", "exact": false},
+    {"start": "0x802F5D00", "end": "0x802F89A0", "group": "sdk", "name": "SDK PAD", "detail": "GameCube controller", "evidence": "version string at 0x802F5D00", "exact": false},
+    {"start": "0x802F89A0", "end": "0x80310000", "group": "sdk", "name": "SDK WPAD, KPAD, WUD", "detail": "Wii Remote", "evidence": "version strings WPAD at 0x802F89A0 and KPAD at 0x80307820; WUD.c strings", "exact": false},
+    {"start": "0x80310000", "end": "0x8033E1B0", "group": "sdk", "name": "SDK BTE (Bluetooth)", "detail": "Wii Remote Bluetooth stack", "evidence": "strings btm_*, L2CAP, RFCOMM, SDP", "exact": false},
+    {"start": "0x8033E1B0", "end": "0x8033F974", "group": "sdk", "name": "SDK TPL and remaining", "detail": "TPL textures", "evidence": "TPL.c string at 0x8033E1B0", "exact": false},
+    {"start": "0x8033F974", "end": "0x8034D84C", "group": "runtime", "name": "Runtime and MSL", "detail": "C/C++ runtime, printf, stdio, math", "evidence": "strlen, __register_global_object, __init_cpp_exceptions, fwrite", "exact": false},
+    {"start": "0x8034D84C", "end": "0x803529C0", "group": "debug", "name": "MetroTRK", "detail": "built-in debugger", "evidence": "TRK_main, InitMetroTRK", "exact": true}
+  ]
+}

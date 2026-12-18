@@ -29,7 +29,7 @@ from tools.project import (
 # Game versions
 DEFAULT_VERSION = 0
 VERSIONS = [
-    "GAMEID",  # 0
+    "WPSE",  # 0
 ]
 
 parser = argparse.ArgumentParser()
@@ -97,6 +97,11 @@ parser.add_argument(
     help="path to objdiff-cli binary or source (optional)",
 )
 parser.add_argument(
+    "--direct-link",
+    action="store_true",
+    help="link the DOL in one mwld call instead of cached partial-link chunks",
+)
+parser.add_argument(
     "--sjiswrap",
     metavar="EXE",
     type=Path,
@@ -147,6 +152,8 @@ config.compilers_path = args.compilers
 config.generate_map = args.map
 config.non_matching = args.non_matching
 config.sjiswrap_path = args.sjiswrap
+if not args.direct_link:
+    config.chunked_link = Path("tools/chunked_link.py")
 config.ninja_path = args.ninja
 config.progress = args.progress
 if not is_windows():
@@ -208,7 +215,7 @@ cflags_base = [
     "-RTTI off",
     "-fp_contract on",
     "-str reuse",
-    "-multibyte",  # For Wii compilers, replace with `-enc SJIS`
+    "-enc SJIS",
     "-i include",
     f"-i build/{config.version}/include",
     f"-DBUILD_VERSION={version_num}",
@@ -238,6 +245,11 @@ cflags_runtime = [
     "-gccinc",
     "-common off",
     "-inline auto",
+    "-func_align 4",
+]
+
+cflags_rvl_sdk = [
+    *cflags_base,
 ]
 
 # REL flags
@@ -247,7 +259,7 @@ cflags_rel = [
     "-sdata2 0",
 ]
 
-config.linker_version = "GC/1.3.2"
+config.linker_version = "Wii/1.1"
 
 
 # Helper function for Dolphin libraries
@@ -256,6 +268,16 @@ def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
         "lib": lib_name,
         "mw_version": "GC/1.2.5n",
         "cflags": cflags_base,
+        "progress_category": "sdk",
+        "objects": objects,
+    }
+
+
+def RevolutionLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": "Wii/1.0",
+        "cflags": cflags_rvl_sdk,
         "progress_category": "sdk",
         "objects": objects,
     }
@@ -291,10 +313,28 @@ config.libs = [
         "cflags": cflags_runtime,
         "progress_category": "sdk",  # str | List[str]
         "objects": [
-            Object(NonMatching, "Runtime.PPCEABI.H/global_destructor_chain.c"),
-            Object(NonMatching, "Runtime.PPCEABI.H/__init_cpp_exceptions.cpp"),
+            Object(Matching, "Runtime.PPCEABI.H/global_destructor_chain.c"),
+            Object(Matching, "Runtime.PPCEABI.H/__init_cpp_exceptions.cpp"),
         ],
     },
+    RevolutionLib(
+        "base",
+        [
+            Object(Matching, "revolution/base/PPCArch.c"),
+        ],
+    ),
+    RevolutionLib(
+        "os",
+        [
+            Object(Matching, "revolution/os/OSArena.c"),
+        ],
+    ),
+    RevolutionLib(
+        "db",
+        [
+            Object(Matching, "revolution/db/db.c"),
+        ],
+    ),
 ]
 
 
