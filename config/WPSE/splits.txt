@@ -143,10 +143,45 @@ revolution/base/PPCArch.c:
 	.text       start:0x802B1800 end:0x802B1A10
 	.data       start:0x803C7280 end:0x803C72B8
 
+revolution/os/OSAlloc.c:
+	.text       start:0x802B3810 end:0x802B3A38 align:16
+	.sdata      start:0x804B8A58 end:0x804B8A60
+	.sbss       start:0x804B9490 end:0x804B9498
+
 revolution/os/OSArena.c:
 	.text       start:0x802B3A40 end:0x802B3B60
 	.sdata      start:0x804B8A60 end:0x804B8A68
 	.sbss       start:0x804B9498 end:0x804B94A0
+
+revolution/os/OSLink.c:
+	.text       start:0x802B9460 end:0x802B9480
+
+revolution/os/OSMessage.c:
+	.text       start:0x802B9480 end:0x802B9760 align:16
+
+revolution/os/OSMutex.c:
+	.text       start:0x802B9F00 end:0x802BA314 align:16
+
+revolution/os/OSReboot.c:
+	.text       start:0x802BA314 end:0x802BA320 skip
+	.text       start:0x802BA320 end:0x802BA3A4
+	.sbss       start:0x804B94E8 end:0x804B94F0
+
+revolution/os/OSSemaphore.c:
+	.text       start:0x802BB8E0 end:0x802BBA60
+
+revolution/os/OSSync.c:
+	.text       start:0x802BBA60 end:0x802BBAE0
+
+revolution/os/OSIpc.c:
+	.text       start:0x802BD980 end:0x802BD9B8
+	.sdata      start:0x804B8AA0 end:0x804B8AA8
+	.sbss       start:0x804B9510 end:0x804B9518
+
+revolution/os/OSCrc.c:
+	.text       start:0x802BF998 end:0x802BF9A0 skip
+	.text       start:0x802BF9A0 end:0x802BFAD4
+	.rodata     start:0x80371630 end:0x80371670
 
 revolution/db/db.c:
 	.text       start:0x802C3F80 end:0x802C4080

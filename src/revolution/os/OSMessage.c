@@ -1,0 +1,69 @@
+#include "revolution/os/OSMessage.h"
+#include "revolution/os/OSInterrupt.h"
+
+void OSInitMessageQueue(OSMessageQueue* mq, OSMessage* msgArray, s32 msgCount) {
+    OSInitThreadQueue(&mq->queueSend);
+    OSInitThreadQueue(&mq->queueReceive);
+    mq->msgArray = msgArray;
+    mq->msgCount = msgCount;
+    mq->firstIndex = 0;
+    mq->usedCount = 0;
+}
+
+BOOL OSSendMessage(OSMessageQueue* mq, OSMessage msg, s32 flags) {
+    BOOL level = OSDisableInterrupts();
+
+    while (mq->msgCount <= mq->usedCount) {
+        if (!(flags & OS_MESSAGE_BLOCK)) {
+            OSRestoreInterrupts(level);
+            return FALSE;
+        }
+        OSSleepThread(&mq->queueSend);
+    }
+
+    mq->msgArray[(mq->firstIndex + mq->usedCount) % mq->msgCount] = msg;
+    mq->usedCount++;
+    OSWakeupThread(&mq->queueReceive);
+    OSRestoreInterrupts(level);
+    return TRUE;
+}
+
+BOOL OSReceiveMessage(OSMessageQueue* mq, OSMessage* msg, s32 flags) {
+    BOOL level = OSDisableInterrupts();
+
+    while (mq->usedCount == 0) {
+        if (!(flags & OS_MESSAGE_BLOCK)) {
+            OSRestoreInterrupts(level);
+            return FALSE;
+        }
+        OSSleepThread(&mq->queueReceive);
+    }
+
+    if (msg != NULL) {
+        *msg = mq->msgArray[mq->firstIndex];
+    }
+    mq->firstIndex = (mq->firstIndex + 1) % mq->msgCount;
+    mq->usedCount--;
+    OSWakeupThread(&mq->queueSend);
+    OSRestoreInterrupts(level);
+    return TRUE;
+}
+
+BOOL OSJamMessage(OSMessageQueue* mq, OSMessage msg, s32 flags) {
+    BOOL level = OSDisableInterrupts();
+
+    while (mq->msgCount <= mq->usedCount) {
+        if (!(flags & OS_MESSAGE_BLOCK)) {
+            OSRestoreInterrupts(level);
+            return FALSE;
+        }
+        OSSleepThread(&mq->queueSend);
+    }
+
+    mq->firstIndex = (mq->msgCount + mq->firstIndex - 1) % mq->msgCount;
+    mq->msgArray[mq->firstIndex] = msg;
+    mq->usedCount++;
+    OSWakeupThread(&mq->queueReceive);
+    OSRestoreInterrupts(level);
+    return TRUE;
+}

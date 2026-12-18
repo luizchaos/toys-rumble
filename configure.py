@@ -249,7 +249,11 @@ cflags_runtime = [
 ]
 
 cflags_rvl_sdk = [
-    *cflags_base,
+    *(flag for flag in cflags_base if flag not in ("-fp_contract on", "-inline auto")),
+    "-inline auto,level=3",
+    "-ipa file",
+    "-sdata 8",
+    "-sdata2 8",
 ]
 
 # REL flags
@@ -326,7 +330,16 @@ config.libs = [
     RevolutionLib(
         "os",
         [
+            Object(Matching, "revolution/os/OSAlloc.c"),
             Object(Matching, "revolution/os/OSArena.c"),
+            Object(Matching, "revolution/os/OSLink.c"),
+            Object(Matching, "revolution/os/OSMessage.c"),
+            Object(Matching, "revolution/os/OSMutex.c"),
+            Object(Matching, "revolution/os/OSReboot.c"),
+            Object(Matching, "revolution/os/OSSemaphore.c"),
+            Object(Matching, "revolution/os/OSSync.c"),
+            Object(Matching, "revolution/os/OSIpc.c"),
+            Object(Matching, "revolution/os/OSCrc.c"),
         ],
     ),
     RevolutionLib(
