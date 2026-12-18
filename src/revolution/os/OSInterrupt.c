@@ -46,6 +46,7 @@ static OSInterruptMask InterruptPrioTable[] = {
     0x03FF8C00, 0x04000000, 0x00004000, 0xFFFFFFFF,
 };
 
+void __RAS_OSDisableInterrupts_end(void);
 static void ExternalInterruptHandler(u8 exception, OSContext* context);
 
 asm BOOL OSDisableInterrupts(void) {
@@ -53,6 +54,7 @@ asm BOOL OSDisableInterrupts(void) {
     mfmsr r3
     rlwinm r4, r3, 0, 17, 15
     mtmsr r4
+entry __RAS_OSDisableInterrupts_end
     rlwinm r3, r3, 17, 31, 31
     blr
 }
