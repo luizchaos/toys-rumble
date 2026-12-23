@@ -302,7 +302,7 @@ static s32 GetCurrentPlayTime(OSPlayTimeType* type, u32* remaining) {
     s32 result;
 
     result = ESP_DiGetTicketView(NULL, &view);
-    if (result == ES_ERR_NO_TICKET) {
+    if (result == ES_ERR_INVALID) {
         goto end;
     }
     if (result != 0) {
@@ -332,7 +332,7 @@ void __OSInitPlayTime(void) {
 
     result = GetCurrentPlayTime(&type, &remaining);
     if (result != 0) {
-        if (result != ES_ERR_NO_TICKET) {
+        if (result != ES_ERR_INVALID) {
             result = result;
         }
         goto end;

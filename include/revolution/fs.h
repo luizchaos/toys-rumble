@@ -37,6 +37,16 @@ extern "C" {
 typedef s32 ISFSError;
 typedef void (*ISFSCallback)(ISFSError result, void* arg);
 
+typedef struct ISFSStats {
+    u32 blockSize;
+    u32 freeBlocks;
+    u32 usedBlocks;
+    u32 badBlocks;
+    u32 reservedBlocks;
+    u32 freeInodes;
+    u32 usedInodes;
+} ISFSStats;
+
 typedef struct ISFSFileStats {
     u32 size;
     u32 offset;
@@ -74,6 +84,7 @@ ISFSError ISFS_WriteAsync(IOSFd fd, const u8* buf, u32 length, ISFSCallback call
 ISFSError ISFS_Seek(IOSFd fd, s32 offset, u32 whence);
 ISFSError ISFS_SeekAsync(IOSFd fd, s32 offset, u32 whence, ISFSCallback callback, void* arg);
 ISFSError ISFS_GetFileStats(IOSFd fd, ISFSFileStats* stats);
+ISFSError ISFS_GetFileStatsAsync(IOSFd fd, ISFSFileStats* stats, ISFSCallback callback, void* arg);
 
 #ifdef __cplusplus
 }

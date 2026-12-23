@@ -3,7 +3,7 @@
  * command takes the next of four command buffers and callback contexts.
  */
 #include "revolution/dvd.h"
-#include "revolution/ios.h"
+#include "revolution/ipc.h"
 #include "revolution/os/OSError.h"
 #include "string.h"
 
@@ -97,11 +97,6 @@ typedef struct DVDContext {
     u32 number;
     u32 padding[3];
 } DVDContext;
-
-s32 IPCCltInit(void);
-void* IPCGetBufferLo(void);
-void* IPCGetBufferHi(void);
-void IPCSetBufferLo(void* lo);
 
 static volatile bool requestInProgress = false;
 static bool breakRequested;

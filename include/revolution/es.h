@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 #define ES_ERR_OK 0
-#define ES_ERR_NO_TICKET -1017
+#define ES_ERR_INVALID -1017
 
 #define ES_LIMIT_COUNT 8
 
@@ -50,6 +50,10 @@ typedef struct ESTmdView {
 s32 ESP_InitLib(void);
 s32 ESP_CloseLib(void);
 s32 ESP_LaunchTitle(u64 titleId, ESTicketView* view);
+s32 ESP_OpenContentFile(u32 index);
+s32 ESP_ReadContentFile(s32 fd, void* dst, u32 size);
+s32 ESP_SeekContentFile(s32 fd, s32 offset, u32 whence);
+s32 ESP_CloseContentFile(s32 fd);
 s32 ESP_GetTicketViews(u64 titleId, ESTicketView* views, u32* count);
 s32 ESP_GetTmdView(u64 titleId, ESTmdView* view, u32* size);
 s32 ESP_GetTitleId(u64* titleId);

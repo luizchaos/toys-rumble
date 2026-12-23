@@ -201,7 +201,7 @@ s32 __OSGetValidTicketIndex(ESTicketView* views, u32 count) {
 
     if (views == NULL) {
         OSReport("NULL pointer detected: line %d in %s\n", 407, "OSLaunch.c");
-        return ES_ERR_NO_TICKET;
+        return ES_ERR_INVALID;
     }
 
     for (i = 0; i < count; i++) {
@@ -288,7 +288,7 @@ void __OSRelaunchTitle(u32 resetCode) {
     memset(view, 0, OSRoundUp32B(sizeof(ESTicketView)));
 
     result = ESP_DiGetTicketView(NULL, view);
-    if (result == ES_ERR_NO_TICKET) {
+    if (result == ES_ERR_INVALID) {
         ESTicketView* views = NULL;
 
         result = ESP_GetTicketViews(titleId, NULL, &ticketCount);

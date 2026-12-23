@@ -46,12 +46,22 @@ typedef struct IOSIoVector {
 } IOSIoVector;
 
 IOSFd IOS_Open(const char* path, u32 flags);
+IOSError IOS_OpenAsync(const char* path, u32 flags, IOSIpcCallback callback, void* arg);
 IOSError IOS_Close(IOSFd fd);
+IOSError IOS_CloseAsync(IOSFd fd, IOSIpcCallback callback, void* arg);
+IOSError IOS_Read(IOSFd fd, void* buf, u32 length);
+IOSError IOS_ReadAsync(IOSFd fd, void* buf, u32 length, IOSIpcCallback callback, void* arg);
+IOSError IOS_Write(IOSFd fd, void* buf, u32 length);
+IOSError IOS_WriteAsync(IOSFd fd, void* buf, u32 length, IOSIpcCallback callback, void* arg);
+IOSError IOS_Seek(IOSFd fd, s32 offset, u32 whence);
+IOSError IOS_SeekAsync(IOSFd fd, s32 offset, u32 whence, IOSIpcCallback callback, void* arg);
 IOSError IOS_Ioctl(IOSFd fd, s32 command, void* in, u32 inSize, void* out, u32 outSize);
 IOSError IOS_IoctlAsync(IOSFd fd, s32 command, void* in, u32 inSize, void* out, u32 outSize, IOSIpcCallback callback,
                         void* arg);
+IOSError IOS_Ioctlv(IOSFd fd, s32 command, u32 inCount, u32 outCount, IOSIoVector* vectors);
 IOSError IOS_IoctlvAsync(IOSFd fd, s32 command, u32 inCount, u32 outCount, IOSIoVector* vectors,
                          IOSIpcCallback callback, void* arg);
+IOSError IOS_IoctlvReboot(IOSFd fd, s32 command, u32 inCount, u32 outCount, IOSIoVector* vectors);
 
 #ifdef __cplusplus
 }

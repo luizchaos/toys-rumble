@@ -449,6 +449,27 @@ config.libs = [
         ],
     ),
     RevolutionLib(
+        "esp",
+        [
+            Object(Matching, "revolution/esp/esp.c"),
+        ],
+    ),
+    RevolutionLib(
+        "ipc",
+        [
+            Object(Matching, "revolution/ipc/ipcMain.c"),
+            Object(Matching, "revolution/ipc/ipcclt.c"),
+            Object(Matching, "revolution/ipc/memory.c"),
+            Object(Matching, "revolution/ipc/ipcProfile.c"),
+        ],
+    ),
+    RevolutionLib(
+        "fs",
+        [
+            Object(Matching, "revolution/fs/fs.c"),
+        ],
+    ),
+    RevolutionLib(
         "vi",
         [
             Object(Matching, "revolution/vi/vi.c"),

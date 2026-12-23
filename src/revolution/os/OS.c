@@ -4,6 +4,7 @@
 #include "revolution/es.h"
 #include "revolution/gx.h"
 #include "revolution/hw_regs.h"
+#include "revolution/ipc.h"
 #include "revolution/os/OSAddress.h"
 #include "revolution/os/OSArena.h"
 #include "revolution/os/OSBoot.h"
@@ -66,7 +67,6 @@ void __OSDBJUMPEND(void);
 void EnableMetroTRKInterrupts(void);
 void EXIInit(void);
 void SIInit(void);
-s32 IPCCltInit(void);
 void SCInit(void);
 u32 SCCheckStatus(void);
 void __OSInitAlarm(void);

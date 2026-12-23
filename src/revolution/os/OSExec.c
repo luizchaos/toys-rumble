@@ -1,6 +1,7 @@
 #include "revolution/dvd.h"
 #include "revolution/es.h"
 #include "revolution/hw_regs.h"
+#include "revolution/ipc.h"
 #include "revolution/os/OSAddress.h"
 #include "revolution/os/OSArena.h"
 #include "revolution/os/OSBoot.h"
@@ -61,8 +62,6 @@ typedef void (*ApploaderInterface)(ApploaderInit* init, ApploaderGetNext* getNex
 
 void OSGetSaveRegion(void** start, void** end);
 void __OSInitIPCBuffer(void);
-void IPCReInit(void);
-s32 IPCCltReInit(void);
 
 static volatile BOOL Prepared;
 BOOL __OSInReboot;
