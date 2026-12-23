@@ -478,6 +478,26 @@ config.libs = [
         ],
     ),
     RevolutionLib(
+        "gx",
+        [
+            Object(Matching, "revolution/gx/GXInit.c"),
+            Object(Matching, "revolution/gx/GXFifo.c"),
+            Object(Matching, "revolution/gx/GXAttr.c"),
+            Object(Matching, "revolution/gx/GXRenderModeData.c"),
+            Object(Matching, "revolution/gx/GXMisc.c"),
+            Object(Matching, "revolution/gx/GXGeometry.c"),
+            Object(Matching, "revolution/gx/GXFrameBuf.c"),
+            Object(Matching, "revolution/gx/GXLight.c"),
+            Object(Matching, "revolution/gx/GXTexture.c"),
+            Object(Matching, "revolution/gx/GXBump.c"),
+            Object(Matching, "revolution/gx/GXTev.c"),
+            Object(Matching, "revolution/gx/GXPixel.c"),
+            Object(Matching, "revolution/gx/GXDisplayList.c"),
+            Object(Matching, "revolution/gx/GXTransform.c"),
+            Object(Matching, "revolution/gx/GXPerf.c"),
+        ],
+    ),
+    RevolutionLib(
         "fa",
         [
             Object(Matching, "revolution/fa/pf_buffering.c"),
