@@ -15,12 +15,12 @@ This repository contains **no game code, data or assets**. To build it you need 
 ![Code progress map](docs/progress-map.svg)
 
 <!-- progress:start -->
-**2.6% of the code is decompiled** (81,852 of 3,099,456 bytes, 398 of 17,089 functions).
+**3.3% of the code is decompiled** (103,144 of 3,099,480 bytes, 484 of 17,092 functions).
 
 | Part | Code | Functions done | Done |
 |---|---:|---:|---:|
 | Game code | 1,541,672 B | 0 / 10,836 | 0% |
-| Nintendo libraries | 1,478,164 B | 386 / 5,928 | 5.5% |
+| Nintendo libraries | 1,478,188 B | 472 / 5,931 | 6.9% |
 | Metrowerks runtime and C library | 58,776 B | 12 / 182 | 1.8% |
 | Debugger (MetroTRK) | 20,844 B | 0 / 143 | 0% |
 
@@ -41,8 +41,8 @@ This repository contains **no game code, data or assets**. To build it you need 
 | NW4R LYT, UT and math (approx.) | `80294488`–`802B1800` | 116,236 B | 0 / 563 | 0% |
 | SDK base (PPCArch) | `802B1800`–`802B1A10` | 356 B | 23 / 23 | 100.0% |
 | SDK OS | `802B1A10`–`802C0AC0` | 60,040 B | 273 / 284 | 99.9% |
-| SDK EXI (approx.) | `802C0AC0`–`802C2BF0` | 8,324 B | 0 / 25 | 0% |
-| SDK SI (approx.) | `802C2BF0`–`802C3F80` | 4,892 B | 0 / 19 | 0% |
+| SDK EXI (approx.) | `802C0AC0`–`802C2BF0` | 8,332 B | 25 / 26 | 99.90% |
+| SDK SI (approx.) | `802C2BF0`–`802C3F80` | 4,892 B | 19 / 19 | 100.0% |
 | SDK DB | `802C3F80`–`802C4080` | 232 B | 5 / 5 | 100.0% |
 | SDK VI (approx.) | `802C4080`–`802C9DE0` | 23,404 B | 43 / 77 | 79.8% |
 | SDK GX (approx.) | `802C9DE0`–`802D1850` | 30,300 B | 0 / 171 | 0% |
@@ -51,7 +51,7 @@ This repository contains **no game code, data or assets**. To build it you need 
 | SDK AX (approx.) | `802DA490`–`802E3B40` | 37,684 B | 0 / 163 | 0% |
 | SDK DSP (approx.) | `802E3B40`–`802E4000` | 1,648 B | 0 / 6 | 0% |
 | SDK NAND (approx.) | `802E4000`–`802E7C50` | 14,484 B | 0 / 71 | 0% |
-| SDK SC (approx.) | `802E7C50`–`802E9FF0` | 8,804 B | 0 / 43 | 0% |
+| SDK SC (approx.) | `802E7C50`–`802E9FF0` | 8,820 B | 42 / 45 | 91.6% |
 | SDK ENC (approx.) | `802E9FF0`–`802EE000` | 16,088 B | 0 / 54 | 0% |
 | SDK ARC, ESP, IPC, FS (approx.) | `802EE000`–`802F5D00` | 31,220 B | 0 / 122 | 0% |
 | SDK PAD (approx.) | `802F5D00`–`802F89A0` | 11,244 B | 0 / 31 | 0% |
