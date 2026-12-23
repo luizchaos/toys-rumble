@@ -15,11 +15,7 @@ block_relocations:
 # Compared as the plain address 0x80004000, not as a symbol
 - source: .text:0x802B25D8
 - source: .text:0x802B264C
-# Pairs of characters of Unicode tables, not pointers into code and data
-- source: .rodata:0x803731DC
-- source: .rodata:0x80374BAC
-- source: .rodata:0x80374BC0
-- source: .rodata:0x80374BC4
+
 extract:
   - symbol: UcsAnsiTable
     header: assets/revolution/os/UcsAnsiTable.inc
@@ -428,4 +424,112 @@ extract:
     header_type: raw
   - symbol: __SrcTab12khz
     header: assets/revolution/axfx/__SrcTab12khz.inc
+    header_type: raw
+  - symbol: enc_tbl_jp_mbtowc
+    header: assets/revolution/enc/enc_tbl_jp_mbtowc.inc
+    header_type: raw
+  - symbol: enc_offset_jp
+    header: assets/revolution/enc/enc_offset_jp.inc
+    header_type: raw
+  - symbol: enc_tbl_cn_mbtowc
+    header: assets/revolution/enc/enc_tbl_cn_mbtowc.inc
+    header_type: raw
+  - symbol: enc_offset_cn
+    header: assets/revolution/enc/enc_offset_cn.inc
+    header_type: raw
+  - symbol: enc_tbl_cnex_mbtowc
+    header: assets/revolution/enc/enc_tbl_cnex_mbtowc.inc
+    header_type: raw
+  - symbol: enc_tbl_kr_mbtowc1
+    header: assets/revolution/enc/enc_tbl_kr_mbtowc1.inc
+    header_type: raw
+  - symbol: enc_tbl_kr_mbtowc2
+    header: assets/revolution/enc/enc_tbl_kr_mbtowc2.inc
+    header_type: raw
+  - symbol: enc_offset_kr1
+    header: assets/revolution/enc/enc_offset_kr1.inc
+    header_type: raw
+  - symbol: enc_offset_kr2
+    header: assets/revolution/enc/enc_offset_kr2.inc
+    header_type: raw
+  - symbol: enc_tbl_uhc_mbtowc
+    header: assets/revolution/enc/enc_tbl_uhc_mbtowc.inc
+    header_type: raw
+  - symbol: enc_offset_uhc
+    header: assets/revolution/enc/enc_offset_uhc.inc
+    header_type: raw
+  - symbol: latin1_unicode_array
+    header: assets/revolution/enc/latin1_unicode_array.inc
+    header_type: raw
+  - symbol: latin2_unicode_array
+    header: assets/revolution/enc/latin2_unicode_array.inc
+    header_type: raw
+  - symbol: latin3_unicode_array
+    header: assets/revolution/enc/latin3_unicode_array.inc
+    header_type: raw
+  - symbol: greek_unicode_array
+    header: assets/revolution/enc/greek_unicode_array.inc
+    header_type: raw
+  - symbol: latin6_unicode_array
+    header: assets/revolution/enc/latin6_unicode_array.inc
+    header_type: raw
+  - symbol: latin9_unicode_array
+    header: assets/revolution/enc/latin9_unicode_array.inc
+    header_type: raw
+  - symbol: win1250_unicode_array
+    header: assets/revolution/enc/win1250_unicode_array.inc
+    header_type: raw
+  - symbol: win1253_unicode_array
+    header: assets/revolution/enc/win1253_unicode_array.inc
+    header_type: raw
+  - symbol: macroman_unicode_array
+    header: assets/revolution/enc/macroman_unicode_array.inc
+    header_type: raw
+  - symbol: macgreek_unicode_array
+    header: assets/revolution/enc/macgreek_unicode_array.inc
+    header_type: raw
+  - symbol: macce_unicode_array
+    header: assets/revolution/enc/macce_unicode_array.inc
+    header_type: raw
+  - symbol: ibm850_unicode_array
+    header: assets/revolution/enc/ibm850_unicode_array.inc
+    header_type: raw
+  - symbol: ibm852_unicode_array
+    header: assets/revolution/enc/ibm852_unicode_array.inc
+    header_type: raw
+  - symbol: unicode_latin1_array
+    header: assets/revolution/enc/unicode_latin1_array.inc
+    header_type: raw
+  - symbol: unicode_latin2_array
+    header: assets/revolution/enc/unicode_latin2_array.inc
+    header_type: raw
+  - symbol: unicode_latin3_array
+    header: assets/revolution/enc/unicode_latin3_array.inc
+    header_type: raw
+  - symbol: unicode_greek_array
+    header: assets/revolution/enc/unicode_greek_array.inc
+    header_type: raw
+  - symbol: unicode_latin6_array
+    header: assets/revolution/enc/unicode_latin6_array.inc
+    header_type: raw
+  - symbol: unicode_latin9_array
+    header: assets/revolution/enc/unicode_latin9_array.inc
+    header_type: raw
+  - symbol: unicode_win1252_array
+    header: assets/revolution/enc/unicode_win1252_array.inc
+    header_type: raw
+  - symbol: enc_tbl_jp_wctomb
+    header: assets/revolution/enc/enc_tbl_jp_wctomb.inc
+    header_type: raw
+  - symbol: sKanaToKanji
+    header: assets/revolution/enc/sKanaToKanji.inc
+    header_type: raw
+  - symbol: enc_tbl_cn_wctomb
+    header: assets/revolution/enc/enc_tbl_cn_wctomb.inc
+    header_type: raw
+  - symbol: enc_tbl_kr_wctomb1
+    header: assets/revolution/enc/enc_tbl_kr_wctomb1.inc
+    header_type: raw
+  - symbol: enc_tbl_kr_wctomb2
+    header: assets/revolution/enc/enc_tbl_kr_wctomb2.inc
     header_type: raw
