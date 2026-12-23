@@ -507,6 +507,19 @@ config.libs = [
         ],
     ),
     RevolutionLib(
+        "arc",
+        [
+            Object(Matching, "revolution/arc/arc.c"),
+        ],
+    ),
+    RevolutionLib(
+        "pad",
+        [
+            Object(Matching, "revolution/pad/Padclamp.c"),
+            Object(Matching, "revolution/pad/Pad.c"),
+        ],
+    ),
+    RevolutionLib(
         "fa",
         [
             Object(Matching, "revolution/fa/pf_buffering.c"),

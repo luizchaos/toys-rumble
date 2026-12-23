@@ -22,9 +22,14 @@ extern "C" {
 #define SI_TYPE_MASK 0x18000000
 #define SI_TYPE_GC 0x08000000
 #define SI_GC_WIRELESS 0x80000000
+#define SI_GC_NOMOTOR 0x20000000
+#define SI_GC_STANDARD 0x01000000
+#define SI_GC_CONTROLLER (SI_TYPE_GC | SI_GC_STANDARD)
 #define SI_WIRELESS_RECEIVED 0x40000000
 #define SI_WIRELESS_IR 0x04000000
 #define SI_WIRELESS_FIX_ID 0x00100000
+#define SI_WIRELESS_CONT_MASK 0x00080000
+#define SI_WIRELESS_LITE 0x00040000
 #define SI_WIRELESS_ID_MASK 0x00CFFF00
 
 typedef void (*SICallback)(s32 chan, u32 status, OSContext* context);
@@ -33,6 +38,7 @@ typedef void (*SITypeAndStatusCallback)(s32 chan, u32 type);
 BOOL SIBusy(void);
 BOOL SIIsChanBusy(s32 chan);
 BOOL SIEnablePollingInterrupt(BOOL enable);
+BOOL SIRegisterPollingHandler(__OSInterruptHandler handler);
 BOOL SIUnregisterPollingHandler(__OSInterruptHandler handler);
 void SIInit(void);
 u32 SIGetStatus(s32 chan);
