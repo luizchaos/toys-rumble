@@ -370,6 +370,86 @@ revolution/vi/vi3in1.c:
 	.sdata      start:0x804B8B08 end:0x804B8B18
 	.sbss       start:0x804B9680 end:0x804B9698
 
+revolution/dvd/dvdfs.c:
+	.text       start:0x802D1850 end:0x802D1A6C
+	.data       start:0x803D6810 end:0x803D6840
+	.sdata      start:0x804B8B80 end:0x804B8B90
+	.sbss       start:0x804B96F8 end:0x804B9710
+
+revolution/dvd/dvd.c:
+	.text       start:0x802D1A70 end:0x802D6694
+	.data       start:0x803D6840 end:0x803D6C50
+	.bss        start:0x80454280 end:0x80458F30
+	.sdata      start:0x804B8B90 end:0x804B8BA8
+	.sbss       start:0x804B9720 end:0x804B97B8
+
+revolution/dvd/dvdqueue.c:
+	.text       start:0x802D66A0 end:0x802D6920
+	.bss        start:0x80458F30 end:0x80458F50
+
+revolution/dvd/dvderror.c:
+	.text       start:0x802D6920 end:0x802D7338
+	.data       start:0x803D6C50 end:0x803D6C80
+	.bss        start:0x80458F60 end:0x804591C0
+	.sbss       start:0x804B97B8 end:0x804B97C4
+
+revolution/dvd/dvdidutils.c:
+	.text       start:0x802D7340 end:0x802D7430
+
+revolution/dvd/dvdFatal.c:
+	.text       start:0x802D7430 end:0x802D7598
+	.rodata     start:0x80371670 end:0x803716A8
+	.data       start:0x803D6C80 end:0x803D7448
+	.sdata      start:0x804B8BA8 end:0x804B8BB0
+	.sbss       start:0x804B97C8 end:0x804B97CC
+	.sdata2     start:0x804BB3E8 end:0x804BB3EC
+
+revolution/dvd/dvdDeviceError.c:
+	.text       start:0x802D75A0 end:0x802D782C
+	.rodata     start:0x803716A8 end:0x803716C4
+	.data       start:0x803D7448 end:0x803D75E0
+	.bss        start:0x804591C0 end:0x804591E0
+	.sdata      start:0x804B8BB0 end:0x804B8BB4
+	.sbss       start:0x804B97D0 end:0x804B97D4
+	.sdata2     start:0x804BB3F0 end:0x804BB3F4
+
+revolution/dvd/dvd_broadway.c:
+	.text       start:0x802D7830 end:0x802D9ED8
+	.data       start:0x803D75E0 end:0x803D84E8
+	.bss        start:0x804591E0 end:0x804593A0
+	.sdata      start:0x804B8BB8 end:0x804B8BC8
+	.sbss       start:0x804B97D8 end:0x804B9800
+
+revolution/nand/nand.c:
+	.text       start:0x802E4630 end:0x802E5BB4
+	.sdata      start:0x804B8BF0 end:0x804B8BF8
+
+revolution/nand/NANDOpenClose.c:
+	.text       start:0x802E5BC0 end:0x802E60CC
+
+revolution/nand/NANDCore.c:
+	.text       start:0x802E60D0 end:0x802E72AC
+	.rodata     start:0x803716C8 end:0x80371810
+	.data       start:0x803DC3E0 end:0x803DC530
+	.bss        start:0x8046ECE0 end:0x8046ED20
+	.sdata      start:0x804B8BF8 end:0x804B8C20
+	.sbss       start:0x804B99A8 end:0x804B99AC
+
+revolution/nand/NANDSecret.c:
+	.text       start:0x802E72B0 end:0x802E7368
+
+revolution/nand/NANDCheck.c:
+	.text       start:0x802E7370 end:0x802E7654
+	.data       start:0x803DC530 end:0x803DC618
+	.sdata      start:0x804B8C20 end:0x804B8C30
+
+revolution/nand/NANDLogging.c:
+	.text       start:0x802E7660 end:0x802E7C44
+	.data       start:0x803DC618 end:0x803DC660
+	.bss        start:0x8046ED40 end:0x8046F040
+	.sdata      start:0x804B8C30 end:0x804B8C34
+	.sbss       start:0x804B99B0 end:0x804B99B8
+
 revolution/sc/scsystem.c:
 	.text       start:0x802E7C50 end:0x802E95D8
 	.rodata     start:0x80371810 end:0x80371868
