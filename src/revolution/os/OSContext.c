@@ -7,9 +7,6 @@
 #define OS_CURRENT_CONTEXT_PHYS (*(u32*)0x800000C0)
 #define OS_FPU_CONTEXT (*(OSContext**)0x800000D8)
 
-#define OS_CONTEXT_STATE_FPSAVED 0x1
-#define OS_CONTEXT_STATE_EXC 0x2
-
 #define OS_EXCEPTION_FLOATING_POINT 7
 
 void OSReport(const char* msg, ...);
@@ -314,7 +311,7 @@ asm u32 OSGetStackPointer(void) {
     blr
 }
 
-asm void OSSwitchFiber(register u32 pc, register u32 newsp) {
+asm u32 OSSwitchFiber(register u32 pc, register u32 newsp) {
     nofralloc
     mflr r0
     mr r5, r1
@@ -330,7 +327,7 @@ asm void OSSwitchFiber(register u32 pc, register u32 newsp) {
     blr
 }
 
-asm void OSSwitchFiberEx(register u32 arg0, register u32 arg1, register u32 arg2, register u32 arg3,
+asm u32 OSSwitchFiberEx(register u32 arg0, register u32 arg1, register u32 arg2, register u32 arg3,
                          register u32 pc, register u32 newsp) {
     nofralloc
     mflr r0

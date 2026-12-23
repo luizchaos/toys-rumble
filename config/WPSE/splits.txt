@@ -158,6 +158,10 @@ revolution/os/OSArena.c:
 	.sdata      start:0x804B8A60 end:0x804B8A68
 	.sbss       start:0x804B9498 end:0x804B94A0
 
+revolution/os/OSAudioSystem.c:
+	.text       start:0x802B3B60 end:0x802B4020
+	.data       start:0x803C7770 end:0x803C77F0
+
 revolution/os/OSCache.c:
 	.text       start:0x802B4020 end:0x802B46C8
 	.data       start:0x803C77F0 end:0x803C7A28
@@ -183,6 +187,11 @@ revolution/os/OSLink.c:
 revolution/os/OSMessage.c:
 	.text       start:0x802B9480 end:0x802B9760 align:16
 
+revolution/os/OSMemory.c:
+	.text       start:0x802B9760 end:0x802B9F00
+	.data       start:0x803C8A98 end:0x803C8AA8
+	.sbss       start:0x804B94E0 end:0x804B94E8
+
 revolution/os/OSMutex.c:
 	.text       start:0x802B9F00 end:0x802BA314 align:16
 
@@ -190,11 +199,27 @@ revolution/os/OSReboot.c:
 	.text       start:0x802BA320 end:0x802BA3A4
 	.sbss       start:0x804B94E8 end:0x804B94F0
 
+revolution/os/OSReset.c:
+	.text       start:0x802BA3B0 end:0x802BAE2C
+	.data       start:0x803C8AA8 end:0x803C8D10
+	.sdata      start:0x804B8A90 end:0x804B8A98
+	.sbss       start:0x804B94F0 end:0x804B9500
+
+revolution/os/OSRtc.c:
+	.text       start:0x802BAE30 end:0x802BB8E0
+	.bss        start:0x804528E0 end:0x80452934
+
 revolution/os/OSSemaphore.c:
 	.text       start:0x802BB8E0 end:0x802BBA60
 
 revolution/os/OSSync.c:
 	.text       start:0x802BBA60 end:0x802BBAE0
+
+revolution/os/OSThread.c:
+	.text       start:0x802BBAE0 end:0x802BD058
+	.bss        start:0x80452938 end:0x80453330
+	.sdata      start:0x804B8A98 end:0x804B8A9C
+	.sbss       start:0x804B9500 end:0x804B950C
 
 revolution/os/OSTime.c:
 	.text       start:0x802BD060 end:0x802BD730
@@ -204,6 +229,12 @@ revolution/os/OSIpc.c:
 	.text       start:0x802BD980 end:0x802BD9B8
 	.sdata      start:0x804B8AA0 end:0x804B8AA8
 	.sbss       start:0x804B9510 end:0x804B9518
+
+revolution/os/OSStateTM.c:
+	.text       start:0x802BD9C0 end:0x802BE0C4
+	.data       start:0x803D4BB0 end:0x803D4C78
+	.bss        start:0x80453340 end:0x80453400
+	.sbss       start:0x804B9518 end:0x804B9538
 
 revolution/os/OSStateFlags.c:
 	.text       start:0x802BE7F0 end:0x802BEA08

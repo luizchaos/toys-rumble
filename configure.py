@@ -348,6 +348,9 @@ config.libs = [
             Object(Matching, "revolution/os/OSAlarm.c"),
             Object(Matching, "revolution/os/OSCache.c"),
             Object(Matching, "revolution/os/OSContext.c"),
+            Object(Matching, "revolution/os/OSError.c"),
+            Object(Matching, "revolution/os/OSMemory.c"),
+            Object(Matching, "revolution/os/OSAudioSystem.c"),
         ],
     ),
     RevolutionLib(

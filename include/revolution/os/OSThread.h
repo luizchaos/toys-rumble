@@ -57,6 +57,7 @@ OSThread* OSGetCurrentThread(void);
 s32 OSDisableScheduler(void);
 s32 OSEnableScheduler(void);
 void OSSleepThread(OSThreadQueue* queue);
+void __OSReschedule(void);
 void OSWakeupThread(OSThreadQueue* queue);
 OSPriority __OSGetEffectivePriority(OSThread* thread);
 void __OSPromoteThread(OSThread* thread, OSPriority priority);

@@ -25,7 +25,18 @@ typedef struct OSContext {
     f64 psf[32];
 } OSContext;
 
+#define OS_CONTEXT_STATE_FPSAVED 0x1
+#define OS_CONTEXT_STATE_EXC 0x2
+
 void OSDumpContext(OSContext* context);
+void OSSaveFPUContext(OSContext* context);
+u32 OSSaveContext(OSContext* context);
+void OSInitContext(OSContext* context, u32 pc, u32 newsp);
+OSContext* OSGetCurrentContext(void);
+u32 OSGetStackPointer(void);
+u32 OSSwitchFiber(u32 pc, u32 newsp);
+u32 OSSwitchFiberEx(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 pc, u32 newsp);
+void __OSContextInit(void);
 
 #ifdef __cplusplus
 }
