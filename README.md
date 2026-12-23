@@ -15,12 +15,12 @@ This repository contains **no game code, data or assets**. To build it you need 
 ![Code progress map](docs/progress-map.svg)
 
 <!-- progress:start -->
-**3.3% of the code is decompiled** (103,144 of 3,099,480 bytes, 484 of 17,092 functions).
+**4.8% of the code is decompiled** (150,232 of 3,099,576 bytes, 669 of 17,104 functions).
 
 | Part | Code | Functions done | Done |
 |---|---:|---:|---:|
 | Game code | 1,541,672 B | 0 / 10,836 | 0% |
-| Nintendo libraries | 1,478,188 B | 472 / 5,931 | 6.9% |
+| Nintendo libraries | 1,478,284 B | 657 / 5,943 | 10.1% |
 | Metrowerks runtime and C library | 58,776 B | 12 / 182 | 1.8% |
 | Debugger (MetroTRK) | 20,844 B | 0 / 143 | 0% |
 
@@ -46,11 +46,11 @@ This repository contains **no game code, data or assets**. To build it you need 
 | SDK DB | `802C3F80`–`802C4080` | 232 B | 5 / 5 | 100.0% |
 | SDK VI (approx.) | `802C4080`–`802C9DE0` | 23,404 B | 43 / 77 | 79.8% |
 | SDK GX (approx.) | `802C9DE0`–`802D1850` | 30,300 B | 0 / 171 | 0% |
-| SDK DVD (approx.) | `802D1850`–`802DA020` | 33,992 B | 0 / 125 | 0% |
+| SDK DVD (approx.) | `802D1850`–`802DA020` | 34,036 B | 118 / 131 | 99.1% |
 | SDK AI (approx.) | `802DA020`–`802DA490` | 1,112 B | 0 / 4 | 0% |
 | SDK AX (approx.) | `802DA490`–`802E3B40` | 37,684 B | 0 / 163 | 0% |
 | SDK DSP (approx.) | `802E3B40`–`802E4000` | 1,648 B | 0 / 6 | 0% |
-| SDK NAND (approx.) | `802E4000`–`802E7C50` | 14,484 B | 0 / 71 | 0% |
+| SDK NAND (approx.) | `802E4000`–`802E7C50` | 14,536 B | 67 / 77 | 92.0% |
 | SDK SC (approx.) | `802E7C50`–`802E9FF0` | 8,820 B | 42 / 45 | 91.6% |
 | SDK ENC (approx.) | `802E9FF0`–`802EE000` | 16,088 B | 0 / 54 | 0% |
 | SDK ARC, ESP, IPC, FS (approx.) | `802EE000`–`802F5D00` | 31,220 B | 0 / 122 | 0% |
