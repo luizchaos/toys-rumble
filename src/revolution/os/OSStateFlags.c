@@ -1,15 +1,11 @@
 #include <string.h>
 #include "revolution/nand.h"
-
-typedef struct OSStateFlags {
-    u32 checksum;
-    u32 words[7];
-} OSStateFlags;
+#include "revolution/os/OSStateFlags.h"
 
 static OSStateFlags StateFlags __attribute__((aligned(32)));
 
 static u32 SumFlags(const OSStateFlags* flags) {
-    const u32* word = flags->words;
+    const u32* word = (const u32*)&flags->flags;
     u32 sum = 0;
     int left = 7;
 
