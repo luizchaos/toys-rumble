@@ -5,6 +5,7 @@
 extern "C" {
 #endif
 
+double atan(double x);
 double cos(double x);
 double pow(double x, double y);
 double sin(double x);

@@ -539,3 +539,15 @@ extract:
   - symbol: sPatchCommands
     header: assets/revolution/wud/sPatchCommands.inc
     header_type: raw
+  - symbol: sAnswers
+    header: assets/revolution/wpad/sAnswers.inc
+    header_type: raw
+  - symbol: sTables
+    header: assets/revolution/wpad/sTables.inc
+    header_type: raw
+  - symbol: sThirdPartyAnswers
+    header: assets/revolution/wpad/sThirdPartyAnswers.inc
+    header_type: raw
+  - symbol: sThirdPartyTables
+    header: assets/revolution/wpad/sThirdPartyTables.inc
+    header_type: raw

@@ -10,6 +10,7 @@ extern "C" {
 #define OS_SHUTDOWN_EVENT_FATAL 0
 #define OS_SHUTDOWN_EVENT_RESTART 1
 #define OS_SHUTDOWN_EVENT_SHUTDOWN 2
+#define OS_SHUTDOWN_EVENT_UNKNOWN3 3
 #define OS_SHUTDOWN_EVENT_LAUNCH_APP 4
 #define OS_SHUTDOWN_EVENT_RETURN_TO_MENU 5
 #define OS_SHUTDOWN_EVENT_MENU_LAUNCH 6
@@ -22,6 +23,8 @@ typedef struct OSShutdownFunctionInfo {
     struct OSShutdownFunctionInfo* next;
     struct OSShutdownFunctionInfo* prev;
 } OSShutdownFunctionInfo;
+
+extern BOOL __OSIsReturnToIdle;
 
 void OSRegisterShutdownFunction(OSShutdownFunctionInfo* info);
 BOOL __OSCallShutdownFunctions(BOOL final, u32 event);
