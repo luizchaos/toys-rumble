@@ -653,7 +653,7 @@ config.libs = [
     RevolutionLib(
         "kpad",
         [
-            Object(NonMatching, "revolution/kpad/KPAD.c"),
+            Object(Matching, "revolution/kpad/KPAD.c"),
         ],
     ),
     RevolutionLib(
