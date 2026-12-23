@@ -15,13 +15,13 @@ This repository contains **no game code, data or assets**. To build it you need 
 ![Code progress map](docs/progress-map.svg)
 
 <!-- progress:start -->
-**0.5% of the code is decompiled** (16,740 of 3,099,440 bytes, 189 of 17,086 functions).
+**2.6% of the code is decompiled** (81,852 of 3,099,456 bytes, 398 of 17,089 functions).
 
 | Part | Code | Functions done | Done |
 |---|---:|---:|---:|
 | Game code | 1,541,672 B | 0 / 10,836 | 0% |
-| Nintendo libraries | 1,478,156 B | 183 / 5,926 | 1.1% |
-| Metrowerks runtime and C library | 58,768 B | 6 / 181 | 0.5% |
+| Nintendo libraries | 1,478,164 B | 386 / 5,928 | 5.5% |
+| Metrowerks runtime and C library | 58,776 B | 12 / 182 | 1.8% |
 | Debugger (MetroTRK) | 20,844 B | 0 / 143 | 0% |
 
 <details>
@@ -29,7 +29,7 @@ This repository contains **no game code, data or assets**. To build it you need 
 
 | Library | Range | Code | Functions done | Done |
 |---|---|---:|---:|---:|
-| Startup | `80004000`–`800066C0` | 1,720 B | 2 / 11 | 5.1% |
+| Startup | `80004000`–`800066C0` | 1,728 B | 8 / 12 | 47.7% |
 | Game: logic and screens | `80052500`–`801770F4` | 1,182,516 B | 0 / 9,143 | 0% |
 | RevoEX, NCD and CNT (approx.) | `801770F4`–`8017B000` | 15,508 B | 0 / 111 | 0% |
 | HBM (HOME button menu) (approx.) | `8017B000`–`8019DC50` | 139,652 B | 0 / 473 | 0% |
@@ -40,11 +40,11 @@ This repository contains **no game code, data or assets**. To build it you need 
 | NW4R SND (sound) (approx.) | `80273650`–`80294488` | 130,004 B | 0 / 787 | 0% |
 | NW4R LYT, UT and math (approx.) | `80294488`–`802B1800` | 116,236 B | 0 / 563 | 0% |
 | SDK base (PPCArch) | `802B1800`–`802B1A10` | 356 B | 23 / 23 | 100.0% |
-| SDK OS | `802B1A10`–`802C0AC0` | 60,036 B | 113 / 283 | 23.7% |
+| SDK OS | `802B1A10`–`802C0AC0` | 60,040 B | 273 / 284 | 99.9% |
 | SDK EXI (approx.) | `802C0AC0`–`802C2BF0` | 8,324 B | 0 / 25 | 0% |
 | SDK SI (approx.) | `802C2BF0`–`802C3F80` | 4,892 B | 0 / 19 | 0% |
 | SDK DB | `802C3F80`–`802C4080` | 232 B | 5 / 5 | 100.0% |
-| SDK VI (approx.) | `802C4080`–`802C9DE0` | 23,400 B | 0 / 76 | 0% |
+| SDK VI (approx.) | `802C4080`–`802C9DE0` | 23,404 B | 43 / 77 | 79.8% |
 | SDK GX (approx.) | `802C9DE0`–`802D1850` | 30,300 B | 0 / 171 | 0% |
 | SDK DVD (approx.) | `802D1850`–`802DA020` | 33,992 B | 0 / 125 | 0% |
 | SDK AI (approx.) | `802DA020`–`802DA490` | 1,112 B | 0 / 4 | 0% |
