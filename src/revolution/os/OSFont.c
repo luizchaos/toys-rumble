@@ -38,11 +38,11 @@ static const char* ParseStringS(u16 encode, const char* string, OSFontHeader** f
 static const char* ParseStringW(u16 encode, const char* string, OSFontHeader** font, int* fontCode);
 
 static u16 HankakuToCode[] = {
-#include "assets/revolution/os/HankakuToCode.u16.inc"
+#include "assets/revolution/os/HankakuToCode.typed.inc"
 };
 
 static u16 Zenkaku2Code[] = {
-#include "assets/revolution/os/Zenkaku2Code.u16.inc"
+#include "assets/revolution/os/Zenkaku2Code.typed.inc"
 };
 
 static BOOL IsSjisLeadByte(u8 c) {

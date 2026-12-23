@@ -307,3 +307,51 @@ extract:
   - symbol: Zenkaku2Code
     header: assets/revolution/os/Zenkaku2Code.inc
     header_type: raw
+  - symbol: timing
+    header: assets/revolution/vi/timing.inc
+    header_type: raw
+  - symbol: taps
+    header: assets/revolution/vi/taps.inc
+    header_type: raw
+  - symbol: gammaSet
+    header: assets/revolution/vi/gammaSet.inc
+    header_type: raw
+  - symbol: VINtscACPType1
+    header: assets/revolution/vi/VINtscACPType1.inc
+    header_type: raw
+  - symbol: VINtscACPType2
+    header: assets/revolution/vi/VINtscACPType2.inc
+    header_type: raw
+  - symbol: VINtscACPType3
+    header: assets/revolution/vi/VINtscACPType3.inc
+    header_type: raw
+  - symbol: VIPalACPType1
+    header: assets/revolution/vi/VIPalACPType1.inc
+    header_type: raw
+  - symbol: VIPalACPType2
+    header: assets/revolution/vi/VIPalACPType2.inc
+    header_type: raw
+  - symbol: VIPalACPType3
+    header: assets/revolution/vi/VIPalACPType3.inc
+    header_type: raw
+  - symbol: VIEurgb60ACPType1
+    header: assets/revolution/vi/VIEurgb60ACPType1.inc
+    header_type: raw
+  - symbol: VIEurgb60ACPType2
+    header: assets/revolution/vi/VIEurgb60ACPType2.inc
+    header_type: raw
+  - symbol: VIEurgb60ACPType3
+    header: assets/revolution/vi/VIEurgb60ACPType3.inc
+    header_type: raw
+  - symbol: VIMpalACPType1
+    header: assets/revolution/vi/VIMpalACPType1.inc
+    header_type: raw
+  - symbol: VIMpalACPType2
+    header: assets/revolution/vi/VIMpalACPType2.inc
+    header_type: raw
+  - symbol: VIMpalACPType3
+    header: assets/revolution/vi/VIMpalACPType3.inc
+    header_type: raw
+  - symbol: VIProgressiveACPType
+    header: assets/revolution/vi/VIProgressiveACPType.inc
+    header_type: raw

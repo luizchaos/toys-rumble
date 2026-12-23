@@ -310,13 +310,19 @@ def MatchingFor(*versions):
 
 config.warn_missing_config = True
 config.warn_missing_source = False
-# u16 tables extracted from the DOL (dtk writes bytes, see tools/u16_table.py)
-U16_TABLES = ["HankakuToCode", "Zenkaku2Code"]
-assets_path = config.out_path() / "include" / "assets" / "revolution" / "os"
+# Tables extracted from the DOL that need typed initializers (see tools/typed_table.py)
+TYPED_TABLES = {
+    "os/HankakuToCode": "H",
+    "os/Zenkaku2Code": "H",
+    "vi/gammaSet": "6H7Bx7H",
+    "vi/timing": "Bx5H4B4HHH4BHBxH",
+    "vi/taps": "H",
+}
+assets_path = config.out_path() / "include" / "assets" / "revolution"
 config.custom_build_rules = [
     {
-        "name": "u16_table",
-        "command": "$python tools/u16_table.py $table $out",
+        "name": "typed_table",
+        "command": "$python tools/typed_table.py $layout $table $out",
         "description": "TABLE $out",
         "restat": True,
     }
@@ -324,13 +330,13 @@ config.custom_build_rules = [
 config.custom_build_steps = {
     "pre-compile": [
         {
-            "rule": "u16_table",
+            "rule": "typed_table",
             "inputs": config.out_path() / "config.json",
-            "implicit": Path("tools/u16_table.py"),
-            "outputs": assets_path / f"{name}.u16.inc",
-            "variables": {"table": str(assets_path / f"{name}.inc")},
+            "implicit": Path("tools/typed_table.py"),
+            "outputs": assets_path / f"{name}.typed.inc",
+            "variables": {"layout": layout, "table": str(assets_path / f"{name}.inc")},
         }
-        for name in U16_TABLES
+        for name, layout in TYPED_TABLES.items()
     ]
 }
 
@@ -389,6 +395,14 @@ config.libs = [
             Object(Matching, "revolution/os/OSFatal.c"),
             Object(Matching, "revolution/os/OSFont.c"),
             Object(Matching, "revolution/os/OSLaunch.c"),
+        ],
+    ),
+    RevolutionLib(
+        "vi",
+        [
+            Object(Matching, "revolution/vi/vi.c"),
+            Object(Matching, "revolution/vi/i2c.c"),
+            Object(Matching, "revolution/vi/vi3in1.c"),
         ],
     ),
     RevolutionLib(

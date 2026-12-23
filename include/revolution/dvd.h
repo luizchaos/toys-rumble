@@ -61,6 +61,7 @@ typedef struct DVDPartitionTable {
 
 extern u32 __DVDLongFileNameFlag;
 extern u32 __DVDLayoutFormat;
+extern DVDCommandBlock __DVDStopMotorCommandBlock;
 
 void DVDInit(void);
 void DVDResume(void);
@@ -70,6 +71,8 @@ s32 DVDInquiryAsync(DVDCommandBlock* block, DVDDriveInfo* info, DVDCallback call
 s32 DVDGetCommandBlockStatus(const DVDCommandBlock* block);
 BOOL __DVDCheckDevice(void);
 void __DVDPrepareResetAsync(DVDCallback callback);
+BOOL __DVDStopMotorAsync(DVDCommandBlock* block, DVDCallback callback);
+void __DVDRestartMotor(void);
 
 BOOL DVDLowInit(void);
 BOOL DVDLowFinalize(void);
