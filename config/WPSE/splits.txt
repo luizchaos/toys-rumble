@@ -143,6 +143,14 @@ revolution/base/PPCArch.c:
 	.text       start:0x802B1800 end:0x802B1A10
 	.data       start:0x803C7280 end:0x803C72B8
 
+revolution/os/OS.c:
+	.text       start:0x802B1A10 end:0x802B2F50
+	.data       start:0x803C72B8 end:0x803C7760
+	.bss        start:0x80452520 end:0x80452590
+	.sdata      start:0x804B8A28 end:0x804B8A58
+	.sbss       start:0x804B9440 end:0x804B9488
+	.sdata2     start:0x804BB228 end:0x804BB230
+
 revolution/os/OSAlarm.c:
 	.text       start:0x802B2F50 end:0x802B3810
 	.data       start:0x803C7760 end:0x803C7770
@@ -175,6 +183,26 @@ revolution/os/OSError.c:
 	.data       start:0x803C7C08 end:0x803C7EE8
 	.bss        start:0x80452590 end:0x804525D4
 	.sdata      start:0x804B8A68 end:0x804B8A70
+
+revolution/os/OSExec.c:
+	.text       start:0x802B56F0 end:0x802B6CD0 align:16
+	.data       start:0x803C7EE8 end:0x803C7F58
+	.bss        start:0x804525E0 end:0x80452600
+	.sdata      start:0x804B8A70 end:0x804B8A80
+	.sbss       start:0x804B94A0 end:0x804B94B4
+
+revolution/os/OSFatal.c:
+	.text       start:0x802B6CD0 end:0x802B78F8
+	.bss        start:0x80452600 end:0x804528D4
+	.sdata      start:0x804B8A80 end:0x804B8A84
+	.sdata2     start:0x804BB230 end:0x804BB270
+
+revolution/os/OSFont.c:
+	.text       start:0x802B7900 end:0x802B8C90 align:16
+	.data       start:0x803C7F58 end:0x803C8A68
+	.sdata      start:0x804B8A88 end:0x804B8A90
+	.sbss       start:0x804B94B8 end:0x804B94C8
+	.sdata2     start:0x804BB270 end:0x804BB278
 
 revolution/os/OSInterrupt.c:
 	.text       start:0x802B8C90 end:0x802B9460
@@ -225,6 +253,10 @@ revolution/os/OSTime.c:
 	.text       start:0x802BD060 end:0x802BD730
 	.data       start:0x803C8D10 end:0x803C8D70
 
+revolution/os/OSUtf.c:
+	.text       start:0x802BD730 end:0x802BD980
+	.data       start:0x803C8D70 end:0x803D4BB0
+
 revolution/os/OSIpc.c:
 	.text       start:0x802BD980 end:0x802BD9B8
 	.sdata      start:0x804B8AA0 end:0x804B8AA8
@@ -236,18 +268,50 @@ revolution/os/OSStateTM.c:
 	.bss        start:0x80453340 end:0x80453400
 	.sbss       start:0x804B9518 end:0x804B9538
 
+revolution/os/__start.c:
+	.init       start:0x80004000 end:0x800042F8
+	.sbss       start:0x804B9538 end:0x804B9540
+
+revolution/os/OSPlayRecord.c:
+	.text       start:0x802BE0D0 end:0x802BE7EC align:16
+	.data       start:0x803D4C78 end:0x803D4CC0
+	.bss        start:0x80453400 end:0x804535F8
+	.sdata      start:0x804B8AA8 end:0x804B8AAC
+	.sbss       start:0x804B9540 end:0x804B9560
+
 revolution/os/OSStateFlags.c:
 	.text       start:0x802BE7F0 end:0x802BEA08
 	.data       start:0x803D4CC0 end:0x803D4CE8
 	.bss        start:0x80453600 end:0x80453620
 
+revolution/os/OSNet.c:
+	.text       start:0x802BEA10 end:0x802BEFAC align:16
+	.data       start:0x803D4CE8 end:0x803D4E50
+	.bss        start:0x80453620 end:0x804536E0
+	.sdata      start:0x804B8AB0 end:0x804B8AB4
+	.sbss       start:0x804B9560 end:0x804B9570
+
 revolution/os/OSNandbootInfo.c:
 	.text       start:0x802BEFB0 end:0x802BF1B8
 	.data       start:0x803D4E50 end:0x803D4E70
 
+revolution/os/OSPlayTime.c:
+	.text       start:0x802BF1C0 end:0x802BF998 align:16
+	.data       start:0x803D4E70 end:0x803D4EB0
+	.bss        start:0x804536E0 end:0x80453710
+	.sdata      start:0x804B8AB8 end:0x804B8AC0
+	.sbss       start:0x804B9570 end:0x804B9588
+	.sdata2     start:0x804BB278 end:0x804BB288
+
 revolution/os/OSCrc.c:
 	.text       start:0x802BF9A0 end:0x802BFAD4
 	.rodata     start:0x80371630 end:0x80371670
+
+revolution/os/OSLaunch.c:
+	.text       start:0x802BFAE0 end:0x802C09F4 align:16
+	.data       start:0x803D4EB0 end:0x803D51D0
+	.sdata      start:0x804B8AC0 end:0x804B8AD0
+	.sbss       start:0x804B9588 end:0x804B958C
 
 revolution/os/__ppc_eabi_init.c:
 	.init       start:0x80004300 end:0x80004364
@@ -257,6 +321,25 @@ revolution/db/db.c:
 	.text       start:0x802C3F80 end:0x802C4080
 	.data       start:0x803D5320 end:0x803D5338
 	.sbss       start:0x804B95C0 end:0x804B95C8
+
+revolution/vi/vi.c:
+	.text       start:0x802C4080 end:0x802C6A30
+	.data       start:0x803D5338 end:0x803D5890
+	.bss        start:0x804539F0 end:0x80453B60
+	.sdata      start:0x804B8AE0 end:0x804B8B00
+	.sbss       start:0x804B95C8 end:0x804B9678
+
+revolution/vi/i2c.c:
+	.text       start:0x802C6A30 end:0x802C7350
+	.sdata      start:0x804B8B00 end:0x804B8B08
+	.sbss       start:0x804B9678 end:0x804B9680
+
+revolution/vi/vi3in1.c:
+	.text       start:0x802C7350 end:0x802C8A7C
+	.data       start:0x803D5890 end:0x803D5EA0
+	.bss        start:0x80453B60 end:0x80453B7C
+	.sdata      start:0x804B8B08 end:0x804B8B18
+	.sbss       start:0x804B9680 end:0x804B9698
 
 Runtime.PPCEABI.H/global_destructor_chain.c:
 	.text       start:0x8033FA58 end:0x8033FAB8
