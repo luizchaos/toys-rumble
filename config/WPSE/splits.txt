@@ -503,6 +503,111 @@ revolution/dvd/dvd_broadway.c:
 	.sdata      start:0x804B8BB8 end:0x804B8BC8
 	.sbss       start:0x804B97D8 end:0x804B9800
 
+revolution/ai/ai.c:
+	.text       start:0x802D9EE0 end:0x802DA48C
+	.data       start:0x803D84E8 end:0x803D852D
+	.sdata      start:0x804B8BC8 end:0x804B8BCC
+	.sbss       start:0x804B9800 end:0x804B983C
+
+revolution/ax/AX.c:
+	.text       start:0x802DA490 end:0x802DA4F8
+	.data       start:0x803D8530 end:0x803D8578
+	.sdata      start:0x804B8BD0 end:0x804B8BD4
+	.sbss       start:0x804B9840 end:0x804B9844
+
+revolution/ax/AXDSPConfig.c:
+	.sdata      start:0x804B8BD8 end:0x804B8BE0
+
+revolution/ax/AXAlloc.c:
+	.text       start:0x802DA500 end:0x802DA9EC
+	.bss        start:0x804593A0 end:0x804594A0
+	.sbss       start:0x804B9848 end:0x804B984C
+
+revolution/ax/AXAux.c:
+	.text       start:0x802DA9F0 end:0x802DB284
+	.bss        start:0x804594A0 end:0x8045C620
+	.sbss       start:0x804B9850 end:0x804B9898
+
+revolution/ax/AXCL.c:
+	.text       start:0x802DB290 end:0x802DBD68
+	.bss        start:0x8045C620 end:0x8045C720
+	.sbss       start:0x804B9898 end:0x804B98BC
+
+revolution/ax/AXOut.c:
+	.text       start:0x802DBD70 end:0x802DC5A8
+	.bss        start:0x8045C720 end:0x8045D520
+	.sbss       start:0x804B98C0 end:0x804B98FC
+
+revolution/ax/AXSPB.c:
+	.text       start:0x802DC5B0 end:0x802DC9DC
+	.bss        start:0x8045D520 end:0x8045D598
+	.sbss       start:0x804B9900 end:0x804B9950
+
+revolution/ax/AXVPB.c:
+	.text       start:0x802DC9E0 end:0x802DD798
+	.data       start:0x803D8578 end:0x803D8608
+	.bss        start:0x8045D5A0 end:0x8046ECA0
+	.sbss       start:0x804B9950 end:0x804B996C
+	.sdata2     start:0x804BB3F8 end:0x804BB418
+
+revolution/ax/AXCompressorTable.c:
+	.data       start:0x803D8620 end:0x803D95E0
+
+revolution/ax/AXDSPCode.c:
+	.data       start:0x803D95E0 end:0x803DB5E0
+
+revolution/ax/AXProf.c:
+	.text       start:0x802DD7A0 end:0x802DD7E0
+	.sbss       start:0x804B9970 end:0x804B9980
+
+revolution/axfx/AXFXReverbHi.c:
+	.text       start:0x802DD7E0 end:0x802DD884
+	.sdata2     start:0x804BB418 end:0x804BB420
+
+revolution/axfx/AXFXReverbHiExp.c:
+	.text       start:0x802DD890 end:0x802DE6B4
+	.data       start:0x803DB5E0 end:0x803DB780
+	.sdata2     start:0x804BB420 end:0x804BB460
+
+revolution/axfx/AXFXDelayExp.c:
+	.text       start:0x802DE6C0 end:0x802DF184
+	.sdata2     start:0x804BB460 end:0x804BB474
+
+revolution/axfx/AXFXReverbStdExp.c:
+	.text       start:0x802DF190 end:0x802DFEC0
+	.data       start:0x803DB780 end:0x803DB810
+	.sdata2     start:0x804BB478 end:0x804BB4B8
+
+revolution/axfx/AXFXChorusExp.c:
+	.text       start:0x802DFEC0 end:0x802E09E0
+	.sdata2     start:0x804BB4B8 end:0x804BB4E8
+
+revolution/axfx/AXFXLfoTable.c:
+	.text       start:0x802E09E0 end:0x802E09F0
+	.data       start:0x803DB810 end:0x803DBA10
+
+revolution/axfx/AXFXSrcCoef.c:
+	.text       start:0x802E09F0 end:0x802E0A10
+	.data       start:0x803DBA10 end:0x803DC210
+
+revolution/axfx/AXFXHooks.c:
+	.text       start:0x802E0A10 end:0x802E0A54
+	.sdata      start:0x804B8BE0 end:0x804B8BE8
+
+revolution/dsp/dsp.c:
+	.text       start:0x802E3AE0 end:0x802E3D40
+	.data       start:0x803DC210 end:0x803DC290
+	.sdata      start:0x804B8BE8 end:0x804B8BEC
+	.sbss       start:0x804B9988 end:0x804B998C
+
+revolution/dsp/dsp_debug.c:
+	.text       start:0x802E3D40 end:0x802E3D90
+
+revolution/dsp/dsp_task.c:
+	.text       start:0x802E3D90 end:0x802E4628
+	.data       start:0x803DC290 end:0x803DC3D0
+	.sbss       start:0x804B9990 end:0x804B99A8
+
 revolution/nand/nand.c:
 	.text       start:0x802E4630 end:0x802E5BB4
 	.sdata      start:0x804B8BF0 end:0x804B8BF8
