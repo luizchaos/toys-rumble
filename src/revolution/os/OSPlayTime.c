@@ -1,4 +1,6 @@
+#include "revolution/es.h"
 #include "revolution/nand.h"
+#include "revolution/os/OSAddress.h"
 #include "revolution/os/OSAlarm.h"
 #include "revolution/os/OSCache.h"
 #include "revolution/os/OSError.h"
@@ -11,9 +13,6 @@
 
 #define OS_ACTIVE_THREADS (*(OSThreadQueue*)0x800000DC)
 #define OS_MEM2_ARENA_END (*(u32*)0x80003128)
-#define OSPhysicalToCached(paddr) ((void*)((u32)(paddr) + 0x80000000))
-
-#define ES_ERR_NO_TICKET -1017
 
 typedef enum OSPlayTimeType {
     LIMIT_NONE = 0,
@@ -21,8 +20,6 @@ typedef enum OSPlayTimeType {
     LIMIT_LAUNCH_COUNT = 4,
     LIMIT_UNKNOWN = 9
 } OSPlayTimeType;
-
-#define LIMIT_COUNT 8
 
 #define FADE_SAMPLES 144
 #define FADE_BUFFER_SIZE (FADE_SAMPLES * 4)
@@ -45,28 +42,10 @@ typedef struct AIFade {
     AIDCallback previousCallback;
 } AIFade;
 
-typedef struct ESLimit {
-    u32 code;
-    u32 value;
-} ESLimit;
-
-typedef struct ESTicketView {
-    u32 version;
-    u32 ticketId[2];
-    u8 reserved[0x8C];
-    ESLimit limits[LIMIT_COUNT];
-} ESTicketView;
-
 u32 AIGetDMAStartAddr(void);
 u32 AIGetDMALength(void);
 void AIInitDMA(void* address, u32 length);
 AIDCallback AIRegisterDMACallback(AIDCallback callback);
-
-s32 ESP_InitLib(void);
-s32 ESP_CloseLib(void);
-s32 ESP_GetTitleId(void* titleId);
-s32 ESP_DiGetTicketView(const void* ticket, ESTicketView* view);
-s32 ESP_GetConsumption(u64 ticketId, ESLimit* consumption, u32* count);
 
 void VIWaitForRetrace(void);
 void VISetBlack(BOOL black);
@@ -147,7 +126,7 @@ BOOL __OSWriteExpiredFlag(void) {
     }
 
     memset(titleId, 0, sizeof(titleId));
-    result = ESP_GetTitleId(titleId);
+    result = ESP_GetTitleId((u64*)titleId);
     if (result != 0) {
         goto end;
     }
@@ -157,7 +136,7 @@ BOOL __OSWriteExpiredFlag(void) {
         goto end;
     }
     if (result != (s32)sizeof(titleId)) {
-        result = NAND_RESULT_MAXFILES;
+        result = NAND_RESULT_INVALID;
         goto end;
     }
     result = NAND_RESULT_OK;
@@ -260,7 +239,7 @@ end:
 
 s32 __OSGetPlayTime(ESTicketView* view, OSPlayTimeType* type, u32* remaining) {
     ESTicketView copy __attribute__((aligned(32)));
-    ESLimit consumption[LIMIT_COUNT] __attribute__((aligned(32)));
+    ESLimit consumption[ES_LIMIT_COUNT] __attribute__((aligned(32)));
     u32 count __attribute__((aligned(32)));
     s32 result;
     u32 last;
@@ -279,7 +258,7 @@ s32 __OSGetPlayTime(ESTicketView* view, OSPlayTimeType* type, u32* remaining) {
         goto end;
     }
 
-    for (i = 0; i < LIMIT_COUNT; i++) {
+    for (i = 0; i < ES_LIMIT_COUNT; i++) {
         if (view->limits[i].code == LIMIT_DURATION) {
             *type = LIMIT_DURATION;
             if (count == 0) {

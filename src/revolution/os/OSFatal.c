@@ -2,10 +2,12 @@
 #include "revolution/exi.h"
 #include "revolution/gx.h"
 #include "revolution/hw_regs.h"
+#include "revolution/os/OSAddress.h"
 #include "revolution/os/OSArena.h"
 #include "revolution/os/OSCache.h"
 #include "revolution/os/OSError.h"
 #include "revolution/os/OSException.h"
+#include "revolution/os/OSFatal.h"
 #include "revolution/os/OSFont.h"
 #include "revolution/os/OSInterrupt.h"
 #include "revolution/os/OSReset.h"
@@ -13,8 +15,6 @@
 #include "revolution/os/OSTime.h"
 #include "revolution/vi.h"
 #include "string.h"
-
-#define OSPhysicalToCached(paddr) ((void*)((u32)(paddr) + 0x80000000))
 
 #define SCREEN_WIDTH 640
 #define SCREEN_HEIGHT 480

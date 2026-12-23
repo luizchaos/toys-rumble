@@ -1,6 +1,7 @@
 #include "revolution/dvd.h"
 #include "revolution/es.h"
 #include "revolution/hw_regs.h"
+#include "revolution/os/OSAddress.h"
 #include "revolution/os/OSArena.h"
 #include "revolution/os/OSBoot.h"
 #include "revolution/os/OSCache.h"
@@ -9,10 +10,9 @@
 #include "revolution/os/OSMemory.h"
 #include "revolution/os/OSPlayTime.h"
 #include "revolution/os/OSReset.h"
+#include "stdio.h"
 #include "string.h"
-
-#define OSPhysicalToCached(paddr) ((void*)((u32)(paddr) + 0x80000000))
-#define OSRoundUp32B(x) (((u32)(x) + 31) & ~31)
+#include "wchar.h"
 
 #define LOMEM_U8(paddr) (*(u8*)OSPhysicalToCached(paddr))
 #define LOMEM_U32(paddr) (*(u32*)OSPhysicalToCached(paddr))
@@ -58,10 +58,6 @@ typedef void (*ApploaderInit)(void (*report)(const char* msg, ...));
 typedef BOOL (*ApploaderGetNext)(void** addr, u32* length, u32* offset);
 typedef void* (*ApploaderGetEntry)(void);
 typedef void (*ApploaderInterface)(ApploaderInit* init, ApploaderGetNext* getNext, ApploaderGetEntry* getEntry);
-
-int sprintf(char* str, const char* format, ...);
-int snprintf(char* str, size_t size, const char* format, ...);
-size_t wcslen(const u16* str);
 
 void OSGetSaveRegion(void** start, void** end);
 void __OSInitIPCBuffer(void);

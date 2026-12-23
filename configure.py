@@ -425,6 +425,30 @@ config.libs = [
         ],
     ),
     RevolutionLib(
+        "nand",
+        [
+            Object(Matching, "revolution/nand/nand.c"),
+            Object(Matching, "revolution/nand/NANDOpenClose.c"),
+            Object(Matching, "revolution/nand/NANDCore.c"),
+            Object(Matching, "revolution/nand/NANDSecret.c"),
+            Object(Matching, "revolution/nand/NANDCheck.c"),
+            Object(Matching, "revolution/nand/NANDLogging.c"),
+        ],
+    ),
+    RevolutionLib(
+        "dvd",
+        [
+            Object(Matching, "revolution/dvd/dvdfs.c"),
+            Object(Matching, "revolution/dvd/dvd.c"),
+            Object(Matching, "revolution/dvd/dvdqueue.c"),
+            Object(Matching, "revolution/dvd/dvderror.c"),
+            Object(Matching, "revolution/dvd/dvdidutils.c"),
+            Object(Matching, "revolution/dvd/dvdFatal.c"),
+            Object(Matching, "revolution/dvd/dvdDeviceError.c"),
+            Object(Matching, "revolution/dvd/dvd_broadway.c"),
+        ],
+    ),
+    RevolutionLib(
         "vi",
         [
             Object(Matching, "revolution/vi/vi.c"),

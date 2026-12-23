@@ -1,11 +1,11 @@
+#include "revolution/base/PPCArch.h"
 #include "revolution/db.h"
 #include "revolution/os.h"
+#include "revolution/os/OSAddress.h"
 #include "revolution/os/OSContext.h"
-#include "revolution/base/PPCArch.h"
 
 #define OS_DBINTERFACE_ADDR 0x00000040
 #define OS_CURRENT_CONTEXT_ADDR 0x000000C0
-#define OSPhysicalToCached(paddr) ((void*)((u32)(paddr) + 0x80000000))
 #define OSCachedToPhysical(caddr) ((u32)(caddr) - 0x80000000)
 
 DBInterface* __DBInterface = NULL;

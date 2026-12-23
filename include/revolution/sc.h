@@ -17,6 +17,7 @@ extern "C" {
 
 #define SC_LANG_JAPANESE 0
 #define SC_LANG_ENGLISH 1
+#define SC_LANG_DUTCH 6
 #define SC_LANG_KOREAN 9
 
 #define SC_SOUND_MODE_MONO 0

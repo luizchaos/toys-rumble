@@ -15,6 +15,8 @@ block_relocations:
 # Compared as the plain address 0x80004000, not as a symbol
 - source: .text:0x802B25D8
 - source: .text:0x802B264C
+# Two characters of a Unicode table, not a pointer into dvd_broadway.c
+- source: .rodata:0x803731DC
 extract:
   - symbol: UcsAnsiTable
     header: assets/revolution/os/UcsAnsiTable.inc
@@ -354,4 +356,61 @@ extract:
     header_type: raw
   - symbol: VIProgressiveACPType
     header: assets/revolution/vi/VIProgressiveACPType.inc
+    header_type: raw
+  - symbol: ErrorMessageJapanese
+    header: assets/revolution/dvd/ErrorMessageJapanese.inc
+    header_type: raw
+  - symbol: ErrorMessageEnglish
+    header: assets/revolution/dvd/ErrorMessageEnglish.inc
+    header_type: raw
+  - symbol: ErrorMessageGerman
+    header: assets/revolution/dvd/ErrorMessageGerman.inc
+    header_type: raw
+  - symbol: ErrorMessageFrench
+    header: assets/revolution/dvd/ErrorMessageFrench.inc
+    header_type: raw
+  - symbol: ErrorMessageSpanish
+    header: assets/revolution/dvd/ErrorMessageSpanish.inc
+    header_type: raw
+  - symbol: ErrorMessageItalian
+    header: assets/revolution/dvd/ErrorMessageItalian.inc
+    header_type: raw
+  - symbol: ErrorMessageDutch
+    header: assets/revolution/dvd/ErrorMessageDutch.inc
+    header_type: raw
+  - symbol: EuropeErrorMessageEnglish
+    header: assets/revolution/dvd/EuropeErrorMessageEnglish.inc
+    header_type: raw
+  - symbol: EuropeErrorMessageFrench
+    header: assets/revolution/dvd/EuropeErrorMessageFrench.inc
+    header_type: raw
+  - symbol: EuropeErrorMessageSpanish
+    header: assets/revolution/dvd/EuropeErrorMessageSpanish.inc
+    header_type: raw
+  - symbol: Error104MessageJapanese
+    header: assets/revolution/dvd/Error104MessageJapanese.inc
+    header_type: raw
+  - symbol: Error104MessageEnglish
+    header: assets/revolution/dvd/Error104MessageEnglish.inc
+    header_type: raw
+  - symbol: DeviceErrorMessageJapanese
+    header: assets/revolution/dvd/DeviceErrorMessageJapanese.inc
+    header_type: raw
+  - symbol: DeviceErrorMessageEnglish
+    header: assets/revolution/dvd/DeviceErrorMessageEnglish.inc
+    header_type: raw
+  - symbol: DeviceErrorMessageGerman
+    header: assets/revolution/dvd/DeviceErrorMessageGerman.inc
+    header_type: raw
+  - symbol: DeviceErrorMessageFrench
+    header: assets/revolution/dvd/DeviceErrorMessageFrench.inc
+    header_type: raw
+  - symbol: DeviceErrorMessageSpanish
+    header: assets/revolution/dvd/DeviceErrorMessageSpanish.inc
+    header_type: raw
+  - symbol: DeviceErrorMessageItalian
+    header: assets/revolution/dvd/DeviceErrorMessageItalian.inc
+    header_type: raw
+  - symbol: DeviceErrorMessageDutch
+    header: assets/revolution/dvd/DeviceErrorMessageDutch.inc
     header_type: raw

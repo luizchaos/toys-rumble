@@ -1,6 +1,7 @@
 #include "revolution/dvd.h"
 #include "revolution/es.h"
 #include "revolution/nand.h"
+#include "revolution/os/OSAddress.h"
 #include "revolution/os/OSArena.h"
 #include "revolution/os/OSBoot.h"
 #include "revolution/os/OSError.h"
@@ -11,9 +12,8 @@
 #include "revolution/os/OSThread.h"
 #include "revolution/sc.h"
 #include "stdarg.h"
+#include "stdio.h"
 #include "string.h"
-
-#define OSRoundUp32B(x) (((u32)(x) + 31) & ~31)
 
 #define TITLE_ID_LO(id) ((u32)((u64)(id) & 0xFFFFFFFF))
 #define TITLE_ID_HI(id) ((u32)(((u64)(id) >> 32) & 0xFFFFFFFF))
@@ -60,11 +60,6 @@ typedef struct OSNandbootInfo {
     u8 args[0x1000];
 } OSNandbootInfo;
 
-int sprintf(char* str, const char* format, ...);
-
-DVDDiskID* DVDGetCurrentDiskID(void);
-u32 __DVDGetCoverStatus(void);
-void __DVDResetWithNoSpinup(void);
 
 BOOL __OSCreateNandbootInfo(void);
 BOOL __OSWriteNandbootInfo(OSNandbootInfo* info);

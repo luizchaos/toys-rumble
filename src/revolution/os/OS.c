@@ -4,11 +4,14 @@
 #include "revolution/es.h"
 #include "revolution/gx.h"
 #include "revolution/hw_regs.h"
+#include "revolution/os/OSAddress.h"
 #include "revolution/os/OSArena.h"
 #include "revolution/os/OSBoot.h"
+#include "revolution/os/OSBootInfo.h"
 #include "revolution/os/OSCache.h"
 #include "revolution/os/OSError.h"
 #include "revolution/os/OSException.h"
+#include "revolution/os/OSFatal.h"
 #include "revolution/os/OSInterrupt.h"
 #include "revolution/os/OSMemory.h"
 #include "revolution/os/OSPlayTime.h"
@@ -19,9 +22,7 @@
 
 #define NO_INLINE __attribute__((never_inline))
 
-#define OSPhysicalToCached(paddr) ((void*)((u32)(paddr) + 0x80000000))
 #define OSPhysicalToUncached(paddr) ((void*)((u32)(paddr) + 0xC0000000))
-#define OSRoundUp32B(x) (((u32)(x) + 31) & ~31)
 
 #define LOMEM_U8(paddr) (*(u8*)OSPhysicalToCached(paddr))
 #define LOMEM_U32(paddr) (*(u32*)OSPhysicalToCached(paddr))
@@ -48,18 +49,6 @@
 #define EXCEPTION_COUNT 15
 #define NOP_INSTRUCTION 0x60000000
 
-typedef struct OSBootInfo {
-    DVDDiskID diskId;
-    u32 magic;
-    u32 version;
-    u32 memorySize;
-    u32 consoleType;
-    void* arenaLo;
-    void* arenaHi;
-    void* fstLocation;
-    u32 fstMaxLength;
-} OSBootInfo;
-
 extern u8 __ArenaLo[];
 extern u8 __ArenaHi[];
 extern u8 _stack_addr[];
@@ -80,7 +69,6 @@ void SIInit(void);
 s32 IPCCltInit(void);
 void SCInit(void);
 u32 SCCheckStatus(void);
-void OSFatal(GXColor foreground, GXColor background, const char* msg);
 void __OSInitAlarm(void);
 void __OSInitAudioSystem(void);
 void __OSContextInit(void);

@@ -1,3 +1,5 @@
+#include "revolution/dvd.h"
+#include "revolution/es.h"
 #include "revolution/hw_regs.h"
 #include "revolution/os/OSArena.h"
 #include "revolution/os/OSCache.h"
@@ -18,7 +20,6 @@
 #define OS_RETURN_TO_MENU 0
 #define OS_RETURN_TO_DATA_MANAGER 1
 
-#define DVD_COVER_CLOSED 2
 #define SC_STATUS_BUSY 1
 
 #define TICKET_VIEW_SIZE 0xE0
@@ -62,8 +63,6 @@ u32 SCCheckStatus(void);
 BOOL SCGetIdleMode(SCIdleModeInfo* info);
 void __OSStopPlayRecord(void);
 void __OSStopAudioSystem(void);
-void __DVDPrepareReset(void);
-u32 __DVDGetCoverStatus(void);
 BOOL __PADDisableRecalibration(BOOL disable);
 void __OSGetIOSRev(OSIOSRev* rev);
 void __OSLaunchMenu(void);
@@ -72,8 +71,6 @@ void __OSReturnToMenul(BOOL settings, const char* arg, ...);
 void __OSReboot(u32 resetCode, u32 dolOffset);
 u8 OSGetAppType(void);
 void __VISetRGBModeImm(void);
-s32 ESP_InitLib(void);
-s32 ESP_DiGetTicketView(const void* ticket, void* view);
 BOOL OSPlayTimeIsLimited(void);
 s32 __OSGetPlayTime(void* view, u32* type, u32* remaining);
 void __OSWriteExpiredFlagIfSet(void);

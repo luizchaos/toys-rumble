@@ -17,6 +17,10 @@ typedef struct ESLimit {
     u32 value;
 } ESLimit;
 
+typedef struct ESTicket {
+    u8 data[0x2A4];
+} ESTicket;
+
 typedef struct ESTicketView {
     u32 version;
     u32 ticketId[2];
@@ -49,6 +53,7 @@ s32 ESP_LaunchTitle(u64 titleId, ESTicketView* view);
 s32 ESP_GetTicketViews(u64 titleId, ESTicketView* views, u32* count);
 s32 ESP_GetTmdView(u64 titleId, ESTmdView* view, u32* size);
 s32 ESP_GetTitleId(u64* titleId);
+s32 ESP_GetDataDir(u64 titleId, char* path);
 s32 ESP_DiGetTicketView(const void* ticket, ESTicketView* view);
 s32 ESP_DiGetTmd(ESTitleMeta* tmd, u32* size);
 s32 ESP_GetConsumption(u64 ticketId, ESLimit* consumption, u32* count);

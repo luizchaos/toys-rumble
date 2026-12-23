@@ -1,3 +1,4 @@
+#include "revolution/dvd.h"
 #include "revolution/os/OSAlarm.h"
 #include "revolution/os/OSException.h"
 #include "revolution/os/OSInterrupt.h"
@@ -11,7 +12,6 @@ typedef struct AlarmList {
 
 void PPCMtdec(u32 value);
 void __OSReschedule(void);
-BOOL __DVDTestAlarm(const OSAlarm* alarm);
 
 BOOL OnReset(BOOL final, u32 event);
 static void DecrementerExceptionHandler(__OSException exception, OSContext* context);

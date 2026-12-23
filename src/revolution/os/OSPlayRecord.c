@@ -84,7 +84,7 @@ static void PlayRecordCallback(s32 result, NANDCommandBlock* block) {
             PlayRecordState = STATE_OPEN;
             break;
         case STATE_OPEN:
-            if (result == NAND_RESULT_NOTREADY) {
+            if (result == NAND_RESULT_MAXFD) {
                 PlayRecordRetry = TRUE;
                 SET_RECORD_ALARM(OSSecondsToTicks(1));
                 return;
