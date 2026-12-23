@@ -49,7 +49,7 @@ OSStateCallback OSSetResetCallback(OSStateCallback callback) {
 
     level = OSDisableInterrupts();
     previous = ResetCallback;
-    if (callback != NULL) {
+    if (callback) {
         ResetCallback = callback;
     } else {
         ResetCallback = __OSDefaultResetCallback;
@@ -71,7 +71,7 @@ OSStateCallback OSSetPowerCallback(OSStateCallback callback) {
 
     level = OSDisableInterrupts();
     previous = PowerCallback;
-    if (callback != NULL) {
+    if (callback) {
         PowerCallback = callback;
     } else {
         PowerCallback = __OSDefaultPowerCallback;

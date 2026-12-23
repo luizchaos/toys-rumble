@@ -15,9 +15,14 @@ typedef int BOOL;
 
 #define TRUE 1
 
-#ifndef NULL
-#define NULL 0
-#endif
 #define FALSE 0
+
+#ifndef NULL
+#ifdef __cplusplus
+#define NULL 0
+#else
+#define NULL ((void*)0)
+#endif
+#endif
 
 #endif

@@ -16,6 +16,7 @@ extern "C" {
 
 typedef void (*EXICallback)(s32 chan, OSContext* context);
 
+EXICallback EXISetExiCallback(s32 chan, EXICallback callback);
 BOOL EXIImm(s32 chan, void* buffer, s32 length, u32 type, EXICallback callback);
 BOOL EXIImmEx(s32 chan, void* buffer, s32 length, u32 type);
 BOOL EXIDma(s32 chan, void* buffer, s32 length, u32 type, EXICallback callback);

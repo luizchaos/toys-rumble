@@ -310,6 +310,30 @@ def MatchingFor(*versions):
 
 config.warn_missing_config = True
 config.warn_missing_source = False
+# u16 tables extracted from the DOL (dtk writes bytes, see tools/u16_table.py)
+U16_TABLES = ["HankakuToCode", "Zenkaku2Code"]
+assets_path = config.out_path() / "include" / "assets" / "revolution" / "os"
+config.custom_build_rules = [
+    {
+        "name": "u16_table",
+        "command": "$python tools/u16_table.py $table $out",
+        "description": "TABLE $out",
+        "restat": True,
+    }
+]
+config.custom_build_steps = {
+    "pre-compile": [
+        {
+            "rule": "u16_table",
+            "inputs": config.out_path() / "config.json",
+            "implicit": Path("tools/u16_table.py"),
+            "outputs": assets_path / f"{name}.u16.inc",
+            "variables": {"table": str(assets_path / f"{name}.inc")},
+        }
+        for name in U16_TABLES
+    ]
+}
+
 config.libs = [
     {
         "lib": "Runtime.PPCEABI.H",
@@ -360,6 +384,11 @@ config.libs = [
             Object(Matching, "revolution/os/OSPlayRecord.c"),
             Object(Matching, "revolution/os/OSPlayTime.c"),
             Object(Matching, "revolution/os/__start.c"),
+            Object(Matching, "revolution/os/OS.c"),
+            Object(Matching, "revolution/os/OSExec.c"),
+            Object(Matching, "revolution/os/OSFatal.c"),
+            Object(Matching, "revolution/os/OSFont.c"),
+            Object(Matching, "revolution/os/OSLaunch.c"),
         ],
     ),
     RevolutionLib(

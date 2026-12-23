@@ -301,3 +301,9 @@ extract:
   - symbol: DSPInitCode
     header: assets/revolution/os/DSPInitCode.inc
     header_type: raw
+  - symbol: HankakuToCode
+    header: assets/revolution/os/HankakuToCode.inc
+    header_type: raw
+  - symbol: Zenkaku2Code
+    header: assets/revolution/os/Zenkaku2Code.inc
+    header_type: raw

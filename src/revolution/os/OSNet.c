@@ -94,7 +94,7 @@ void __OSInitNet(void) {
 }
 
 static NWC24Err CheckCallingStatus(const char* caller) {
-    if (OSGetCurrentThread() == NULL) {
+    if (!OSGetCurrentThread()) {
         return NWC24_ERR_FAILED;
     }
     return NWC24_OK;
