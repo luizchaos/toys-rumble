@@ -3,6 +3,7 @@
 #include "revolution/os/OSReset.h"
 #include "revolution/os/OSThread.h"
 #include "revolution/os/OSTime.h"
+#include "revolution/sc.h"
 
 #define NWC24_OK 0
 #define NWC24_ERR_FAILED -1
@@ -40,8 +41,6 @@ typedef struct OSIOSRev {
 extern BOOL __OSInIPL;
 
 void __OSGetIOSRev(OSIOSRev* rev);
-u32 SCCheckStatus(void);
-u32 SCGetCounterBias(void);
 
 NWC24Err NWC24iPrepareShutdown(void) NO_INLINE;
 NWC24Err NWC24iSynchronizeRtcCounter(BOOL forceSave) NO_INLINE;

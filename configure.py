@@ -417,6 +417,14 @@ config.libs = [
         ],
     ),
     RevolutionLib(
+        "sc",
+        [
+            Object(Matching, "revolution/sc/scsystem.c"),
+            Object(Matching, "revolution/sc/scapi.c"),
+            Object(Matching, "revolution/sc/scapi_prdinfo.c"),
+        ],
+    ),
+    RevolutionLib(
         "vi",
         [
             Object(Matching, "revolution/vi/vi.c"),

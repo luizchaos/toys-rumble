@@ -9,6 +9,7 @@
 #include "revolution/os/OSStateFlags.h"
 #include "revolution/os/OSStateTM.h"
 #include "revolution/os/OSThread.h"
+#include "revolution/sc.h"
 #include "stdarg.h"
 #include "string.h"
 
@@ -64,9 +65,6 @@ int sprintf(char* str, const char* format, ...);
 DVDDiskID* DVDGetCurrentDiskID(void);
 u32 __DVDGetCoverStatus(void);
 void __DVDResetWithNoSpinup(void);
-
-s8 SCGetProductGameRegion(void);
-s8 SCGetProductArea(void);
 
 BOOL __OSCreateNandbootInfo(void);
 BOOL __OSWriteNandbootInfo(OSNandbootInfo* info);
