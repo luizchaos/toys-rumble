@@ -24,7 +24,7 @@
     {"start": "0x802C2BF0", "end": "0x802C3F80", "group": "sdk", "name": "SDK SI", "detail": "GameCube controller ports", "evidence": "version string in SIInit at 0x802C3150", "exact": false},
     {"start": "0x802C3F80", "end": "0x802C4080", "group": "sdk", "name": "SDK DB", "detail": "debugger interface", "evidence": "DBInit, DBPrintf", "exact": true},
     {"start": "0x802C4080", "end": "0x802C8A80", "group": "sdk", "name": "SDK VI", "detail": "video output", "evidence": "decompiled units vi.c, i2c.c, vi3in1.c", "exact": true},
-    {"start": "0x802C8A80", "end": "0x802C9B50", "group": "sdk", "name": "SDK MTX", "detail": "matrices and vectors", "evidence": "paired-single code between vi3in1.c and GXInit.c; the first function writes an identity matrix", "exact": true},
+    {"start": "0x802C8A80", "end": "0x802C9B50", "group": "sdk", "name": "SDK MTX", "detail": "matrices and vectors", "evidence": "decompiled units mtx.c, mtxvec.c, mtx44.c, vec.c", "exact": true},
     {"start": "0x802C9B50", "end": "0x802D1850", "group": "sdk", "name": "SDK GX", "detail": "graphics processor", "evidence": "decompiled units GXInit.c to GXPerf.c", "exact": true},
     {"start": "0x802D1850", "end": "0x802DA020", "group": "sdk", "name": "SDK DVD", "detail": "disc and file reads", "evidence": "version string in DVDInit at 0x802D1B40", "exact": false},
     {"start": "0x802DA020", "end": "0x802DA490", "group": "sdk", "name": "SDK AI", "detail": "audio interface", "evidence": "version string at 0x802DA020", "exact": false},
