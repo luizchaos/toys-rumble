@@ -15,12 +15,12 @@ This repository contains **no game code, data or assets**. To build it you need 
 ![Code progress map](docs/progress-map.svg)
 
 <!-- progress:start -->
-**6.9% of the code is decompiled** (212,928 of 3,099,684 bytes, 990 of 17,117 functions).
+**7.8% of the code is decompiled** (242,496 of 3,099,796 bytes, 1,131 of 17,130 functions).
 
 | Part | Code | Functions done | Done |
 |---|---:|---:|---:|
 | Game code | 1,541,672 B | 0 / 10,836 | 0% |
-| Nintendo libraries | 1,478,392 B | 978 / 5,956 | 14.3% |
+| Nintendo libraries | 1,478,504 B | 1,119 / 5,969 | 16.3% |
 | Metrowerks runtime and C library | 58,776 B | 12 / 182 | 1.8% |
 | Debugger (MetroTRK) | 20,844 B | 0 / 143 | 0% |
 
@@ -47,11 +47,13 @@ This repository contains **no game code, data or assets**. To build it you need 
 | SDK VI | `802C4080`–`802C8A80` | 18,684 B | 43 / 44 | 99.98% |
 | SDK MTX | `802C8A80`–`802C9B50` | 4,096 B | 30 / 31 | 99.8% |
 | SDK GX | `802C9B50`–`802D1850` | 30,988 B | 174 / 179 | 99.8% |
-| SDK DVD (approx.) | `802D1850`–`802DA020` | 34,036 B | 118 / 131 | 99.1% |
-| SDK AI (approx.) | `802DA020`–`802DA490` | 1,112 B | 0 / 4 | 0% |
-| SDK AX (approx.) | `802DA490`–`802E3B40` | 37,684 B | 0 / 163 | 0% |
-| SDK DSP (approx.) | `802E3B40`–`802E4000` | 1,648 B | 0 / 6 | 0% |
-| SDK NAND (approx.) | `802E4000`–`802E7C50` | 14,536 B | 67 / 77 | 92.0% |
+| SDK DVD (approx.) | `802D1850`–`802D9EE0` | 33,760 B | 118 / 124 | 99.9% |
+| SDK AI | `802D9EE0`–`802DA490` | 1,392 B | 11 / 12 | 99.7% |
+| SDK AX | `802DA490`–`802DD7E0` | 12,748 B | 76 / 83 | 99.6% |
+| SDK AXFX | `802DD7E0`–`802E0A60` | 12,700 B | 40 / 44 | 99.6% |
+| SDK MEM | `802E0A60`–`802E3AE0` | 12,264 B | 0 / 43 | 0% |
+| SDK DSP | `802E3AE0`–`802E4630` | 2,840 B | 14 / 15 | 99.7% |
+| SDK NAND (approx.) | `802E4630`–`802E7C50` | 13,424 B | 67 / 73 | 99.6% |
 | SDK SC (approx.) | `802E7C50`–`802E9FF0` | 8,820 B | 42 / 45 | 91.6% |
 | SDK ENC (approx.) | `802E9FF0`–`802EFCD0` | 23,360 B | 0 / 68 | 0% |
 | SDK ARC | `802EFCD0`–`802F08E0` | 3,036 B | 13 / 14 | 99.7% |
