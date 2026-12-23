@@ -303,6 +303,9 @@ revolution/os/OSPlayTime.c:
 	.sbss       start:0x804B9570 end:0x804B9588
 	.sdata2     start:0x804BB278 end:0x804BB288
 
+revolution/exi/EXIConfig.c:
+	.sdata2     start:0x804BB288 end:0x804BB28C
+
 revolution/os/OSCrc.c:
 	.text       start:0x802BF9A0 end:0x802BFAD4
 	.rodata     start:0x80371630 end:0x80371670
@@ -316,6 +319,32 @@ revolution/os/OSLaunch.c:
 revolution/os/__ppc_eabi_init.c:
 	.init       start:0x80004300 end:0x80004364
 	.text       start:0x802C0A00 end:0x802C0ABC
+
+revolution/exi/EXIBios.c:
+	.text       start:0x802C0AC0 end:0x802C23B8
+	.data       start:0x803D51D0 end:0x803D5218
+	.bss        start:0x80453710 end:0x804537D0
+	.sdata      start:0x804B8AD0 end:0x804B8AD4
+	.sbss       start:0x804B9590 end:0x804B9594
+
+revolution/exi/EXIUart.c:
+	.text       start:0x802C23C0 end:0x802C2700
+	.sbss       start:0x804B9598 end:0x804B95A8
+
+revolution/exi/EXICommon.c:
+	.text       start:0x802C2700 end:0x802C2890
+
+revolution/si/SIBios.c:
+	.text       start:0x802C2890 end:0x802C3E90
+	.data       start:0x803D5218 end:0x803D5288
+	.bss        start:0x804537D0 end:0x804539F0
+	.sdata      start:0x804B8AD8 end:0x804B8AE0
+	.sbss       start:0x804B95A8 end:0x804B95B8
+
+revolution/si/SISamplingRate.c:
+	.text       start:0x802C3E90 end:0x802C3F80
+	.data       start:0x803D5288 end:0x803D5320
+	.sbss       start:0x804B95B8 end:0x804B95C0
 
 revolution/db/db.c:
 	.text       start:0x802C3F80 end:0x802C4080
@@ -340,6 +369,22 @@ revolution/vi/vi3in1.c:
 	.bss        start:0x80453B60 end:0x80453B7C
 	.sdata      start:0x804B8B08 end:0x804B8B18
 	.sbss       start:0x804B9680 end:0x804B9698
+
+revolution/sc/scsystem.c:
+	.text       start:0x802E7C50 end:0x802E95D8
+	.rodata     start:0x80371810 end:0x80371868
+	.data       start:0x803DC660 end:0x803DC840
+	.bss        start:0x8046F040 end:0x804771E0
+	.sdata      start:0x804B8C38 end:0x804B8D48
+	.sbss       start:0x804B99B8 end:0x804B99D0
+
+revolution/sc/scapi.c:
+	.text       start:0x802E95E0 end:0x802E9A88
+
+revolution/sc/scapi_prdinfo.c:
+	.text       start:0x802E9A90 end:0x802E9D14
+	.data       start:0x803DC840 end:0x803DC8A0
+	.sdata      start:0x804B8D48 end:0x804B8D58
 
 Runtime.PPCEABI.H/global_destructor_chain.c:
 	.text       start:0x8033FA58 end:0x8033FAB8
