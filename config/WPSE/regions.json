@@ -40,7 +40,7 @@
     {"start": "0x802F08E0", "end": "0x802F4C40", "group": "sdk", "name": "SDK ESP, IPC, FS", "detail": "calls to IOS: titles, messages, file system", "evidence": "decompiled units esp.c, ipc*.c, memory.c, fs.c", "exact": true},
     {"start": "0x802F4C40", "end": "0x802F6BC0", "group": "sdk", "name": "SDK PAD", "detail": "GameCube controller", "evidence": "decompiled units Padclamp.c and Pad.c", "exact": true},
     {"start": "0x802F6BC0", "end": "0x80304650", "group": "sdk", "name": "SDK WPAD", "detail": "Wii Remote", "evidence": "decompiled units WPAD.c, WPADHIDParser.c, WPADEncrypt.c, WPADMem.c, debug_msg.c", "exact": true},
-    {"start": "0x80304650", "end": "0x803086D0", "group": "sdk", "name": "SDK KPAD", "detail": "Wii Remote pointer and motion", "evidence": "unit KPAD.c, ends where euart.c starts", "exact": true},
+    {"start": "0x80304650", "end": "0x803086D0", "group": "sdk", "name": "SDK KPAD", "detail": "Wii Remote pointer and motion", "evidence": "decompiled unit KPAD.c", "exact": true},
     {"start": "0x803086D0", "end": "0x80309FA0", "group": "sdk", "name": "SDK EUART, USB", "detail": "development serial port, USB", "evidence": "decompiled units euart.c and usb.c", "exact": true},
     {"start": "0x80309FA0", "end": "0x803109E0", "group": "sdk", "name": "SDK WUD", "detail": "Wii Remote pairing", "evidence": "decompiled units WUD.c, WUDHidHost.c, debug_msg.c", "exact": true},
     {"start": "0x803109E0", "end": "0x8033E1B0", "group": "sdk", "name": "SDK BTE (Bluetooth)", "detail": "Wii Remote Bluetooth stack", "evidence": "strings btm_*, L2CAP, RFCOMM, SDP", "exact": false},

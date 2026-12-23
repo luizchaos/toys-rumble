@@ -15,12 +15,12 @@ This repository contains **no game code, data or assets**. To build it you need 
 ![Code progress map](docs/progress-map.svg)
 
 <!-- progress:start -->
-**11.8% of the code is decompiled** (366,852 of 3,099,880 bytes, 1,474 of 17,142 functions).
+**12.4% of the code is decompiled** (383,156 of 3,099,880 bytes, 1,507 of 17,142 functions).
 
 | Part | Code | Functions done | Done |
 |---|---:|---:|---:|
 | Game code | 1,541,672 B | 0 / 10,836 | 0% |
-| Nintendo libraries | 1,478,588 B | 1,462 / 5,981 | 24.7% |
+| Nintendo libraries | 1,478,588 B | 1,495 / 5,981 | 25.8% |
 | Metrowerks runtime and C library | 58,776 B | 12 / 182 | 1.8% |
 | Debugger (MetroTRK) | 20,844 B | 0 / 143 | 0% |
 
@@ -61,7 +61,7 @@ This repository contains **no game code, data or assets**. To build it you need 
 | SDK ESP, IPC, FS | `802F08E0`–`802F4C40` | 16,748 B | 80 / 84 | 99.9% |
 | SDK PAD | `802F4C40`–`802F6BC0` | 7,936 B | 24 / 26 | 99.8% |
 | SDK WPAD | `802F6BC0`–`80304650` | 55,176 B | 122 / 125 | 99.96% |
-| SDK KPAD | `80304650`–`803086D0` | 16,312 B | 0 / 34 | 0% |
+| SDK KPAD | `80304650`–`803086D0` | 16,312 B | 33 / 34 | 99.95% |
 | SDK EUART, USB | `803086D0`–`80309FA0` | 6,240 B | 17 / 18 | 99.94% |
 | SDK WUD | `80309FA0`–`803109E0` | 26,636 B | 92 / 94 | 99.92% |
 | SDK BTE (Bluetooth) (approx.) | `803109E0`–`8033E1B0` | 185,792 B | 0 / 731 | 0% |
