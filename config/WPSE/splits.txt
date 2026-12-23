@@ -594,6 +594,33 @@ revolution/axfx/AXFXHooks.c:
 	.text       start:0x802E0A10 end:0x802E0A54
 	.sdata      start:0x804B8BE0 end:0x804B8BE8
 
+revolution/mem/mem_heapCommon.c:
+	.text       start:0x802E0A60 end:0x802E1010
+	.bss        start:0x8046ECA0 end:0x8046ECC8
+	.sbss       start:0x804B9980 end:0x804B9988
+
+revolution/mem/mem_expHeap.c:
+	.text       start:0x802E1010 end:0x802E18F0
+
+revolution/mem/mem_frameHeap.c:
+	.text       start:0x802E18F0 end:0x802E1B70
+
+revolution/mem/mem_allocator.c:
+	.text       start:0x802E1B70 end:0x802E1BD0
+	.sdata2     start:0x804BB4E8 end:0x804BB4F0
+
+revolution/mem/mem_list.c:
+	.text       start:0x802E1BD0 end:0x802E1CF0
+
+revolution/cx/CXStreamingUncompression.c:
+	.text       start:0x802E1CF0 end:0x802E2100
+
+revolution/cx/CXUncompression.c:
+	.text       start:0x802E2100 end:0x802E23F0
+
+revolution/cx/CXSecureUncompression.c:
+	.text       start:0x802E23F0 end:0x802E3AE0
+
 revolution/dsp/dsp.c:
 	.text       start:0x802E3AE0 end:0x802E3D40
 	.data       start:0x803DC210 end:0x803DC290
@@ -653,6 +680,39 @@ revolution/sc/scapi_prdinfo.c:
 	.text       start:0x802E9A90 end:0x802E9D14
 	.data       start:0x803DC840 end:0x803DC8A0
 	.sdata      start:0x804B8D48 end:0x804B8D58
+
+revolution/enc/encutility.c:
+	.text       start:0x802E9FF0 end:0x802EA270
+	.data       start:0x803DC8A0 end:0x803DC8E6
+	.sdata      start:0x804B8D58 end:0x804B8D5C
+	.sbss       start:0x804B99D0 end:0x804B99D4
+
+revolution/enc/encunicode.c:
+	.text       start:0x802EA270 end:0x802EBAC8
+	.data       start:0x803DC8E8 end:0x803DC968
+
+revolution/enc/encjapanese.c:
+	.text       start:0x802EBAD0 end:0x802ED118
+	.rodata     start:0x803718A8 end:0x8037BB8E
+	.sdata      start:0x804B8D60 end:0x804B8D64
+
+revolution/enc/enclatin.c:
+	.text       start:0x802ED120 end:0x802ED700
+	.rodata     start:0x8037BB90 end:0x8037D690
+
+revolution/enc/encconvert.c:
+	.text       start:0x802ED700 end:0x802EE64C
+	.rodata     start:0x8037D690 end:0x8037E920
+	.data       start:0x803DC968 end:0x803DCA78
+	.sdata      start:0x804B8D68 end:0x804B8D74
+
+revolution/enc/encchinese.c:
+	.text       start:0x802EE650 end:0x802EEEBC
+	.rodata     start:0x8037E920 end:0x80388B68
+
+revolution/enc/enckorean.c:
+	.text       start:0x802EEEC0 end:0x802EFCD0
+	.rodata     start:0x80388B68 end:0x80397DC0
 
 revolution/arc/arc.c:
 	.text       start:0x802EFCD0 end:0x802F08D8
