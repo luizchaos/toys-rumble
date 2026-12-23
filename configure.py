@@ -355,6 +355,11 @@ config.libs = [
             Object(Matching, "revolution/os/OSReset.c"),
             Object(Matching, "revolution/os/OSRtc.c"),
             Object(Matching, "revolution/os/OSStateTM.c"),
+            Object(Matching, "revolution/os/OSUtf.c"),
+            Object(Matching, "revolution/os/OSNet.c"),
+            Object(Matching, "revolution/os/OSPlayRecord.c"),
+            Object(Matching, "revolution/os/OSPlayTime.c"),
+            Object(Matching, "revolution/os/__start.c"),
         ],
     ),
     RevolutionLib(

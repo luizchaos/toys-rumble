@@ -8,10 +8,17 @@ extern "C" {
 #endif
 
 #define NAND_RESULT_OK 0
+#define NAND_RESULT_BUSY -3
+#define NAND_RESULT_EXISTS -6
+#define NAND_RESULT_MAXFILES -8
+#define NAND_RESULT_NOTREADY -10
 #define NAND_RESULT_NOEXISTS -12
 
 #define NAND_ACCESS_READ 1
 #define NAND_ACCESS_WRITE 2
+#define NAND_ACCESS_RW 3
+
+#define NAND_SEEK_SET 0
 
 typedef struct NANDFileInfo {
     s32 fileDescriptor;
@@ -30,11 +37,26 @@ typedef struct NANDStatus {
     u8 permission;
 } NANDStatus;
 
+typedef struct NANDCommandBlock NANDCommandBlock;
+typedef void (*NANDCallback)(s32 result, NANDCommandBlock* block);
+
+struct NANDCommandBlock {
+    void* userData;
+    NANDCallback callback;
+    u8 reserved[0xB4];
+};
+
+s32 NANDInit(void);
 s32 NANDOpen(const char* path, NANDFileInfo* info, u8 accType);
 s32 NANDPrivateOpen(const char* path, NANDFileInfo* info, u8 accType);
 s32 NANDClose(NANDFileInfo* info);
 s32 NANDRead(NANDFileInfo* info, void* buf, u32 length);
 s32 NANDWrite(NANDFileInfo* info, const void* buf, u32 length);
+s32 NANDOpenAsync(const char* path, NANDFileInfo* info, u8 accType, NANDCallback callback, NANDCommandBlock* block);
+s32 NANDCloseAsync(NANDFileInfo* info, NANDCallback callback, NANDCommandBlock* block);
+s32 NANDReadAsync(NANDFileInfo* info, void* buf, u32 length, NANDCallback callback, NANDCommandBlock* block);
+s32 NANDWriteAsync(NANDFileInfo* info, const void* buf, u32 length, NANDCallback callback, NANDCommandBlock* block);
+s32 NANDSeekAsync(NANDFileInfo* info, s32 offset, s32 whence, NANDCallback callback, NANDCommandBlock* block);
 s32 NANDDelete(const char* path);
 s32 NANDPrivateDelete(const char* path);
 s32 NANDPrivateCreate(const char* path, u8 perm, u8 attr);

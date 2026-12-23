@@ -10,3 +10,294 @@ detect_objects: true
 detect_strings: true
 write_asm: true
 fill_gaps: true
+
+block_relocations:
+# Compared as the plain address 0x80004000, not as a symbol
+- source: .text:0x802B25D8
+- source: .text:0x802B264C
+extract:
+  - symbol: UcsAnsiTable
+    header: assets/revolution/os/UcsAnsiTable.inc
+    header_type: raw
+  - symbol: Ucs00
+    header: assets/revolution/os/Ucs00.inc
+    header_type: raw
+  - symbol: Ucs03
+    header: assets/revolution/os/Ucs03.inc
+    header_type: raw
+  - symbol: Ucs04
+    header: assets/revolution/os/Ucs04.inc
+    header_type: raw
+  - symbol: Ucs20
+    header: assets/revolution/os/Ucs20.inc
+    header_type: raw
+  - symbol: Ucs21
+    header: assets/revolution/os/Ucs21.inc
+    header_type: raw
+  - symbol: Ucs22
+    header: assets/revolution/os/Ucs22.inc
+    header_type: raw
+  - symbol: Ucs23
+    header: assets/revolution/os/Ucs23.inc
+    header_type: raw
+  - symbol: Ucs25
+    header: assets/revolution/os/Ucs25.inc
+    header_type: raw
+  - symbol: Ucs26
+    header: assets/revolution/os/Ucs26.inc
+    header_type: raw
+  - symbol: Ucs30
+    header: assets/revolution/os/Ucs30.inc
+    header_type: raw
+  - symbol: Ucs4E
+    header: assets/revolution/os/Ucs4E.inc
+    header_type: raw
+  - symbol: Ucs4F
+    header: assets/revolution/os/Ucs4F.inc
+    header_type: raw
+  - symbol: Ucs50
+    header: assets/revolution/os/Ucs50.inc
+    header_type: raw
+  - symbol: Ucs51
+    header: assets/revolution/os/Ucs51.inc
+    header_type: raw
+  - symbol: Ucs52
+    header: assets/revolution/os/Ucs52.inc
+    header_type: raw
+  - symbol: Ucs53
+    header: assets/revolution/os/Ucs53.inc
+    header_type: raw
+  - symbol: Ucs54
+    header: assets/revolution/os/Ucs54.inc
+    header_type: raw
+  - symbol: Ucs55
+    header: assets/revolution/os/Ucs55.inc
+    header_type: raw
+  - symbol: Ucs56
+    header: assets/revolution/os/Ucs56.inc
+    header_type: raw
+  - symbol: Ucs57
+    header: assets/revolution/os/Ucs57.inc
+    header_type: raw
+  - symbol: Ucs58
+    header: assets/revolution/os/Ucs58.inc
+    header_type: raw
+  - symbol: Ucs59
+    header: assets/revolution/os/Ucs59.inc
+    header_type: raw
+  - symbol: Ucs5A
+    header: assets/revolution/os/Ucs5A.inc
+    header_type: raw
+  - symbol: Ucs5B
+    header: assets/revolution/os/Ucs5B.inc
+    header_type: raw
+  - symbol: Ucs5C
+    header: assets/revolution/os/Ucs5C.inc
+    header_type: raw
+  - symbol: Ucs5D
+    header: assets/revolution/os/Ucs5D.inc
+    header_type: raw
+  - symbol: Ucs5E
+    header: assets/revolution/os/Ucs5E.inc
+    header_type: raw
+  - symbol: Ucs5F
+    header: assets/revolution/os/Ucs5F.inc
+    header_type: raw
+  - symbol: Ucs60
+    header: assets/revolution/os/Ucs60.inc
+    header_type: raw
+  - symbol: Ucs61
+    header: assets/revolution/os/Ucs61.inc
+    header_type: raw
+  - symbol: Ucs62
+    header: assets/revolution/os/Ucs62.inc
+    header_type: raw
+  - symbol: Ucs63
+    header: assets/revolution/os/Ucs63.inc
+    header_type: raw
+  - symbol: Ucs64
+    header: assets/revolution/os/Ucs64.inc
+    header_type: raw
+  - symbol: Ucs65
+    header: assets/revolution/os/Ucs65.inc
+    header_type: raw
+  - symbol: Ucs66
+    header: assets/revolution/os/Ucs66.inc
+    header_type: raw
+  - symbol: Ucs67
+    header: assets/revolution/os/Ucs67.inc
+    header_type: raw
+  - symbol: Ucs68
+    header: assets/revolution/os/Ucs68.inc
+    header_type: raw
+  - symbol: Ucs69
+    header: assets/revolution/os/Ucs69.inc
+    header_type: raw
+  - symbol: Ucs6A
+    header: assets/revolution/os/Ucs6A.inc
+    header_type: raw
+  - symbol: Ucs6B
+    header: assets/revolution/os/Ucs6B.inc
+    header_type: raw
+  - symbol: Ucs6C
+    header: assets/revolution/os/Ucs6C.inc
+    header_type: raw
+  - symbol: Ucs6D
+    header: assets/revolution/os/Ucs6D.inc
+    header_type: raw
+  - symbol: Ucs6E
+    header: assets/revolution/os/Ucs6E.inc
+    header_type: raw
+  - symbol: Ucs6F
+    header: assets/revolution/os/Ucs6F.inc
+    header_type: raw
+  - symbol: Ucs70
+    header: assets/revolution/os/Ucs70.inc
+    header_type: raw
+  - symbol: Ucs71
+    header: assets/revolution/os/Ucs71.inc
+    header_type: raw
+  - symbol: Ucs72
+    header: assets/revolution/os/Ucs72.inc
+    header_type: raw
+  - symbol: Ucs73
+    header: assets/revolution/os/Ucs73.inc
+    header_type: raw
+  - symbol: Ucs74
+    header: assets/revolution/os/Ucs74.inc
+    header_type: raw
+  - symbol: Ucs75
+    header: assets/revolution/os/Ucs75.inc
+    header_type: raw
+  - symbol: Ucs76
+    header: assets/revolution/os/Ucs76.inc
+    header_type: raw
+  - symbol: Ucs77
+    header: assets/revolution/os/Ucs77.inc
+    header_type: raw
+  - symbol: Ucs78
+    header: assets/revolution/os/Ucs78.inc
+    header_type: raw
+  - symbol: Ucs79
+    header: assets/revolution/os/Ucs79.inc
+    header_type: raw
+  - symbol: Ucs7A
+    header: assets/revolution/os/Ucs7A.inc
+    header_type: raw
+  - symbol: Ucs7B
+    header: assets/revolution/os/Ucs7B.inc
+    header_type: raw
+  - symbol: Ucs7C
+    header: assets/revolution/os/Ucs7C.inc
+    header_type: raw
+  - symbol: Ucs7D
+    header: assets/revolution/os/Ucs7D.inc
+    header_type: raw
+  - symbol: Ucs7E
+    header: assets/revolution/os/Ucs7E.inc
+    header_type: raw
+  - symbol: Ucs7F
+    header: assets/revolution/os/Ucs7F.inc
+    header_type: raw
+  - symbol: Ucs80
+    header: assets/revolution/os/Ucs80.inc
+    header_type: raw
+  - symbol: Ucs81
+    header: assets/revolution/os/Ucs81.inc
+    header_type: raw
+  - symbol: Ucs82
+    header: assets/revolution/os/Ucs82.inc
+    header_type: raw
+  - symbol: Ucs83
+    header: assets/revolution/os/Ucs83.inc
+    header_type: raw
+  - symbol: Ucs84
+    header: assets/revolution/os/Ucs84.inc
+    header_type: raw
+  - symbol: Ucs85
+    header: assets/revolution/os/Ucs85.inc
+    header_type: raw
+  - symbol: Ucs86
+    header: assets/revolution/os/Ucs86.inc
+    header_type: raw
+  - symbol: Ucs87
+    header: assets/revolution/os/Ucs87.inc
+    header_type: raw
+  - symbol: Ucs88
+    header: assets/revolution/os/Ucs88.inc
+    header_type: raw
+  - symbol: Ucs89
+    header: assets/revolution/os/Ucs89.inc
+    header_type: raw
+  - symbol: Ucs8A
+    header: assets/revolution/os/Ucs8A.inc
+    header_type: raw
+  - symbol: Ucs8B
+    header: assets/revolution/os/Ucs8B.inc
+    header_type: raw
+  - symbol: Ucs8C
+    header: assets/revolution/os/Ucs8C.inc
+    header_type: raw
+  - symbol: Ucs8D
+    header: assets/revolution/os/Ucs8D.inc
+    header_type: raw
+  - symbol: Ucs8E
+    header: assets/revolution/os/Ucs8E.inc
+    header_type: raw
+  - symbol: Ucs8F
+    header: assets/revolution/os/Ucs8F.inc
+    header_type: raw
+  - symbol: Ucs90
+    header: assets/revolution/os/Ucs90.inc
+    header_type: raw
+  - symbol: Ucs91
+    header: assets/revolution/os/Ucs91.inc
+    header_type: raw
+  - symbol: Ucs92
+    header: assets/revolution/os/Ucs92.inc
+    header_type: raw
+  - symbol: Ucs93
+    header: assets/revolution/os/Ucs93.inc
+    header_type: raw
+  - symbol: Ucs94
+    header: assets/revolution/os/Ucs94.inc
+    header_type: raw
+  - symbol: Ucs95
+    header: assets/revolution/os/Ucs95.inc
+    header_type: raw
+  - symbol: Ucs96
+    header: assets/revolution/os/Ucs96.inc
+    header_type: raw
+  - symbol: Ucs97
+    header: assets/revolution/os/Ucs97.inc
+    header_type: raw
+  - symbol: Ucs98
+    header: assets/revolution/os/Ucs98.inc
+    header_type: raw
+  - symbol: Ucs99
+    header: assets/revolution/os/Ucs99.inc
+    header_type: raw
+  - symbol: Ucs9A
+    header: assets/revolution/os/Ucs9A.inc
+    header_type: raw
+  - symbol: Ucs9B
+    header: assets/revolution/os/Ucs9B.inc
+    header_type: raw
+  - symbol: Ucs9C
+    header: assets/revolution/os/Ucs9C.inc
+    header_type: raw
+  - symbol: Ucs9D
+    header: assets/revolution/os/Ucs9D.inc
+    header_type: raw
+  - symbol: Ucs9E
+    header: assets/revolution/os/Ucs9E.inc
+    header_type: raw
+  - symbol: Ucs9F
+    header: assets/revolution/os/Ucs9F.inc
+    header_type: raw
+  - symbol: UcsFF
+    header: assets/revolution/os/UcsFF.inc
+    header_type: raw
+  - symbol: DSPInitCode
+    header: assets/revolution/os/DSPInitCode.inc
+    header_type: raw
