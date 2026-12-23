@@ -1,4 +1,4 @@
-#include "types.h"
+#include "revolution/os/OSAlloc.h"
 
 #define CELL_HEADER 0x20
 #define CELL_ALIGN 32

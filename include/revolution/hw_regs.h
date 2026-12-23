@@ -12,5 +12,6 @@
 #define DSP_REGS ((volatile u16*)0xCC005000)
 #define DI_REGS ((volatile u32*)0xCD006000)
 #define EXI_REGS ((volatile u32*)0xCD006800)
+#define AI_REGS ((volatile u32*)0xCD006C00)
 
 #endif

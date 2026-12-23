@@ -320,6 +320,10 @@ TYPED_TABLES = {
     "vi/gammaSet": "6H7Bx7H",
     "vi/timing": "Bx5H4B4HHH4BHBxH",
     "vi/taps": "H",
+    "ax/__AXCompressorTable": "H",
+    "ax/axDspSlave": "H",
+    "axfx/__SinTableFixedPoint": "i",
+    "axfx/__SrcTab12khz": "f",
 }
 assets_path = config.out_path() / "include" / "assets" / "revolution"
 config.custom_build_rules = [
@@ -504,6 +508,49 @@ config.libs = [
             Object(Matching, "revolution/gx/GXDisplayList.c"),
             Object(Matching, "revolution/gx/GXTransform.c"),
             Object(Matching, "revolution/gx/GXPerf.c"),
+        ],
+    ),
+    RevolutionLib(
+        "ai",
+        [
+            Object(Matching, "revolution/ai/ai.c"),
+        ],
+    ),
+    RevolutionLib(
+        "dsp",
+        [
+            Object(Matching, "revolution/dsp/dsp.c"),
+            Object(Matching, "revolution/dsp/dsp_debug.c"),
+            Object(Matching, "revolution/dsp/dsp_task.c"),
+        ],
+    ),
+    RevolutionLib(
+        "ax",
+        [
+            Object(Matching, "revolution/ax/AX.c"),
+            Object(Matching, "revolution/ax/AXDSPConfig.c"),
+            Object(Matching, "revolution/ax/AXAlloc.c"),
+            Object(Matching, "revolution/ax/AXAux.c"),
+            Object(Matching, "revolution/ax/AXCL.c"),
+            Object(Matching, "revolution/ax/AXOut.c"),
+            Object(Matching, "revolution/ax/AXSPB.c"),
+            Object(Matching, "revolution/ax/AXVPB.c"),
+            Object(Matching, "revolution/ax/AXCompressorTable.c"),
+            Object(Matching, "revolution/ax/AXDSPCode.c"),
+            Object(Matching, "revolution/ax/AXProf.c"),
+        ],
+    ),
+    RevolutionLib(
+        "axfx",
+        [
+            Object(Matching, "revolution/axfx/AXFXReverbHi.c"),
+            Object(Matching, "revolution/axfx/AXFXReverbHiExp.c"),
+            Object(Matching, "revolution/axfx/AXFXDelayExp.c"),
+            Object(Matching, "revolution/axfx/AXFXReverbStdExp.c"),
+            Object(Matching, "revolution/axfx/AXFXChorusExp.c"),
+            Object(Matching, "revolution/axfx/AXFXLfoTable.c"),
+            Object(Matching, "revolution/axfx/AXFXSrcCoef.c"),
+            Object(Matching, "revolution/axfx/AXFXHooks.c"),
         ],
     ),
     RevolutionLib(

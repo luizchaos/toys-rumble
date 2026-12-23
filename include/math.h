@@ -6,9 +6,14 @@ extern "C" {
 #endif
 
 double cos(double x);
+double pow(double x, double y);
 double sin(double x);
 double sqrt(double x);
 double tan(double x);
+
+static inline float powf(float x, float y) {
+    return (float)pow(x, y);
+}
 
 #ifdef __cplusplus
 }

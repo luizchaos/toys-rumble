@@ -15,8 +15,11 @@ block_relocations:
 # Compared as the plain address 0x80004000, not as a symbol
 - source: .text:0x802B25D8
 - source: .text:0x802B264C
-# Two characters of a Unicode table, not a pointer into dvd_broadway.c
+# Pairs of characters of Unicode tables, not pointers into code and data
 - source: .rodata:0x803731DC
+- source: .rodata:0x80374BAC
+- source: .rodata:0x80374BC0
+- source: .rodata:0x80374BC4
 extract:
   - symbol: UcsAnsiTable
     header: assets/revolution/os/UcsAnsiTable.inc
@@ -413,4 +416,16 @@ extract:
     header_type: raw
   - symbol: DeviceErrorMessageDutch
     header: assets/revolution/dvd/DeviceErrorMessageDutch.inc
+    header_type: raw
+  - symbol: __AXCompressorTable
+    header: assets/revolution/ax/__AXCompressorTable.inc
+    header_type: raw
+  - symbol: axDspSlave
+    header: assets/revolution/ax/axDspSlave.inc
+    header_type: raw
+  - symbol: __SinTableFixedPoint
+    header: assets/revolution/axfx/__SinTableFixedPoint.inc
+    header_type: raw
+  - symbol: __SrcTab12khz
+    header: assets/revolution/axfx/__SrcTab12khz.inc
     header_type: raw
