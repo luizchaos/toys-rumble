@@ -370,6 +370,22 @@ revolution/vi/vi3in1.c:
 	.sdata      start:0x804B8B08 end:0x804B8B18
 	.sbss       start:0x804B9680 end:0x804B9698
 
+revolution/mtx/mtx.c:
+	.text       start:0x802C8A80 end:0x802C9588
+	.sdata      start:0x804B8B18 end:0x804B8B20
+	.sdata2     start:0x804BB290 end:0x804BB2AC
+
+revolution/mtx/mtxvec.c:
+	.text       start:0x802C9590 end:0x802C96E0
+
+revolution/mtx/mtx44.c:
+	.text       start:0x802C96E0 end:0x802C9908 align:16
+	.sdata2     start:0x804BB2B0 end:0x804BB2C8
+
+revolution/mtx/vec.c:
+	.text       start:0x802C9910 end:0x802C9B48 align:16
+	.sdata2     start:0x804BB2C8 end:0x804BB2D4
+
 revolution/gx/GXInit.c:
 	.text       start:0x802C9B50 end:0x802CACE0 align:16
 	.data       start:0x803D5EA0 end:0x803D60E0
