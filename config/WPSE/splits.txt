@@ -370,6 +370,73 @@ revolution/vi/vi3in1.c:
 	.sdata      start:0x804B8B08 end:0x804B8B18
 	.sbss       start:0x804B9680 end:0x804B9698
 
+revolution/gx/GXInit.c:
+	.text       start:0x802C9B50 end:0x802CACE0 align:16
+	.data       start:0x803D5EA0 end:0x803D60E0
+	.bss        start:0x80453B80 end:0x80454200
+	.sdata      start:0x804B8B20 end:0x804B8B24
+	.sbss       start:0x804B9698 end:0x804B96C0
+	.sdata2     start:0x804BB2D8 end:0x804BB300
+
+revolution/gx/GXFifo.c:
+	.text       start:0x802CACE0 end:0x802CB6C0
+	.data       start:0x803D60E0 end:0x803D6110
+	.bss        start:0x80454200 end:0x80454280
+	.sbss       start:0x804B96C0 end:0x804B96E0
+
+revolution/gx/GXAttr.c:
+	.text       start:0x802CB6C0 end:0x802CC624
+	.data       start:0x803D6110 end:0x803D6300
+	.sdata      start:0x804B8B28 end:0x804B8B34
+
+revolution/gx/GXRenderModeData.c:
+	.data       start:0x803D6300 end:0x803D6468
+
+revolution/gx/GXMisc.c:
+	.text       start:0x802CC630 end:0x802CCE30
+	.sbss       start:0x804B96E0 end:0x804B96F4
+
+revolution/gx/GXGeometry.c:
+	.text       start:0x802CCE30 end:0x802CD434
+
+revolution/gx/GXFrameBuf.c:
+	.text       start:0x802CD440 end:0x802CDEC0
+	.sdata2     start:0x804BB300 end:0x804BB310
+
+revolution/gx/GXLight.c:
+	.text       start:0x802CDEC0 end:0x802CE630
+	.sdata2     start:0x804BB310 end:0x804BB344
+
+revolution/gx/GXTexture.c:
+	.text       start:0x802CE630 end:0x802CF730
+	.data       start:0x803D6468 end:0x803D668C
+	.sdata      start:0x804B8B38 end:0x804B8B80
+	.sdata2     start:0x804BB348 end:0x804BB380
+
+revolution/gx/GXBump.c:
+	.text       start:0x802CF730 end:0x802CFB84
+	.sdata2     start:0x804BB380 end:0x804BB384
+
+revolution/gx/GXTev.c:
+	.text       start:0x802CFB90 end:0x802D0260
+	.data       start:0x803D6690 end:0x803D6708
+
+revolution/gx/GXPixel.c:
+	.text       start:0x802D0260 end:0x802D09E0
+	.data       start:0x803D6708 end:0x803D6728
+	.sdata2     start:0x804BB388 end:0x804BB3D8
+
+revolution/gx/GXDisplayList.c:
+	.text       start:0x802D09E0 end:0x802D0A54
+
+revolution/gx/GXTransform.c:
+	.text       start:0x802D0A60 end:0x802D1018
+	.sdata2     start:0x804BB3D8 end:0x804BB3E8
+
+revolution/gx/GXPerf.c:
+	.text       start:0x802D1020 end:0x802D1850
+	.data       start:0x803D6728 end:0x803D6810
+
 revolution/dvd/dvdfs.c:
 	.text       start:0x802D1850 end:0x802D1A6C
 	.data       start:0x803D6810 end:0x803D6840
