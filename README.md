@@ -15,12 +15,12 @@ This repository contains **no game code, data or assets**. To build it you need 
 ![Code progress map](docs/progress-map.svg)
 
 <!-- progress:start -->
-**6.5% of the code is decompiled** (201,976 of 3,099,664 bytes, 953 of 17,114 functions).
+**6.9% of the code is decompiled** (212,928 of 3,099,684 bytes, 990 of 17,117 functions).
 
 | Part | Code | Functions done | Done |
 |---|---:|---:|---:|
 | Game code | 1,541,672 B | 0 / 10,836 | 0% |
-| Nintendo libraries | 1,478,372 B | 941 / 5,953 | 13.6% |
+| Nintendo libraries | 1,478,392 B | 978 / 5,956 | 14.3% |
 | Metrowerks runtime and C library | 58,776 B | 12 / 182 | 1.8% |
 | Debugger (MetroTRK) | 20,844 B | 0 / 143 | 0% |
 
@@ -53,11 +53,11 @@ This repository contains **no game code, data or assets**. To build it you need 
 | SDK DSP (approx.) | `802E3B40`–`802E4000` | 1,648 B | 0 / 6 | 0% |
 | SDK NAND (approx.) | `802E4000`–`802E7C50` | 14,536 B | 67 / 77 | 92.0% |
 | SDK SC (approx.) | `802E7C50`–`802E9FF0` | 8,820 B | 42 / 45 | 91.6% |
-| SDK ENC (approx.) | `802E9FF0`–`802EE000` | 16,088 B | 0 / 54 | 0% |
-| SDK ARC (approx.) | `802EE000`–`802F08E0` | 10,300 B | 0 / 27 | 0% |
+| SDK ENC (approx.) | `802E9FF0`–`802EFCD0` | 23,360 B | 0 / 68 | 0% |
+| SDK ARC | `802EFCD0`–`802F08E0` | 3,036 B | 13 / 14 | 99.7% |
 | SDK ESP, IPC, FS | `802F08E0`–`802F4C40` | 16,748 B | 80 / 84 | 99.9% |
-| SDK PAD (approx.) | `802F4C40`–`802F89A0` | 15,440 B | 0 / 46 | 0% |
-| SDK WPAD, KPAD, WUD (approx.) | `802F89A0`–`80310000` | 94,516 B | 0 / 224 | 0% |
+| SDK PAD | `802F4C40`–`802F6BC0` | 7,936 B | 24 / 26 | 99.8% |
+| SDK WPAD, KPAD, WUD (approx.) | `802F6BC0`–`80310000` | 102,032 B | 0 / 246 | 0% |
 | SDK BTE (Bluetooth) (approx.) | `80310000`–`8033E1B0` | 188,068 B | 0 / 749 | 0% |
 | SDK TPL and remaining (approx.) | `8033E1B0`–`8033F974` | 6,024 B | 0 / 27 | 0% |
 | Runtime and MSL (approx.) | `8033F974`–`8034D84C` | 57,048 B | 4 / 170 | 0.4% |
