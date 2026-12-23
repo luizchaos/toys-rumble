@@ -615,6 +615,48 @@ config.libs = [
         ],
     ),
     RevolutionLib(
+        "wenc",
+        [
+            Object(Matching, "revolution/wenc/wenc.c", mw_version="GC/3.0a5.2", extra_cflags=["-func_align 4"]),
+        ],
+    ),
+    RevolutionLib(
+        "euart",
+        [
+            Object(Matching, "revolution/euart/euart.c"),
+        ],
+    ),
+    RevolutionLib(
+        "usb",
+        [
+            Object(Matching, "revolution/usb/usb.c"),
+        ],
+    ),
+    RevolutionLib(
+        "wud",
+        [
+            Object(Matching, "revolution/wud/WUD.c"),
+            Object(Matching, "revolution/wud/WUDHidHost.c"),
+            Object(Matching, "revolution/wud/debug_msg.c"),
+        ],
+    ),
+    RevolutionLib(
+        "wpad",
+        [
+            Object(NonMatching, "revolution/wpad/WPAD.c"),
+            Object(NonMatching, "revolution/wpad/WPADHIDParser.c"),
+            Object(NonMatching, "revolution/wpad/WPADEncrypt.c"),
+            Object(NonMatching, "revolution/wpad/WPADMem.c"),
+            Object(NonMatching, "revolution/wpad/debug_msg.c"),
+        ],
+    ),
+    RevolutionLib(
+        "kpad",
+        [
+            Object(NonMatching, "revolution/kpad/KPAD.c"),
+        ],
+    ),
+    RevolutionLib(
         "arc",
         [
             Object(Matching, "revolution/arc/arc.c"),

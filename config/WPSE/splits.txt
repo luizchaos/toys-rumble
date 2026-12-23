@@ -681,6 +681,11 @@ revolution/sc/scapi_prdinfo.c:
 	.data       start:0x803DC840 end:0x803DC8A0
 	.sdata      start:0x804B8D48 end:0x804B8D58
 
+revolution/wenc/wenc.c:
+	.text       start:0x802E9D14 end:0x802E9FEC
+	.rodata     start:0x80371868 end:0x803718A8
+	.sdata2     start:0x804BB4F0 end:0x804BB4F8
+
 revolution/enc/encutility.c:
 	.text       start:0x802E9FF0 end:0x802EA270
 	.data       start:0x803DC8A0 end:0x803DC8E6
@@ -759,6 +764,68 @@ revolution/pad/Pad.c:
 	.bss        start:0x80477420 end:0x804774D0
 	.sdata      start:0x804B8DA8 end:0x804B8DC8
 	.sbss       start:0x804B9A20 end:0x804B9A50
+
+revolution/wpad/WPAD.c:
+	.text       start:0x802F6BC0 end:0x802FE648
+	.rodata     start:0x80397DD8 end:0x80397E18
+	.data       start:0x803DCB68 end:0x803DCF90
+	.bss        start:0x804774E0 end:0x8047AC40
+	.sdata      start:0x804B8DC8 end:0x804B8DF8
+	.sbss       start:0x804B9A50 end:0x804B9AB0
+	.sdata2     start:0x804BB500 end:0x804BB508
+
+revolution/wpad/WPADHIDParser.c:
+	.text       start:0x802FE650 end:0x80302914
+	.rodata     start:0x80397E18 end:0x80397E30
+	.data       start:0x803DCF90 end:0x803DD500
+	.bss        start:0x8047AC40 end:0x8047ACA8
+	.sbss       start:0x804B9AB0 end:0x804B9AC8
+	.sdata2     start:0x804BB508 end:0x804BB568
+
+revolution/wpad/WPADEncrypt.c:
+	.text       start:0x80302920 end:0x803039E0
+	.data       start:0x803DD500 end:0x803DE828
+	.sbss       start:0x804B9AC8 end:0x804B9ACC
+
+revolution/wpad/WPADMem.c:
+	.text       start:0x803039E0 end:0x803045FC
+	.bss        start:0x8047ACA8 end:0x8047ACD0
+
+revolution/wpad/debug_msg.c:
+	.text       start:0x80304600 end:0x80304650
+
+revolution/kpad/KPAD.c:
+	.text       start:0x80304650 end:0x803086C8
+	.data       start:0x803DE828 end:0x803DE888
+	.bss        start:0x8047ACD0 end:0x8047C320
+	.sdata      start:0x804B8DF8 end:0x804B8E78
+	.sbss       start:0x804B9AD0 end:0x804B9B08
+	.sdata2     start:0x804BB568 end:0x804BB5D8
+
+revolution/euart/euart.c:
+	.text       start:0x803086D0 end:0x80308A50
+	.sbss       start:0x804B9B08 end:0x804B9B18
+
+revolution/usb/usb.c:
+	.text       start:0x80308A50 end:0x80309F9C
+	.data       start:0x803DE888 end:0x803DF0B8
+	.sdata      start:0x804B8E78 end:0x804B8E88
+	.sbss       start:0x804B9B18 end:0x804B9B24
+
+revolution/wud/WUD.c:
+	.text       start:0x80309FA0 end:0x80310394
+	.data       start:0x803DF0B8 end:0x803E0260
+	.bss        start:0x8047C320 end:0x8047E4C8
+	.sdata      start:0x804B8E88 end:0x804B8EA0
+	.sbss       start:0x804B9B28 end:0x804B9B60
+	.sdata2     start:0x804BB5D8 end:0x804BB5E0
+
+revolution/wud/WUDHidHost.c:
+	.text       start:0x803103A0 end:0x80310988
+	.data       start:0x803E0260 end:0x803E04F8
+
+revolution/wud/debug_msg.c:
+	.text       start:0x80310990 end:0x803109E0
 
 Runtime.PPCEABI.H/global_destructor_chain.c:
 	.text       start:0x8033FA58 end:0x8033FAB8

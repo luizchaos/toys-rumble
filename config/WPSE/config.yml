@@ -533,3 +533,9 @@ extract:
   - symbol: enc_tbl_kr_wctomb2
     header: assets/revolution/enc/enc_tbl_kr_wctomb2.inc
     header_type: raw
+  - symbol: sPatchData
+    header: assets/revolution/wud/sPatchData.inc
+    header_type: raw
+  - symbol: sPatchCommands
+    header: assets/revolution/wud/sPatchCommands.inc
+    header_type: raw
