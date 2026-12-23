@@ -1,7 +1,5 @@
 #include "revolution/gx/GXInternal.h"
-
-extern double cos(double);
-extern double sqrt(double);
+#include <math.h>
 
 #define PI 3.14159265358979323846f
 

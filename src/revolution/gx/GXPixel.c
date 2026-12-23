@@ -1,6 +1,5 @@
 #include "revolution/gx/GXInternal.h"
-
-extern double sqrt(double);
+#include <math.h>
 
 #define FOG_IS_ORTHOGRAPHIC(type) (((type) >> 3) & 1)
 #define FOG_CURVE(type) ((type) & 7)

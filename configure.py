@@ -478,6 +478,15 @@ config.libs = [
         ],
     ),
     RevolutionLib(
+        "mtx",
+        [
+            Object(Matching, "revolution/mtx/mtx.c"),
+            Object(Matching, "revolution/mtx/mtxvec.c"),
+            Object(Matching, "revolution/mtx/mtx44.c"),
+            Object(Matching, "revolution/mtx/vec.c"),
+        ],
+    ),
+    RevolutionLib(
         "gx",
         [
             Object(Matching, "revolution/gx/GXInit.c"),
