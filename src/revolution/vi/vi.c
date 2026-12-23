@@ -9,6 +9,7 @@
 #include "revolution/os/OSStateTM.h"
 #include "revolution/os/OSThread.h"
 #include "revolution/sc.h"
+#include "revolution/si.h"
 #include "revolution/vi/vi3in1.h"
 
 // Indexes of the 16-bit video interface registers
@@ -173,8 +174,6 @@ typedef struct DisplayState {
     u32 rightBottomField;
     Timing* timing;
 } DisplayState;
-
-void SIRefreshSamplingRate(void);
 
 static u32 getCurrentFieldEvenOdd(void);
 static void GetCurrentDisplayPosition(u32* hct, u32* vct);

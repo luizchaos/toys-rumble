@@ -256,6 +256,9 @@ cflags_rvl_sdk = [
     "-sdata2 8",
 ]
 
+# EXIBios was built with a lower optimization level than the rest of the SDK
+cflags_rvl_exi = [*("-O3" if flag == "-O4,p" else flag for flag in cflags_rvl_sdk), "-func_align 16"]
+
 # REL flags
 cflags_rel = [
     *cflags_base,
@@ -395,6 +398,22 @@ config.libs = [
             Object(Matching, "revolution/os/OSFatal.c"),
             Object(Matching, "revolution/os/OSFont.c"),
             Object(Matching, "revolution/os/OSLaunch.c"),
+        ],
+    ),
+    RevolutionLib(
+        "exi",
+        [
+            Object(Matching, "revolution/exi/EXIBios.c", cflags=cflags_rvl_exi),
+            Object(Matching, "revolution/exi/EXIConfig.c", cflags=cflags_rvl_exi),
+            Object(Matching, "revolution/exi/EXIUart.c"),
+            Object(Matching, "revolution/exi/EXICommon.c"),
+        ],
+    ),
+    RevolutionLib(
+        "si",
+        [
+            Object(Matching, "revolution/si/SIBios.c"),
+            Object(Matching, "revolution/si/SISamplingRate.c"),
         ],
     ),
     RevolutionLib(
