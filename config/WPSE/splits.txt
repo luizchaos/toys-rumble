@@ -74,6 +74,14 @@ game/input/Controllers.cpp:
 	.bss        start:0x803E8D28 end:0x803E90C8
 	.sdata      start:0x804B77D8 end:0x804B77DC
 
+game/text/Font.cpp:
+	extab       start:0x8002C2C0 end:0x8002C2F0
+	extabindex  start:0x8004C908 end:0x8004C920
+	.text       start:0x80126240 end:0x801263E8
+	.ctors      start:0x803529E8 end:0x803529EC
+	.bss        start:0x803E90C8 end:0x803E90D4
+	.sbss       start:0x804B9090 end:0x804B9098
+
 game/core/MainLoop.cpp:
 	extab       start:0x8003501C end:0x80035024
 	extabindex  start:0x8005004C end:0x80050058
@@ -157,6 +165,33 @@ game/graphics/RenderUtilities.cpp:
 	extabindex  start:0x80050A3C end:0x80050AC0
 	.text       start:0x801B6510 end:0x801B7378
 	.sdata2     start:0x804BA3C8 end:0x804BA3FC
+
+game/text/CArchiveFontWithBuf.cpp:
+	extab       start:0x8003C6B0 end:0x8003C80C
+	extabindex  start:0x800513A8 end:0x800513CC
+	.text       start:0x801CA130 end:0x801CA444
+	.data       start:0x803C0378 end:0x803C0480
+	.sdata      start:0x804B8328 end:0x804B8340
+
+game/text/EncodingConverter.cpp:
+	extab       start:0x8003C80C end:0x8003C83C
+	extabindex  start:0x800513CC end:0x80051414
+	.text       start:0x801CA450 end:0x801CA87C
+	.data       start:0x803C0480 end:0x803C0530
+	.sdata      start:0x804B8340 end:0x804B8348
+	.sbss       start:0x804B9178 end:0x804B9180
+
+game/text/CResFont.cpp:
+	extab       start:0x8003E964 end:0x8003E9BC
+	extabindex  start:0x80051990 end:0x8005199C
+	.text       start:0x801D9A10 end:0x801D9B34
+
+game/text/CRomFont.cpp:
+	extab       start:0x8003E9BC end:0x8003EB10
+	extabindex  start:0x8005199C end:0x80051A08
+	.text       start:0x801D9B40 end:0x801DA0C0
+	.data       start:0x803C0FB0 end:0x803C1090
+	.sdata      start:0x804B8430 end:0x804B8448
 
 revolution/fa/pf_buffering.c:
 	.text       start:0x8021A520 end:0x8021A54C
