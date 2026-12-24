@@ -15,11 +15,11 @@ This repository contains **no game code, data or assets**. To build it you need 
 ![Code progress map](docs/progress-map.svg)
 
 <!-- progress:start -->
-**12.4% of the code is decompiled** (383,156 of 3,099,880 bytes, 1,507 of 17,142 functions).
+**12.8% of the code is decompiled** (397,740 of 3,099,560 bytes, 1,604 of 17,104 functions).
 
 | Part | Code | Functions done | Done |
 |---|---:|---:|---:|
-| Game code | 1,541,672 B | 0 / 10,836 | 0% |
+| Game code | 1,541,352 B | 97 / 10,798 | 0.9% |
 | Nintendo libraries | 1,478,588 B | 1,495 / 5,981 | 25.8% |
 | Metrowerks runtime and C library | 58,776 B | 12 / 182 | 1.8% |
 | Debugger (MetroTRK) | 20,844 B | 0 / 143 | 0% |
@@ -30,10 +30,10 @@ This repository contains **no game code, data or assets**. To build it you need 
 | Library | Range | Code | Functions done | Done |
 |---|---|---:|---:|---:|
 | Startup | `80004000`–`800066C0` | 1,728 B | 8 / 12 | 47.7% |
-| Game: logic and screens | `80052500`–`801770F4` | 1,182,516 B | 0 / 9,143 | 0% |
+| Game: logic and screens | `80052500`–`801770F4` | 1,182,496 B | 39 / 9,140 | 0.4% |
 | RevoEX, NCD and CNT (approx.) | `801770F4`–`8017B000` | 15,508 B | 0 / 111 | 0% |
 | HBM (HOME button menu) (approx.) | `8017B000`–`8019DC50` | 139,652 B | 0 / 473 | 0% |
-| Game: engine | `8019DC50`–`801F6060` | 359,156 B | 0 / 1,693 | 0% |
+| Game: engine | `8019DC50`–`801F6060` | 358,856 B | 58 / 1,658 | 2.8% |
 | JPEG (RVL_MWM) and FA (SD card FAT) | `801F6060`–`80226DD0` | 196,556 B | 42 / 756 | 0.8% |
 | NW4R EF (effects) (approx.) | `80226DD0`–`8023CDF8` | 89,416 B | 0 / 138 | 0% |
 | NW4R G3D (3D) (approx.) | `8023CDF8`–`80273650` | 218,360 B | 0 / 877 | 0% |
@@ -124,7 +124,7 @@ A good build ends with `build/WPSE/main.dol: OK`.
 
 ### Fast linking
 
-`mwldeppc.exe` gets slower with the square of the number of objects: linking all ~8,800 objects in one call takes 4 to 10 minutes. So the build links in cached groups with [`tools/chunked_link.py`](tools/chunked_link.py). A cold link takes about 11 seconds, and a build after changing one file about 3 seconds. Groups are cut only where every section is already aligned, and `.ctors`/`.dtors` references stay force-active, so the result is identical to a single link.
+`mwldeppc.exe` gets slower with the square of the number of objects: linking all ~8,800 objects in one call takes 4 to 13 minutes. So the build links in cached groups with [`tools/chunked_link.py`](tools/chunked_link.py). A cold link takes about 11 seconds, and a build after changing one file about 3 seconds. Groups are cut only where every section is already aligned, and `.ctors`/`.dtors` references stay force-active, so the result is identical to a single link.
 
 The grouped link uses `build/WPSE/main.reference.elf` to plan the groups. If it is missing, the first link runs the slow single link once and saves it. To always link in one call, run `python3 configure.py --direct-link`.
 
@@ -138,7 +138,7 @@ The grouped link uses `build/WPSE/main.reference.elf` to plan the groups. If it 
 
 Notes for this game:
 
-- The version strings report compiler 4.3 build 145 for the Revolution SDK (use `Wii/1.0`) and build 151 for NW4R (`Wii/1.1`). The compiler for the game code itself is not confirmed yet.
+- The version strings report compiler 4.3 build 145 for the Revolution SDK (use `Wii/1.0`) and build 151 for NW4R (`Wii/1.1`). The game code also uses `Wii/1.1`, with C++ exceptions and RTTI on; the matching functions confirm it.
 - The Metrowerks runtime needs `-func_align 4`.
 - Library ranges and how each was found are in [`config/WPSE/regions.json`](config/WPSE/regions.json).
 
@@ -155,7 +155,7 @@ Notes for this game:
 
 - [decomp-toolkit](https://github.com/encounter/decomp-toolkit), [dtk-template](https://github.com/encounter/dtk-template) and [objdiff](https://github.com/encounter/objdiff) by encounter.
 - [wibo](https://github.com/decompals/wibo) by decompals.
-- The complete matching decompilation of this game by [revvmp](https://github.com/revvmp) (MIT License), used here as a reference for function names, types and unit boundaries. Its code is not copied into this repository.
+- The complete matching decompilation of this game by [revvmp](https://github.com/revvmp) (MIT License), used here as a reference for function names, types, unit boundaries and, for the game code, how the source is structured. The sources here are written separately, with their own names and comments.
 - [veryfat-dungeon](https://github.com/Tanline666/veryfat-dungeon) by Tanline666, whose SDK sources helped confirm which SDK build this game uses.
 - The GC/Wii decompilation community at [decomp.dev](https://decomp.dev).
 
