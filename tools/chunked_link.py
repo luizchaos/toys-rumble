@@ -38,14 +38,14 @@ def output_section(name):
 
 
 def original_sizes(path):
-    """The section sizes of the original object. Ours can be larger: C++ objects have copies of shared functions
-    that the linker merges with the ones of another object."""
+    """The section sizes of the original object, or None for objects that are not ours. Ours can have larger and extra
+    sections: C++ objects have copies of shared functions that the linker merges with the ones of another object."""
     parts = path.parts
     if "src" not in parts:
-        return {}
+        return None
     index = parts.index("src")
     original = Path(*parts[:index], "obj", *parts[index + 1 :])
-    return {name: size for name, _, size, _ in read_elf_sections(original)} if original.exists() else {}
+    return {name: size for name, _, size, _ in read_elf_sections(original)} if original.exists() else None
 
 
 def plan_chunks(root, objects, reference_elf, target_size):
@@ -58,7 +58,10 @@ def plan_chunks(root, objects, reference_elf, target_size):
         for name, _, size, alignment in read_elf_sections(root / relative):
             if "$" in name:
                 continue
-            size = original.get(name, size)
+            if original is not None:
+                if name not in original:
+                    continue
+                size = original[name]
             section = output_section(name)
             if section not in fill:
                 raise ValueError(f"{relative}: section {name} has no base address in {reference_elf}")
