@@ -29,6 +29,14 @@ game/input/CControllerClassic.cpp:
 	.sdata      start:0x804B5D20 end:0x804B5D48
 	.sdata2     start:0x804B9D70 end:0x804B9D80
 
+game/input/CControllerComposition.cpp:
+	extab       start:0x8000B4AC end:0x8000B514
+	extabindex  start:0x8004509C end:0x800450CC
+	.text       start:0x8006EA50 end:0x8006F0B8
+	.data       start:0x8039B018 end:0x8039B0E0
+	.sdata      start:0x804B5D48 end:0x804B5D70
+	.sdata2     start:0x804B9D80 end:0x804B9D88
+
 game/input/CControllerGCPad.cpp:
 	extab       start:0x8000B514 end:0x8000B52C
 	extabindex  start:0x800450CC end:0x800450F0
@@ -52,6 +60,19 @@ game/input/CControllerWiiRemote.cpp:
 	.data       start:0x8039B250 end:0x8039B2C8
 	.sdata      start:0x804B5DA8 end:0x804B5DD0
 	.sdata2     start:0x804B9D98 end:0x804B9DA0
+
+game/input/RumblePatterns.cpp:
+	.rodata     start:0x803550B8 end:0x803550DC
+	.sdata      start:0x804B7728 end:0x804B7740
+
+game/input/Controllers.cpp:
+	extab       start:0x8002C200 end:0x8002C230
+	extabindex  start:0x8004C818 end:0x8004C860
+	.text       start:0x801248C0 end:0x80124C80
+	.ctors      start:0x803529E4 end:0x803529E8
+	.data       start:0x803B3030 end:0x803B3070
+	.bss        start:0x803E8D28 end:0x803E90C8
+	.sdata      start:0x804B77D8 end:0x804B77DC
 
 game/core/MainLoop.cpp:
 	extab       start:0x8003501C end:0x80035024
@@ -101,7 +122,19 @@ game/core/OperatorNew.cpp:
 	extab       start:0x80038488 end:0x8003850C
 	extabindex  start:0x80050820 end:0x80050838
 	.text       start:0x801B1450 end:0x801B15A0
-	.data       start:0x803BF3B8 end:0x803BF3CC
+	.data       start:0x803BF3B8 end:0x803BF3D0
+
+game/input/pad.cpp:
+	extab       start:0x8003850C end:0x80038AB0
+	extabindex  start:0x80050838 end:0x800509AC
+	.text       start:0x801B15A0 end:0x801B5308
+	.ctors      start:0x80352A18 end:0x80352A1C
+	.rodata     start:0x80366FC8 end:0x80366FD8
+	.data       start:0x803BF3D0 end:0x803BF570
+	.bss        start:0x803EA890 end:0x803EA8B0
+	.sdata      start:0x804B81F8 end:0x804B8220
+	.sbss       start:0x804B9140 end:0x804B9148
+	.sdata2     start:0x804BA330 end:0x804BA3B8
 
 game/core/Easing.cpp:
 	extab       start:0x80038DA8 end:0x80038DB0
