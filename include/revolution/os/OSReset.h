@@ -35,6 +35,7 @@ void OSRestart(u32 resetCode);
 void OSReturnToMenu(void);
 void OSReturnToDataManager(void);
 void OSReturnToSetting(int page);
+void OSLaunchManualViewer(const char* arg);
 void __OSReturnToMenuForError(void);
 void __OSHotResetForError(void);
 u32 OSGetResetCode(void);

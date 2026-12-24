@@ -2,13 +2,12 @@
 #define VECTOR
 
 #include <algorithm>
+#include <memory>
 #include <stddef.h>
 #include <stdexcept>
 #include <string.h>
 
 namespace std {
-
-template <typename T> class allocator {};
 
 // Selects the functions for elements without a destructor
 struct __true_type {};

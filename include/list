@@ -1,0 +1,171 @@
+#ifndef LIST
+#define LIST
+
+#include <memory>
+#include <stddef.h>
+
+namespace std {
+
+// Owns the nodes of a list. They form a ring that starts and ends in `tail_`, which has no value.
+template <typename T, typename Allocator> class __list_deleter {
+public:
+    struct node;
+
+    struct node_base {
+        node* prev_;
+        node* next_;
+    };
+
+    struct node : node_base {
+        T value_;
+    };
+
+    class const_iterator;
+
+    class iterator {
+    public:
+        iterator() {}
+        iterator(const iterator& other) : node_(other.node_) {}
+        explicit iterator(node_base* position) : node_(static_cast<node*>(position)) {}
+
+        T& operator*() const { return node_->value_; }
+        T* operator->() const { return &node_->value_; }
+        iterator& operator++() {
+            node_ = node_->next_;
+            return *this;
+        }
+        iterator& operator--() {
+            node_ = node_->prev_;
+            return *this;
+        }
+
+        bool operator==(const iterator& other) const { return node_ == other.node_; }
+        bool operator!=(const iterator& other) const { return node_ != other.node_; }
+
+        node* get() const { return node_; }
+
+    private:
+        friend class const_iterator;
+
+        node* node_;
+    };
+
+    class const_iterator {
+    public:
+        const_iterator() {}
+        const_iterator(const iterator& other) : node_(other.node_) {}
+
+        const T& operator*() const { return node_->value_; }
+        const T* operator->() const { return &node_->value_; }
+        const_iterator& operator++() {
+            node_ = node_->next_;
+            return *this;
+        }
+        const_iterator& operator--() {
+            node_ = node_->prev_;
+            return *this;
+        }
+
+        bool operator==(const const_iterator& other) const { return node_ == other.node_; }
+        bool operator!=(const const_iterator& other) const { return node_ != other.node_; }
+
+    private:
+        const node* node_;
+    };
+
+    iterator begin() { return iterator(tail_.value.next_); }
+    iterator end() { return iterator(&tail_.value); }
+    T& back() { return tail_.value.prev_->value_; }
+
+    iterator insert(iterator position, const T& value);
+
+protected:
+    __list_deleter() {
+        size_.value = 0;
+        node_base& tail = tail_.value;
+        tail.prev_ = tail.next_ = static_cast<node*>(&tail);
+    }
+    ~__list_deleter() { erase(this, begin(), end()); }
+
+    static iterator erase(__list_deleter* list, iterator first, iterator last);
+
+private:
+    typedef allocator<node> node_allocator;
+
+    __list_deleter(const __list_deleter&);
+    __list_deleter& operator=(const __list_deleter&);
+
+    static void unlink(node_base* first, node_base* last) {
+        first->prev_->next_ = last->next_;
+        last->next_->prev_ = first->prev_;
+    }
+
+    static void link(node_base* position, node_base* first, node_base* last) {
+        position->prev_->next_ = static_cast<node*>(first);
+        first->prev_ = position->prev_;
+        position->prev_ = static_cast<node*>(last);
+        last->next_ = static_cast<node*>(position);
+    }
+
+    // The allocators are empty base classes, which use no memory
+    struct : Allocator {
+        size_t value;
+    } size_;
+    struct : node_allocator {
+        node_base value;
+    } tail_;
+};
+
+template <typename T, typename Allocator>
+typename __list_deleter<T, Allocator>::iterator
+__list_deleter<T, Allocator>::erase(__list_deleter* list, iterator first, iterator last) {
+    if (first == last) {
+        return last;
+    }
+
+    unlink(first.get(), last.get()->prev_);
+    while (first != last) {
+        list->size_.destroy(&*first);
+        node* erased = first.get();
+        ++first;
+        list->tail_.deallocate(erased, 1);
+        --list->size_.value;
+    }
+    return last;
+}
+
+template <typename T, typename Allocator>
+typename __list_deleter<T, Allocator>::iterator
+__list_deleter<T, Allocator>::insert(iterator position, const T& value) {
+    Metrowerks::alloc_ptr<node, node_allocator&> holder(tail_.allocate(1), tail_);
+    size_.construct(&holder->value_, value);
+    node* inserted = holder.release();
+    link(position.get(), inserted, inserted);
+    ++size_.value;
+    return iterator(inserted);
+}
+
+template <typename T, typename Allocator> class __list_imp : public __list_deleter<T, Allocator> {
+public:
+    void push_back(const T& value) { this->insert(this->end(), value); }
+};
+
+template <typename T, typename Allocator = allocator<T> > class list : private __list_imp<T, Allocator> {
+    typedef __list_imp<T, Allocator> base;
+
+public:
+    typedef typename base::iterator iterator;
+    typedef typename base::const_iterator const_iterator;
+
+    list() {}
+
+    using base::back;
+    using base::begin;
+    using base::end;
+    using base::insert;
+    using base::push_back;
+};
+
+} // namespace std
+
+#endif

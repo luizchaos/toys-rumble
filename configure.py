@@ -420,6 +420,7 @@ config.libs = [
             Object(Matching, "game/io/Nand.cpp"),
             Object(Matching, "game/core/Memory.cpp"),
             Object(Matching, "game/core/OperatorNew.cpp"),
+            Object(Matching, "game/core/resetmgr.cpp"),
             Object(Matching, "game/core/Easing.cpp"),
         ],
     },

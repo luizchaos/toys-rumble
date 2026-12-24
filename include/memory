@@ -17,9 +17,94 @@ template <typename T> struct default_delete<T[]> {
 };
 
 } // namespace detail
+
+template <typename T> class allocator {
+public:
+    T* allocate(size_t count) { return static_cast<T*>(operator new(count * sizeof(T))); }
+    void deallocate(T* memory, size_t) { operator delete(memory); }
+
+    void construct(T* place, const T& value) { new (place) T(value); }
+    void destroy(T* object) { object->~T(); }
+};
+
 } // namespace std
 
 namespace Metrowerks {
+
+template <typename T, T N> struct number {
+    operator T() const { return N; }
+};
+
+// Two values, where the first one is an empty class, which uses no memory, or a reference
+template <typename First, typename Second> class pair_storage : private First {
+public:
+    pair_storage(const First first, const Second second) : First(first), second_(second) {}
+
+    First& first() { return *this; }
+    const First& first() const { return *this; }
+    Second& second() { return second_; }
+    const Second& second() const { return second_; }
+
+private:
+    Second second_;
+};
+
+template <typename First, typename Second> class pair_storage<First&, Second> {
+public:
+    pair_storage(First& first, const Second second) : first_(first), second_(second) {}
+
+    First& first() const { return first_; }
+    Second& second() { return second_; }
+    const Second& second() const { return second_; }
+
+private:
+    First& first_;
+    Second second_;
+};
+
+template <typename First, typename Second> class compressed_pair : private pair_storage<First, Second> {
+    typedef pair_storage<First, Second> storage;
+
+public:
+    compressed_pair(const First first, const Second second) : storage(first, second) {}
+
+    using storage::first;
+    using storage::second;
+};
+
+template <typename First, typename Second>
+class compressed_pair<First&, Second> : private pair_storage<First&, Second> {
+    typedef pair_storage<First&, Second> storage;
+
+public:
+    compressed_pair(First& first, const Second second) : storage(first, second) {}
+
+    using storage::first;
+    using storage::second;
+};
+
+// Frees the memory of objects that could not be built
+template <typename T, typename Allocator, typename Count = number<size_t, 1> > class alloc_ptr {
+public:
+    alloc_ptr(T* memory, Allocator allocator, Count count = Count())
+        : ptr_(allocator, compressed_pair<Count, T*>(count, memory)) {}
+    ~alloc_ptr() {
+        if (get() != NULL) {
+            ptr_.first().deallocate(get(), ptr_.second().first());
+        }
+    }
+
+    T* get() const { return ptr_.second().second(); }
+    T* operator->() const { return get(); }
+    T* release() {
+        T* memory = get();
+        ptr_.second().second() = NULL;
+        return memory;
+    }
+
+private:
+    compressed_pair<Allocator, compressed_pair<Count, T*> > ptr_;
+};
 
 // The only owner of an object
 template <typename T, typename D = std::detail::default_delete<T> > class move_ptr : private D {
@@ -83,6 +168,7 @@ public:
     shared_ptr_deleter_common() : use_count_(1), weak_count_(1) {}
     virtual ~shared_ptr_deleter_common() {}
 
+    void retain() { ++use_count_; }
     void release();
     void release_weak();
 
@@ -132,10 +218,15 @@ template <typename T, typename D> shared_ptr_holder<T, D>::~shared_ptr_holder() 
 } // namespace detail
 
 template <typename T> class shared_ptr {
+    struct bool_type {
+        int member;
+    };
+
 public:
     shared_ptr() : ptr_(NULL), counts_(NULL) {}
     template <typename Y> explicit shared_ptr(Y* object);
     template <typename Y, typename D> shared_ptr(Y* object, D deleter);
+    shared_ptr(const shared_ptr& other);
     ~shared_ptr() throw();
 
     void swap(shared_ptr& other);
@@ -146,6 +237,7 @@ public:
     T* get() const { return ptr_; }
     T& operator*() const { return *ptr_; }
     T* operator->() const { return ptr_; }
+    operator int bool_type::*() const { return ptr_ != NULL ? &bool_type::member : NULL; }
 
 private:
     T* ptr_;
@@ -166,6 +258,13 @@ shared_ptr<T>::shared_ptr(Y* object, D deleter) : ptr_(object) {
     detail::shared_ptr_holder<Y, D> holder(object, deleter);
     counts_ = new detail::shared_ptr_deleter<Y, D>(object, deleter);
     holder.release();
+}
+
+template <typename T>
+inline shared_ptr<T>::shared_ptr(const shared_ptr& other) : ptr_(other.ptr_), counts_(other.counts_) {
+    if (counts_ != NULL) {
+        counts_->retain();
+    }
 }
 
 template <typename T> shared_ptr<T>::~shared_ptr() throw() {

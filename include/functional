@@ -58,6 +58,14 @@ public:
     function(const function& other);
     ~function();
 
+    function& operator=(const function& other) {
+        function copy(other);
+        swap(copy);
+        return *this;
+    }
+
+    void swap(function& other);
+
     operator int bool_type::*() const { return target_ != NULL ? &bool_type::member : NULL; }
 
     R operator()() const {
@@ -73,7 +81,7 @@ private:
     base* target_;
     union {
         char local_[8];
-        unsigned long align_;
+        unsigned long words_[2];
     };
 };
 
@@ -90,6 +98,25 @@ template <typename R> inline function<R()>::function(const function& other) : ta
         } else {
             target_ = other.target_->clone();
         }
+    }
+}
+
+template <typename R> inline void function<R()>::swap(function& other) {
+    base* target = target_;
+    target_ = other.target_;
+    other.target_ = target;
+    for (unsigned int i = 0; i < sizeof(words_) / sizeof(words_[0]); i++) {
+        unsigned long word = words_[i];
+        words_[i] = other.words_[i];
+        other.words_[i] = word;
+    }
+
+    // The small objects moved with the words
+    if (other.target_ == local()) {
+        other.target_ = other.local();
+    }
+    if (target_ == other.local()) {
+        target_ = local();
     }
 }
 
