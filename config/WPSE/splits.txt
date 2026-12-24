@@ -152,6 +152,12 @@ game/core/Easing.cpp:
 	.text       start:0x801B64B0 end:0x801B6508
 	.sdata2     start:0x804BA3B8 end:0x804BA3C4
 
+game/graphics/RenderUtilities.cpp:
+	extab       start:0x80038DB0 end:0x80038E48
+	extabindex  start:0x80050A3C end:0x80050AC0
+	.text       start:0x801B6510 end:0x801B7378
+	.sdata2     start:0x804BA3C8 end:0x804BA3FC
+
 revolution/fa/pf_buffering.c:
 	.text       start:0x8021A520 end:0x8021A54C
 
