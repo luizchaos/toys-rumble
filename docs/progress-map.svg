@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="998" height="304" viewBox="0 0 998 304" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
 <rect width="998" height="304" rx="10" fill="#ffffff" stroke="#e2e2e2"/>
 <text x="20" y="32" font-size="18" font-weight="600" fill="#191919">Code progress</text>
-<text x="20" y="54" font-size="13" fill="#666666">13.4% decompiled · 415,676 of 3,099,340 bytes · 1,671 of 17,075 functions</text>
+<text x="20" y="54" font-size="13" fill="#666666">13.6% decompiled · 420,032 of 3,099,280 bytes · 1,695 of 17,067 functions</text>
 <rect x="20" y="66" width="11" height="11" rx="2" fill="#257de0"/>
 <text x="36" y="76" font-size="12" fill="#666666">Game code</text>
 <rect x="114" y="66" width="11" height="11" rx="2" fill="#f47230"/>
@@ -744,11 +744,13 @@
 <rect x="440" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
 <rect x="440" y="162.00" width="8" height="8.00" rx="1.5" fill="#257de0"/>
 <rect x="450" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
-<rect x="450" y="163.31" width="8" height="6.69" rx="1.5" fill="#257de0"/>
+<rect x="450" y="162.03" width="8" height="7.97" rx="1.5" fill="#257de0"/>
 <rect x="460" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
+<rect x="460" y="162.00" width="8" height="8.00" rx="1.5" fill="#257de0"/>
 <rect x="470" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
+<rect x="470" y="162.00" width="8" height="8.00" rx="1.5" fill="#257de0"/>
 <rect x="480" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
-<rect x="480" y="169.70" width="8" height="0.30" rx="1.5" fill="#257de0"/>
+<rect x="480" y="169.35" width="8" height="0.65" rx="1.5" fill="#257de0"/>
 <rect x="490" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
 <rect x="500" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
 <rect x="510" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
