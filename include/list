@@ -55,6 +55,7 @@ public:
     public:
         const_iterator() {}
         const_iterator(const iterator& other) : node_(other.node_) {}
+        explicit const_iterator(const node_base* position) : node_(static_cast<const node*>(position)) {}
 
         const T& operator*() const { return node_->value_; }
         const T* operator->() const { return &node_->value_; }
@@ -75,7 +76,10 @@ public:
     };
 
     iterator begin() { return iterator(tail_.value.next_); }
+    const node_base& tail() const { return tail_.value; }
+    const_iterator begin() const { return const_iterator(tail().next_); }
     iterator end() { return iterator(end_node()); }
+    const_iterator end() const { return const_iterator(&tail()); }
     T& front() { return tail_.value.next_->value_; }
     T& back() { return tail_.value.prev_->value_; }
 
@@ -84,6 +88,7 @@ public:
 
     iterator insert(iterator position, const T& value);
     iterator erase(iterator position);
+    iterator erase(iterator first, iterator last) { return erase(this, first, last); }
     void pop_front() { erase(begin()); }
     void clear() { erase(this, begin(), end()); }
     void swap(__list_deleter& other);
@@ -105,6 +110,9 @@ private:
 
     // With `&tail_.value` in `end`, the compiler writes other code
     node_base* end_node() { return &tail_.value; }
+
+    Allocator& alloc() { return size_; }
+    node_allocator& node_alloc() { return tail_; }
 
     void make_empty_ring() {
         node_base* tail = end_node();
@@ -153,10 +161,10 @@ __list_deleter<T, Allocator>::erase(__list_deleter* list, iterator first, iterat
 
     unlink(first.get(), last.get()->prev_);
     while (first != last) {
-        list->size_.destroy(&*first);
+        list->alloc().destroy(&*first);
         node* erased = first.get();
         ++first;
-        list->tail_.deallocate(erased, 1);
+        list->node_alloc().deallocate(erased, 1);
         --list->size_.value;
     }
     return last;
@@ -165,8 +173,8 @@ __list_deleter<T, Allocator>::erase(__list_deleter* list, iterator first, iterat
 template <typename T, typename Allocator>
 typename __list_deleter<T, Allocator>::iterator
 __list_deleter<T, Allocator>::insert(iterator position, const T& value) {
-    Metrowerks::alloc_ptr<node, node_allocator&> holder(tail_.allocate(1), tail_);
-    size_.construct(&holder->value_, value);
+    Metrowerks::alloc_ptr<node, node_allocator&> holder(node_alloc().allocate(1), node_alloc());
+    alloc().construct(&holder->value_, value);
     node* inserted = holder.release();
     link(position.get(), inserted, inserted);
     ++size_.value;
@@ -178,8 +186,8 @@ inline typename __list_deleter<T, Allocator>::iterator __list_deleter<T, Allocat
     node* erased = position.get();
     ++position;
     unlink(erased, erased);
-    size_.destroy(&erased->value_);
-    tail_.deallocate(erased, 1);
+    alloc().destroy(&erased->value_);
+    node_alloc().deallocate(erased, 1);
     --size_.value;
     return position;
 }
@@ -195,7 +203,14 @@ template <typename T, typename Allocator> inline void __list_deleter<T, Allocato
 
 template <typename T, typename Allocator> class __list_imp : public __list_deleter<T, Allocator> {
 public:
+    __list_imp() {}
+    __list_imp(const __list_imp& other) { insert_range(other.begin(), other.end()); }
     void push_back(const T& value) { this->insert(this->end(), value); }
+    template <typename Iterator> void insert_range(Iterator first, Iterator last) {
+        for (; first != last; ++first) {
+            push_back(*first);
+        }
+    }
 };
 
 template <typename T, typename Allocator = allocator<T> > class list : private __list_imp<T, Allocator> {
@@ -206,6 +221,7 @@ public:
     typedef typename base::const_iterator const_iterator;
 
     list() {}
+    list(const list& other) : base(other) {}
 
     void swap(list& other) { base::swap(other); }
 

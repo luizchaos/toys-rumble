@@ -48,6 +48,10 @@ struct _VEC2 {
 
 struct VEC2 : _VEC2 {
     VEC2() {}
+    VEC2(const _VEC2& other) {
+        x = other.x;
+        y = other.y;
+    }
     VEC2(float x, float y) {
         this->x = x;
         this->y = y;
@@ -89,10 +93,30 @@ struct MTX34 : _MTX34 {
     typedef const f32 (*ConstRows)[4];
 
     MTX34() {}
+    MTX34(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20, float m21,
+          float m22, float m23) {
+        m[0][0] = m00;
+        m[0][1] = m01;
+        m[0][2] = m02;
+        m[0][3] = m03;
+        m[1][0] = m10;
+        m[1][1] = m11;
+        m[1][2] = m12;
+        m[1][3] = m13;
+        m[2][0] = m20;
+        m[2][1] = m21;
+        m[2][2] = m22;
+        m[2][3] = m23;
+    }
 
     operator Rows() { return m; }
     operator ConstRows() const { return m; }
 };
+
+inline MTX34* MTX34Identity(MTX34* result) {
+    PSMTXIdentity(*result);
+    return result;
+}
 
 inline VEC3* VEC3Transform(VEC3* result, const MTX34* matrix, const VEC3* v) {
     PSMTXMultVec(*matrix, *v, *result);

@@ -157,13 +157,12 @@ template <typename T, typename Allocator> size_t __vector_memory<T, Allocator>::
     }
 
     if (capacity < max_size() / 3) {
-        capacity += max(3 * (capacity + 1) / 5, extra);
+        return capacity + max(3 * (capacity + 1) / 5, extra);
     } else if (capacity < max_size() / 3 * 2) {
-        capacity += max((capacity + 1) / 2, extra);
+        return capacity + max((capacity + 1) / 2, extra);
     } else {
-        capacity = max_size();
+        return max_size();
     }
-    return capacity;
 }
 
 // The new memory of a vector that grows. The first elements of the memory can be empty for a while.

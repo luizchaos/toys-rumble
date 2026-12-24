@@ -3,6 +3,7 @@
 
 #include "revolution/gx.h"
 #include "revolution/os/OSFont.h"
+#include <stddef.h>
 
 namespace nw4r {
 namespace ut {
@@ -31,6 +32,123 @@ struct Color : GXColor {
     Color& operator=(const GXColor& color) { return *this = *reinterpret_cast<const u32*>(&color); }
     operator u32() const { return *reinterpret_cast<const u32*>(this); }
 };
+
+struct Rect {
+    float left;
+    float top;
+    float right;
+    float bottom;
+
+    Rect() : left(0.0f), top(0.0f), right(0.0f), bottom(0.0f) {}
+    Rect(float left, float top, float right, float bottom) : left(left), top(top), right(right), bottom(bottom) {}
+    ~Rect() {}
+};
+
+// A member of an object that can be in a list
+class LinkListNode {
+public:
+    LinkListNode() : next_(NULL), prev_(NULL) {}
+
+    LinkListNode* GetNext() const { return next_; }
+    LinkListNode* GetPrev() const { return prev_; }
+
+private:
+    LinkListNode(const LinkListNode&);
+    LinkListNode& operator=(const LinkListNode&);
+
+    LinkListNode* next_;
+    LinkListNode* prev_;
+};
+
+namespace detail {
+
+// The same functions for the lists of all types. The nodes form a ring that starts and ends in `end_`.
+class LinkListImpl {
+public:
+    class Iterator {
+    public:
+        explicit Iterator(LinkListNode* node) : node_(node) {}
+
+        LinkListNode* operator->() const { return node_; }
+        Iterator& operator++() {
+            node_ = node_->GetNext();
+            return *this;
+        }
+
+        friend bool operator==(Iterator a, Iterator b) { return a.node_ == b.node_; }
+
+    private:
+        LinkListNode* node_;
+    };
+
+protected:
+    Iterator GetBeginIter() { return Iterator(end_.GetNext()); }
+    Iterator GetEndIter() { return Iterator(&end_); }
+
+private:
+    u32 size_;
+    LinkListNode end_;
+};
+
+} // namespace detail
+
+// `OFFSET` is the position of the node inside the object
+template <typename T, int OFFSET> class LinkList : public detail::LinkListImpl {
+public:
+    class Iterator {
+    public:
+        explicit Iterator(detail::LinkListImpl::Iterator position) : position_(position) {}
+
+        T* operator->() const {
+            return reinterpret_cast<T*>(reinterpret_cast<char*>(position_.operator->()) - OFFSET);
+        }
+        T& operator*() const { return *operator->(); }
+        Iterator& operator++() {
+            ++position_;
+            return *this;
+        }
+
+        friend bool operator==(Iterator a, Iterator b) { return a.position_ == b.position_; }
+        friend bool operator!=(Iterator a, Iterator b) { return !(a == b); }
+
+    private:
+        detail::LinkListImpl::Iterator position_;
+    };
+
+    Iterator GetBeginIter() { return Iterator(detail::LinkListImpl::GetBeginIter()); }
+    Iterator GetEndIter() { return Iterator(detail::LinkListImpl::GetEndIter()); }
+};
+
+namespace detail {
+
+// What the library uses in the place of the RTTI of the compiler
+struct RuntimeTypeInfo {
+    bool IsDerivedFrom(const RuntimeTypeInfo* other) const {
+        for (const RuntimeTypeInfo* type = this; type != NULL; type = type->base) {
+            if (type == other) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    const RuntimeTypeInfo* base;
+};
+
+template <typename T> inline const RuntimeTypeInfo* GetTypeInfo(T*) {
+    return &T::typeInfo;
+}
+
+} // namespace detail
+
+// NULL when the object is not of this type
+template <typename To, typename From> inline To DynamicCast(From* object) {
+    const detail::RuntimeTypeInfo* type = detail::GetTypeInfo(static_cast<To>(NULL));
+    if (object != NULL && object->GetRuntimeTypeInfo()->IsDerivedFrom(type)) {
+        return static_cast<To>(object);
+    }
+    return NULL;
+}
 
 enum FontEncoding {
     FONT_ENCODING_UTF8,

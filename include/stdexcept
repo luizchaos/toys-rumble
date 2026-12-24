@@ -35,6 +35,16 @@ public:
     explicit length_error(const char* text) : logic_error(text) {}
 };
 
+class runtime_error : public exception {
+public:
+    explicit runtime_error(const char* text) : message_(text) {}
+
+    virtual const char* what() const { return message_.c_str(); }
+
+private:
+    __error_message message_;
+};
+
 } // namespace std
 
 #endif

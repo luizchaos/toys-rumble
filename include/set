@@ -1,0 +1,132 @@
+#ifndef SET
+#define SET
+
+#include <functional>
+#include <map>
+#include <memory>
+#include <stddef.h>
+#include <utility>
+
+namespace std {
+
+// The original constructors use arguments of this type to accept only some other types
+struct __enabled {};
+
+template <typename T, typename Compare = less<T>, typename Allocator = allocator<T> > class set;
+
+// The sets of pointers of all types share the same functions
+template <typename T> class set<T*, less<T*>, allocator<T*> > {
+    typedef __tree<const void*, less<const void*>, allocator<const void*> > tree;
+
+public:
+    class const_iterator;
+
+    class iterator {
+    public:
+        iterator() {}
+        explicit iterator(const typename tree::iterator& position) : position_(position) {}
+
+        T* operator*() const { return static_cast<T*>(const_cast<void*>(*position_)); }
+        iterator& operator++() {
+            ++position_;
+            return *this;
+        }
+
+        operator const const_iterator&() const { return reinterpret_cast<const const_iterator&>(*this); }
+        friend bool operator==(iterator a, const iterator& b) { return a.position_ == b.position_; }
+        friend bool operator!=(iterator a, const iterator& b) { return a.position_ != b.position_; }
+
+    private:
+        friend class set;
+        friend class const_iterator;
+
+        typename tree::iterator position_;
+    };
+
+    class const_iterator {
+    public:
+        const_iterator() {}
+
+        T* operator*() const { return static_cast<T*>(const_cast<void*>(*position_)); }
+        const_iterator& operator++() {
+            ++position_;
+            return *this;
+        }
+
+        friend bool operator==(const_iterator a, const const_iterator& b) { return a.position_ == b.position_; }
+        friend bool operator!=(const_iterator a, const const_iterator& b) { return a.position_ != b.position_; }
+
+    private:
+        typename tree::iterator position_;
+    };
+
+    set() {}
+
+    pair<iterator, bool> insert(T* const& value) {
+        pair<tree_iterator, bool> result = tree_.insert(reinterpret_cast<const void* const&>(value));
+        iterator position = reinterpret_cast<iterator&>(result.first);
+        return pair<iterator, bool>(convert(position, __enabled(), __enabled()), result.second);
+    }
+
+    iterator find(T* const& value) {
+        shared_iterator position = find_shared(value);
+        return reinterpret_cast<iterator&>(position);
+    }
+
+    void erase(const const_iterator& position) { erase_shared(reinterpret_cast<const shared_iterator&>(position)); }
+    size_t erase(T* const& value) {
+        tree_iterator position = tree_.find(static_cast<const void*>(value));
+        if (position != tree_.end()) {
+            tree_.erase(position);
+            return 1;
+        }
+        return 0;
+    }
+
+    iterator begin() {
+        shared_iterator position = begin_shared();
+        return reinterpret_cast<iterator&>(position);
+    }
+    iterator end() {
+        shared_iterator position = end_shared();
+        return reinterpret_cast<iterator&>(position);
+    }
+
+    size_t size() const { return tree_.size(); }
+    bool empty() const { return tree_.size() == 0; }
+
+private:
+    typedef typename tree::iterator tree_iterator;
+
+    // The iterator of a set of pointers of no type. The original goes through it to get the other iterators.
+    struct shared_iterator {
+        shared_iterator() {}
+
+        tree_iterator position_;
+    };
+
+    static const iterator& convert(const iterator& position, __enabled, __enabled) { return position; }
+
+    shared_iterator find_shared(T* const& value) {
+        tree_iterator position = tree_.find(reinterpret_cast<const void* const&>(value));
+        return reinterpret_cast<shared_iterator&>(position);
+    }
+    void erase_shared(const shared_iterator& other) {
+        shared_iterator position = other;
+        tree_.erase(position.position_);
+    }
+    shared_iterator begin_shared() {
+        tree_iterator position = tree_.begin();
+        return reinterpret_cast<shared_iterator&>(position);
+    }
+    shared_iterator end_shared() {
+        tree_iterator position = tree_.end();
+        return reinterpret_cast<shared_iterator&>(position);
+    }
+
+    tree tree_;
+};
+
+} // namespace std
+
+#endif
