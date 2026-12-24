@@ -9,4 +9,10 @@ template <typename T> inline T Min(T a, T b) {
     return b < a ? b : a;
 }
 
+float Pow(float base, int exponent);
+
+// Equivalent angles, in degrees
+float WrapAngle(float angle);       // From 0 to 360
+float WrapSignedAngle(float angle); // From -180 to 180
+
 #endif

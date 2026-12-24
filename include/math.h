@@ -7,6 +7,7 @@ extern "C" {
 
 double atan(double x);
 double cos(double x);
+double fmod(double x, double y);
 double pow(double x, double y);
 double sin(double x);
 double sqrt(double x);

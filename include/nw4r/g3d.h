@@ -1,10 +1,17 @@
 #ifndef NW4R_G3D_H
 #define NW4R_G3D_H
 
+#include "revolution/gx.h"
 #include "revolution/os/OSFastCast.h"
 
 namespace nw4r {
 namespace g3d {
+
+class G3DState {
+public:
+    static GXRenderModeObj* GetRenderModeObj();
+};
+
 namespace fastcast {
 namespace detail {
 

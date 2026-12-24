@@ -422,6 +422,7 @@ config.libs = [
             Object(Matching, "game/core/OperatorNew.cpp"),
             Object(Matching, "game/core/resetmgr.cpp"),
             Object(Matching, "game/core/Easing.cpp"),
+            Object(Matching, "game/graphics/RenderUtilities.cpp"),
         ],
     },
     RevolutionLib(
