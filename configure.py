@@ -423,6 +423,11 @@ config.libs = [
             Object(Matching, "game/core/resetmgr.cpp"),
             Object(Matching, "game/core/Easing.cpp"),
             Object(Matching, "game/graphics/RenderUtilities.cpp"),
+            Object(Matching, "game/text/CArchiveFontWithBuf.cpp"),
+            Object(Matching, "game/text/CResFont.cpp"),
+            Object(Matching, "game/text/CRomFont.cpp"),
+            Object(Matching, "game/text/EncodingConverter.cpp"),
+            Object(Matching, "game/text/Font.cpp"),
         ],
     },
     RevolutionLib(

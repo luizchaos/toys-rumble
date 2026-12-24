@@ -1,0 +1,16 @@
+#ifndef STRING
+#define STRING
+
+// Only the names, until some code needs the members
+
+namespace std {
+
+template <typename T> class allocator;
+template <typename C> struct char_traits;
+template <typename C, typename Traits = char_traits<C>, typename Allocator = allocator<C> > class basic_string;
+
+typedef basic_string<char> string;
+
+} // namespace std
+
+#endif

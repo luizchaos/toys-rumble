@@ -140,6 +140,7 @@ namespace tr1 {
 
 // The compiler writes the functions of templates in the reverse order of the first declarations
 template <typename T> class shared_ptr;
+template <typename T> class weak_ptr;
 
 namespace detail {
 
@@ -168,7 +169,9 @@ public:
     shared_ptr_deleter_common() : use_count_(1), weak_count_(1) {}
     virtual ~shared_ptr_deleter_common() {}
 
+    long use_count() const { return use_count_; }
     void retain() { ++use_count_; }
+    void retain_weak() { ++weak_count_; }
     void release();
     void release_weak();
 
@@ -229,6 +232,8 @@ public:
     shared_ptr(const shared_ptr& other);
     ~shared_ptr() throw();
 
+    shared_ptr& operator=(const shared_ptr& other);
+
     void swap(shared_ptr& other);
     void reset();
     template <typename Y> void reset(Y* object) { shared_ptr(object).swap(*this); }
@@ -240,6 +245,8 @@ public:
     operator int bool_type::*() const { return ptr_ != NULL ? &bool_type::member : NULL; }
 
 private:
+    template <typename Y> friend class weak_ptr;
+
     T* ptr_;
     detail::shared_ptr_deleter_common* counts_;
 };
@@ -273,6 +280,11 @@ template <typename T> shared_ptr<T>::~shared_ptr() throw() {
     }
 }
 
+template <typename T> inline shared_ptr<T>& shared_ptr<T>::operator=(const shared_ptr& other) {
+    shared_ptr(other).swap(*this);
+    return *this;
+}
+
 template <typename T> inline void shared_ptr<T>::swap(shared_ptr& other) {
     T* ptr = ptr_;
     ptr_ = other.ptr_;
@@ -285,6 +297,68 @@ template <typename T> inline void shared_ptr<T>::swap(shared_ptr& other) {
 
 template <typename T> void shared_ptr<T>::reset() {
     shared_ptr().swap(*this);
+}
+
+// Knows an object without keeping it alive
+template <typename T> class weak_ptr {
+public:
+    weak_ptr() : ptr_(NULL), counts_(NULL) {}
+    weak_ptr(const weak_ptr& other);
+
+    weak_ptr& operator=(const weak_ptr& other);
+
+    void swap(weak_ptr& other);
+
+    bool expired() const { return counts_ == NULL || counts_->use_count() == 0; }
+    shared_ptr<T> lock() const; // Empty when the object no longer exists
+
+    // After lock, because the compiler writes the functions in this order
+    ~weak_ptr();
+
+private:
+    T* ptr_;
+    detail::shared_ptr_deleter_common* counts_;
+};
+
+template <typename T> inline weak_ptr<T>::weak_ptr(const weak_ptr& other) : ptr_(other.ptr_), counts_(other.counts_) {
+    if (counts_ != NULL) {
+        counts_->retain_weak();
+    }
+}
+
+template <typename T> weak_ptr<T>::~weak_ptr() {
+    if (counts_ != NULL) {
+        counts_->release_weak();
+    }
+}
+
+template <typename T> inline weak_ptr<T>& weak_ptr<T>::operator=(const weak_ptr& other) {
+    weak_ptr(other).swap(*this);
+    return *this;
+}
+
+template <typename T> inline void weak_ptr<T>::swap(weak_ptr& other) {
+    T* ptr = ptr_;
+    ptr_ = other.ptr_;
+    other.ptr_ = ptr;
+
+    detail::shared_ptr_deleter_common* counts = counts_;
+    counts_ = other.counts_;
+    other.counts_ = counts;
+}
+
+template <typename T> shared_ptr<T> weak_ptr<T>::lock() const {
+    if (expired()) {
+        return shared_ptr<T>();
+    }
+
+    shared_ptr<T> locked;
+    if (counts_->use_count() != 0) {
+        locked.ptr_ = ptr_;
+        locked.counts_ = counts_;
+        locked.counts_->retain();
+    }
+    return locked;
 }
 
 } // namespace tr1

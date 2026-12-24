@@ -1,0 +1,16 @@
+#ifndef MAP
+#define MAP
+
+// Only the names, until some code needs the members
+
+namespace std {
+
+template <typename T> class allocator;
+template <typename T> struct less;
+template <typename First, typename Second> struct pair;
+template <typename K, typename V, typename Compare = less<K>, typename Allocator = allocator<pair<const K, V> > >
+class map;
+
+} // namespace std
+
+#endif
