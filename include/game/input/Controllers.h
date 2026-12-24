@@ -17,15 +17,21 @@ enum Problem {
     PROBLEM_WRONG_EXTENSION,
 };
 
+void Init();
+void Update();
+void Shutdown();
+
 IController* Get(IController::Type type, int channel);
 
 // The controllers that the current menu or player uses
 CControllerComposition* GetActive();
+IUIInput* GetMenuInput();
 
 // The worst problem of the active controllers
 int GetProblem();
 
 // The game can take the extensions of the Wii Remote as controllers of their own
+void EnableExtensions(bool enabled);
 bool AreExtensionsEnabled();
 
 } // namespace Controllers

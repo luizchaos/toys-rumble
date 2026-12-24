@@ -18,6 +18,8 @@ float SinFIdx(float angle);
 float CosFIdx(float angle);
 float Atan2FIdx(float y, float x);
 
+void SinCosFIdx(float* sin, float* cos, float angle);
+
 inline float SinDeg(float degrees) {
     return SinFIdx(degrees * (256.0f / 360.0f));
 }
@@ -26,13 +28,32 @@ inline float CosDeg(float degrees) {
     return CosFIdx(degrees * (256.0f / 360.0f));
 }
 
+inline void SinCosDeg(float* sin, float* cos, float degrees) {
+    SinCosFIdx(sin, cos, degrees * (256.0f / 360.0f));
+}
+
 inline float Atan2Deg(float y, float x) {
     return Atan2FIdx(y, x) * (360.0f / 256.0f);
 }
 
-struct VEC2 {
+struct _VEC2 {
     float x;
     float y;
+};
+
+struct VEC2 : _VEC2 {
+    VEC2() {}
+    VEC2(float x, float y) {
+        this->x = x;
+        this->y = y;
+    }
+
+    VEC2 operator*(float scale) const { return VEC2(scale * x, scale * y); }
+    VEC2& operator+=(const VEC2& other) {
+        x += other.x;
+        y += other.y;
+        return *this;
+    }
 };
 
 inline float VEC2Len(const VEC2* v) {

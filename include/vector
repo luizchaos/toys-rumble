@@ -1,29 +1,144 @@
 #ifndef VECTOR
 #define VECTOR
 
+#include <algorithm>
 #include <stddef.h>
+#include <stdexcept>
+#include <string.h>
 
 namespace std {
 
 template <typename T> class allocator {};
 
-template <typename T, typename Allocator = allocator<T> > class vector {
-public:
-    typedef T* iterator;
-    typedef const T* const_iterator;
+// Selects the functions for elements without a destructor
+struct __true_type {};
 
-    iterator begin() { return data_; }
-    const_iterator begin() const { return data_; }
-    iterator end() { return data_ + size_; }
-    const_iterator end() const { return data_ + size_; }
+template <bool> struct __vector_common {
+    static void throw_length_error();
+};
 
-    size_t size() const { return size_; }
-    bool empty() const { return size_ == 0; }
+template <bool B> void __vector_common<B>::throw_length_error() {
+    throw length_error("vector length error");
+}
 
-private:
+// Owns the memory of a vector
+template <typename T> class __vector_memory : protected __vector_common<true> {
+protected:
+    __vector_memory() : data_(NULL), size_(0), capacity_(0) {}
+    ~__vector_memory();
+
+    static size_t max_size() { return size_t(-1) / sizeof(T); }
+
+    void deallocate();
+    void clear() { remove_last(size_); }
+    void remove_last(size_t count) { remove_last(count, __true_type()); }
+    void remove_last(size_t count, __true_type) { size_ -= count; }
+
     T* data_;
     size_t size_;
     size_t capacity_;
+};
+
+template <typename T> __vector_memory<T>::~__vector_memory() {
+    if (data_ != NULL) {
+        clear();
+        operator delete(data_);
+    }
+}
+
+template <typename T> void __vector_memory<T>::deallocate() {
+    clear();
+    if (data_ != NULL) {
+        operator delete(data_);
+        data_ = NULL;
+        capacity_ = 0;
+    }
+}
+
+template <typename T> class __vector_growth : protected __vector_memory<T> {
+protected:
+    // The capacity to use when `extra` more elements are needed. Small vectors grow by at least 60%.
+    static size_t grow(size_t capacity, size_t extra);
+};
+
+template <typename T> size_t __vector_growth<T>::grow(size_t capacity, size_t extra) {
+    if (extra > max_size() - capacity) {
+        throw_length_error();
+    }
+
+    if (capacity < max_size() / 3) {
+        capacity += max(3 * (capacity + 1) / 5, extra);
+    } else if (capacity < max_size() / 3 * 2) {
+        capacity += max((capacity + 1) / 2, extra);
+    } else {
+        capacity = max_size();
+    }
+    return capacity;
+}
+
+// Only for elements that can be copied as raw memory
+template <typename T> class __vector_raw : protected __vector_growth<T> {
+protected:
+    template <typename Iterator> void assign(Iterator first, Iterator last) {
+        size_t count = last - first;
+        size_t capacity = this->capacity_;
+        if (count > capacity) {
+            capacity = grow(capacity, count - capacity);
+            this->deallocate();
+            if (capacity > this->max_size()) {
+                this->throw_length_error();
+            }
+            this->data_ = static_cast<T*>(operator new(capacity * sizeof(T)));
+            this->capacity_ = capacity;
+        }
+        copy(first, last, this->data_);
+        this->size_ = count;
+    }
+
+private:
+    static void copy(const T* const& first, const T* const& last, T* result) {
+        memmove(result, first, (last - first) * sizeof(T));
+    }
+};
+
+template <typename T> class __vector_iterator {
+public:
+    __vector_iterator() {}
+    explicit __vector_iterator(T* element) : element_(element) {}
+
+    T& operator*() const { return *element_; }
+    T* operator->() const { return element_; }
+    __vector_iterator& operator++() {
+        ++element_;
+        return *this;
+    }
+
+    bool operator==(const __vector_iterator& other) const { return element_ == other.element_; }
+    bool operator!=(const __vector_iterator& other) const { return element_ != other.element_; }
+
+private:
+    T* element_;
+};
+
+template <typename T, typename Allocator = allocator<T> > class vector : private __vector_raw<T> {
+public:
+    typedef __vector_iterator<T> iterator;
+    typedef __vector_iterator<const T> const_iterator;
+
+    vector& operator=(const vector& other) {
+        if (this != &other) {
+            assign(other.data_, other.data_ + other.size_);
+        }
+        return *this;
+    }
+
+    iterator begin() { return iterator(this->data_); }
+    const_iterator begin() const { return const_iterator(this->data_); }
+    iterator end() { return iterator(this->data_ + this->size_); }
+    const_iterator end() const { return const_iterator(this->data_ + this->size_); }
+
+    size_t size() const { return this->size_; }
+    bool empty() const { return this->size_ == 0; }
 };
 
 } // namespace std

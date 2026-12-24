@@ -25,6 +25,21 @@ public:
     virtual R operator()() = 0;
 };
 
+// The last two parameters tell pointers to members and reference wrappers apart
+template <typename Signature, typename F, bool, bool> class function_imp;
+
+template <typename R, typename F> class function_imp<R (*)(), F, false, false> : public function_base<R (*)()> {
+public:
+    explicit function_imp(F target) : target_(target) {}
+
+    virtual function_base<R (*)()>* clone() const { return new function_imp(target_); }
+    virtual function_base<R (*)()>* clone(void* place) const { return new (place) function_imp(target_); }
+    virtual R operator()() { return target_(); }
+
+private:
+    F target_;
+};
+
 } // namespace detail
 
 template <typename Signature> class function;
@@ -39,6 +54,7 @@ template <typename R> class function<R()> {
 
 public:
     function() : target_(NULL) {}
+    function(R (*target)());
     function(const function& other);
     ~function();
 
@@ -60,6 +76,12 @@ private:
         unsigned long align_;
     };
 };
+
+template <typename R> inline function<R()>::function(R (*target)()) : target_(NULL) {
+    if (target != NULL) {
+        target_ = new (local_) detail::function_imp<R (*)(), R (*)(), false, false>(target);
+    }
+}
 
 template <typename R> inline function<R()>::function(const function& other) : target_(NULL) {
     if (other.target_ != NULL) {

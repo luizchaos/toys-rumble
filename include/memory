@@ -6,8 +6,76 @@
 #include <typeinfo>
 
 namespace std {
-namespace tr1 {
 namespace detail {
+
+template <typename T> struct default_delete {
+    void operator()(T* object) const { delete object; }
+};
+
+template <typename T> struct default_delete<T[]> {
+    void operator()(T* array) const { delete[] array; }
+};
+
+} // namespace detail
+} // namespace std
+
+namespace Metrowerks {
+
+// The only owner of an object
+template <typename T, typename D = std::detail::default_delete<T> > class move_ptr : private D {
+    // The original constructor uses a second argument to accept only pointers that can be converted to T*
+    struct unused {
+        int member;
+    };
+
+public:
+    explicit move_ptr(T* object, unused = unused()) : object_(object) {}
+    ~move_ptr();
+
+    T* release() {
+        T* object = object_;
+        object_ = NULL;
+        return object;
+    }
+
+private:
+    T* object_;
+};
+
+template <typename T, typename D> move_ptr<T, D>::~move_ptr() {
+    if (object_ != NULL) {
+        static_cast<D&>(*this)(object_);
+    }
+}
+
+} // namespace Metrowerks
+
+namespace std {
+namespace tr1 {
+
+// The compiler writes the functions of templates in the reverse order of the first declarations
+template <typename T> class shared_ptr;
+
+namespace detail {
+
+// An object and its deleter, which uses no memory when it is an empty class
+template <typename T, typename D> struct deleter_target : D {
+    explicit deleter_target(T* object) : object(object) {}
+    deleter_target(T* object, const D& deleter) : D(deleter), object(object) {}
+
+    D& deleter() { return *this; }
+
+    T* object;
+};
+
+template <typename T, typename F> struct deleter_target<T, F*> {
+    deleter_target(T* object, F* const deleter) : object(object), deleter_(deleter) {}
+
+    F*& deleter() { return deleter_; }
+
+    T* object;
+    F* deleter_;
+};
 
 // The counters that all the pointers to an object share. They delete the object, and then themselves.
 class shared_ptr_deleter_common {
@@ -28,20 +96,16 @@ private:
 
 template <typename T, typename D> class shared_ptr_deleter : public shared_ptr_deleter_common {
 public:
+    explicit shared_ptr_deleter(T* object) : target_(object) {}
     shared_ptr_deleter(T* object, const D& deleter) : target_(object, deleter) {}
 
     virtual const void* get_deleter(const type_info& type) const {
-        return type == typeid(D) ? &target_.deleter : NULL;
+        return type == typeid(D) ? &const_cast<target&>(target_).deleter() : NULL;
     }
-    virtual void dispose() { target_.deleter(target_.object); }
+    virtual void dispose() { target_.deleter()(target_.object); }
 
 private:
-    struct target {
-        target(T* object, const D deleter) : object(object), deleter(deleter) {}
-
-        T* object;
-        D deleter;
-    };
+    typedef deleter_target<T, D> target;
 
     target target_;
 };
@@ -70,11 +134,13 @@ template <typename T, typename D> shared_ptr_holder<T, D>::~shared_ptr_holder() 
 template <typename T> class shared_ptr {
 public:
     shared_ptr() : ptr_(NULL), counts_(NULL) {}
+    template <typename Y> explicit shared_ptr(Y* object);
     template <typename Y, typename D> shared_ptr(Y* object, D deleter);
     ~shared_ptr() throw();
 
     void swap(shared_ptr& other);
     void reset();
+    template <typename Y> void reset(Y* object) { shared_ptr(object).swap(*this); }
     template <typename Y, typename D> void reset(Y* object, D deleter) { shared_ptr(object, deleter).swap(*this); }
 
     T* get() const { return ptr_; }
@@ -85,6 +151,14 @@ private:
     T* ptr_;
     detail::shared_ptr_deleter_common* counts_;
 };
+
+template <typename T>
+template <typename Y>
+shared_ptr<T>::shared_ptr(Y* object) : ptr_(object) {
+    Metrowerks::move_ptr<Y> holder(object);
+    counts_ = new detail::shared_ptr_deleter<Y, std::detail::default_delete<Y> >(object);
+    holder.release();
+}
 
 template <typename T>
 template <typename Y, typename D>

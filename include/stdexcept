@@ -1,0 +1,40 @@
+#ifndef STDEXCEPT
+#define STDEXCEPT
+
+#include <exception>
+#include <memory>
+#include <string.h>
+
+namespace std {
+
+// The copies of an exception share its message
+class __error_message {
+public:
+    explicit __error_message(const char* text) : text_(new char[strlen(text) + 1], detail::default_delete<char[]>()) {
+        strcpy(text_.get(), text);
+    }
+
+    const char* c_str() const { return text_.get(); }
+
+private:
+    tr1::shared_ptr<char> text_;
+};
+
+class logic_error : public exception {
+public:
+    explicit logic_error(const char* text) : message_(text) {}
+
+    virtual const char* what() const { return message_.c_str(); }
+
+private:
+    __error_message message_;
+};
+
+class length_error : public logic_error {
+public:
+    explicit length_error(const char* text) : logic_error(text) {}
+};
+
+} // namespace std
+
+#endif

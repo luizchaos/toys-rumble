@@ -13,6 +13,7 @@ public:
     virtual void StopRumble() const;
     virtual const wchar_t* GetButtonIcon(u32 button) const;
 
+    void SetControllers(const std::vector<IController*>& controllers);
     const std::vector<IController*>& GetControllers() const { return mControllers; }
 
 private:

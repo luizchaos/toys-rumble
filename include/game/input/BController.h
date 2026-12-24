@@ -9,6 +9,8 @@ class BController : public IController {
 public:
     BController();
 
+    void SetChannel(s32 channel) { mChannel = channel; }
+
     virtual s32 GetChannel() const { return mChannel; }
     virtual bool IsConnected() const { return mConnected; }
     virtual float GetStickLength() const { return mStickLength; }
