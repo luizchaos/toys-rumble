@@ -1,0 +1,15 @@
+#ifndef EXCEPTION
+#define EXCEPTION
+
+namespace std {
+
+class exception {
+public:
+    exception() {}
+    virtual ~exception() {}
+    virtual const char* what() const { return "exception"; }
+};
+
+} // namespace std
+
+#endif

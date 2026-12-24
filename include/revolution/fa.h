@@ -67,6 +67,44 @@ int PFVOL_sync(char drive, u32 mode);
 int PFVOL_unmount(char drive, u32 mode);
 int PFVOL_unregctx(void);
 
+// Files of the SD card. The functions return 0 or an error of the library.
+
+typedef PF_FILE FAFile;
+typedef struct PF_DRV_TBL FADrvTbl;
+
+typedef struct FACommandBlock {
+    void* userData;
+    u32 work[70];
+    char nandPath[78];
+    u32 nandSize;
+} FACommandBlock;
+
+typedef struct FADta {
+    FAFile* file;
+    u8 search[552];
+    u16 time;
+    u16 date;
+    u32 fileSize;
+    u8 attribute;
+    char shortName[13];
+    char longName[522];
+} FADta;
+
+typedef void (*FACallback)(s32 result, FACommandBlock* block);
+
+s32 FAAttachAsync(u8 device, s8* nandPath, u32 nandSize, FADrvTbl* drivers, FACallback callback,
+                  FACommandBlock* block);
+s32 FAMountAsync(s8 drive, FACallback callback, FACommandBlock* block);
+s32 FAUnmountAsync(s8 drive, u32 mode, FACallback callback, FACommandBlock* block);
+s32 FACreateAsync(const char* path, s32 mode, FAFile** file, FACallback callback, FACommandBlock* block);
+s32 FAFwriteAsync(void* buf, u32 size, u32 count, FAFile* file, u32* done, FACallback callback,
+                  FACommandBlock* block);
+s32 FAFsfirstAsync(const char* path, u8 attributes, FADta* dta, FACallback callback, FACommandBlock* block);
+s32 FAFsnextAsync(FADta* dta, FACallback callback, FACommandBlock* block);
+s32 FARemoveAsync(const char* path, FACallback callback, FACommandBlock* block);
+s32 FAMkdirAsync(const char* path, FACallback callback, FACommandBlock* block);
+s32 FARmdirAsync(const char* path, FACallback callback, FACommandBlock* block);
+
 #ifdef __cplusplus
 }
 #endif

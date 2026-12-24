@@ -259,6 +259,14 @@ cflags_rvl_sdk = [
 # EXIBios was built with a lower optimization level than the rest of the SDK
 cflags_rvl_exi = [*("-O3" if flag == "-O4,p" else flag for flag in cflags_rvl_sdk), "-func_align 16"]
 
+cflags_game = [
+    *(flag for flag in cflags_base if flag not in ("-Cpp_exceptions off", "-RTTI off", "-fp_contract on")),
+    "-Cpp_exceptions on",
+    "-RTTI on",
+    "-fp_contract off",
+    "-ipa file",
+]
+
 # REL flags
 cflags_rel = [
     *cflags_base,
@@ -387,6 +395,23 @@ config.libs = [
         "objects": [
             Object(Matching, "Runtime.PPCEABI.H/global_destructor_chain.c"),
             Object(Matching, "Runtime.PPCEABI.H/__init_cpp_exceptions.cpp"),
+        ],
+    },
+    {
+        "lib": "game",
+        "mw_version": "Wii/1.1",
+        "cflags": cflags_game,
+        "progress_category": "game",
+        "objects": [
+            Object(Matching, "game/core/MainLoop.cpp"),
+            Object(Matching, "game/core/Random.cpp"),
+            Object(Matching, "game/core/CFiber.cpp"),
+            Object(Matching, "game/core/VideoClock.cpp"),
+            Object(Matching, "game/io/SdCard.cpp"),
+            Object(Matching, "game/io/Nand.cpp"),
+            Object(Matching, "game/core/Memory.cpp"),
+            Object(Matching, "game/core/OperatorNew.cpp"),
+            Object(Matching, "game/core/Easing.cpp"),
         ],
     },
     RevolutionLib(

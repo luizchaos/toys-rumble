@@ -1,0 +1,29 @@
+#ifndef NEW
+#define NEW
+
+#include <exception>
+#include <stddef.h>
+
+namespace std {
+
+class bad_alloc : public exception {
+public:
+    bad_alloc() throw();
+    bad_alloc(const bad_alloc&) throw();
+    virtual ~bad_alloc() throw();
+    virtual const char* what() const throw();
+};
+
+typedef void (*new_handler)();
+
+} // namespace std
+
+void* operator new(size_t size) throw(std::bad_alloc);
+void* operator new[](size_t size) throw(std::bad_alloc);
+void operator delete(void* memory) throw();
+void operator delete[](void* memory) throw();
+
+inline void* operator new(size_t, void* memory) { return memory; }
+inline void operator delete(void*, void*) {}
+
+#endif

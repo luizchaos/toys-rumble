@@ -1,0 +1,85 @@
+#ifndef FUNCTIONAL
+#define FUNCTIONAL
+
+#include <exception>
+#include <new>
+#include <stddef.h>
+
+namespace std {
+namespace tr1 {
+
+class bad_function_call : public exception {
+public:
+    virtual const char* what() const throw() { return "bad_function_call"; }
+};
+
+namespace detail {
+
+template <typename Signature> class function_base;
+
+template <typename R> class function_base<R (*)()> {
+public:
+    virtual ~function_base() {}
+    virtual function_base* clone() const = 0;
+    virtual function_base* clone(void* place) const = 0;
+    virtual R operator()() = 0;
+};
+
+} // namespace detail
+
+template <typename Signature> class function;
+
+// Holds anything that can be called without arguments. Small objects stay in `local_`.
+template <typename R> class function<R()> {
+    typedef detail::function_base<R (*)()> base;
+
+    struct bool_type {
+        int member;
+    };
+
+public:
+    function() : target_(NULL) {}
+    function(const function& other);
+    ~function();
+
+    operator int bool_type::*() const { return target_ != NULL ? &bool_type::member : NULL; }
+
+    R operator()() const {
+        if (target_ == NULL) {
+            throw bad_function_call();
+        }
+        return (*target_)();
+    }
+
+private:
+    base* local() const { return reinterpret_cast<base*>(const_cast<char*>(local_)); }
+
+    base* target_;
+    union {
+        char local_[8];
+        unsigned long align_;
+    };
+};
+
+template <typename R> inline function<R()>::function(const function& other) : target_(NULL) {
+    if (other.target_ != NULL) {
+        if (other.target_ == other.local()) {
+            target_ = other.target_->clone(local_);
+        } else {
+            target_ = other.target_->clone();
+        }
+    }
+}
+
+template <typename R> function<R()>::~function() {
+    if (target_ == local()) {
+        target_->~base();
+    } else if (target_ != NULL) {
+        delete target_;
+    }
+}
+
+} // namespace tr1
+} // namespace std
+
+#endif

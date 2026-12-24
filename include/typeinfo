@@ -1,0 +1,24 @@
+#ifndef TYPEINFO
+#define TYPEINFO
+
+#include <exception>
+#include <string.h>
+
+namespace std {
+
+// The compiler creates these objects, so the members follow its layout
+class type_info {
+public:
+    bool operator==(const type_info& other) const { return strcmp(mName, other.mName) == 0; }
+
+private:
+    type_info(const type_info&);
+    type_info& operator=(const type_info&);
+
+    const char* mName;
+    const void* mBases;
+};
+
+} // namespace std
+
+#endif

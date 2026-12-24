@@ -1,0 +1,120 @@
+#ifndef MEMORY
+#define MEMORY
+
+#include <new>
+#include <stddef.h>
+#include <typeinfo>
+
+namespace std {
+namespace tr1 {
+namespace detail {
+
+// The counters that all the pointers to an object share. They delete the object, and then themselves.
+class shared_ptr_deleter_common {
+public:
+    shared_ptr_deleter_common() : use_count_(1), weak_count_(1) {}
+    virtual ~shared_ptr_deleter_common() {}
+
+    void release();
+    void release_weak();
+
+    virtual const void* get_deleter(const type_info& type) const = 0;
+    virtual void dispose() = 0;
+
+private:
+    long use_count_;
+    long weak_count_;
+};
+
+template <typename T, typename D> class shared_ptr_deleter : public shared_ptr_deleter_common {
+public:
+    shared_ptr_deleter(T* object, const D& deleter) : target_(object, deleter) {}
+
+    virtual const void* get_deleter(const type_info& type) const {
+        return type == typeid(D) ? &target_.deleter : NULL;
+    }
+    virtual void dispose() { target_.deleter(target_.object); }
+
+private:
+    struct target {
+        target(T* object, const D deleter) : object(object), deleter(deleter) {}
+
+        T* object;
+        D deleter;
+    };
+
+    target target_;
+};
+
+// Deletes the object if the creation of the counters fails
+template <typename T, typename D> class shared_ptr_holder {
+public:
+    shared_ptr_holder(T* object, D& deleter) : object_(object), deleter_(deleter) {}
+    ~shared_ptr_holder();
+
+    void release() { object_ = NULL; }
+
+private:
+    T* object_;
+    D& deleter_;
+};
+
+template <typename T, typename D> shared_ptr_holder<T, D>::~shared_ptr_holder() {
+    if (object_ != NULL) {
+        deleter_(object_);
+    }
+}
+
+} // namespace detail
+
+template <typename T> class shared_ptr {
+public:
+    shared_ptr() : ptr_(NULL), counts_(NULL) {}
+    template <typename Y, typename D> shared_ptr(Y* object, D deleter);
+    ~shared_ptr() throw();
+
+    void swap(shared_ptr& other);
+    void reset();
+    template <typename Y, typename D> void reset(Y* object, D deleter) { shared_ptr(object, deleter).swap(*this); }
+
+    T* get() const { return ptr_; }
+    T& operator*() const { return *ptr_; }
+    T* operator->() const { return ptr_; }
+
+private:
+    T* ptr_;
+    detail::shared_ptr_deleter_common* counts_;
+};
+
+template <typename T>
+template <typename Y, typename D>
+shared_ptr<T>::shared_ptr(Y* object, D deleter) : ptr_(object) {
+    detail::shared_ptr_holder<Y, D> holder(object, deleter);
+    counts_ = new detail::shared_ptr_deleter<Y, D>(object, deleter);
+    holder.release();
+}
+
+template <typename T> shared_ptr<T>::~shared_ptr() throw() {
+    if (counts_ != NULL) {
+        counts_->release();
+    }
+}
+
+template <typename T> inline void shared_ptr<T>::swap(shared_ptr& other) {
+    T* ptr = ptr_;
+    ptr_ = other.ptr_;
+    other.ptr_ = ptr;
+
+    detail::shared_ptr_deleter_common* counts = counts_;
+    counts_ = other.counts_;
+    other.counts_ = counts;
+}
+
+template <typename T> void shared_ptr<T>::reset() {
+    shared_ptr().swap(*this);
+}
+
+} // namespace tr1
+} // namespace std
+
+#endif
