@@ -13,6 +13,102 @@ Sections:
 	.sdata2     type:rodata align:32
 	.sbss2      type:bss align:8
 
+game/input/BController.cpp:
+	extab       start:0x800066C0 end:0x800066C8
+	extabindex  start:0x80044220 end:0x8004422C
+	.text       start:0x80052500 end:0x800528D8
+	.data       start:0x80399380 end:0x80399440
+	.sdata      start:0x804B5A20 end:0x804B5A40
+	.sdata2     start:0x804B9C60 end:0x804B9C88
+
+game/input/CControllerClassic.cpp:
+	extab       start:0x8000B4A4 end:0x8000B4AC
+	extabindex  start:0x80045090 end:0x8004509C
+	.text       start:0x8006E6A0 end:0x8006EA50
+	.data       start:0x8039AFA8 end:0x8039B018
+	.sdata      start:0x804B5D20 end:0x804B5D48
+	.sdata2     start:0x804B9D70 end:0x804B9D80
+
+game/input/CControllerGCPad.cpp:
+	extab       start:0x8000B514 end:0x8000B52C
+	extabindex  start:0x800450CC end:0x800450F0
+	.text       start:0x8006F0C0 end:0x8006F350
+	.data       start:0x8039B0E0 end:0x8039B1E0
+	.sdata      start:0x804B5D70 end:0x804B5D80
+	.sdata2     start:0x804B9D88 end:0x804B9D90
+
+game/input/CControllerNunchaku.cpp:
+	extab       start:0x8000B52C end:0x8000B534
+	extabindex  start:0x800450F0 end:0x800450FC
+	.text       start:0x8006F350 end:0x8006F5C8
+	.data       start:0x8039B1E0 end:0x8039B250
+	.sdata      start:0x804B5D80 end:0x804B5DA8
+	.sdata2     start:0x804B9D90 end:0x804B9D98
+
+game/input/CControllerWiiRemote.cpp:
+	extab       start:0x8000B534 end:0x8000B55C
+	extabindex  start:0x800450FC end:0x80045138
+	.text       start:0x8006F5D0 end:0x8006FBE4
+	.data       start:0x8039B250 end:0x8039B2C8
+	.sdata      start:0x804B5DA8 end:0x804B5DD0
+	.sdata2     start:0x804B9D98 end:0x804B9DA0
+
+game/core/MainLoop.cpp:
+	extab       start:0x8003501C end:0x80035024
+	extabindex  start:0x8005004C end:0x80050058
+	.text       start:0x8019DC50 end:0x8019DEAC
+	.bss        start:0x803EA7F8 end:0x803EA834
+	.sbss       start:0x804B9108 end:0x804B911C
+
+game/core/Random.cpp:
+	extab       start:0x80035024 end:0x8003504C
+	extabindex  start:0x80050058 end:0x80050094
+	.text       start:0x8019DEB0 end:0x8019E110
+	.sdata2     start:0x804BA328 end:0x804BA32C
+
+game/core/CFiber.cpp:
+	extab       start:0x8003504C end:0x800353CC
+	extabindex  start:0x80050094 end:0x800500F4
+	.text       start:0x8019E110 end:0x8019EB94
+	.data       start:0x803BE408 end:0x803BE478
+	.sdata      start:0x804B80F8 end:0x804B8108
+	.sbss       start:0x804B9120 end:0x804B9128
+
+game/core/VideoClock.cpp:
+	extab       start:0x80037C80 end:0x80037C88
+	extabindex  start:0x800506AC end:0x800506B8
+	.text       start:0x801AFC80 end:0x801AFCE8
+
+game/io/SdCard.cpp:
+	extab       start:0x80037C88 end:0x80037F80
+	extabindex  start:0x800506B8 end:0x80050730
+	.text       start:0x801AFCF0 end:0x801B0638
+
+game/io/Nand.cpp:
+	extab       start:0x80037F80 end:0x8003822C
+	extabindex  start:0x80050730 end:0x8005079C
+	.text       start:0x801B0640 end:0x801B0EE8
+
+game/core/Memory.cpp:
+	extab       start:0x8003822C end:0x80038488
+	extabindex  start:0x8005079C end:0x80050820
+	.text       start:0x801B0EF0 end:0x801B1450
+	.data       start:0x803BF3A8 end:0x803BF3B8
+	.sdata      start:0x804B81F0 end:0x804B81F8
+	.sbss       start:0x804B9138 end:0x804B9140
+
+game/core/OperatorNew.cpp:
+	extab       start:0x80038488 end:0x8003850C
+	extabindex  start:0x80050820 end:0x80050838
+	.text       start:0x801B1450 end:0x801B15A0
+	.data       start:0x803BF3B8 end:0x803BF3CC
+
+game/core/Easing.cpp:
+	extab       start:0x80038DA8 end:0x80038DB0
+	extabindex  start:0x80050A30 end:0x80050A3C
+	.text       start:0x801B64B0 end:0x801B6508
+	.sdata2     start:0x804BA3B8 end:0x804BA3C4
+
 revolution/fa/pf_buffering.c:
 	.text       start:0x8021A520 end:0x8021A54C
 
