@@ -403,6 +403,11 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
+            Object(Matching, "game/input/BController.cpp"),
+            Object(Matching, "game/input/CControllerClassic.cpp"),
+            Object(Matching, "game/input/CControllerGCPad.cpp"),
+            Object(Matching, "game/input/CControllerNunchaku.cpp"),
+            Object(Matching, "game/input/CControllerWiiRemote.cpp"),
             Object(Matching, "game/core/MainLoop.cpp"),
             Object(Matching, "game/core/Random.cpp"),
             Object(Matching, "game/core/CFiber.cpp"),
