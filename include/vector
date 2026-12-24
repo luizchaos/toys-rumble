@@ -9,8 +9,16 @@
 
 namespace std {
 
-// Selects the functions for elements without a destructor
+// Select the functions for elements that are plain data, or for elements that have constructors and a destructor
 struct __true_type {};
+struct __false_type {};
+
+template <typename T> struct __is_plain {
+    typedef __false_type type;
+};
+template <typename T> struct __is_plain<T*> {
+    typedef __true_type type;
+};
 
 template <bool> struct __vector_common {
     static void throw_length_error();
@@ -20,47 +28,101 @@ template <bool B> void __vector_common<B>::throw_length_error() {
     throw length_error("vector length error");
 }
 
+// The capacity shares its place with the allocator, which is an empty class or a reference
+template <typename Allocator> struct __vector_capacity : Allocator {
+    __vector_capacity() : count(0) {}
+
+    Allocator& allocator() { return *this; }
+
+    size_t count;
+};
+
+template <typename Allocator> struct __vector_capacity<Allocator&> {
+    explicit __vector_capacity(Allocator& allocator) : count(0), allocator_(allocator) {}
+
+    Allocator& allocator() { return allocator_; }
+
+    size_t count;
+
+private:
+    Allocator& allocator_;
+};
+
+template <typename T, typename Allocator> class __vector_buffer;
+
 // Owns the memory of a vector
-template <typename T> class __vector_memory : protected __vector_common<true> {
+template <typename T, typename Allocator> class __vector_memory : protected __vector_common<true> {
+    template <typename U, typename A> friend class __vector_buffer;
+
 protected:
-    __vector_memory() : data_(NULL), size_(0), capacity_(0) {}
+    typedef typename __is_plain<T>::type is_plain;
+
+    __vector_memory() : data_(NULL), size_(0) {}
+    explicit __vector_memory(Allocator allocator) : data_(NULL), size_(0), capacity_(allocator) {}
     ~__vector_memory();
 
     static size_t max_size() { return size_t(-1) / sizeof(T); }
 
+    // With fewer steps, the compiler writes other code
+    void allocate(size_t count) { allocate(count, is_plain()); }
+    void allocate(size_t count, is_plain) { allocate_memory(count); }
+    void allocate_memory(size_t count);
     void deallocate();
+
     void clear() { remove_last(size_); }
-    void remove_last(size_t count) { remove_last(count, __true_type()); }
+    void remove_last(size_t count) { remove_last(count, is_plain()); }
     void remove_last(size_t count, __true_type) { size_ -= count; }
+    void remove_last(size_t count, __false_type);
+
+    // The capacity to use when `extra` more elements are needed. Small vectors grow by at least 60%.
+    size_t grow(size_t extra);
+
+    void swap(__vector_memory& other) {
+        std::swap(capacity_.count, other.capacity_.count);
+        std::swap(data_, other.data_);
+        std::swap(size_, other.size_);
+    }
 
     T* data_;
     size_t size_;
-    size_t capacity_;
+    __vector_capacity<Allocator> capacity_;
 };
 
-template <typename T> __vector_memory<T>::~__vector_memory() {
+template <typename T, typename Allocator> __vector_memory<T, Allocator>::~__vector_memory() {
     if (data_ != NULL) {
         clear();
-        operator delete(data_);
+        capacity_.allocator().deallocate(data_, capacity_.count);
     }
 }
 
-template <typename T> void __vector_memory<T>::deallocate() {
+template <typename T, typename Allocator> void __vector_memory<T, Allocator>::allocate_memory(size_t count) {
+    if (count > max_size()) {
+        throw_length_error();
+    }
+    data_ = capacity_.allocator().allocate(count);
+    capacity_.count = count;
+}
+
+template <typename T, typename Allocator> void __vector_memory<T, Allocator>::deallocate() {
     clear();
     if (data_ != NULL) {
-        operator delete(data_);
+        capacity_.allocator().deallocate(data_, capacity_.count);
         data_ = NULL;
-        capacity_ = 0;
+        capacity_.count = 0;
     }
 }
 
-template <typename T> class __vector_growth : protected __vector_memory<T> {
-protected:
-    // The capacity to use when `extra` more elements are needed. Small vectors grow by at least 60%.
-    static size_t grow(size_t capacity, size_t extra);
-};
+template <typename T, typename Allocator>
+void __vector_memory<T, Allocator>::remove_last(size_t count, __false_type) {
+    T* element = data_ + size_;
+    size_ -= count;
+    for (; count > 0; --count) {
+        capacity_.allocator().destroy(--element);
+    }
+}
 
-template <typename T> size_t __vector_growth<T>::grow(size_t capacity, size_t extra) {
+template <typename T, typename Allocator> size_t __vector_memory<T, Allocator>::grow(size_t extra) {
+    size_t capacity = capacity_.count;
     if (extra > max_size() - capacity) {
         throw_length_error();
     }
@@ -75,20 +137,117 @@ template <typename T> size_t __vector_growth<T>::grow(size_t capacity, size_t ex
     return capacity;
 }
 
-// Only for elements that can be copied as raw memory
-template <typename T> class __vector_raw : protected __vector_growth<T> {
+// The new memory of a vector that grows. The first elements of the memory can be empty for a while.
+template <typename T, typename Allocator>
+class __vector_buffer : public __vector_memory<T, Allocator&> {
+    typedef __vector_memory<T, Allocator&> memory;
+    typedef typename memory::is_plain is_plain;
+
+public:
+    explicit __vector_buffer(Allocator& allocator) : memory(allocator), start_(0) {}
+    ~__vector_buffer();
+
+    void append(size_t count) { append(count, is_plain()); }
+    void append(size_t count, __false_type) {
+        for (T* element = this->data_ + start_ + this->size_; count > 0; --count, ++element, ++this->size_) {
+            this->capacity_.allocator().construct(element, T());
+        }
+    }
+
+    // Copies the elements to the empty places before the first one
+    void prepend(T* first, T* last) { prepend(first, last, is_plain()); }
+    void prepend(T* first, T* last, __false_type) {
+        for (T* element = this->data_ + start_; first < last; --start_, ++this->size_) {
+            this->capacity_.allocator().construct(--element, *--last);
+        }
+    }
+
+    // Gives the new memory to the vector. The buffer deletes the old elements.
+    void exchange(__vector_memory<T, Allocator>& vector) {
+        std::swap(vector.capacity_.count, this->capacity_.count);
+        std::swap(vector.data_, this->data_);
+        std::swap(vector.size_, this->size_);
+    }
+
+    using memory::allocate;
+
+    size_t start_;
+};
+
+template <typename T, typename Allocator> __vector_buffer<T, Allocator>::~__vector_buffer() {
+    T* first = this->data_ + start_;
+    T* last = first + this->size_;
+    while (last > first) {
+        this->capacity_.allocator().destroy(--last);
+    }
+    this->size_ = 0;
+}
+
+template <typename T, typename Allocator> class __vector_elements : protected __vector_memory<T, Allocator> {
+    typedef __vector_memory<T, Allocator> memory;
+    typedef typename memory::is_plain is_plain;
+
+protected:
+    void resize(size_t count) {
+        if (count > this->size_) {
+            append(count - this->size_);
+        } else if (count < this->size_) {
+            this->remove_last(this->size_ - count);
+        }
+    }
+
+    // Appends elements with the default value
+    void append(size_t count) { append(count, is_plain()); }
+    void append(size_t count, is_plain) {
+        size_t capacity = this->capacity_.count;
+        if ((count <= capacity && this->size_ <= capacity - count) || extend(this->size_ + count - capacity)) {
+            construct(count);
+        } else {
+            append_to_new_memory(count);
+        }
+    }
+
+private:
+    // Tries to have more memory in the same place. No allocator can do it, but the original still calculates the size.
+    bool extend(size_t extra) { return extend(extra, is_plain()); }
+    bool extend(size_t extra, is_plain) {
+        this->grow(extra);
+        return false;
+    }
+
+    void construct(size_t count) { construct(count, is_plain()); }
+    void construct(size_t count, __false_type) {
+        for (T* element = this->data_ + this->size_; count > 0; --count, ++element) {
+            this->capacity_.allocator().construct(element, T());
+            ++this->size_;
+        }
+    }
+
+    void append_to_new_memory(size_t count) {
+        __vector_buffer<T, Allocator> buffer(this->capacity_.allocator());
+        buffer.allocate(this->grow(this->size_ + count - this->capacity_.count));
+        buffer.start_ = this->size_;
+        buffer.append(count);
+        buffer.prepend(this->data_, this->data_ + this->size_);
+        forget();
+        buffer.exchange(*this);
+    }
+
+    // After the elements moved to other memory
+    void forget() { forget(is_plain()); }
+    void forget(__true_type) { this->size_ = 0; }
+    void forget(__false_type) {}
+};
+
+// Plain data can be copied as raw memory
+template <typename T, typename Allocator> class __vector_plain : protected __vector_elements<T, Allocator> {
 protected:
     template <typename Iterator> void assign(Iterator first, Iterator last) {
         size_t count = last - first;
-        size_t capacity = this->capacity_;
-        if (count > capacity) {
-            capacity = grow(capacity, count - capacity);
+        if (count > this->capacity_.count) {
+            size_t capacity = this->grow(count - this->capacity_.count);
             this->deallocate();
-            if (capacity > this->max_size()) {
-                this->throw_length_error();
-            }
-            this->data_ = static_cast<T*>(operator new(capacity * sizeof(T)));
-            this->capacity_ = capacity;
+            this->allocate(capacity, __true_type());
         }
         copy(first, last, this->data_);
         this->size_ = count;
@@ -98,6 +257,13 @@ private:
     static void copy(const T* const& first, const T* const& last, T* result) {
         memmove(result, first, (last - first) * sizeof(T));
     }
+};
+
+template <typename T, typename Allocator, typename IsPlain> struct __vector_base {
+    typedef __vector_elements<T, Allocator> type;
+};
+template <typename T, typename Allocator> struct __vector_base<T, Allocator, __true_type> {
+    typedef __vector_plain<T, Allocator> type;
 };
 
 template <typename T> class __vector_iterator {
@@ -119,17 +285,27 @@ private:
     T* element_;
 };
 
-template <typename T, typename Allocator = allocator<T> > class vector : private __vector_raw<T> {
+template <typename T, typename Allocator = allocator<T> >
+class vector : private __vector_base<T, Allocator, typename __is_plain<T>::type>::type {
+    typedef typename __vector_base<T, Allocator, typename __is_plain<T>::type>::type base;
+
 public:
     typedef __vector_iterator<T> iterator;
     typedef __vector_iterator<const T> const_iterator;
 
+    vector() {}
+
     vector& operator=(const vector& other) {
         if (this != &other) {
-            assign(other.data_, other.data_ + other.size_);
+            base::assign(other.data_, other.data_ + other.size_);
         }
         return *this;
     }
+
+    void resize(size_t count) { base::resize(count); }
+    void swap(vector& other) { base::swap(other); }
+
+    T& operator[](size_t index) { return this->data_[index]; }
 
     iterator begin() { return iterator(this->data_); }
     const_iterator begin() const { return const_iterator(this->data_); }

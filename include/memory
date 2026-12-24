@@ -139,6 +139,9 @@ namespace std {
 namespace tr1 {
 
 // The compiler writes the functions of templates in the reverse order of the first declarations
+namespace detail {
+template <typename T, typename D> class shared_ptr_holder;
+}
 template <typename T> class shared_ptr;
 template <typename T> class weak_ptr;
 
@@ -280,7 +283,7 @@ template <typename T> shared_ptr<T>::~shared_ptr() throw() {
     }
 }
 
-template <typename T> inline shared_ptr<T>& shared_ptr<T>::operator=(const shared_ptr& other) {
+template <typename T> shared_ptr<T>& shared_ptr<T>::operator=(const shared_ptr& other) {
     shared_ptr(other).swap(*this);
     return *this;
 }

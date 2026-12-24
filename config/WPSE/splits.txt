@@ -211,6 +211,22 @@ game/animation/AnmObjChrRootScale.cpp:
 	.data       start:0x803C0030 end:0x803C00D8
 	.sdata      start:0x804B82F0 end:0x804B82F8
 
+game/graphics/Display.cpp:
+	extab       start:0x8003BC40 end:0x8003BC70
+	extabindex  start:0x80051168 end:0x800511B0
+	.text       start:0x801C6DB0 end:0x801C7538
+	.sdata      start:0x804B82F8 end:0x804B8304
+	.sbss       start:0x804B9160 end:0x804B9174
+	.sdata2     start:0x804BA480 end:0x804BA490
+
+game/graphics/ScnMdlSimpleData.cpp:
+	extab       start:0x8003BC70 end:0x8003BEE8
+	extabindex  start:0x800511B0 end:0x80051258
+	.text       start:0x801C7540 end:0x801C8700
+	.rodata     start:0x80367020 end:0x80367038
+	.data       start:0x803C00D8 end:0x803C0220
+	.sdata      start:0x804B8308 end:0x804B8320
+
 game/text/CArchiveFontWithBuf.cpp:
 	extab       start:0x8003C6B0 end:0x8003C80C
 	extabindex  start:0x800513A8 end:0x800513CC

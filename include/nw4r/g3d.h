@@ -10,6 +10,9 @@
 namespace nw4r {
 namespace g3d {
 
+void G3dInit(bool enableLockedCache);
+void G3dReset();
+
 namespace detail {
 
 inline void* AllocFromAllocator(MEMAllocator* allocator, u32 size) {
@@ -25,6 +28,7 @@ public:
     };
 
     static GXRenderModeObj* GetRenderModeObj();
+    static void SetRenderModeObj(const GXRenderModeObj& mode);
 
     // The library skips commands that would not change anything. Call this after using GX without the library.
     static void Invalidate(u32 what = INVALIDATE_ALL);
@@ -52,6 +56,17 @@ struct ChrAnmResult {
     math::MTX34 transform;
 };
 
+// A pointer to a part of a resource file
+template <typename T> class ResCommon {
+public:
+    explicit ResCommon(const void* data) : data_(static_cast<T*>(const_cast<void*>(data))) {}
+
+    bool IsValid() const { return data_ != NULL; }
+
+protected:
+    T* data_;
+};
+
 struct ResNodeData {
     u32 size;
     s32 modelOffset;
@@ -76,11 +91,10 @@ struct ResNodeData {
 };
 
 // A part of a model that can move, such as a bone
-class ResNode {
+class ResNode : public ResCommon<const ResNodeData> {
 public:
-    explicit ResNode(const void* data) : data_(static_cast<const ResNodeData*>(data)) {}
+    explicit ResNode(const void* data) : ResCommon<const ResNodeData>(data) {}
 
-    bool IsValid() const { return data_ != NULL; }
     const ResNodeData& ref() const { return *data_; }
 
     ResNode GetParentNode() const { return FromOffset(ref().parentOffset); }
@@ -95,23 +109,40 @@ private:
         }
         return ResNode(NULL);
     }
-
-    const ResNodeData* data_;
 };
 
 struct ResMdlData;
 
 // A model of a resource file
-class ResMdl {
+class ResMdl : public ResCommon<ResMdlData> {
 public:
-    explicit ResMdl(ResMdlData* data) : data_(data) {}
+    explicit ResMdl(void* data) : ResCommon<ResMdlData>(data) {}
 
-    bool IsValid() const { return data_ != NULL; }
     ResNode GetResNode(int index) const;
     u32 GetResNodeNumEntries() const;
+};
 
-private:
-    ResMdlData* data_;
+struct ResFileData;
+
+// A file with models, textures and animations
+class ResFile : public ResCommon<ResFileData> {
+public:
+    explicit ResFile(void* data) : ResCommon<ResFileData>(data) {}
+
+    // Connects the models to the textures that they use, in this file or in another one.
+    // Returns whether nothing is missing.
+    bool Bind(const ResFile file);
+    bool Bind() { return Bind(*this); }
+
+    ResMdl GetResMdl(const char* name) const;
+    ResMdl GetResMdl(int index) const;
+
+    bool HasResMdl() const;
+    bool HasResAnmVis() const;
+    bool HasResAnmClr() const;
+    bool HasResAnmTexPat() const;
+    bool HasResAnmTexSrt() const;
+    bool HasResAnmShp() const;
 };
 
 // The library has its own type information, with the name of each class. The address of the name identifies the class.
@@ -155,6 +186,8 @@ public:
     static const TypeObj GetTypeObjStatic() { return TypeObj(TYPE_NAME); }
 
     void SetParent(G3dObj* parent) { parent_ = parent; }
+
+    void Destroy(); // Tells the parent, and then deletes the object
 
     static void* Alloc(MEMAllocator* allocator, u32 size) { return detail::AllocFromAllocator(allocator, size); }
 
@@ -258,15 +291,121 @@ protected:
     NW4R_G3D_TYPE_DECL(AnmObjChr, AnmObj);
 };
 
-// A model on the screen. Incomplete: only what the game code uses so far.
-class ScnMdlSimple {
+// An object of the scene
+class ScnObj : public G3dObj {
 public:
+    enum ForEachResult {
+        FOREACHRESULT_OK,
+        FOREACHRESULT_CONTINUE,
+        FOREACHRESULT_RETURN,
+        FOREACHRESULT_GOBACK,
+    };
+
+    enum ScnObjMtxType {
+        MTX_LOCAL,
+        MTX_WORLD,
+        MTX_VIEW,
+        MTX_TYPE_MAX,
+    };
+
+    enum ScnObjOption {
+        OPTION_NONE,
+        OPTION_DISABLE_GATHER_SCNOBJ,
+        OPTION_DISABLE_CALC_WORLD,
+        OPTION_DISABLE_CALC_MAT,
+        OPTION_DISABLE_CALC_VTX,
+        OPTION_DISABLE_CALC_VIEW,
+        OPTION_DISABLE_DRAW_OPA,
+        OPTION_DISABLE_DRAW_XLU,
+        OPTION_DISABLE_UPDATEFRAME,
+        OPTION_ENABLE_CULLING,
+    };
+
+    typedef ForEachResult (*ForEachFunc)(ScnObj* object, void* info);
+
+    virtual void G3dProc(u32 task, u32 param, void* info) = 0;
+    virtual ~ScnObj();
+
+    virtual ForEachResult ForEach(ForEachFunc function, void* info, bool postOrder) = 0;
+    virtual bool SetScnObjOption(u32 option, u32 value);
+    virtual bool GetScnObjOption(u32 option, u32* value) const;
+    virtual float GetValueForSortOpa() const;
+    virtual float GetValueForSortXlu() const;
+    virtual void CalcWorldMtx(const math::MTX34* parent, u32* param);
+
+private:
+    math::MTX34 transforms_[MTX_TYPE_MAX];
+    math::VEC3 volumes_[2][2]; // The minimum and the maximum, for the object and for the world
+    u32 flags_;
+    u8 priorityOpaque_;
+    u8 priorityTranslucent_;
+    void* callback_;
+    u8 callbackTiming_;
+    u8 callbackDeleteOption_;
+    u16 callbackOperations_;
+};
+
+// An object without others inside
+class ScnLeaf : public ScnObj {
+public:
+    virtual void G3dProc(u32 task, u32 param, void* info) = 0;
+    virtual ~ScnLeaf();
+
+    virtual ForEachResult ForEach(ForEachFunc function, void* info, bool postOrder);
+    virtual bool SetScnObjOption(u32 option, u32 value);
+    virtual bool GetScnObjOption(u32 option, u32* value) const;
+    virtual void CalcWorldMtx(const math::MTX34* parent, u32* param);
+
+private:
+    math::VEC3 scale_;
+};
+
+// A model of the scene. Incomplete: only what the game code uses so far.
+class ScnMdlSimple : public ScnLeaf {
+public:
+    // With `size`, only calculates how much memory the model needs
+    static ScnMdlSimple* Construct(MEMAllocator* allocator, u32* size, ResMdl model, int viewCount);
+
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~ScnMdlSimple();
+
+    virtual bool SetScnObjOption(u32 option, u32 value);
+    virtual bool GetScnObjOption(u32 option, u32* value) const;
+
     // The transform of each node, from the node to the world
     const math::MTX34* GetWldMtxArray() const { return worldMatrices_; }
 
 private:
-    u8 unknown_[0xEC];
+    ResMdl model_;
     math::MTX34* worldMatrices_;
+};
+
+// A model with its own copy of the parts that an animation or the game can change
+class ScnMdl : public ScnMdlSimple {
+public:
+    // Which parts to copy
+    enum BufferOption {
+        BUFFER_RESTEXOBJ = 1 << 0,
+        BUFFER_RESTLUTOBJ = 1 << 1,
+        BUFFER_RESTEXSRT = 1 << 2,
+        BUFFER_RESMATCHAN = 1 << 3,
+        BUFFER_RESGENMODE = 1 << 4,
+        BUFFER_RESMATMISC = 1 << 5,
+        BUFFER_RESANMVIS = 1 << 6,
+        BUFFER_RESMATPIX = 1 << 7,
+        BUFFER_RESMATTEVCOLOR = 1 << 8,
+        BUFFER_RESMATINDMTXSCALE = 1 << 9,
+        BUFFER_RESMATTEXCOORDGEN = 1 << 10,
+        BUFFER_RESTEV = 1 << 11,
+        BUFFER_RESVTXPOS = 1 << 12,
+        BUFFER_RESVTXNRM = 1 << 13,
+        BUFFER_RESVTXCLR = 1 << 14,
+    };
+
+    static ScnMdl* Construct(MEMAllocator* allocator, u32* size, ResMdl model, u32 bufferOption, int viewCount);
+
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~ScnMdl();
 };
 
 namespace fastcast {
