@@ -161,6 +161,11 @@ template <typename T, typename D> move_ptr<T, D&>::~move_ptr() {
 namespace std {
 namespace tr1 {
 
+class bad_weak_ptr : public exception {
+public:
+    virtual const char* what() const throw() { return "bad_weak_ptr"; }
+};
+
 // The compiler writes the functions of templates in the reverse order of the first declarations
 template <typename T> class shared_ptr;
 template <typename T> class weak_ptr;
@@ -241,6 +246,7 @@ public:
             counts_->retain();
         }
     }
+    explicit shared_ptr(const weak_ptr<T>& other); // Throws bad_weak_ptr when the object no longer exists
     ~shared_ptr() throw();
 
     shared_ptr& operator=(const shared_ptr& other);
@@ -253,6 +259,7 @@ public:
     T* get() const { return ptr_; }
     T& operator*() const { return *ptr_; }
     T* operator->() const { return ptr_; }
+    long use_count() const { return counts_ != NULL ? counts_->use_count() : 0; }
     operator int bool_type::*() const { return ptr_ != NULL ? &bool_type::member : NULL; }
 
 private:
@@ -320,10 +327,14 @@ template <typename T> class weak_ptr {
 public:
     weak_ptr() : ptr_(NULL), counts_(NULL) {}
     weak_ptr(const weak_ptr& other);
+    weak_ptr(const shared_ptr<T>& other);
 
     weak_ptr& operator=(const weak_ptr& other);
 
+    weak_ptr& operator=(const shared_ptr<T>& other);
+
     void swap(weak_ptr& other);
+    void reset() { weak_ptr().swap(*this); }
 
     bool expired() const { return counts_ == NULL || counts_->use_count() == 0; }
     shared_ptr<T> lock() const; // Empty when the object no longer exists
@@ -342,6 +353,13 @@ template <typename T> inline weak_ptr<T>::weak_ptr(const weak_ptr& other) : ptr_
     }
 }
 
+template <typename T>
+inline weak_ptr<T>::weak_ptr(const shared_ptr<T>& other) : ptr_(other.ptr_), counts_(other.counts_) {
+    if (counts_ != NULL) {
+        counts_->retain_weak();
+    }
+}
+
 template <typename T> weak_ptr<T>::~weak_ptr() {
     if (counts_ != NULL) {
         counts_->release_weak();
@@ -349,6 +367,11 @@ template <typename T> weak_ptr<T>::~weak_ptr() {
 }
 
 template <typename T> inline weak_ptr<T>& weak_ptr<T>::operator=(const weak_ptr& other) {
+    weak_ptr(other).swap(*this);
+    return *this;
+}
+
+template <typename T> inline weak_ptr<T>& weak_ptr<T>::operator=(const shared_ptr<T>& other) {
     weak_ptr(other).swap(*this);
     return *this;
 }
@@ -377,7 +400,45 @@ template <typename T> shared_ptr<T> weak_ptr<T>::lock() const {
     return locked;
 }
 
+template <typename T> inline shared_ptr<T>::shared_ptr(const weak_ptr<T>& other) : ptr_(NULL), counts_(NULL) {
+    shared_ptr locked(other.lock());
+    if (locked.use_count() == 0) {
+        throw bad_weak_ptr();
+    }
+    swap(locked);
+}
+
+// The base of a class whose objects can give pointers to themselves, when a shared_ptr already has them
+template <typename T> class enable_shared_from_this {
+public:
+    shared_ptr<T> shared_from_this() { return shared_ptr<T>(this_); }
+
+protected:
+    enable_shared_from_this() {}
+    ~enable_shared_from_this() {}
+
+private:
+    weak_ptr<T> this_;
+};
+
 } // namespace tr1
+
+// The only owner of an object. Incomplete: without the copy, which takes the object from the original.
+template <typename T> class auto_ptr {
+public:
+    explicit auto_ptr(T* object = NULL) : object_(object) {}
+    ~auto_ptr() { delete object_; }
+
+    T* get() const { return object_; }
+    T& operator*() const { return *object_; }
+    T* operator->() const { return object_; }
+
+private:
+    auto_ptr(const auto_ptr&);
+    auto_ptr& operator=(const auto_ptr&);
+
+    T* object_;
+};
 } // namespace std
 
 #endif
