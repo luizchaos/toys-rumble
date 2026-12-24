@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="998" height="304" viewBox="0 0 998 304" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
 <rect width="998" height="304" rx="10" fill="#ffffff" stroke="#e2e2e2"/>
 <text x="20" y="32" font-size="18" font-weight="600" fill="#191919">Code progress</text>
-<text x="20" y="54" font-size="13" fill="#666666">16.0% decompiled · 496,468 of 3,098,196 bytes · 1,972 of 16,930 functions</text>
+<text x="20" y="54" font-size="13" fill="#666666">16.2% decompiled · 502,868 of 3,098,004 bytes · 2,011 of 16,910 functions</text>
 <rect x="20" y="66" width="11" height="11" rx="2" fill="#257de0"/>
 <text x="36" y="76" font-size="12" fill="#666666">Game code</text>
 <rect x="114" y="66" width="11" height="11" rx="2" fill="#f47230"/>
@@ -823,11 +823,13 @@
 <rect x="830" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
 <rect x="830" y="162.00" width="8" height="8.00" rx="1.5" fill="#257de0"/>
 <rect x="840" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
-<rect x="840" y="167.44" width="8" height="2.56" rx="1.5" fill="#257de0"/>
+<rect x="840" y="162.00" width="8" height="8.00" rx="1.5" fill="#257de0"/>
 <rect x="850" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
+<rect x="850" y="162.00" width="8" height="8.00" rx="1.5" fill="#257de0"/>
 <rect x="860" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
+<rect x="860" y="162.00" width="8" height="8.00" rx="1.5" fill="#257de0"/>
 <rect x="870" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
-<rect x="870" y="166.86" width="8" height="3.14" rx="1.5" fill="#257de0"/>
+<rect x="870" y="162.05" width="8" height="7.95" rx="1.5" fill="#257de0"/>
 <rect x="880" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
 <rect x="880" y="165.90" width="8" height="4.10" rx="1.5" fill="#257de0"/>
 <rect x="890" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
