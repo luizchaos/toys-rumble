@@ -2,6 +2,7 @@
 #define REVOLUTION_GX_GXINTERNAL_H
 
 #include "revolution/gx.h"
+#include "revolution/gx/GXFifoPort.h"
 #include "revolution/gx/GXRegs.h"
 
 #ifdef __cplusplus
@@ -187,24 +188,6 @@ typedef struct GXFifoObjData {
     GXBool cpuBound;
     GXBool gpBound;
 } GXFifoObjData;
-
-// The write gather pipe: everything stored here goes to the graphics FIFO.
-
-typedef union GXFifoPort {
-    u8 b;
-    u16 h;
-    u32 w;
-    f32 f;
-} GXFifoPort;
-
-#define GX_FIFO_ADDRESS 0xCC008000
-
-extern volatile GXFifoPort __GXFifoPort : GX_FIFO_ADDRESS;
-
-#define GX_PUT8(value) (__GXFifoPort.b = (u8)(value))
-#define GX_PUT16(value) (__GXFifoPort.h = (u16)(value))
-#define GX_PUT32(value) (__GXFifoPort.w = (u32)(value))
-#define GX_PUTF(value) (__GXFifoPort.f = (f32)(value))
 
 #define GX_LOAD_BP(value)                                                                                              \
     do {                                                                                                               \
