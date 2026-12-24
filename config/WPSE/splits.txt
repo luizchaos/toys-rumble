@@ -166,6 +166,34 @@ game/graphics/RenderUtilities.cpp:
 	.text       start:0x801B6510 end:0x801B7378
 	.sdata2     start:0x804BA3C8 end:0x804BA3FC
 
+game/graphics/COffScreenTexture.cpp:
+	extab       start:0x8003BA3C end:0x8003BB24
+	extabindex  start:0x80050FA0 end:0x80050FDC
+	.text       start:0x801C4910 end:0x801C4EB4
+	.sdata2     start:0x804BA420 end:0x804BA424
+
+game/graphics/Draw2D.cpp:
+	extab       start:0x8003BB54 end:0x8003BB74
+	extabindex  start:0x80051024 end:0x80051054
+	.text       start:0x801C5810 end:0x801C5B48
+	.sdata2     start:0x804BA468 end:0x804BA478
+
+game/animation/AnmObjChrOverride.cpp:
+	extab       start:0x8003BC00 end:0x8003BC20
+	extabindex  start:0x80051108 end:0x80051138
+	.text       start:0x801C67F0 end:0x801C6A7C
+	.rodata     start:0x80366FF0 end:0x80367008
+	.data       start:0x803BFF88 end:0x803C0030
+	.sdata      start:0x804B82E8 end:0x804B82F0
+
+game/animation/AnmObjChrRootScale.cpp:
+	extab       start:0x8003BC20 end:0x8003BC40
+	extabindex  start:0x80051138 end:0x80051168
+	.text       start:0x801C6A80 end:0x801C6DAC
+	.rodata     start:0x80367008 end:0x80367020
+	.data       start:0x803C0030 end:0x803C00D8
+	.sdata      start:0x804B82F0 end:0x804B82F8
+
 game/text/CArchiveFontWithBuf.cpp:
 	extab       start:0x8003C6B0 end:0x8003C80C
 	extabindex  start:0x800513A8 end:0x800513CC

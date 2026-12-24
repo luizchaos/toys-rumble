@@ -7,6 +7,26 @@
 namespace nw4r {
 namespace ut {
 
+// `alignment` is a power of 2
+template <typename T> inline T RoundUp(T value, unsigned int alignment) {
+    return (alignment + value - 1) & ~(alignment - 1);
+}
+
+struct Color : GXColor {
+    Color() { *this = 0xFFFFFFFF; }
+    Color(u32 rgba) { *this = rgba; }
+    Color(const GXColor& color) { *this = color; }
+    ~Color() {}
+
+    // As a single number, which is faster to copy than the four channels
+    Color& operator=(u32 rgba) {
+        *reinterpret_cast<u32*>(this) = rgba;
+        return *this;
+    }
+    Color& operator=(const GXColor& color) { return *this = *reinterpret_cast<const u32*>(&color); }
+    operator u32() const { return *reinterpret_cast<const u32*>(this); }
+};
+
 enum FontEncoding {
     FONT_ENCODING_UTF8,
     FONT_ENCODING_UTF16,

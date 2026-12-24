@@ -56,6 +56,30 @@ struct VEC2 : _VEC2 {
     }
 };
 
+struct _VEC3 {
+    float x;
+    float y;
+    float z;
+};
+
+struct VEC3 : _VEC3 {
+    VEC3() {}
+    VEC3(float x, float y, float z) {
+        this->x = x;
+        this->y = y;
+        this->z = z;
+    }
+};
+
+// Rows first. The last column is the translation.
+struct _MTX34 {
+    float m[3][4];
+};
+
+struct MTX34 : _MTX34 {
+    MTX34() {}
+};
+
 inline float VEC2Len(const VEC2* v) {
     return FSqrt(v->x * v->x + v->y * v->y);
 }
