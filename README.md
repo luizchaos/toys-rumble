@@ -155,12 +155,12 @@ Notes for this game:
 
 - [decomp-toolkit](https://github.com/encounter/decomp-toolkit), [dtk-template](https://github.com/encounter/dtk-template) and [objdiff](https://github.com/encounter/objdiff) by encounter.
 - [wibo](https://github.com/decompals/wibo) by decompals.
-- The complete matching decompilation of this game by [revvmp](https://github.com/revvmp) (MIT License), used here as a reference for function names, types, unit boundaries and, for the game code, how the source is structured. The sources here are written separately, with their own names and comments.
+- The complete matching decompilation of this game by [revvmp](https://github.com/revvmp) (MIT License), used here as a reference for function names, types, unit boundaries and, for the game code, how the source is structured. The sources here are written separately, with their own names and comments. Its license is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - [veryfat-dungeon](https://github.com/Tanline666/veryfat-dungeon) by Tanline666, whose SDK sources helped confirm which SDK build this game uses.
 - The GC/Wii decompilation community at [decomp.dev](https://decomp.dev).
 
 ## License
 
-[CC0 1.0 Universal](LICENSE), like dtk-template and most GameCube and Wii decompilation projects.
+[CC0 1.0 Universal](LICENSE), like dtk-template and most GameCube and Wii decompilation projects. The parts that follow the decompilation by revvmp are also covered by its MIT License, in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 This project is not affiliated with or endorsed by Nintendo or any of the game's rights holders. It contains no original game code or assets.
