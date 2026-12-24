@@ -1,15 +1,390 @@
 #ifndef MAP
 #define MAP
 
-// Only the names, until some code needs the members
+#include <functional>
+#include <memory>
+#include <stddef.h>
+#include <stdexcept>
+#include <utility>
 
 namespace std {
 
-template <typename T> class allocator;
-template <typename T> struct less;
-template <typename First, typename Second> struct pair;
+// A pointer with even address, which leaves the lowest bit for something else
+template <typename Pointer> class __pointer_plus_bit {
+public:
+    __pointer_plus_bit(Pointer pointer) : bits_(reinterpret_cast<unsigned long>(pointer)) {}
+
+    operator Pointer() const { return reinterpret_cast<Pointer>(bits_ & ~1); }
+    Pointer operator->() const { return *this; }
+
+    bool bit() const { return (bits_ & 1) == 1; }
+    void set_bit() { bits_ |= 1; }
+    void clear_bit() { bits_ &= ~1; }
+    void set_pointer(Pointer pointer) { bits_ = reinterpret_cast<unsigned long>(pointer) | (bits_ & 1); }
+
+private:
+    unsigned long bits_;
+};
+
+struct __tree_node_base {
+    __tree_node_base* left_;
+    __tree_node_base* right_;
+    __pointer_plus_bit<__tree_node_base*> parent_; // The bit tells that the node is red
+};
+
+// The same functions for the trees of all types
+template <typename Node> class __red_black_tree {
+public:
+    static void balance_insert(Node* node, Node* root);
+    // Returns the node after the one that leaves the tree. Only declared, because another source file has it.
+    static Node* balance_erase(Node* node, Node* root);
+
+    static void increment(Node*& node) {
+        if (node->right_ != NULL) {
+            node = leftmost(node->right_);
+        } else {
+            while (node != node->parent_->left_) {
+                node = node->parent_;
+            }
+            node = node->parent_;
+        }
+    }
+
+private:
+    static Node* leftmost(Node* node) {
+        while (node->left_ != NULL) {
+            node = node->left_;
+        }
+        return node;
+    }
+
+    // Puts a node below its child of the other side
+    static void rotate_left(Node* node, Node*& root) {
+        Node* child = node->right_;
+        if (root == node) {
+            root = child;
+        }
+        node->right_ = child->left_;
+        if (child->left_ != NULL) {
+            child->left_->parent_.set_pointer(node);
+        }
+        child->parent_.set_pointer(node->parent_);
+        if (node == node->parent_->left_) {
+            node->parent_->left_ = child;
+        } else {
+            node->parent_->right_ = child;
+        }
+        child->left_ = node;
+        node->parent_.set_pointer(child);
+    }
+
+    static void rotate_right(Node* node, Node*& root) {
+        Node* child = node->left_;
+        if (root == node) {
+            root = child;
+        }
+        node->left_ = child->right_;
+        if (child->right_ != NULL) {
+            child->right_->parent_.set_pointer(node);
+        }
+        child->parent_.set_pointer(node->parent_);
+        if (node == node->parent_->left_) {
+            node->parent_->left_ = child;
+        } else {
+            node->parent_->right_ = child;
+        }
+        child->right_ = node;
+        node->parent_.set_pointer(child);
+    }
+};
+
+template <typename Node> void __red_black_tree<Node>::balance_insert(Node* node, Node* root) {
+    node->parent_.set_bit();
+    while (node != root && node->parent_->parent_.bit()) {
+        Node* parent = node->parent_;
+        if (parent == parent->parent_->left_) {
+            Node* uncle = parent->parent_->right_;
+            if (uncle != NULL && uncle->parent_.bit()) {
+                parent->parent_.clear_bit();
+                uncle->parent_.clear_bit();
+                node = node->parent_->parent_;
+                node->parent_.set_bit();
+            } else {
+                if (node == parent->right_) {
+                    node = parent;
+                    rotate_left(node, root);
+                }
+                node->parent_->parent_.clear_bit();
+                node->parent_->parent_->parent_.set_bit();
+                rotate_right(node->parent_->parent_, root);
+            }
+        } else {
+            Node* uncle = parent->parent_->left_;
+            if (uncle != NULL && uncle->parent_.bit()) {
+                parent->parent_.clear_bit();
+                uncle->parent_.clear_bit();
+                node = node->parent_->parent_;
+                node->parent_.set_bit();
+            } else {
+                if (node == parent->left_) {
+                    node = parent;
+                    rotate_right(node, root);
+                }
+                node->parent_->parent_.clear_bit();
+                node->parent_->parent_->parent_.set_bit();
+                rotate_left(node->parent_->parent_, root);
+            }
+        }
+    }
+    root->parent_.clear_bit();
+}
+
+// Owns the nodes of a binary tree in order. The root is the left child of the end, which has no value.
+template <typename T, typename Compare, typename Allocator> class __tree_deleter {
+public:
+    typedef __tree_node_base node_base;
+    typedef __red_black_tree<node_base> algorithms;
+
+    struct node : node_base {
+        T value_;
+    };
+
+    class iterator {
+    public:
+        iterator() {}
+        iterator(const iterator& other) : node_(other.node_) {}
+        explicit iterator(node_base* position) : node_(static_cast<node*>(position)) {}
+
+        T& operator*() const { return node_->value_; }
+        T* operator->() const { return &node_->value_; }
+        iterator& operator++() {
+            algorithms::increment(reinterpret_cast<node_base*&>(node_));
+            return *this;
+        }
+
+        bool operator==(const iterator& other) const { return node_ == other.node_; }
+        bool operator!=(const iterator& other) const { return node_ != other.node_; }
+
+        node* get() const { return node_; }
+
+    private:
+        node* node_;
+    };
+
+    iterator begin() { return iterator(begin_.value); }
+    iterator end() { return iterator(end_node()); }
+    size_t size() const { return size_.value; }
+
+protected:
+    typedef allocator<node> node_allocator;
+
+    __tree_deleter() {
+        size_.value = 0;
+        root_.value = NULL;
+        begin_.value = end_node();
+    }
+    ~__tree_deleter() {
+        if (root_.value != NULL) {
+            destroy(static_cast<node*>(root_.value));
+        }
+    }
+
+    void destroy(node* top);
+
+    node_base* end_node() { return reinterpret_cast<node_base*>(&root_.value); }
+
+    // The allocators are empty base classes, which use no memory
+    struct : Allocator {
+        size_t value;
+    } size_;
+    struct : node_allocator {
+        node_base* value;
+    } root_;
+    struct : Compare {
+        node_base* value;
+    } begin_;
+
+private:
+    __tree_deleter(const __tree_deleter&);
+    __tree_deleter& operator=(const __tree_deleter&);
+};
+
+template <typename T, typename Compare, typename Allocator>
+void __tree_deleter<T, Compare, Allocator>::destroy(node* top) {
+    if (top->left_ != NULL) {
+        destroy(static_cast<node*>(top->left_));
+    }
+    if (top->right_ != NULL) {
+        destroy(static_cast<node*>(top->right_));
+    }
+    size_.destroy(&top->value_);
+    root_.deallocate(top, 1);
+}
+
+template <typename T, typename Compare, typename Allocator>
+class __tree_imp : public __tree_deleter<T, Compare, Allocator> {
+    typedef __tree_deleter<T, Compare, Allocator> base;
+
+public:
+    typedef typename base::iterator iterator;
+    typedef typename base::node node;
+    typedef typename base::node_base node_base;
+
+    template <typename Key> iterator find(const Key& key) {
+        node_base* found = lower_bound(key, this->root_.value, this->end_node());
+        if (found == this->end_node() || this->begin_(key, static_cast<node*>(found)->value_)) {
+            return iterator(this->end_node());
+        }
+        return iterator(found);
+    }
+
+    template <typename Key> T& find_or_insert(const Key& key) {
+        node* previous;
+        bool isLeft;
+        bool isFirst;
+        node_base* parent = find_leaf(key, previous, isLeft, isFirst);
+        if (previous == NULL || this->begin_(previous->value_, key)) {
+            return insert_at(parent, isLeft, isFirst, T(key, typename T::second_type()))->value_;
+        }
+        return previous->value_;
+    }
+
+    iterator erase(iterator position) {
+        node* erased = position.get();
+        if (erased == this->begin_.value) {
+            ++position;
+            this->begin_.value = position.get();
+        }
+        node_base* next = base::algorithms::balance_erase(erased, this->root_.value);
+        this->size_.destroy(&erased->value_);
+        this->root_.deallocate(erased, 1);
+        --this->size_.value;
+        return iterator(next);
+    }
+
+private:
+    template <typename Key> node_base* lower_bound(const Key& key, node_base* top, node_base* found) {
+        while (top != NULL) {
+            if (!this->begin_(static_cast<node*>(top)->value_, key)) {
+                found = top;
+                top = top->left_;
+            } else {
+                top = top->right_;
+            }
+        }
+        return found;
+    }
+
+    // Returns the parent for a new node with this key. `previous` receives the last node that is not after the key.
+    template <typename Key> node_base* find_leaf(const Key& key, node*& previous, bool& isLeft, bool& isFirst);
+
+    node* insert_at(node_base* parent, bool isLeft, bool isFirst, const T& value);
+};
+
+template <typename T, typename Compare, typename Allocator>
+template <typename Key>
+typename __tree_deleter<T, Compare, Allocator>::node_base*
+__tree_imp<T, Compare, Allocator>::find_leaf(const Key& key, node*& previous, bool& isLeft, bool& isFirst) {
+    previous = NULL;
+    node* leaf = static_cast<node*>(this->end_node());
+    node* top = static_cast<node*>(this->root_.value);
+    isLeft = true;
+    isFirst = true;
+    while (top != NULL) {
+        leaf = top;
+        if (this->begin_(key, top->value_)) {
+            top = static_cast<node*>(top->left_);
+            isLeft = true;
+        } else {
+            previous = leaf;
+            top = static_cast<node*>(top->right_);
+            isLeft = false;
+            isFirst = false;
+        }
+    }
+    return leaf;
+}
+
+template <typename T, typename Compare, typename Allocator>
+typename __tree_deleter<T, Compare, Allocator>::node*
+__tree_imp<T, Compare, Allocator>::insert_at(node_base* parent, bool isLeft, bool isFirst, const T& value) {
+    typedef typename base::node_allocator node_allocator;
+
+    if (this->size_.value == size_t(-1)) {
+        throw length_error("tree::insert length error");
+    }
+
+    Metrowerks::alloc_ptr<node, node_allocator&> holder(this->root_.allocate(1), this->root_);
+    this->size_.construct(&holder->value_, value);
+    node* inserted = holder.release();
+    inserted->right_ = NULL;
+    inserted->left_ = NULL;
+    new (&inserted->parent_) __pointer_plus_bit<node_base*>(parent);
+    if (isLeft) {
+        parent->left_ = inserted;
+    } else {
+        parent->right_ = inserted;
+    }
+    ++this->size_.value;
+    base::algorithms::balance_insert(inserted, this->root_.value);
+    if (isFirst) {
+        this->begin_.value = inserted;
+    }
+    return inserted;
+}
+
+template <typename T, typename Compare, typename Allocator>
+class __tree : private __tree_imp<T, Compare, Allocator> {
+    typedef __tree_imp<T, Compare, Allocator> base;
+
+public:
+    typedef typename base::iterator iterator;
+
+    using base::begin;
+    using base::end;
+    using base::erase;
+    using base::find;
+    using base::find_or_insert;
+    using base::size;
+};
+
+// Orders the elements of a map by their keys
+template <typename K, typename V, typename Compare> class __map_compare {
+public:
+    bool operator()(const pair<const K, V>& a, const pair<const K, V>& b) const { return compare_(a.first, b.first); }
+    bool operator()(const pair<const K, V>& a, const K& b) const { return compare_(a.first, b); }
+    bool operator()(const K& a, const pair<const K, V>& b) const { return compare_(a, b.first); }
+
+private:
+    Compare compare_;
+};
+
+template <typename K, typename V, typename Compare, typename Allocator> class __map_base {
+    typedef __tree<pair<const K, V>, __map_compare<K, V, Compare>, Allocator> tree;
+
+public:
+    typedef typename tree::iterator iterator;
+
+    V& operator[](const K& key) { return find_or_insert(key).second; }
+    pair<const K, V>& find_or_insert(const K& key) { return tree_.find_or_insert(key); }
+    iterator find(const K& key) { return tree_.find(key); }
+    iterator erase(iterator position) { return tree_.erase(position); }
+
+    iterator begin() { return tree_.begin(); }
+    iterator end() { return tree_.end(); }
+
+    size_t size() const { return tree_.size(); }
+    bool empty() const { return tree_.size() == 0; }
+
+private:
+    tree tree_;
+};
+
 template <typename K, typename V, typename Compare = less<K>, typename Allocator = allocator<pair<const K, V> > >
-class map;
+class map : public __map_base<K, V, Compare, Allocator> {
+public:
+    map() {}
+};
 
 } // namespace std
 

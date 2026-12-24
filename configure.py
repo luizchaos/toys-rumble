@@ -428,6 +428,7 @@ config.libs = [
             Object(Matching, "game/graphics/Display.cpp"),
             Object(Matching, "game/graphics/ScnMdlSimpleData.cpp"),
             Object(Matching, "game/graphics/NodeAim.cpp"),
+            Object(Matching, "game/graphics/CModel.cpp"),
             Object(Matching, "game/animation/AnmObjChrGroup.cpp"),
             Object(Matching, "game/animation/AnmObjChrOverride.cpp"),
             Object(Matching, "game/animation/AnmObjChrRootScale.cpp"),

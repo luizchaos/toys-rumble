@@ -54,6 +54,9 @@ struct ChrAnmResult {
     math::VEC3 scale;
     math::VEC3 rotation;
     math::MTX34 transform;
+
+    void GetRotTrans(math::MTX34* transform) const;
+    void SetRotTrans(const math::MTX34* transform);
 };
 
 // A pointer to a part of a resource file
@@ -63,8 +66,90 @@ public:
 
     bool IsValid() const { return data_ != NULL; }
 
+    T* ptr() { return data_; }
+    const T* ptr() const { return data_; }
+    T& ref() { return *data_; }
+    const T& ref() const { return *data_; }
+
 protected:
+    // Offset 0 means that the part does not exist
+    template <typename U> const U* FromOffset(s32 offset) const {
+        if (offset != 0) {
+            return reinterpret_cast<const U*>(reinterpret_cast<const u8*>(data_) + offset);
+        }
+        return NULL;
+    }
+
     T* data_;
+};
+
+struct ResNameData {
+    u32 length;
+    char text[4];
+};
+
+// Texts with their length. The offsets of the files lead to the first character.
+class ResName : public ResCommon<const ResNameData> {
+public:
+    explicit ResName(const void* data) : ResCommon<const ResNameData>(data) {}
+};
+
+struct ResDicNodeData {
+    u16 id;
+    u16 flags;
+    u16 left;
+    u16 right;
+    s32 nameOffset;
+    s32 dataOffset;
+};
+
+struct ResDicData {
+    u32 size;
+    u32 count;
+    ResDicNodeData nodes[1]; // The first one is the start of the search tree, without data
+};
+
+// Finds parts of a file by their names
+class ResDic : public ResCommon<const ResDicData> {
+public:
+    explicit ResDic(const void* data) : ResCommon<const ResDicData>(data) {}
+
+    void* operator[](const char* name) const;
+    const void* operator[](int index) const {
+        if (IsValid()) {
+            return FromOffset<void>(ref().nodes[index + 1].dataOffset);
+        }
+        return NULL;
+    }
+};
+
+struct ResUserDataEntryData {
+    u32 size;
+    s32 valuesOffset;
+    u32 count;
+    u32 type;
+};
+
+// Values with a name that the artists add to a node
+class ResUserDataEntry : public ResCommon<const ResUserDataEntryData> {
+public:
+    explicit ResUserDataEntry(const void* data) : ResCommon<const ResUserDataEntryData>(data) {}
+
+    const float* GetFloats() const {
+        s32 offset = ref().valuesOffset;
+        return offset != 0 ? reinterpret_cast<const float*>(reinterpret_cast<const u8*>(data_) + offset) : NULL;
+    }
+};
+
+struct ResUserDataData {
+    u32 size;
+    ResDicData entries;
+};
+
+class ResUserData : public ResCommon<const ResUserDataData> {
+public:
+    explicit ResUserData(const void* data) : ResCommon<const ResUserDataData>(data) {}
+
 };
 
 struct ResNodeData {
@@ -95,10 +180,10 @@ class ResNode : public ResCommon<const ResNodeData> {
 public:
     explicit ResNode(const void* data) : ResCommon<const ResNodeData>(data) {}
 
-    const ResNodeData& ref() const { return *data_; }
-
     ResNode GetParentNode() const { return FromOffset(ref().parentOffset); }
+    u32 GetID() const { return IsValid() ? data_->id : 0; }
     u32 GetMtxID() const { return IsValid() ? data_->matrixId : 0; }
+    ResUserData GetResUserData();
 
     void PatchChrAnmResult(ChrAnmResult* result) const;
 
@@ -111,15 +196,137 @@ private:
     }
 };
 
-struct ResMdlData;
+struct ResMdlInfoData {
+    u32 size;
+    s32 modelOffset;
+    u32 scalingRule;
+    u32 textureMatrixMode;
+    u32 vertexCount;
+    u32 triangleCount;
+    s32 pathOffset;
+    u32 viewMatrixCount;
+    bool needsNormalMatrices;
+    bool needsTextureMatrices;
+    bool hasVolume;
+    u8 envelopeMatrixMode;
+    s32 matrixNodesOffset;
+    math::_VEC3 volumeMin;
+    math::_VEC3 volumeMax;
+};
+
+class ResMdlInfo : public ResCommon<const ResMdlInfoData> {
+public:
+    explicit ResMdlInfo(const void* data) : ResCommon<const ResMdlInfoData>(data) {}
+};
+
+struct ResMdlData {
+    u32 signature;
+    u32 size;
+    u32 revision;
+    s32 fileOffset;
+    s32 partOffsets[14];
+    s32 nameOffset;
+    ResMdlInfoData info;
+};
+
+class ResFile;
 
 // A model of a resource file
 class ResMdl : public ResCommon<ResMdlData> {
 public:
     explicit ResMdl(void* data) : ResCommon<ResMdlData>(data) {}
 
+    ResFile GetParent() const;
+
+    ResNode GetResNode(const char* name) const;
+    ResNode GetResNode(const ResName name) const;
     ResNode GetResNode(int index) const;
     u32 GetResNodeNumEntries() const;
+
+    ResMdlInfo GetResMdlInfo() const { return ResMdlInfo(&ref().info); }
+};
+
+// What an animation does after its last frame
+enum AnmPolicy {
+    ANM_POLICY_ONETIME,
+    ANM_POLICY_LOOP,
+    ANM_POLICY_MAX,
+};
+
+struct ResAnmChrNodeData {
+    s32 nameOffset;
+    u32 flags;
+};
+
+struct ResAnmChrData {
+    u32 signature;
+    u32 size;
+    u32 revision;
+    s32 fileOffset;
+    s32 nodesOffset;
+    s32 userDataOffset;
+    s32 nameOffset;
+    s32 pathOffset;
+    u16 frameCount;
+    u16 nodeCount;
+    AnmPolicy policy;
+    u32 scalingRule;
+};
+
+// The animations of a resource file. This one moves the nodes.
+class ResAnmChr : public ResCommon<ResAnmChrData> {
+public:
+    explicit ResAnmChr(void* data) : ResCommon<ResAnmChrData>(data) {}
+
+    const ResAnmChrNodeData* GetNodeAnm(int index) const {
+        return static_cast<const ResAnmChrNodeData*>(ResDic(FromOffset<void>(ref().nodesOffset))[index]);
+    }
+    ResName GetNodeName(int index) const {
+        const ResAnmChrNodeData* node = GetNodeAnm(index);
+        return ResName(reinterpret_cast<const u8*>(node) + (node->nameOffset - 4));
+    }
+    int GetNumFrame() const { return ref().frameCount; }
+    AnmPolicy GetAnmPolicy() const { return ref().policy; }
+};
+
+struct ResAnmVisData;
+
+// Shows and hides the nodes
+class ResAnmVis : public ResCommon<ResAnmVisData> {
+public:
+    explicit ResAnmVis(void* data) : ResCommon<ResAnmVisData>(data) {}
+};
+
+struct ResAnmClrData;
+
+// Changes the colors of the materials
+class ResAnmClr : public ResCommon<ResAnmClrData> {
+public:
+    explicit ResAnmClr(void* data) : ResCommon<ResAnmClrData>(data) {}
+};
+
+struct ResAnmTexPatData;
+
+// Changes the textures of the materials
+class ResAnmTexPat : public ResCommon<ResAnmTexPatData> {
+public:
+    explicit ResAnmTexPat(void* data) : ResCommon<ResAnmTexPatData>(data) {}
+};
+
+struct ResAnmTexSrtData;
+
+// Moves the textures
+class ResAnmTexSrt : public ResCommon<ResAnmTexSrtData> {
+public:
+    explicit ResAnmTexSrt(void* data) : ResCommon<ResAnmTexSrtData>(data) {}
+};
+
+struct ResAnmShpData;
+
+// Changes the shapes
+class ResAnmShp : public ResCommon<ResAnmShpData> {
+public:
+    explicit ResAnmShp(void* data) : ResCommon<ResAnmShpData>(data) {}
 };
 
 struct ResFileData;
@@ -136,6 +343,18 @@ public:
 
     ResMdl GetResMdl(const char* name) const;
     ResMdl GetResMdl(int index) const;
+    ResAnmChr GetResAnmChr(const char* name) const;
+    ResAnmChr GetResAnmChr(int index) const;
+    ResAnmVis GetResAnmVis(const char* name) const;
+    ResAnmVis GetResAnmVis(int index) const;
+    ResAnmClr GetResAnmClr(const char* name) const;
+    ResAnmClr GetResAnmClr(int index) const;
+    ResAnmTexPat GetResAnmTexPat(const char* name) const;
+    ResAnmTexPat GetResAnmTexPat(int index) const;
+    ResAnmTexSrt GetResAnmTexSrt(const char* name) const;
+    ResAnmTexSrt GetResAnmTexSrt(int index) const;
+    ResAnmShp GetResAnmShp(const char* name) const;
+    ResAnmShp GetResAnmShp(int index) const;
 
     bool HasResMdl() const;
     bool HasResAnmVis() const;
@@ -187,6 +406,7 @@ public:
 
     void SetParent(G3dObj* parent) { parent_ = parent; }
 
+    void DetachFromParent();
     void Destroy(); // Tells the parent, and then deletes the object
 
     static void* Alloc(MEMAllocator* allocator, u32 size) { return detail::AllocFromAllocator(allocator, size); }
@@ -243,6 +463,24 @@ private:
     NW4R_G3D_TYPE_DECL(AnmObj, G3dObj);
 };
 
+// The point of an animation, and how it goes to the next one
+class FrameCtrl {
+public:
+    typedef float (*PlayPolicyFunc)(float start, float end, float frame);
+
+    // How many frames all the animations advance in an update
+    static void SetBaseUpdateRate(float rate) { smBaseUpdateRate = rate; }
+
+private:
+    float frame_;
+    float updateRate_;
+    float startFrame_;
+    float endFrame_;
+    PlayPolicyFunc playPolicy_;
+
+    static float smBaseUpdateRate;
+};
+
 class AnmObjChrRes;
 
 // An animation that moves the nodes of a model
@@ -291,6 +529,65 @@ protected:
     NW4R_G3D_TYPE_DECL(AnmObjChr, AnmObj);
 };
 
+// An animation from a file
+class AnmObjChrRes : public AnmObjChr, protected FrameCtrl {
+public:
+    // With `size`, only calculates how much memory the animation needs. With `cache`, keeps the result of every node.
+    static AnmObjChrRes* Construct(MEMAllocator* allocator, u32* size, ResAnmChr animation, ResMdl model, bool cache);
+
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~AnmObjChrRes() {}
+
+    virtual void SetFrame(float frame);
+    virtual float GetFrame() const;
+    virtual void UpdateFrame();
+    virtual void SetUpdateRate(float rate);
+    virtual float GetUpdateRate() const;
+    virtual bool Bind(const ResMdl model);
+    virtual const ChrAnmResult* GetResult(ChrAnmResult* result, u32 node);
+    virtual bool Bind(const ResMdl model, u32 node, BindOption option);
+    virtual void Release(const ResMdl model, u32 node, BindOption option);
+
+    ResAnmChr GetResAnm() { return animation_; }
+
+private:
+    ResAnmChr animation_;
+    ChrAnmResult* const cache_;
+
+    NW4R_G3D_TYPE_DECL(AnmObjChrRes, AnmObjChr);
+};
+
+// The other animations of the files. Incomplete: only what the game code uses so far.
+class AnmObjVisRes : public AnmObj {
+public:
+    static AnmObjVisRes* Construct(MEMAllocator* allocator, u32* size, ResAnmVis animation, ResMdl model);
+};
+
+class AnmObjMatClrRes : public AnmObj {
+public:
+    static AnmObjMatClrRes* Construct(MEMAllocator* allocator, u32* size, ResAnmClr animation, ResMdl model,
+                                      bool cache);
+};
+
+class AnmObjTexPatRes : public AnmObj {
+public:
+    static AnmObjTexPatRes* Construct(MEMAllocator* allocator, u32* size, ResAnmTexPat animation, ResMdl model,
+                                      bool cache);
+};
+
+class AnmObjTexSrtRes : public AnmObj {
+public:
+    static AnmObjTexSrtRes* Construct(MEMAllocator* allocator, u32* size, ResAnmTexSrt animation, ResMdl model,
+                                      bool cache);
+};
+
+class AnmObjShpRes : public AnmObj {
+public:
+    static AnmObjShpRes* Construct(MEMAllocator* allocator, u32* size, ResAnmShp animation, ResMdl model, bool cache);
+};
+
+class IScnObjCallback;
+
 // An object of the scene
 class ScnObj : public G3dObj {
 public:
@@ -321,10 +618,28 @@ public:
         OPTION_ENABLE_CULLING,
     };
 
+    enum Timing {
+        CALLBACK_TIMING_A = 1 << 0, // Before the work
+        CALLBACK_TIMING_B = 1 << 1,
+        CALLBACK_TIMING_C = 1 << 2, // After it
+    };
+
+    enum ExecOp {
+        EXECOP_CALC_WORLD = 1 << 0,
+        EXECOP_CALC_MAT = 1 << 1,
+        EXECOP_CALC_VIEW = 1 << 2,
+        EXECOP_DRAW_OPA = 1 << 4,
+        EXECOP_DRAW_XLU = 1 << 5,
+    };
+
     typedef ForEachResult (*ForEachFunc)(ScnObj* object, void* info);
 
     virtual void G3dProc(u32 task, u32 param, void* info) = 0;
     virtual ~ScnObj();
+
+    void SetCallback(IScnObjCallback* callback) { callback_ = callback; }
+    void EnableScnObjCallbackTiming(Timing timing);
+    void EnableScnObjCallbackExecOp(ExecOp operation);
 
     virtual ForEachResult ForEach(ForEachFunc function, void* info, bool postOrder) = 0;
     virtual bool SetScnObjOption(u32 option, u32 value);
@@ -339,10 +654,33 @@ private:
     u32 flags_;
     u8 priorityOpaque_;
     u8 priorityTranslucent_;
-    void* callback_;
+    IScnObjCallback* callback_;
     u8 callbackTiming_;
     u8 callbackDeleteOption_;
     u16 callbackOperations_;
+};
+
+// Receives the work of an object of the scene
+class IScnObjCallback {
+public:
+    virtual ~IScnObjCallback() {}
+    virtual void ExecCallback_CALC_WORLD(ScnObj::Timing timing, ScnObj* object, u32 param, void* info) {}
+    virtual void ExecCallback_CALC_MAT(ScnObj::Timing timing, ScnObj* object, u32 param, void* info) {}
+    virtual void ExecCallback_CALC_VIEW(ScnObj::Timing timing, ScnObj* object, u32 param, void* info) {}
+    virtual void ExecCallback_DRAW_OPA(ScnObj::Timing timing, ScnObj* object, u32 param, void* info) {}
+    virtual void ExecCallback_DRAW_XLU(ScnObj::Timing timing, ScnObj* object, u32 param, void* info) {}
+};
+
+class FuncObjCalcWorld;
+class WorldMtxManip;
+
+// Can change the nodes of a model while the library calculates their positions
+class ICalcWorldCallback {
+public:
+    virtual ~ICalcWorldCallback() {}
+    virtual void ExecCallbackA(ChrAnmResult* result, ResMdl model, FuncObjCalcWorld* function) {}
+    virtual void ExecCallbackB(WorldMtxManip* matrix, ResMdl model, FuncObjCalcWorld* function) {}
+    virtual void ExecCallbackC(math::MTX34* matrices, ResMdl model, FuncObjCalcWorld* function) {}
 };
 
 // An object without others inside
@@ -363,6 +701,16 @@ private:
 // A model of the scene. Incomplete: only what the game code uses so far.
 class ScnMdlSimple : public ScnLeaf {
 public:
+    enum AnmObjType {
+        ANMOBJTYPE_CHR,
+        ANMOBJTYPE_VIS,
+        ANMOBJTYPE_MATCLR,
+        ANMOBJTYPE_TEXPAT,
+        ANMOBJTYPE_TEXSRT,
+        ANMOBJTYPE_SHP,
+        ANMOBJTYPE_NOT_SPECIFIED,
+    };
+
     // With `size`, only calculates how much memory the model needs
     static ScnMdlSimple* Construct(MEMAllocator* allocator, u32* size, ResMdl model, int viewCount);
 
@@ -372,12 +720,39 @@ public:
     virtual bool SetScnObjOption(u32 option, u32 value);
     virtual bool GetScnObjOption(u32 option, u32* value) const;
 
+    virtual bool SetAnmObj(AnmObj* animation, AnmObjType type);
+    virtual bool RemoveAnmObj(AnmObj* animation);
+    virtual AnmObj* RemoveAnmObj(AnmObjType type);
+    virtual AnmObj* GetAnmObj(AnmObjType type);
+    virtual const AnmObj* GetAnmObj(AnmObjType type) const;
+
+    ResMdl GetResMdl() { return model_; }
+
     // The transform of each node, from the node to the world
     const math::MTX34* GetWldMtxArray() const { return worldMatrices_; }
+
+    void SetScnMdlCallback(ICalcWorldCallback* callback) { nodeCallback_ = callback; }
+    void SetScnMdlCallbackNodeID(u32 node) { callbackNode_ = node; }
+    void EnableScnMdlCallbackTiming(Timing timing);
 
 private:
     ResMdl model_;
     math::MTX34* worldMatrices_;
+    u32* worldMatrixAttributes_;
+    math::MTX34* viewMatrices_;
+    void* viewNormalMatrices_;
+    math::MTX34* viewTextureMatrices_;
+    u8 viewCount_;
+    u8 view_;
+    u16 viewMatrixCount_;
+    u32 modelFlags_;
+    const u8* byteCodes_[4];
+    u32 drawMode_;
+    ICalcWorldCallback* nodeCallback_;
+    u8 nodeCallbackTiming_;
+    u8 nodeCallbackDeleteOption_;
+    u16 callbackNode_;
+    AnmObj* animations_[5];
 };
 
 // A model with its own copy of the parts that an animation or the game can change

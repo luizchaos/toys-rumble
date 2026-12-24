@@ -1,6 +1,7 @@
 #ifndef LIST
 #define LIST
 
+#include <algorithm>
 #include <memory>
 #include <stddef.h>
 
@@ -74,16 +75,23 @@ public:
     };
 
     iterator begin() { return iterator(tail_.value.next_); }
-    iterator end() { return iterator(&tail_.value); }
+    iterator end() { return iterator(end_node()); }
+    T& front() { return tail_.value.next_->value_; }
     T& back() { return tail_.value.prev_->value_; }
 
+    size_t size() const { return size_.value; }
+    bool empty() const { return size_.value == 0; }
+
     iterator insert(iterator position, const T& value);
+    iterator erase(iterator position);
+    void pop_front() { erase(begin()); }
+    void clear() { erase(this, begin(), end()); }
+    void swap(__list_deleter& other);
 
 protected:
     __list_deleter() {
         size_.value = 0;
-        node_base& tail = tail_.value;
-        tail.prev_ = tail.next_ = static_cast<node*>(&tail);
+        make_empty_ring();
     }
     ~__list_deleter() { erase(this, begin(), end()); }
 
@@ -94,6 +102,26 @@ private:
 
     __list_deleter(const __list_deleter&);
     __list_deleter& operator=(const __list_deleter&);
+
+    // With `&tail_.value` in `end`, the compiler writes other code
+    node_base* end_node() { return &tail_.value; }
+
+    void make_empty_ring() {
+        node_base* tail = end_node();
+        tail->prev_ = tail->next_ = static_cast<node*>(tail);
+    }
+
+    // After the nodes of other list came to this one
+    void take_ring() {
+        node_base* tail = &tail_.value;
+        if (size_.value != 0) {
+            tail->prev_->next_ = static_cast<node*>(tail);
+            tail->next_->prev_ = static_cast<node*>(tail);
+        } else {
+            tail->prev_ = static_cast<node*>(tail);
+            tail->next_ = static_cast<node*>(tail);
+        }
+    }
 
     static void unlink(node_base* first, node_base* last) {
         first->prev_->next_ = last->next_;
@@ -145,6 +173,26 @@ __list_deleter<T, Allocator>::insert(iterator position, const T& value) {
     return iterator(inserted);
 }
 
+template <typename T, typename Allocator>
+inline typename __list_deleter<T, Allocator>::iterator __list_deleter<T, Allocator>::erase(iterator position) {
+    node* erased = position.get();
+    ++position;
+    unlink(erased, erased);
+    size_.destroy(&erased->value_);
+    tail_.deallocate(erased, 1);
+    --size_.value;
+    return position;
+}
+
+template <typename T, typename Allocator> inline void __list_deleter<T, Allocator>::swap(__list_deleter& other) {
+    if (this != &other) {
+        std::swap(size_.value, other.size_.value);
+        std::swap(tail_.value, other.tail_.value);
+        take_ring();
+        other.take_ring();
+    }
+}
+
 template <typename T, typename Allocator> class __list_imp : public __list_deleter<T, Allocator> {
 public:
     void push_back(const T& value) { this->insert(this->end(), value); }
@@ -159,11 +207,19 @@ public:
 
     list() {}
 
+    void swap(list& other) { base::swap(other); }
+
     using base::back;
     using base::begin;
+    using base::clear;
+    using base::empty;
     using base::end;
+    using base::erase;
+    using base::front;
     using base::insert;
+    using base::pop_front;
     using base::push_back;
+    using base::size;
 };
 
 } // namespace std

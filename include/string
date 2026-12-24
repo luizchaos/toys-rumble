@@ -1,13 +1,84 @@
 #ifndef STRING
 #define STRING
 
-// Only the names, until some code needs the members
+#include <memory>
+#include <stddef.h>
+#include <string.h>
 
 namespace std {
 
-template <typename T> class allocator;
+struct input_iterator_tag {};
+struct forward_iterator_tag : input_iterator_tag {};
+struct bidirectional_iterator_tag : forward_iterator_tag {};
+struct random_access_iterator_tag : bidirectional_iterator_tag {};
+
 template <typename C> struct char_traits;
-template <typename C, typename Traits = char_traits<C>, typename Allocator = allocator<C> > class basic_string;
+
+template <> struct char_traits<char> {
+    static size_t length(const char* text) { return strlen(text); }
+};
+
+// Incomplete: only what the game code uses so far
+template <typename C, typename Traits = char_traits<C>, typename Allocator = allocator<C> > class basic_string {
+public:
+    basic_string() { clear_words(); }
+    ~basic_string();
+
+    basic_string& operator=(const C* text) { return assign(text); }
+    basic_string& assign(const C* text) { return replace(0, size(), text); }
+
+    // Puts the text in the place of `count` characters
+    basic_string& replace(size_t position, size_t count, const C* text) {
+        return do_replace(position, count, text, text + Traits::length(text), random_access_iterator_tag());
+    }
+
+    size_t size() const { return !is_long() ? short_size() : words_.value.long_text.size; }
+    const C* c_str() const { return data(); }
+    const C* data() const { return !is_long() ? words_.value.short_text.text : words_.value.long_text.text; }
+
+private:
+    enum {
+        WORD_COUNT = 3,
+    };
+
+    basic_string& do_replace(size_t position, size_t count, const C* first, const C* last, random_access_iterator_tag);
+
+    bool is_long() const { return words_.value.long_text.is_long; }
+    unsigned char short_size() const { return words_.value.short_text.size; }
+
+    void clear_words() {
+        for (unsigned int i = 0; i < WORD_COUNT; i++) {
+            words_.value.values[i] = 0;
+        }
+    }
+
+    // Short texts stay in the string, without other memory
+    union words {
+        struct {
+            size_t is_long : 1;
+            size_t capacity : 31;
+            size_t size;
+            C* text;
+        } long_text;
+        struct {
+            unsigned char is_long : 1;
+            unsigned char size : 7;
+            C text[WORD_COUNT * sizeof(size_t) / sizeof(C) - 1];
+        } short_text;
+        size_t values[WORD_COUNT];
+    };
+
+    // The allocator is an empty base class, which uses no memory
+    struct : Allocator {
+        words value;
+    } words_;
+};
+
+template <typename C, typename Traits, typename Allocator> basic_string<C, Traits, Allocator>::~basic_string() {
+    if (is_long()) {
+        words_.deallocate(words_.value.long_text.text, words_.value.long_text.capacity);
+    }
+}
 
 typedef basic_string<char> string;
 

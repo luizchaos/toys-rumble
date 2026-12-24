@@ -24,8 +24,12 @@ public:
     void deallocate(T* memory, size_t) { operator delete(memory); }
 
     void construct(T* place, const T& value) { new (place) T(value); }
-    void destroy(T* object) { object->~T(); }
+    void destroy(T* object);
 };
+
+template <typename T> void allocator<T>::destroy(T* object) {
+    object->~T();
+}
 
 } // namespace std
 
@@ -133,15 +137,31 @@ template <typename T, typename D> move_ptr<T, D>::~move_ptr() {
     }
 }
 
+// The same, with the deleter in another place
+template <typename T, typename D> class move_ptr<T, D&> {
+public:
+    move_ptr(T* object, D& deleter) : object_(object), deleter_(deleter) {}
+    ~move_ptr();
+
+    void release() { object_ = NULL; }
+
+private:
+    T* object_;
+    D& deleter_;
+};
+
+template <typename T, typename D> move_ptr<T, D&>::~move_ptr() {
+    if (object_ != NULL) {
+        deleter_(object_);
+    }
+}
+
 } // namespace Metrowerks
 
 namespace std {
 namespace tr1 {
 
 // The compiler writes the functions of templates in the reverse order of the first declarations
-namespace detail {
-template <typename T, typename D> class shared_ptr_holder;
-}
 template <typename T> class shared_ptr;
 template <typename T> class weak_ptr;
 
@@ -202,25 +222,6 @@ private:
     target target_;
 };
 
-// Deletes the object if the creation of the counters fails
-template <typename T, typename D> class shared_ptr_holder {
-public:
-    shared_ptr_holder(T* object, D& deleter) : object_(object), deleter_(deleter) {}
-    ~shared_ptr_holder();
-
-    void release() { object_ = NULL; }
-
-private:
-    T* object_;
-    D& deleter_;
-};
-
-template <typename T, typename D> shared_ptr_holder<T, D>::~shared_ptr_holder() {
-    if (object_ != NULL) {
-        deleter_(object_);
-    }
-}
-
 } // namespace detail
 
 template <typename T> class shared_ptr {
@@ -233,6 +234,13 @@ public:
     template <typename Y> explicit shared_ptr(Y* object);
     template <typename Y, typename D> shared_ptr(Y* object, D deleter);
     shared_ptr(const shared_ptr& other);
+    // The original also uses the second argument to accept only pointers that can be converted to T*
+    template <typename Y>
+    shared_ptr(const shared_ptr<Y>& other, void* = NULL) : ptr_(other.ptr_), counts_(other.counts_) {
+        if (counts_ != NULL) {
+            counts_->retain();
+        }
+    }
     ~shared_ptr() throw();
 
     shared_ptr& operator=(const shared_ptr& other);
@@ -248,11 +256,16 @@ public:
     operator int bool_type::*() const { return ptr_ != NULL ? &bool_type::member : NULL; }
 
 private:
+    template <typename Y> friend class shared_ptr;
     template <typename Y> friend class weak_ptr;
 
     T* ptr_;
     detail::shared_ptr_deleter_common* counts_;
 };
+
+template <typename T, typename Y> inline bool operator==(const shared_ptr<T>& a, const shared_ptr<Y>& b) {
+    return a.get() == b.get();
+}
 
 template <typename T>
 template <typename Y>
@@ -265,7 +278,7 @@ shared_ptr<T>::shared_ptr(Y* object) : ptr_(object) {
 template <typename T>
 template <typename Y, typename D>
 shared_ptr<T>::shared_ptr(Y* object, D deleter) : ptr_(object) {
-    detail::shared_ptr_holder<Y, D> holder(object, deleter);
+    Metrowerks::move_ptr<Y, D&> holder(object, deleter);
     counts_ = new detail::shared_ptr_deleter<Y, D>(object, deleter);
     holder.release();
 }

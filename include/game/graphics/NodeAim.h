@@ -39,6 +39,16 @@ public:
     // Looks at the origin of the space that `matrix` leads to, such as the camera
     void UpdateToOrigin(const nw4r::math::MTX34& matrix, int frames);
 
+    void SetEnabled(bool enabled) { enabled_ = enabled; }
+
+    nw4r::g3d::ScnMdlSimple* GetModel() const { return model_; }
+    const nw4r::math::MTX34& GetTransform() const { return transform_; }
+
+    float GetYaw() const { return yaw_; }
+    float GetPitch() const { return pitch_; }
+    void SetYaw(float yaw) { yaw_ = yaw; }
+    void SetPitch(float pitch) { pitch_ = pitch; }
+
 private:
     static const u32 NO_PARENT = 0xFFFFFFFF;
 

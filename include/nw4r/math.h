@@ -99,6 +99,11 @@ inline VEC3* VEC3Transform(VEC3* result, const MTX34* matrix, const VEC3* v) {
     return result;
 }
 
+// Returns 0 when the matrix has no inverse
+inline u32 MTX34Inv(MTX34* result, const MTX34* matrix) {
+    return PSMTXInverse(*matrix, *result);
+}
+
 // Turns around X, then Y, then Z
 MTX34* MTX34RotXYZFIdx(MTX34* result, float x, float y, float z);
 
@@ -106,9 +111,19 @@ inline MTX34* MTX34RotXYZDeg(MTX34* result, float x, float y, float z) {
     return MTX34RotXYZFIdx(result, x * (256.0f / 360.0f), y * (256.0f / 360.0f), z * (256.0f / 360.0f));
 }
 
+inline MTX34* MTX34RotXYZRad(MTX34* result, float x, float y, float z) {
+    return MTX34RotXYZFIdx(result, x * (128.0f / 3.1415927f), y * (128.0f / 3.1415927f), z * (128.0f / 3.1415927f));
+}
+
 inline float VEC2Len(const VEC2* v) {
     return FSqrt(v->x * v->x + v->y * v->y);
 }
+
+// A box with its sides along the axes
+struct AABB {
+    VEC3 min;
+    VEC3 max;
+};
 
 } // namespace math
 } // namespace nw4r

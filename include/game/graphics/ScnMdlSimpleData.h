@@ -9,6 +9,8 @@
 // A model and the files that it uses. The files must exist while the model does.
 class ScnMdlSimpleData {
 public:
+    typedef std::vector<std::tr1::shared_ptr<CFileData> > FileVector;
+
     struct LoadParams {
         // Ends with NULL. The model comes from the first file that has it. The other files can have its textures.
         const char** paths;
@@ -23,10 +25,18 @@ public:
     // model to copy, and receives the ones that were copied. Returns false when a file or the model is missing.
     bool Load(const char* path, const char* extraPath, u32* bufferOptions, bool background);
     bool Load(const LoadParams& params, u32* bufferOptions, bool background);
+    void Unload(); // CModel.cpp has it
+
+    nw4r::g3d::ScnMdlSimple* GetModel() { return model_.get(); }
+    nw4r::g3d::ScnMdlSimple* GetModel() const { return model_.get(); }
+    FileVector& GetFiles() { return files_; }
+    const FileVector& GetFiles() const { return files_; }
 
 private:
+    void Release();
+
     std::tr1::shared_ptr<nw4r::g3d::ScnMdlSimple> model_;
-    std::vector<std::tr1::shared_ptr<CFileData> > files_;
+    FileVector files_;
 };
 
 // To delete objects of the library with a shared_ptr

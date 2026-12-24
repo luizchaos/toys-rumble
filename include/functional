@@ -6,6 +6,11 @@
 #include <stddef.h>
 
 namespace std {
+
+template <typename T> struct less {
+    bool operator()(const T& a, const T& b) const { return a < b; }
+};
+
 namespace tr1 {
 
 class bad_function_call : public exception {
@@ -23,6 +28,14 @@ public:
     virtual function_base* clone() const = 0;
     virtual function_base* clone(void* place) const = 0;
     virtual R operator()() = 0;
+};
+
+template <typename R, typename A, typename B> class function_base<R (*)(A, B)> {
+public:
+    virtual ~function_base() {}
+    virtual function_base* clone() const = 0;
+    virtual function_base* clone(void* place) const = 0;
+    virtual R operator()(A a, B b) = 0;
 };
 
 // The last two parameters tell pointers to members and reference wrappers apart
@@ -121,6 +134,84 @@ template <typename R> inline void function<R()>::swap(function& other) {
 }
 
 template <typename R> function<R()>::~function() {
+    if (target_ == local()) {
+        target_->~base();
+    } else if (target_ != NULL) {
+        delete target_;
+    }
+}
+
+// The same for two arguments. Incomplete: only what the game code uses so far.
+template <typename R, typename A, typename B> class function<R(A, B)> {
+    typedef detail::function_base<R (*)(A, B)> base;
+
+    struct bool_type {
+        int member;
+    };
+
+public:
+    function() : target_(NULL) {}
+    function(const function& other);
+    ~function();
+
+    function& operator=(const function& other) {
+        function copy(other);
+        swap(copy);
+        return *this;
+    }
+
+    void swap(function& other);
+
+    operator int bool_type::*() const { return target_ != NULL ? &bool_type::member : NULL; }
+
+    R operator()(A a, B b) const {
+        if (target_ == NULL) {
+            throw bad_function_call();
+        }
+        return (*target_)(a, b);
+    }
+
+private:
+    base* local() const { return reinterpret_cast<base*>(const_cast<char*>(local_)); }
+
+    base* target_;
+    union {
+        char local_[8];
+        unsigned long words_[2];
+    };
+};
+
+template <typename R, typename A, typename B>
+inline function<R(A, B)>::function(const function& other) : target_(NULL) {
+    if (other.target_ != NULL) {
+        if (other.target_ == other.local()) {
+            target_ = other.target_->clone(local_);
+        } else {
+            target_ = other.target_->clone();
+        }
+    }
+}
+
+template <typename R, typename A, typename B> inline void function<R(A, B)>::swap(function& other) {
+    base* target = target_;
+    target_ = other.target_;
+    other.target_ = target;
+    for (unsigned int i = 0; i < sizeof(words_) / sizeof(words_[0]); i++) {
+        unsigned long word = words_[i];
+        words_[i] = other.words_[i];
+        other.words_[i] = word;
+    }
+
+    // The small objects moved with the words
+    if (other.target_ == local()) {
+        other.target_ = other.local();
+    }
+    if (target_ == other.local()) {
+        target_ = local();
+    }
+}
+
+template <typename R, typename A, typename B> function<R(A, B)>::~function() {
     if (target_ == local()) {
         target_->~base();
     } else if (target_ != NULL) {

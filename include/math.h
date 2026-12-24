@@ -5,7 +5,9 @@
 extern "C" {
 #endif
 
+double asin(double x);
 double atan(double x);
+double ceil(double x);
 double cos(double x);
 double fmod(double x, double y);
 double pow(double x, double y);
@@ -19,6 +21,10 @@ static inline double fabs(double x) {
 
 static inline float powf(float x, float y) {
     return (float)pow(x, y);
+}
+
+static inline float ceilf(float x) {
+    return (float)ceil(x);
 }
 
 #ifdef __cplusplus

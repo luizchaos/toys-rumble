@@ -1,0 +1,19 @@
+#ifndef UTILITY
+#define UTILITY
+
+namespace std {
+
+template <typename First, typename Second> struct pair {
+    typedef First first_type;
+    typedef Second second_type;
+
+    pair() : first(First()), second(Second()) {}
+    pair(const First& first, const Second& second) : first(first), second(second) {}
+
+    First first;
+    Second second;
+};
+
+} // namespace std
+
+#endif
