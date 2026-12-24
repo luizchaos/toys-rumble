@@ -172,11 +172,28 @@ game/graphics/COffScreenTexture.cpp:
 	.text       start:0x801C4910 end:0x801C4EB4
 	.sdata2     start:0x804BA420 end:0x804BA424
 
+game/graphics/NodeAim.cpp:
+	extab       start:0x8003BB24 end:0x8003BB54
+	extabindex  start:0x80050FDC end:0x80051024
+	.text       start:0x801C4EC0 end:0x801C5808
+	.ctors      start:0x80352A20 end:0x80352A24
+	.bss        start:0x803EA8C0 end:0x803EA8F0
+	.sdata2     start:0x804BA428 end:0x804BA464
+
 game/graphics/Draw2D.cpp:
 	extab       start:0x8003BB54 end:0x8003BB74
 	extabindex  start:0x80051024 end:0x80051054
 	.text       start:0x801C5810 end:0x801C5B48
 	.sdata2     start:0x804BA468 end:0x804BA478
+
+game/animation/AnmObjChrGroup.cpp:
+	extab       start:0x8003BB74 end:0x8003BC00
+	extabindex  start:0x80051054 end:0x80051108
+	.text       start:0x801C5B50 end:0x801C67EC
+	.rodata     start:0x80366FD8 end:0x80366FEC
+	.data       start:0x803BFE88 end:0x803BFF82
+	.sdata      start:0x804B82C8 end:0x804B82E8
+	.sdata2     start:0x804BA478 end:0x804BA480
 
 game/animation/AnmObjChrOverride.cpp:
 	extab       start:0x8003BC00 end:0x8003BC20

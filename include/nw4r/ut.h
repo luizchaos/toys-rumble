@@ -7,6 +7,11 @@
 namespace nw4r {
 namespace ut {
 
+// Unlike std::max, receives copies
+template <typename T> inline T Max(T a, T b) {
+    return a < b ? b : a;
+}
+
 // `alignment` is a power of 2
 template <typename T> inline T RoundUp(T value, unsigned int alignment) {
     return (alignment + value - 1) & ~(alignment - 1);

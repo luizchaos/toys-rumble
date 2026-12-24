@@ -1,6 +1,7 @@
 #ifndef NW4R_MATH_H
 #define NW4R_MATH_H
 
+#include "revolution/mtx.h"
 #include "types.h"
 
 namespace nw4r {
@@ -36,6 +37,10 @@ inline float Atan2Deg(float y, float x) {
     return Atan2FIdx(y, x) * (360.0f / 256.0f);
 }
 
+inline float Atan2Rad(float y, float x) {
+    return Atan2FIdx(y, x) * (3.1415927f / 128.0f);
+}
+
 struct _VEC2 {
     float x;
     float y;
@@ -69,6 +74,9 @@ struct VEC3 : _VEC3 {
         this->y = y;
         this->z = z;
     }
+
+    operator Vec*() { return reinterpret_cast<Vec*>(this); }
+    operator const Vec*() const { return reinterpret_cast<const Vec*>(this); }
 };
 
 // Rows first. The last column is the translation.
@@ -77,8 +85,26 @@ struct _MTX34 {
 };
 
 struct MTX34 : _MTX34 {
+    typedef f32 (*Rows)[4];
+    typedef const f32 (*ConstRows)[4];
+
     MTX34() {}
+
+    operator Rows() { return m; }
+    operator ConstRows() const { return m; }
 };
+
+inline VEC3* VEC3Transform(VEC3* result, const MTX34* matrix, const VEC3* v) {
+    PSMTXMultVec(*matrix, *v, *result);
+    return result;
+}
+
+// Turns around X, then Y, then Z
+MTX34* MTX34RotXYZFIdx(MTX34* result, float x, float y, float z);
+
+inline MTX34* MTX34RotXYZDeg(MTX34* result, float x, float y, float z) {
+    return MTX34RotXYZFIdx(result, x * (256.0f / 360.0f), y * (256.0f / 360.0f), z * (256.0f / 360.0f));
+}
 
 inline float VEC2Len(const VEC2* v) {
     return FSqrt(v->x * v->x + v->y * v->y);

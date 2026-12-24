@@ -13,6 +13,10 @@ double sin(double x);
 double sqrt(double x);
 double tan(double x);
 
+static inline double fabs(double x) {
+    return __fabs(x);
+}
+
 static inline float powf(float x, float y) {
     return (float)pow(x, y);
 }

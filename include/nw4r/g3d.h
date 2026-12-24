@@ -30,6 +30,75 @@ public:
     static void Invalidate(u32 what = INVALIDATE_ALL);
 };
 
+// The position of a node of a model at a point of an animation
+struct ChrAnmResult {
+    enum {
+        FLAG_ANM_EXISTS = 1 << 0,
+        FLAG_MTX_IDENT = 1 << 1,
+        FLAG_ROT_TRANS_ZERO = 1 << 2,
+        FLAG_SCALE_ONE = 1 << 3,
+        FLAG_SCALE_UNIFORM = 1 << 4,
+        FLAG_ROT_ZERO = 1 << 5,
+        FLAG_TRANS_ZERO = 1 << 6,
+        // The animation lacks this part. The one of the model takes its place.
+        FLAG_PATCH_SCALE = 1 << 7,
+        FLAG_PATCH_ROT = 1 << 8,
+        FLAG_PATCH_TRANS = 1 << 9,
+    };
+
+    u32 flags;
+    math::VEC3 scale;
+    math::VEC3 rotation;
+    math::MTX34 transform;
+};
+
+struct ResNodeData {
+    u32 size;
+    s32 modelOffset;
+    s32 nameOffset;
+    u32 id;
+    u32 matrixId;
+    u32 flags;
+    u32 billboard;
+    u32 billboardNode;
+    math::_VEC3 scale;
+    math::_VEC3 rotation; // In degrees
+    math::_VEC3 translation;
+    math::_VEC3 volumeMin;
+    math::_VEC3 volumeMax;
+    s32 parentOffset;
+    s32 childOffset;
+    s32 nextOffset;
+    s32 previousOffset;
+    s32 userDataOffset;
+    math::_MTX34 matrix;
+    math::_MTX34 inverseMatrix;
+};
+
+// A part of a model that can move, such as a bone
+class ResNode {
+public:
+    explicit ResNode(const void* data) : data_(static_cast<const ResNodeData*>(data)) {}
+
+    bool IsValid() const { return data_ != NULL; }
+    const ResNodeData& ref() const { return *data_; }
+
+    ResNode GetParentNode() const { return FromOffset(ref().parentOffset); }
+    u32 GetMtxID() const { return IsValid() ? data_->matrixId : 0; }
+
+    void PatchChrAnmResult(ChrAnmResult* result) const;
+
+private:
+    ResNode FromOffset(s32 offset) const {
+        if (offset != 0) {
+            return ResNode(reinterpret_cast<const u8*>(data_) + offset);
+        }
+        return ResNode(NULL);
+    }
+
+    const ResNodeData* data_;
+};
+
 struct ResMdlData;
 
 // A model of a resource file
@@ -38,22 +107,11 @@ public:
     explicit ResMdl(ResMdlData* data) : data_(data) {}
 
     bool IsValid() const { return data_ != NULL; }
+    ResNode GetResNode(int index) const;
     u32 GetResNodeNumEntries() const;
 
 private:
     ResMdlData* data_;
-};
-
-// The position of a node of a model at a point of an animation
-struct ChrAnmResult {
-    enum {
-        FLAG_ANM_EXISTS = 1 << 0,
-    };
-
-    u32 flags;
-    math::VEC3 scale;
-    math::VEC3 rotation;
-    math::MTX34 transform;
 };
 
 // The library has its own type information, with the name of each class. The address of the name identifies the class.
@@ -80,15 +138,23 @@ public:
         const Name* name_;
     };
 
+    enum {
+        G3DPROC_CHILD_DETACHED = 0x10001,
+        G3DPROC_ATTACH_PARENT = 0x10002,
+        G3DPROC_DETACH_PARENT = 0x10003,
+    };
+
     G3dObj(MEMAllocator* allocator, G3dObj* parent) : parent_(parent), allocator_(allocator) {}
 
     virtual bool IsDerivedFrom(TypeObj type) const { return type == GetTypeObjStatic(); }
-    virtual void G3dProc(u32 task, u32 param, void* info) = 0;
+    virtual void G3dProc(u32 task, u32 param, void* info) = 0; // Receives the messages of the library
     virtual ~G3dObj();
     virtual const TypeObj GetTypeObj() const { return TypeObj(TYPE_NAME); }
     virtual const char* GetTypeName() const { return GetTypeObj().GetTypeName(); }
 
     static const TypeObj GetTypeObjStatic() { return TypeObj(TYPE_NAME); }
+
+    void SetParent(G3dObj* parent) { parent_ = parent; }
 
     static void* Alloc(MEMAllocator* allocator, u32 size) { return detail::AllocFromAllocator(allocator, size); }
 
@@ -120,6 +186,10 @@ private:                                                                        
 
 class AnmObj : public G3dObj {
 public:
+    enum AnmFlag {
+        FLAG_ANM_BOUND = 1 << 2,
+    };
+
     AnmObj(MEMAllocator* allocator, G3dObj* parent) : G3dObj(allocator, parent), flags_(0) {}
     virtual void G3dProc(u32 task, u32 param, void* info) = 0;
     virtual ~AnmObj() {}
@@ -131,6 +201,8 @@ public:
     virtual float GetUpdateRate() const = 0;
     virtual bool Bind(const ResMdl model) = 0;
     virtual void Release();
+
+    void SetAnmFlag(AnmFlag flag, bool value);
 
 private:
     u32 flags_;
@@ -173,11 +245,28 @@ public:
     virtual bool Bind(const ResMdl model, u32 node, BindOption option) = 0;
     virtual void Release(const ResMdl model, u32 node, BindOption option) = 0;
 
-private:
+    bool TestDefined(u32 node) const;
+
+protected:
+    enum {
+        BINDING_UNDEFINED = 1 << 15,
+    };
+
     int bindingCount_;
     u16* const binding_; // The node of the animation for each node of the model
 
     NW4R_G3D_TYPE_DECL(AnmObjChr, AnmObj);
+};
+
+// A model on the screen. Incomplete: only what the game code uses so far.
+class ScnMdlSimple {
+public:
+    // The transform of each node, from the node to the world
+    const math::MTX34* GetWldMtxArray() const { return worldMatrices_; }
+
+private:
+    u8 unknown_[0xEC];
+    math::MTX34* worldMatrices_;
 };
 
 namespace fastcast {

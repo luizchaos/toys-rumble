@@ -425,6 +425,8 @@ config.libs = [
             Object(Matching, "game/graphics/RenderUtilities.cpp"),
             Object(Matching, "game/graphics/COffScreenTexture.cpp"),
             Object(Matching, "game/graphics/Draw2D.cpp"),
+            Object(Matching, "game/graphics/NodeAim.cpp"),
+            Object(Matching, "game/animation/AnmObjChrGroup.cpp"),
             Object(Matching, "game/animation/AnmObjChrOverride.cpp"),
             Object(Matching, "game/animation/AnmObjChrRootScale.cpp"),
             Object(Matching, "game/text/CArchiveFontWithBuf.cpp"),

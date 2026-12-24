@@ -30,6 +30,8 @@ public:
     virtual AnmObjChr* DetachChild(int index);
     virtual void DetachAllChildren();
 
+    void SetRootScale(const math::VEC3& scale);
+
 protected:
     // Changes the size of the whole model. Nodes other than the root stay as they are.
     const ChrAnmResult* ApplyRootScale(ChrAnmResult* result, u32 node) const;
