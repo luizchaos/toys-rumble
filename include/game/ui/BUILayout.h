@@ -27,6 +27,8 @@ public:
     // The child appears in the place of a pane of this layout
     bool AttachChild(const char* paneName, std::tr1::shared_ptr<BUILayout> child);
 
+    CLayout* GetLayout() { return &layout_; }
+
 private:
     CLayout layout_;
 };

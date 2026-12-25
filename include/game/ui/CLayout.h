@@ -16,6 +16,9 @@
 #include <vector>
 #include <wchar.h>
 
+// To give as the pane of a motion
+static nw4r::lyt::Pane* sWholeLayout = NULL;
+
 // A 2D screen from a file. It is a tree of panes, and each pane can have its own queue of motions, which move it and
 // its children. Another layout can take the place of a pane.
 class CLayout : public ICalcDraw {
@@ -93,6 +96,9 @@ public:
     // The caller remains the owner of the archive. Returns a LoadError.
     int LoadFromMemory(void* archive, const char* name, const std::tr1::shared_ptr<FontMap>& fonts) throw();
 
+    // Calls the handler of errors
+    static void OnError(const CInitializeException& error);
+
     // Draws in a texture or in another part of the screen, which has the layout in its center
     void Draw(const nw4r::math::VEC2& size);
     void CalculateMtx(bool force);
@@ -117,6 +123,8 @@ public:
     MotionPtr PlayMotionNext(const char* name, const char* paneName, float startFrame, float speed);
     MotionPtr EnqueueMotion(const char* name, nw4r::lyt::Pane* pane, float startFrame, float speed);
     MotionPtr EnqueueMotion(const char* name, const char* paneName, float startFrame, float speed);
+    MotionPtr PlayMotion(const char* name) { return PlayMotion(name, sWholeLayout, 0.0f, 1.0f); }
+    MotionPtr PlayMotionNext(const char* name) { return PlayMotionNext(name, sWholeLayout, 0.0f, 1.0f); }
     void StopMotions(nw4r::lyt::Pane* pane);
     u16 GetMotionLength(const char* name);
 
@@ -133,6 +141,8 @@ public:
     bool AttachLayout(const char* paneName, CLayout* layout);
     bool Detach();
     void DetachChildren();
+
+    void SetMoved(); // After a change in the position of a pane. Also for the attached layouts.
 
 private:
     enum Flags {
@@ -161,7 +171,6 @@ private:
     int LoadFiles(const char* const* paths, const char* name, const std::tr1::shared_ptr<FontMap>& fonts,
                   int background);
     int Build(const char* name, const std::tr1::shared_ptr<FontMap>& fonts) throw();
-    static void OnError(const CInitializeException& error);
 
     void SetFlags(u32 flags) { flags_ |= flags; }
     bool HasFlags(u32 flags) const { return (flags_ & flags) != 0; }
@@ -179,7 +188,6 @@ private:
     void BindMotions();
     void ApplyNewFrames();
 
-    void SetMoved(); // Also for the attached layouts
     void CalculateAttachedMtx();
     nw4r::lyt::Pane* GetRootPane() const { return layout_->GetRootPane(); }
     float GetLayoutAlpha();

@@ -24,7 +24,31 @@ public:
 
     // For the focus, the argument is the part that had it. For the visibility, the part that changed.
     typedef std::tr1::function<void(BUI*)> Callback;
-    typedef std::list<std::tr1::shared_ptr<Callback> > CallbackList;
+
+    // The functions to call after an event
+    class CallbackList {
+    public:
+        CallbackList() : callbacks_(NULL) {}
+        ~CallbackList() { delete callbacks_; }
+
+        std::tr1::shared_ptr<Callback> Add(const Callback& callback);
+
+        template <typename T> void Call(const T& argument) const {
+            if (callbacks_ != NULL) {
+                for (List::iterator it = callbacks_->begin(); it != callbacks_->end(); ++it) {
+                    (**it)(argument);
+                }
+            }
+        }
+
+    private:
+        typedef std::list<std::tr1::shared_ptr<Callback> > List;
+
+        CallbackList(const CallbackList&);
+        CallbackList& operator=(const CallbackList&);
+
+        List* callbacks_; // NULL while nobody wants to know
+    };
 
     BUI();
     virtual ~BUI();
@@ -52,6 +76,13 @@ public:
     // Looks for the part that receives the focus after a button, going through the ones that cannot have it
     BUI* FindNeighbor(int direction);
 
+    CallbackList& GetFocusCallbacks() { return focusCallbacks_; }
+
+protected:
+    static void CallAll(const CallbackList& callbacks, BUI* argument) { callbacks.Call(argument); }
+
+    BUI* GetNeighbor(u32 direction) const { return neighbors_[direction].lock().get(); }
+
 private:
     friend class BUILayout;
     friend class CUIManager;
@@ -63,25 +94,27 @@ private:
         FLAG_SEARCHING = 1 << 3, // The neighbors can form a ring
     };
 
-    BUI* GetNeighbor(u32 direction) const { return neighbors_[direction].lock().get(); }
     BUI* FindFocusable(int direction); // Starts here
-
-    void CallAll(const std::auto_ptr<CallbackList>& callbacks, BUI* argument) {
-        if (callbacks.get() != NULL) {
-            for (CallbackList::iterator it = callbacks->begin(); it != callbacks->end(); ++it) {
-                (**it)(argument);
-            }
-        }
-    }
 
     u32 flags_;
     BUI* parent_;
     std::list<std::tr1::shared_ptr<BUI> > children_;
     std::tr1::weak_ptr<BUI> neighbors_[DIRECTION_COUNT];
-    // NULL while nobody wants to know
-    std::auto_ptr<CallbackList> focusCallbacks_;
-    std::auto_ptr<CallbackList> visibilityCallbacks_;
-    std::auto_ptr<CallbackList> otherCallbacks_; // Other files call these
+    CallbackList focusCallbacks_;
+    CallbackList visibilityCallbacks_;
+    CallbackList otherCallbacks_; // Other files call these
 };
+
+inline std::tr1::shared_ptr<BUI::Callback> BUI::CallbackList::Add(const Callback& callback) {
+    if (callback) {
+        std::tr1::shared_ptr<Callback> copy(new Callback(callback));
+        if (callbacks_ == NULL) {
+            callbacks_ = new List;
+        }
+        callbacks_->push_back(copy);
+        return copy;
+    }
+    return std::tr1::shared_ptr<Callback>();
+}
 
 #endif

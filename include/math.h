@@ -14,6 +14,7 @@ double pow(double x, double y);
 double sin(double x);
 double sqrt(double x);
 double tan(double x);
+float roundf(float x);
 
 static inline double fabs(double x) {
     return __fabs(x);

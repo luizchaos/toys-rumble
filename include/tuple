@@ -1,0 +1,68 @@
+#ifndef TUPLE
+#define TUPLE
+
+// Incomplete: only the sizes that `bind` uses so far
+
+namespace std {
+namespace tr1 {
+
+// Takes the place of an element that does not exist
+struct nat {};
+
+template <typename T0 = nat, typename T1 = nat, typename T2 = nat, typename T3 = nat, typename T4 = nat,
+          typename T5 = nat, typename T6 = nat, typename T7 = nat, typename T8 = nat, typename T9 = nat>
+class tuple;
+
+template <typename T0> class __tuple_first;
+
+template <typename T0> class tuple<T0&, nat, nat, nat, nat, nat, nat, nat, nat, nat> {
+public:
+    explicit tuple(T0& first) : first_(first) {}
+
+private:
+    friend class __tuple_first<T0>;
+
+    T0& first_;
+};
+
+// Reads the element of the tuple above. With a function of the tuple, the compiler writes other code.
+template <typename T0> class __tuple_first {
+public:
+    explicit __tuple_first(tuple<T0&>& tuple) : tuple_(tuple) {}
+
+    T0& get() { return tuple_.first_; }
+
+private:
+    tuple<T0&>& tuple_;
+};
+
+template <typename T0, typename T1> class tuple<T0, T1, nat, nat, nat, nat, nat, nat, nat, nat> {
+public:
+    tuple(const T0& first, const T1& second) : first_(first), second_(second) {}
+
+    T0& first() { return first_; }
+    T1& second() { return second_; }
+
+private:
+    T0 first_;
+    T1 second_;
+};
+
+template <typename T0, typename T1, typename T2> class tuple<T0, T1, T2, nat, nat, nat, nat, nat, nat, nat> {
+public:
+    tuple(const T0& first, const T1& second, const T2& third) : first_(first), second_(second), third_(third) {}
+
+    T0& first() { return first_; }
+    T1& second() { return second_; }
+    T2& third() { return third_; }
+
+private:
+    T0 first_;
+    T1 second_;
+    T2 third_;
+};
+
+} // namespace tr1
+} // namespace std
+
+#endif

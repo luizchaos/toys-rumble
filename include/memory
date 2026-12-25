@@ -169,6 +169,7 @@ public:
 // The compiler writes the functions of templates in the reverse order of the first declarations
 template <typename T> class shared_ptr;
 template <typename T> class weak_ptr;
+template <typename T> class enable_shared_from_this;
 
 namespace detail {
 
@@ -190,6 +191,9 @@ template <typename T, typename F> struct deleter_target<T, F*> {
     T* object;
     F* deleter_;
 };
+
+// A pointer to it accepts only NULL
+struct unused_argument;
 
 // The counters that all the pointers to an object share. They delete the object, and then themselves.
 class shared_ptr_deleter_common {
@@ -227,6 +231,15 @@ private:
     target target_;
 };
 
+// Tells an object that inherits from enable_shared_from_this which counters it has
+template <typename T, typename U, typename Y>
+inline void share_from_this(const shared_ptr<T>* pointer, U* object, enable_shared_from_this<Y>* base) {
+    if (object != NULL) {
+        weak_ptr<Y>(object, pointer->counts_).swap(base->this_);
+    }
+}
+template <typename T> inline void share_from_this(const shared_ptr<T>*, void*, void*) {}
+
 } // namespace detail
 
 template <typename T> class shared_ptr {
@@ -236,6 +249,7 @@ template <typename T> class shared_ptr {
 
 public:
     shared_ptr() : ptr_(NULL), counts_(NULL) {}
+    shared_ptr(detail::unused_argument*) : ptr_(NULL), counts_(NULL) {} // For NULL
     template <typename Y> explicit shared_ptr(Y* object);
     template <typename Y, typename D> shared_ptr(Y* object, D deleter);
     shared_ptr(const shared_ptr& other);
@@ -265,6 +279,14 @@ public:
 private:
     template <typename Y> friend class shared_ptr;
     template <typename Y> friend class weak_ptr;
+    template <typename V, typename U, typename Y>
+    friend void detail::share_from_this(const shared_ptr<V>* pointer, U* object, enable_shared_from_this<Y>* base);
+    template <typename Y, typename U> friend shared_ptr<Y> dynamic_pointer_cast(const shared_ptr<U>& other);
+
+    // Another pointer to an object that already has counters
+    shared_ptr(T* object, detail::shared_ptr_deleter_common* counts) : ptr_(object), counts_(counts) {
+        counts_->retain();
+    }
 
     T* ptr_;
     detail::shared_ptr_deleter_common* counts_;
@@ -280,6 +302,7 @@ shared_ptr<T>::shared_ptr(Y* object) : ptr_(object) {
     Metrowerks::move_ptr<Y> holder(object);
     counts_ = new detail::shared_ptr_deleter<Y, std::detail::default_delete<Y> >(object);
     holder.release();
+    detail::share_from_this(this, object, object);
 }
 
 template <typename T>
@@ -322,6 +345,12 @@ template <typename T> void shared_ptr<T>::reset() {
     shared_ptr().swap(*this);
 }
 
+// Empty when the object is not a T
+template <typename T, typename Y> shared_ptr<T> dynamic_pointer_cast(const shared_ptr<Y>& other) {
+    T* object = dynamic_cast<T*>(other.get());
+    return object != NULL ? shared_ptr<T>(object, other.counts_) : shared_ptr<T>();
+}
+
 // Knows an object without keeping it alive
 template <typename T> class weak_ptr {
 public:
@@ -339,10 +368,17 @@ public:
     bool expired() const { return counts_ == NULL || counts_->use_count() == 0; }
     shared_ptr<T> lock() const; // Empty when the object no longer exists
 
-    // After lock, because the compiler writes the functions in this order
+    // After lock, because the compiler writes the functions in this order. CUIList needs the opposite.
     ~weak_ptr();
 
 private:
+    template <typename V, typename U, typename Y>
+    friend void detail::share_from_this(const shared_ptr<V>* pointer, U* object, enable_shared_from_this<Y>* base);
+
+    weak_ptr(T* object, detail::shared_ptr_deleter_common* counts) : ptr_(object), counts_(counts) {
+        counts_->retain_weak();
+    }
+
     T* ptr_;
     detail::shared_ptr_deleter_common* counts_;
 };
@@ -418,27 +454,14 @@ protected:
     ~enable_shared_from_this() {}
 
 private:
+    template <typename V, typename U, typename Y>
+    friend void detail::share_from_this(const shared_ptr<V>* pointer, U* object, enable_shared_from_this<Y>* base);
+
     weak_ptr<T> this_;
 };
 
 } // namespace tr1
 
-// The only owner of an object. Incomplete: without the copy, which takes the object from the original.
-template <typename T> class auto_ptr {
-public:
-    explicit auto_ptr(T* object = NULL) : object_(object) {}
-    ~auto_ptr() { delete object_; }
-
-    T* get() const { return object_; }
-    T& operator*() const { return *object_; }
-    T* operator->() const { return object_; }
-
-private:
-    auto_ptr(const auto_ptr&);
-    auto_ptr& operator=(const auto_ptr&);
-
-    T* object_;
-};
 } // namespace std
 
 #endif

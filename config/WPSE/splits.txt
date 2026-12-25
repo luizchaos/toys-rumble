@@ -293,6 +293,24 @@ game/text/CRomFont.cpp:
 	.data       start:0x803C0FB0 end:0x803C1090
 	.sdata      start:0x804B8430 end:0x804B8448
 
+game/ui/CUIList.cpp:
+	extab       start:0x8003EB10 end:0x8003F20C
+	extabindex  start:0x80051A08 end:0x80051B10
+	.text       start:0x801DA0C0 end:0x801DC6C0
+	.rodata     start:0x80367068 end:0x803670A8
+	.data       start:0x803C1090 end:0x803C1890
+	.sdata      start:0x804B8448 end:0x804B8498
+	.sdata2     start:0x804BA4D0 end:0x804BA4E0
+
+game/ui/CUIMenu.cpp:
+	extab       start:0x8003F20C end:0x8003F8E8
+	extabindex  start:0x80051B10 end:0x80051CF0
+	.text       start:0x801DC6C0 end:0x801DF650
+	.data       start:0x803C1890 end:0x803C1DD8
+	.sdata      start:0x804B8498 end:0x804B8530
+	.sbss       start:0x804B9188 end:0x804B9190
+	.sdata2     start:0x804BA4E0 end:0x804BA4F8
+
 revolution/fa/pf_buffering.c:
 	.text       start:0x8021A520 end:0x8021A54C
 

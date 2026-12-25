@@ -70,6 +70,9 @@ protected:
     void allocate(size_t count) { allocate(count, is_plain()); }
     void allocate(size_t count, __true_type) { allocate_plain(count); }
     void allocate(size_t count, __false_type) { allocate_memory(count); }
+    // The count is what the vector needs now. The original does not use it.
+    void allocate(size_t count, size_t capacity) { allocate(count, capacity, is_plain()); }
+    void allocate(size_t, size_t capacity, is_plain tag) { allocate(capacity, tag); }
     void allocate_plain(size_t count) { allocate_memory(count); }
     void allocate_memory(size_t count);
     void deallocate();
@@ -246,6 +249,8 @@ protected:
 
     // With `data_ + size_` in `end`, the compiler writes other code
     T* last() { return this->data_ + this->size_; }
+    const T* first() const { return this->data_; }
+    const T* last() const { return this->data_ + this->size_; }
 
     void push_back(const T& value) { push_back(value, is_plain()); }
     void push_back(const T& value, __false_type) {
@@ -260,6 +265,24 @@ protected:
     void reserve(size_t count) {
         if (count > this->capacity_.count) {
             this->move_to_new_memory(count);
+        }
+    }
+
+    template <typename Iterator> void assign(Iterator first, Iterator last) { assign(first, last, is_plain()); }
+    template <typename Iterator> void assign(Iterator first, Iterator last, __false_type) {
+        size_t capacity;
+        size_t count = last - first;
+        if (count <= this->capacity_.count || extend(count - this->capacity_.count, capacity)) {
+            Iterator middle = first + min(count, this->size_);
+            copy(first, middle, this->data_);
+            if (count < this->size_) {
+                this->remove_last(this->size_ - count);
+            } else if (this->size_ < count) {
+                construct_range(middle, last);
+            }
+        } else {
+            restart(count, capacity);
+            construct_range(first, last);
         }
     }
 
@@ -280,6 +303,34 @@ private:
     bool extend(size_t extra, is_plain) {
         this->grow(extra);
         return false;
+    }
+
+    // Also gives the capacity for the new memory
+    bool extend(size_t extra, size_t& capacity) { return extend(extra, capacity, is_plain()); }
+    bool extend(size_t extra, size_t& capacity, is_plain) {
+        capacity = this->grow(extra);
+        return false;
+    }
+
+    // Changes the memory of a vector whose elements are not needed
+    void restart(size_t count, size_t capacity) {
+        this->deallocate();
+        this->allocate(count, capacity);
+    }
+
+    template <typename Iterator> static void copy(Iterator first, Iterator last, T* result) {
+        for (; first < last; ++first, ++result) {
+            *result = *first;
+        }
+    }
+
+    template <typename Iterator> void construct_range(Iterator first, Iterator last) {
+        construct_range(first, last, is_plain());
+    }
+    template <typename Iterator> void construct_range(Iterator first, Iterator last, __false_type) {
+        for (T* element = this->data_ + this->size_; first != last; ++first, ++element, ++this->size_) {
+            this->capacity_.allocator().construct(element, *first);
+        }
     }
 
     void construct(size_t count) { construct(count, is_plain()); }
@@ -391,7 +442,7 @@ public:
 
     vector& operator=(const vector& other) {
         if (this != &other) {
-            base::assign(other.data_, other.data_ + other.size_);
+            base::assign(other.first(), other.last());
         }
         return *this;
     }

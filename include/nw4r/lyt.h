@@ -23,6 +23,9 @@ class Material;
 class Pane;
 
 struct Size {
+    Size() {}
+    Size(float width, float height) : width(width), height(height) {}
+
     float width;
     float height;
 };
@@ -248,6 +251,15 @@ private:
     ut::LinkListNode node_;
 };
 
+// Which point of a pane its position is: 0 to 2 from the left, and from the top
+inline u8 GetPositionH(u8 basePosition) {
+    return basePosition % 3;
+}
+
+inline u8 GetPositionV(u8 basePosition) {
+    return basePosition / 3;
+}
+
 } // namespace detail
 
 // A rectangle of the layout, which moves its children with it. This class draws nothing.
@@ -302,6 +314,15 @@ public:
         flags_ |= value ? FLAG_VISIBLE : 0;
     }
 
+    const math::VEC3& GetTranslate() const { return translation_; }
+    void SetTranslate(const math::VEC3& translation) { translation_ = translation; }
+    const Size& GetSize() const { return size_; }
+    void SetSize(const Size& size) { size_ = size; }
+
+    // The point of the pane that its position tells. From 0 (left or top) to 2.
+    u8 GetBasePositionH() const { return detail::GetPositionH(basePosition_); }
+    u8 GetBasePositionV() const { return detail::GetPositionV(basePosition_); }
+
     const math::MTX34& GetGlobalMtx() const { return globalMatrix_; }
     void SetGlobalMtx(const math::MTX34& matrix) { globalMatrix_ = matrix; }
 
@@ -353,6 +374,8 @@ public:
     virtual void SetVtxColorElement(u32 index, u8 value);
     virtual void SetExtUserDataList(const res::ExtUserDataList* list);
     virtual void LoadMtx(const DrawInfo& info);
+
+    ut::Rect GetTextDrawRect() const; // What the text uses, without the empty part of the pane
 
     virtual void AllocStringBuffer(u16 length);
     virtual void FreeStringBuffer();

@@ -40,10 +40,10 @@ void CUIManager::SetFocus(BUI* ui) {
     // Both receive the part that had the focus
     BUI* previousUi = previous.get();
     if (previous) {
-        previousUi->CallAll(previousUi->focusCallbacks_, previousUi);
+        previousUi->focusCallbacks_.Call(previousUi);
     }
     if (current) {
-        current->CallAll(current->focusCallbacks_, previous.get());
+        current->focusCallbacks_.Call(previous.get());
     }
 }
 

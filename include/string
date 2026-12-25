@@ -5,6 +5,7 @@
 #include <memory>
 #include <stddef.h>
 #include <string.h>
+#include <wchar.h>
 
 namespace std {
 
@@ -18,6 +19,10 @@ template <typename C> struct char_traits;
 template <> struct char_traits<char> {
     static size_t length(const char* text) { return strlen(text); }
     static int compare(const char* a, const char* b, size_t count) { return memcmp(a, b, count); }
+};
+
+template <> struct char_traits<wchar_t> {
+    static size_t length(const wchar_t* text) { return wcslen(text); }
 };
 
 // Incomplete: only what the game code uses so far
@@ -164,6 +169,7 @@ template <typename C, typename Traits, typename Allocator> basic_string<C, Trait
 }
 
 typedef basic_string<char> string;
+typedef basic_string<wchar_t> wstring;
 
 } // namespace std
 

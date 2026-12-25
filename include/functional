@@ -2,8 +2,10 @@
 #define FUNCTIONAL
 
 #include <exception>
+#include <memory>
 #include <new>
 #include <stddef.h>
+#include <tuple>
 
 namespace std {
 
@@ -61,7 +63,113 @@ private:
     F target_;
 };
 
+// For objects with an operator()
+template <typename R, typename A, typename F>
+class function_imp<R (*)(A), F, false, true> : public function_base<R (*)(A)> {
+public:
+    explicit function_imp(F target) : target_(target) {}
+
+    virtual function_base<R (*)(A)>* clone() const { return new function_imp(*this); }
+    virtual function_base<R (*)(A)>* clone(void* place) const { return new (place) function_imp(*this); }
+    virtual R operator()(A a) { return target_(a); }
+
+private:
+    F target_;
+};
+
+// A function of a class, with the object as its first argument
+template <typename R, typename C, typename A> class mem_fn_1 {
+public:
+    explicit mem_fn_1(R (C::*target)(A)) : target_(target) {}
+
+    R operator()(C* const& object, A a) const { return (object->*target_)(a); }
+
+private:
+    R (C::*target_)(A);
+};
+
 } // namespace detail
+
+namespace placeholders {
+namespace detail {
+
+template <int N> struct ph {};
+
+} // namespace detail
+
+// The first argument of the call
+static detail::ph<1> _1;
+
+} // namespace placeholders
+
+namespace detail {
+
+// The value for an argument of a function: one of the bound arguments, or an argument of the call in its place
+template <typename T, typename Call> inline T& argument(T& bound, Call&) {
+    return bound;
+}
+
+template <typename A> inline A& argument(placeholders::detail::ph<1>&, tuple<A&>& call) {
+    return __tuple_first<A>(call).get();
+}
+
+// A function and some of its arguments. The others come from the call.
+template <typename R, typename F, typename Arguments> class bound_func;
+
+template <typename R, typename F, typename T, typename U> class bound_func<R, F, tuple<T, U> > {
+    typedef tuple<T, U> arguments;
+
+public:
+    bound_func(const F& target, const arguments& bound) : target_(target), bound_(bound) {}
+
+    template <typename A> R operator()(A& a) {
+        tuple<A&> call(a);
+        return target_(argument(bound_.first(), call), argument(bound_.second(), call));
+    }
+
+private:
+    F target_;
+    arguments bound_;
+};
+
+template <typename R, typename F, typename T, typename U, typename V>
+class bound_func<R, F, tuple<T, U, V> > {
+    typedef tuple<T, U, V> arguments;
+
+public:
+    bound_func(const F& target, const arguments& bound) : target_(target), bound_(bound) {}
+
+    template <typename A> R operator()(A& a) {
+        tuple<A&> call(a);
+        return target_(argument(bound_.first(), call), argument(bound_.second(), call),
+                       argument(bound_.third(), call));
+    }
+
+private:
+    F target_;
+    arguments bound_;
+};
+
+} // namespace detail
+
+template <typename R, typename C, typename A, typename T, typename U>
+inline detail::bound_func<R, detail::mem_fn_1<R, C, A>, tuple<T, U> > bind(R (C::*target)(A), T first, U second) {
+    typedef tuple<T, U> arguments;
+    typedef detail::mem_fn_1<R, C, A> function;
+    return detail::bound_func<R, function, arguments>(function(target), arguments(first, second));
+}
+
+template <typename R, typename A, typename B, typename T, typename U>
+detail::bound_func<R, R (*)(A, B), tuple<T, U> > bind(R (*target)(A, B), T first, U second) {
+    typedef tuple<T, U> arguments;
+    return detail::bound_func<R, R (*)(A, B), arguments>(target, arguments(first, second));
+}
+
+template <typename R, typename A, typename B, typename C, typename T, typename U, typename V>
+detail::bound_func<R, R (*)(A, B, C), tuple<T, U, V> > bind(R (*target)(A, B, C), T first, U second, V third) {
+    typedef tuple<T, U, V> arguments;
+    return detail::bound_func<R, R (*)(A, B, C), arguments>(target, arguments(first, second, third));
+}
 
 template <typename Signature> class function;
 
@@ -159,6 +267,7 @@ template <typename R, typename A> class function<R(A)> {
 
 public:
     function() : target_(NULL) {}
+    template <typename F> function(F target, detail::unused_argument* = NULL);
     function(const function& other);
     ~function();
 
@@ -180,6 +289,9 @@ public:
     }
 
 private:
+    static bool is_empty(...) { return false; }
+    template <typename F> static bool is_empty(F* target) { return target == NULL; }
+
     base* local() const { return reinterpret_cast<base*>(const_cast<char*>(local_)); }
 
     base* target_;
@@ -188,6 +300,19 @@ private:
         unsigned long words_[2];
     };
 };
+
+template <typename R, typename A>
+template <typename F>
+function<R(A)>::function(F target, detail::unused_argument*) : target_(NULL) {
+    if (!is_empty(target)) {
+        typedef detail::function_imp<R (*)(A), F, false, true> imp;
+        if (sizeof(imp) <= sizeof(local_)) {
+            target_ = new (local_) imp(target);
+        } else {
+            target_ = new imp(target);
+        }
+    }
+}
 
 template <typename R, typename A>
 inline function<R(A)>::function(const function& other) : target_(NULL) {
