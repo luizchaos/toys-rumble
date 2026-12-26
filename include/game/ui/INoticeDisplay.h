@@ -1,6 +1,8 @@
 #ifndef GAME_UI_INOTICEDISPLAY_H
 #define GAME_UI_INOTICEDISPLAY_H
 
+#include <memory>
+
 #include "game/core/ICalcDraw.h"
 
 class PiiSpeciesData;
@@ -17,5 +19,7 @@ public:
     virtual void SetTime(float seconds) = 0;
     virtual int GetKind() const = 0;
 };
+
+std::tr1::shared_ptr<INoticeDisplay> CreateNoticeDisplay(int background);
 
 #endif

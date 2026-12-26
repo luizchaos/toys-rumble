@@ -20,6 +20,8 @@ class BWorld : public ICalcDraw, public std::tr1::enable_shared_from_this<BWorld
 public:
     enum Flags {
         FLAG_CALC_DISABLED = 1 << 1,
+        FLAG_STOPPED = 1 << 3, // For some frames, when an attack hits
+        FLAG_PAUSED = 1 << 6,  // During an event
     };
 
     enum DrawType {
@@ -112,6 +114,20 @@ public:
     void SetOutlineAlpha(u8 alpha);
     void SetOutlineWidth(int width);
 
+    // Uses the lights of this animation
+    bool LoadLights(const char* path, const char* name, bool background);
+
+    void SetFlags(u32 flags, bool value) {
+        if (value) {
+            flags_ |= flags;
+        } else {
+            flags_ &= ~flags;
+        }
+    }
+    bool TestFlags(u32 flags) const { return flags_ & flags; }
+    // From the next frame on
+    void Pause();
+    void Resume();
     void SetCalcEnabled(bool isEnabled);
     bool IsCalcEnabled() const { return !(flags_ & FLAG_CALC_DISABLED); }
 
