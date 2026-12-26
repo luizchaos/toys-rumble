@@ -23,6 +23,8 @@ public:
     bool IsString() const { return type_ == TYPE_STRING || type_ == TYPE_STRING_POINTER; }
     bool IsWString() const { return type_ == TYPE_WSTRING || type_ == TYPE_WSTRING_POINTER; }
 
+    int ToInt() const;
+
     void SetInt(int value) {
         type_ = TYPE_INT;
         bits_ = value;
@@ -48,12 +50,29 @@ public:
     CEngine();
     ~CEngine();
 
+    void Push(const CValue& value) { stack_[stackSize_++] = value; }
+    void Pop(CValue& value) { value = stack_[--stackSize_]; }
+    void PushInt(int number) {
+        CValue value;
+        value.SetInt(number);
+        Push(value);
+    }
+    void PushNull() { PushInt(0); }
+    int PopInt() {
+        CValue value;
+        Pop(value);
+        return value.ToInt();
+    }
+
     void SetThis(const CValue& value);
     const char* ToString(const CValue& value) const;
     const wchar_t* ToWString(const CValue& value) const;
 
 private:
-    u8 unk0[0x64];
+    u8 unk0[0x24];
+    int stackSize_;
+    CValue* stack_;
+    u8 unk2C[0x38];
 };
 
 } // namespace NPpu

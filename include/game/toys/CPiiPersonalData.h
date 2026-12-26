@@ -14,7 +14,11 @@ public:
     // The save data has only the first 16
     enum Flag {
         FLAG_FAVORITE = 1 << 1,
+        FLAG_IN_REMOTE = 1 << 17, // It is in the memory of a controller
+        FLAG_ABILITY_HIDDEN = 1 << 18,
+        FLAG_NEWLY_SHOWN = 1 << 19,
         FLAG_SELLING = 1 << 20,
+        FLAG_BOSS_HEALTH_HIDDEN = 1 << 30,
         FLAG_BOSS = 1 << 31,
     };
 
@@ -63,6 +67,40 @@ public:
 
     int GetID() const { return id_; }
     u32 GetOwnerID() const { return ownerID_; }
+    u32 GetSeed() const { return seed_; }
+    int GetSex() const { return sex_; }
+    int GetTitle() const { return title_; }
+    int GetMaxHealth() const { return maxHealth_; }
+    int GetHealthBonus() const { return healthBonus_; }
+    int GetLevel() const { return level_; }
+    int GetLimitedLevel() const { return limitedLevel_; }
+    int GetPower() const { return power_; }
+    int GetPowerBonus() const { return powerBonus_; }
+    int GetDefense() const { return defense_; }
+    int GetDefenseBonus() const { return defenseBonus_; }
+    int GetSpeed() const { return speed_; }
+    int GetSpeedBonus() const { return speedBonus_; }
+    int GetBattlePoints() const { return battlePoints_; }
+    int GetPrice() const { return price_; }
+    int GetGroup() const { return group_; }
+    CPpuRegister* GetRegister() { return &register_; }
+
+    bool HasFlag(u32 flag) const { return (flags_ & flag) != 0; }
+    void SetFlag(u32 flag, bool isSet) {
+        if (isSet) {
+            flags_ |= flag;
+        } else {
+            flags_ &= ~flag;
+        }
+    }
+    bool IsBoss() const { return HasFlag(FLAG_BOSS); }
+    bool IsBossHealthHidden() const { return HasFlag(FLAG_BOSS_HEALTH_HIDDEN); }
+    void SetBossHealthHidden(bool isHidden) { SetFlag(FLAG_BOSS_HEALTH_HIDDEN, isHidden); }
+    bool IsSelling() const { return HasFlag(FLAG_SELLING); }
+    bool IsNewlyShown() const { return HasFlag(FLAG_NEWLY_SHOWN); }
+    bool IsAbilityHidden() const { return HasFlag(FLAG_ABILITY_HIDDEN); }
+    void SetAbilityHidden(bool isHidden) { SetFlag(FLAG_ABILITY_HIDDEN, isHidden); }
+    bool IsInRemote() const { return HasFlag(FLAG_IN_REMOTE); }
 
 private:
     u32 flags_;

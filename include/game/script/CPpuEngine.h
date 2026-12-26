@@ -5,6 +5,7 @@
 #include "game/script/NPpuVM.h"
 #include <memory>
 
+class CPiiPersonalData;
 class CPpuEnv;
 
 // Incomplete. Runs a script with the functions of the game.
@@ -14,6 +15,8 @@ public:
 
     // The mode is a value for the script
     bool Execute(const char* path, int mode, const std::tr1::shared_ptr<CPpuEnv>& environment);
+
+    std::tr1::shared_ptr<CPiiPersonalData> PopToy();
 
 private:
     u8 unk70[0x50];
