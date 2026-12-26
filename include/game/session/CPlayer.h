@@ -27,6 +27,8 @@ public:
     std::tr1::shared_ptr<CPiiPersonalData> GetNextToyData() const __attribute__((nothrow));
     CPlayerPii* GetToy(); // NULL when it is not in the world
     void FinishToyChange();
+    void ClearNextToyData() { state_.nextToy.reset(); }
+    int GetIndex() const { return player_; }
 
     IController* GetController() { return controller_; }
     CPiiBox& GetBox() { return state_.box; }

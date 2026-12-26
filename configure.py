@@ -486,6 +486,7 @@ config.libs = [
             Object(NonMatching, "game/script/ScriptWorldObj.cpp"),
             Object(Matching, "game/script/ScriptMotion.cpp"),
             Object(Matching, "game/script/ScriptInput.cpp"),
+            Object(NonMatching, "game/script/ScriptPii.cpp"),
             Object(Matching, "game/script/ScriptPiiMotion.cpp"),
             Object(Matching, "game/script/ScriptPiiManagement.cpp"),
             Object(Matching, "game/script/ScriptPiiStats.cpp"),

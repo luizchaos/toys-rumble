@@ -13,6 +13,7 @@ public:
     virtual void Load(bool background);
 
     bool LoadScript(int mode, const std::tr1::shared_ptr<CPpuEnv>& environment);
+    bool LoadScript(const std::tr1::shared_ptr<CPpuEnv>& environment) { return LoadScript(0, environment); }
 };
 
 #endif

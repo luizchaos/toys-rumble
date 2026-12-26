@@ -50,12 +50,16 @@ public:
     virtual bool IsVisible() const;
     virtual void UpdateShadowMtx();
 
+    void Load() { Load(false); }
     std::tr1::shared_ptr<CHPBar> GetHPBar() { return hpBar_; }
     void SetHPBar(std::tr1::shared_ptr<CHPBar> hpBar);
     void SetMapMarker(std::tr1::shared_ptr<CMiniMapMarker> marker);
     std::tr1::shared_ptr<CPiiPersonalData> GetData() { return data_; }
 
     bool LoadScript(const char* name, int mode, const std::tr1::shared_ptr<CPpuEnv>& environment);
+    bool LoadScript(const char* name, const std::tr1::shared_ptr<CPpuEnv>& environment) {
+        return LoadScript(name, 0, environment);
+    }
 
     // Motions by index, for the names that the type of bones has
     int GetToyMotionLength(int motion);

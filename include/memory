@@ -111,29 +111,39 @@ private:
 };
 
 // The only owner of an object
-template <typename T, typename D = std::detail::default_delete<T> > class move_ptr : private D {
+// A pointer and its deleter, which uses no memory when it is an empty class
+template <typename T, typename D> struct pointer_pair : D {
+    explicit pointer_pair(T* object) : object(object) {}
+
+    T*& pointer() { return object; }
+    D& deleter() { return *this; }
+
+    T* object;
+};
+
+template <typename T, typename D = std::detail::default_delete<T> > class move_ptr {
     // The original constructor uses a second argument to accept only pointers that can be converted to T*
     struct unused {
         int member;
     };
 
 public:
-    explicit move_ptr(T* object, unused = unused()) : object_(object) {}
+    explicit move_ptr(T* object, unused = unused()) : pair_(object) {}
     ~move_ptr();
 
     T* release() {
-        T* object = object_;
-        object_ = NULL;
+        T* object = pair_.pointer();
+        pair_.pointer() = NULL;
         return object;
     }
 
 private:
-    T* object_;
+    pointer_pair<T, D> pair_;
 };
 
 template <typename T, typename D> move_ptr<T, D>::~move_ptr() {
-    if (object_ != NULL) {
-        static_cast<D&>(*this)(object_);
+    if (pair_.pointer() != NULL) {
+        pair_.deleter()(pair_.pointer());
     }
 }
 
@@ -179,6 +189,7 @@ template <typename T, typename D> struct deleter_target : D {
     explicit deleter_target(T* object) : object(object) {}
     deleter_target(T* object, const D& deleter) : D(deleter), object(object) {}
 
+    T*& pointer() { return object; }
     D& deleter() { return *this; }
 
     T* object;
@@ -187,6 +198,7 @@ template <typename T, typename D> struct deleter_target : D {
 template <typename T, typename F> struct deleter_target<T, F*> {
     deleter_target(T* object, F* const deleter) : object(object), deleter_(deleter) {}
 
+    T*& pointer() { return object; }
     F*& deleter() { return deleter_; }
 
     T* object;
@@ -224,7 +236,7 @@ public:
     virtual const void* get_deleter(const type_info& type) const {
         return type == typeid(D) ? &const_cast<target&>(target_).deleter() : NULL;
     }
-    virtual void dispose() { target_.deleter()(target_.object); }
+    virtual void dispose() { target_.deleter()(target_.pointer()); }
 
 private:
     typedef deleter_target<T, D> target;
