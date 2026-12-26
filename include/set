@@ -12,7 +12,31 @@ namespace std {
 // The original constructors use arguments of this type to accept only some other types
 struct __enabled {};
 
-template <typename T, typename Compare = less<T>, typename Allocator = allocator<T> > class set;
+template <typename T, typename Compare = less<T>, typename Allocator = allocator<T> >
+class set : private __tree<T, Compare, Allocator> {
+    typedef __tree<T, Compare, Allocator> base;
+
+public:
+    // The values can't change, or they would be in the wrong place
+    class iterator {
+    public:
+        iterator() {}
+        iterator(const typename base::iterator& position) : node_(position.get()) {}
+
+        const T& operator*() const { return node_->value_; }
+        const T* operator->() const { return &node_->value_; }
+
+    private:
+        typename base::node* node_;
+    };
+
+    set() {}
+
+    using base::size;
+
+    pair<iterator, bool> insert(const T& value) { return base::insert_pair(value); }
+    bool empty() const { return size() == 0; }
+};
 
 // The sets of pointers of all types share the same functions
 template <typename T> class set<T*, less<T*>, allocator<T*> > {

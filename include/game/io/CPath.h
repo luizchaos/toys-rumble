@@ -24,16 +24,18 @@ public:
     // The device is always in the paths of a computer
     std::string ToString(bool withDevice) const;
     std::string GetDeviceName() const;
+    const std::list<std::string>& GetNames() const { return names_; }
 
     // Paths without a device are in the disc
     void Set(const char* path);
+    // The path has no device
+    void AddNames(const char* path);
 
 private:
     // Returns the text after the device
     const char* SetDevice(const char* path);
-    // `path` has no device
+    // The same, for `path`
     void SetNames(const char* path, const char* wholePath);
-    void AddNames(const char* path);
 
     int device_;
     std::list<std::string> names_; // Of the folders, and of the file at the end

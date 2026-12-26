@@ -413,6 +413,7 @@ config.libs = [
             Object(Matching, "game/input/Controllers.cpp"),
             Object(Matching, "game/input/RumblePatterns.cpp"),
             Object(Matching, "game/input/pad.cpp"),
+            Object(Matching, "game/io/l10n_files.cpp"),
             Object(Matching, "game/core/MainLoop.cpp"),
             Object(Matching, "game/core/Random.cpp"),
             Object(Matching, "game/core/CFiber.cpp"),

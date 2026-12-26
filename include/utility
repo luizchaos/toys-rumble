@@ -3,12 +3,26 @@
 
 namespace std {
 
+template <typename First, typename Second> struct pair;
+
+// The conversion of pairs goes through these
+struct __first_of {
+    template <typename A, typename B> A& operator()(const pair<A, B>& from) const { return const_cast<A&>(from.first); }
+};
+struct __second_of {
+    template <typename A, typename B> B& operator()(const pair<A, B>& from) const {
+        return const_cast<B&>(from.second);
+    }
+};
+
 template <typename First, typename Second> struct pair {
     typedef First first_type;
     typedef Second second_type;
 
     pair() : first(First()), second(Second()) {}
     pair(const First& first, const Second& second) : first(first), second(second) {}
+    template <typename A, typename B>
+    pair(const pair<A, B>& other) : first(__first_of()(other)), second(__second_of()(other)) {}
 
     First first;
     Second second;

@@ -206,6 +206,7 @@ template <typename T, typename Allocator> class __list_imp : public __list_delet
 public:
     __list_imp() {}
     __list_imp(const __list_imp& other) { insert_range(other.begin(), other.end()); }
+    void push_front(const T& value) { this->insert(this->begin(), value); }
     void push_back(const T& value) { this->insert(this->end(), value); }
     template <typename Iterator> void insert_range(Iterator first, Iterator last) {
         for (; first != last; ++first) {
@@ -237,6 +238,7 @@ public:
     using base::pop_back;
     using base::pop_front;
     using base::push_back;
+    using base::push_front;
     using base::size;
 };
 

@@ -125,6 +125,7 @@ public:
         return (sizeof(C) > 1 ? count : count / 2) - 1;
     }
     size_t size() const { return !is_long() ? short_size() : value().long_text.size; }
+    size_t length() const { return !is_long() ? short_size() : value().long_text.size; }
     const C& operator[](size_t index) const { return data()[index]; }
     C& operator[](size_t index) { return const_cast<C*>(data())[index]; }
     const C* c_str() const { return data(); }
@@ -263,7 +264,7 @@ inline int basic_string<C, Traits, Allocator>::compare(const basic_string& other
     const C* text;
     size_t length;
     other.get_text(text, length);
-    return compare(0, size(), text, length);
+    return compare(0, this->length(), text, length);
 }
 
 template <typename C, typename Traits, typename Allocator>
@@ -333,6 +334,18 @@ basic_string<C, Traits, Allocator> operator+(const basic_string<C, Traits, Alloc
     a.get_text(textA, lengthA);
     result.reserve(lengthA + lengthB);
     result.insert(0, textA, textA + lengthA).insert(lengthA, b, b + lengthB);
+    return result;
+}
+
+template <typename C, typename Traits, typename Allocator>
+basic_string<C, Traits, Allocator> operator+(const C* a, const basic_string<C, Traits, Allocator>& b) {
+    basic_string<C, Traits, Allocator> result;
+    const size_t lengthA = Traits::length(a);
+    size_t lengthB;
+    const C* textB;
+    b.get_text(textB, lengthB);
+    result.reserve(lengthA + lengthB);
+    result.insert(0, a, a + lengthA).insert(lengthA, textB, textB + lengthB);
     return result;
 }
 
