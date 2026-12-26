@@ -26,12 +26,33 @@ public:
 private:
     class CDamage; // A number that goes up
 
+    enum Flags {
+        FLAG_HAS_POSITION = 1 << 0,
+        FLAG_CALCULATED = 1 << 1,
+        FLAG_VISIBLE = 1 << 2, // Even when the toy is not
+        FLAG_DISABLED = 1 << 3,
+        FLAG_ARRIVED = 1 << 4, // The toy of the player finished its fall into the world
+        FLAG_BOSS_HIDDEN = 1 << 5,
+        FLAG_ON_SCREEN = 1 << 6,
+        FLAG_UPDATED = 1 << 7,
+        FLAG_LEFT = 1 << 8, // The object is not in the world anymore
+    };
+
+    enum Animation {
+        ANIMATION_NONE,
+        ANIMATION_GAUGE,
+        ANIMATION_PLAYER_OUT,
+        ANIMATION_PLAYER, // Shows the number of the player
+    };
+
     enum Kind {
         KIND_PLAYER,
         KIND_ENEMY,
         KIND_BOSS,
         KIND_NONE,
     };
+
+    void SetAnimation(int animation);
 
     u32 flags_;
     u32 type_; // The order of the drawing
