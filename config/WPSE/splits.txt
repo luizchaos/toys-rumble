@@ -303,6 +303,11 @@ game/script/ScriptNullMotion.cpp:
 	.text       start:0x80149520 end:0x8014B028
 	.sdata2     start:0x804BA268 end:0x804BA280
 
+game/script/ScriptMotion.cpp:
+	extab       start:0x80030D18 end:0x80030DE8
+	extabindex  start:0x8004EBE8 end:0x8004ED20
+	.text       start:0x801504C0 end:0x80151224
+
 game/script/ScriptInput.cpp:
 	extab       start:0x80030DE8 end:0x80030E60
 	extabindex  start:0x8004ED20 end:0x8004EDD4
