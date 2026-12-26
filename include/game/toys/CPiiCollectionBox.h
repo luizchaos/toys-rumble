@@ -23,7 +23,7 @@ public:
     CPiiCollectionBox();
 
     void Record(u16 species, u8 form, int state, bool isRare);
-    int GetState(u16 species);
+    int GetState(u16 species) __attribute__((nothrow));
     u32 GetForms(u16 species);
     u32 GetRareForms(u16 species);
     void SetRank(u16 species, int difficulty, int rank); // Keeps the best one

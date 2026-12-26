@@ -18,8 +18,9 @@ public:
     Pointer operator->() const { return *this; }
 
     bool bit() const { return (bits_ & 1) == 1; }
+    unsigned long color() const { return bits_ & 1; } // The same, for balance_erase
     void set_bit() { bits_ |= 1; }
-    void clear_bit() { bits_ &= ~1; }
+    void clear_bit() { bits_ = reinterpret_cast<unsigned long>(static_cast<Pointer>(*this)); }
     void copy_bit(const __pointer_plus_bit& other) {
         if (other.bits_ & 1) {
             set_bit();
@@ -43,7 +44,7 @@ struct __tree_node_base {
 template <typename Node> class __red_black_tree {
 public:
     static void balance_insert(Node* node, Node* root);
-    // Returns the node after the one that leaves the tree. Only declared, because another source file has it.
+    // Takes a node out of the tree. Returns the one after it.
     static Node* balance_erase(Node* node, Node* root);
 
     static void increment(Node*& node) {
@@ -144,6 +145,122 @@ template <typename Node> void __red_black_tree<Node>::balance_insert(Node* node,
         }
     }
     root->parent_.clear_bit();
+}
+
+template <typename Node> Node* __red_black_tree<Node>::balance_erase(Node* node, Node* root) {
+    Node* next = node;
+    increment(next);
+
+    // A node with two children gives its place to the next one, which has only one child at most
+    Node* removed = node;
+    if (node->left_ != NULL && node->right_ != NULL) {
+        removed = next;
+    }
+    Node* child = removed->left_ != NULL ? removed->left_ : removed->right_;
+    Node* parent = removed->parent_;
+    if (child != NULL) {
+        child->parent_.set_pointer(parent);
+    }
+    bool isLeft;
+    if (removed == removed->parent_->left_) {
+        removed->parent_->left_ = child;
+        isLeft = true;
+    } else {
+        removed->parent_->right_ = child;
+        isLeft = false;
+    }
+    bool lostBlack = removed->parent_.color() == 0;
+    if (removed != node) {
+        removed->parent_.set_pointer(node->parent_);
+        if (node == removed->parent_->left_) {
+            removed->parent_->left_ = removed;
+        } else {
+            removed->parent_->right_ = removed;
+        }
+        removed->left_ = node->left_;
+        if (removed->left_ != NULL) {
+            removed->left_->parent_.set_pointer(removed);
+        } else {
+            parent = removed;
+        }
+        removed->right_ = node->right_;
+        if (removed->right_ != NULL) {
+            removed->right_->parent_.set_pointer(removed);
+        } else {
+            parent = removed;
+        }
+        removed->parent_.copy_bit(node->parent_);
+        if (root == node) {
+            root = removed;
+        }
+    } else if (child == NULL && node == root) {
+        lostBlack = false;
+    }
+
+    // All the ways down must have the same number of black nodes
+    if (lostBlack) {
+        while (child != root && (child == NULL || child->parent_.color() == 0)) {
+            if (isLeft) {
+                Node* sibling = parent->right_;
+                if (sibling->parent_.color() == 1) {
+                    sibling->parent_.clear_bit();
+                    parent->parent_.set_bit();
+                    rotate_left(parent, root);
+                    sibling = parent->right_;
+                }
+                if ((sibling->left_ == NULL || sibling->left_->parent_.color() == 0) &&
+                    (sibling->right_ == NULL || sibling->right_->parent_.color() == 0)) {
+                    sibling->parent_.set_bit();
+                    child = parent;
+                    parent = child->parent_;
+                    isLeft = child == parent->left_;
+                } else {
+                    if ((sibling->right_ == NULL || sibling->right_->parent_.color() == 0)) {
+                        sibling->left_->parent_.clear_bit();
+                        sibling->parent_.set_bit();
+                        rotate_right(sibling, root);
+                        sibling = parent->right_;
+                    }
+                    sibling->parent_.copy_bit(parent->parent_);
+                    parent->parent_.clear_bit();
+                    sibling->right_->parent_.clear_bit();
+                    rotate_left(parent, root);
+                    child = root;
+                }
+            } else {
+                Node* sibling = parent->left_;
+                if (sibling->parent_.color() == 1) {
+                    sibling->parent_.clear_bit();
+                    parent->parent_.set_bit();
+                    rotate_right(parent, root);
+                    sibling = parent->left_;
+                }
+                if ((sibling->left_ == NULL || sibling->left_->parent_.color() == 0) &&
+                    (sibling->right_ == NULL || sibling->right_->parent_.color() == 0)) {
+                    sibling->parent_.set_bit();
+                    child = parent;
+                    parent = child->parent_;
+                    isLeft = child == parent->left_;
+                } else {
+                    if ((sibling->left_ == NULL || sibling->left_->parent_.color() == 0)) {
+                        sibling->right_->parent_.clear_bit();
+                        sibling->parent_.set_bit();
+                        rotate_left(sibling, root);
+                        sibling = parent->left_;
+                    }
+                    sibling->parent_.copy_bit(parent->parent_);
+                    parent->parent_.clear_bit();
+                    sibling->left_->parent_.clear_bit();
+                    rotate_right(parent, root);
+                    child = root;
+                }
+            }
+        }
+        if (child != NULL) {
+            child->parent_.clear_bit();
+        }
+    }
+    return next;
 }
 
 // Owns the nodes of a binary tree in order. The root is the left child of the end, which has no value.

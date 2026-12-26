@@ -35,6 +35,8 @@ public:
         bool operator!=(const iterator& other) const { return node_ != other.node_; }
 
     private:
+        friend class set;
+
         typename base::node* node_;
     };
 
@@ -45,6 +47,7 @@ public:
     using base::size;
 
     pair<iterator, bool> insert(const T& value) { return base::insert_pair(value); }
+    iterator erase(iterator position) { return base::erase(typename base::iterator(position.node_)); }
     iterator find(const T& value) { return base::find(value); }
     iterator begin() { return base::begin(); }
     iterator end() { return base::end(); }
