@@ -274,6 +274,12 @@ game/script/ScriptNullMotion.cpp:
 	.text       start:0x80149520 end:0x8014B028
 	.sdata2     start:0x804BA268 end:0x804BA280
 
+game/script/ScriptPiiMotion.cpp:
+	extab       start:0x80031570 end:0x80031B28
+	extabindex  start:0x8004F308 end:0x8004F41C
+	.text       start:0x80155FE0 end:0x80157DD4
+	.sdata2     start:0x804BA2D0 end:0x804BA2E0
+
 game/script/ScriptPiiStats.cpp:
 	extab       start:0x80031E68 end:0x80032320
 	extabindex  start:0x8004F620 end:0x8004F74C

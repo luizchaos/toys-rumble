@@ -59,6 +59,18 @@ struct Code {
 };
 
 // Incomplete
+class CEnvironment {
+private:
+    int globalCount_;
+    CValue* globals_;
+    u32 nativeCount_;
+    const void* natives_;
+
+public:
+    virtual ~CEnvironment();
+};
+
+// Incomplete
 class CEngine {
 public:
     CEngine();

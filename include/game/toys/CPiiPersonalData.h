@@ -68,6 +68,7 @@ public:
     int GetID() const { return id_; }
     u32 GetOwnerID() const { return ownerID_; }
     u32 GetSeed() const { return seed_; }
+    const PiiSpeciesData* GetSpeciesData() const { return speciesData_; }
     int GetSex() const { return sex_; }
     int GetTitle() const { return title_; }
     int GetMaxHealth() const { return maxHealth_; }

@@ -22,6 +22,7 @@ public:
     std::tr1::shared_ptr<CPiiPersonalData> PopToy();
     BWorldObj* PopWorldObj();
     BWorld* GetWorld() const;
+    NPpu::CEnvironment* GetEnvironment() const;
     CPpuRegister* GetRegister() { return &register_; }
 
 private:

@@ -243,7 +243,7 @@ std::tr1::shared_ptr<CPiiPersonalData> CPiiPersonalData::Load(u32 id, const Save
     if (!IsValidForm(species, form)) {
         return std::tr1::shared_ptr<CPiiPersonalData>();
     }
-    const PiiSpeciesData* speciesData = GetSpeciesData(species, static_cast<u8>(form));
+    const PiiSpeciesData* speciesData = ::GetSpeciesData(species, static_cast<u8>(form));
     u32 sex = saved.sex;
     std::tr1::shared_ptr<CPiiPersonalData> data(new CPiiPersonalData(id, 0, speciesData, sex));
     data->attacks_[0] = saved.attacks[0];

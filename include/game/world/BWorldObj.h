@@ -18,6 +18,7 @@ public:
         TYPE_CAMERA = 1 << 1,
         TYPE_LIGHT_SET = 1 << 4,
         TYPE_MODEL = 1 << 5,
+        TYPE_TOY = 1 << 6,
         TYPE_NULL = 1 << 17,
     };
 

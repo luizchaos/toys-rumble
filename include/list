@@ -7,6 +7,22 @@
 
 namespace std {
 
+// Only the version for iterators that go one step at a time
+template <typename Iterator> inline void __advance(Iterator& it, int count) {
+    if (count >= 0) {
+        for (; count > 0; --count) {
+            ++it;
+        }
+    } else {
+        for (; count < 0; ++count) {
+            --it;
+        }
+    }
+}
+template <typename Iterator, typename Distance> inline void advance(Iterator& it, Distance count) {
+    __advance(it, count);
+}
+
 // Owns the nodes of a list. They form a ring that starts and ends in `tail_`, which has no value.
 template <typename T, typename Allocator> class __list_deleter {
 public:
