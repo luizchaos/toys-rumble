@@ -77,6 +77,7 @@ public:
     int AddCamera(std::tr1::shared_ptr<BWorldCamera> camera);
     BWorldCamera* GetCamera(int index);
     BWorldCamera* GetCurrentCamera();
+    void SetCurrentCamera(std::tr1::shared_ptr<BWorldCamera> camera);
 
     // They return NULL when there is no space for more effects
     CEffect* AddEffect(const CEffect::Param& param, const nw4r::math::VEC3& position, float angle);
