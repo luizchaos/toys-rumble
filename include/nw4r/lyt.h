@@ -382,6 +382,8 @@ public:
     virtual u16 SetString(const wchar_t* text, u16 position);
     virtual u16 SetString(const wchar_t* text, u16 position, u16 length);
 
+    const ut::Font* GetFont() const;
+    float GetCharSpace() const { return charSpace_; }
     const Size& GetFontSize() const { return fontSize_; }
     void SetFontSize(const Size& size) {
         fontSize_ = size;

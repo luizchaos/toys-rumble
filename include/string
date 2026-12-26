@@ -46,15 +46,20 @@ public:
     basic_string() { clear_words(); }
     basic_string(const C* text);
     basic_string(const basic_string& other);
+    basic_string(const basic_string& other, size_t position, size_t count, const Allocator& allocator);
     ~basic_string();
 
     basic_string& operator=(const C* text) { return assign(text); }
     basic_string& operator=(const basic_string& other);
     basic_string& operator+=(const C* text) { return append(text); }
+    basic_string& operator+=(const basic_string& other) { return append(other); }
     basic_string& assign(const C* text) { return replace(0, size(), text); }
     basic_string& assign(const C* first, const C* last) { return replace(0, size(), first, last); }
 
     basic_string& append(const C* text) { return replace(size(), 0, text); }
+    basic_string& append(const basic_string& other) { return replace(size(), 0, other); }
+    basic_string& append(const C* first, const C* last) { return replace(size(), 0, first, last); }
+    void push_back(C character) { append(&character, &character + 1); }
 
     // Puts the text in the place of `count` characters
     basic_string& replace(size_t position, size_t count, const C* text) {
@@ -70,6 +75,19 @@ public:
         return do_replace(position, count, first, last, random_access_iterator_tag());
     }
 
+    basic_string& replace(size_t position, size_t count, const basic_string& other) {
+        const C* text;
+        size_t length;
+        other.get_text(text, length);
+        return do_replace(position, count, text, text + length, random_access_iterator_tag());
+    }
+    basic_string& replace(size_t position, size_t count, const basic_string& other, size_t otherPosition,
+                          size_t otherCount);
+
+    basic_string substr(size_t position, size_t count = size_t(-1)) const {
+        return basic_string(*this, position, count, words_);
+    }
+
     // Puts the text before the character at `position`
     basic_string& insert(size_t position, const C* first, const C* last) {
         return do_replace(position, 0, first, last, random_access_iterator_tag());
@@ -80,6 +98,7 @@ public:
         return (sizeof(C) > 1 ? count : count / 2) - 1;
     }
     size_t size() const { return !is_long() ? short_size() : value().long_text.size; }
+    const C& operator[](size_t index) const { return data()[index]; }
     const C* c_str() const { return data(); }
     const C* data() const { return !is_long() ? value().short_text.text : value().long_text.text; }
 
@@ -162,6 +181,15 @@ inline basic_string<C, Traits, Allocator>::basic_string(const basic_string& othe
         do_replace(0, 0, other.value().long_text.text,
                    other.value().long_text.text + other.value().long_text.size, random_access_iterator_tag());
     }
+}
+
+template <typename C, typename Traits, typename Allocator>
+basic_string<C, Traits, Allocator>::basic_string(const basic_string& other, size_t position, size_t count,
+                                                 const Allocator&) {
+    clear_words();
+    const size_t length = other.size();
+    reserve(position <= length ? min(count, length - position) : 0);
+    replace(0, 0, other, position, count);
 }
 
 template <typename C, typename Traits, typename Allocator>
@@ -278,6 +306,21 @@ void basic_string<C, Traits, Allocator>::reserve(size_t capacity) {
         value().long_text.size = length;
         value().long_text.capacity = capacity;
     }
+}
+
+template <typename C, typename Traits, typename Allocator>
+basic_string<C, Traits, Allocator>&
+basic_string<C, Traits, Allocator>::replace(size_t position, size_t count, const basic_string& other,
+                                            size_t otherPosition, size_t otherCount) {
+    const C* text;
+    size_t length;
+    other.get_text(text, length);
+    if (otherPosition > length) {
+        throw out_of_range("basic_string: out_of_range");
+    }
+    text += otherPosition;
+    otherCount = min(otherCount, length - otherPosition);
+    return do_replace(position, count, text, text + otherCount, random_access_iterator_tag());
 }
 
 template <typename C, typename Traits, typename Allocator>

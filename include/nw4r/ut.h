@@ -356,6 +356,61 @@ private:
     u16 alternateCharacter_;
 };
 
+// Draws one character at a time
+class CharWriter {
+public:
+    enum GradationMode {
+        GRADATION_NONE,
+        GRADATION_HORIZONTAL,
+        GRADATION_VERTICAL,
+    };
+
+    CharWriter();
+    ~CharWriter();
+
+    float GetScaleX() const { return scaleX_; }
+    bool IsWidthFixed() const { return isWidthFixed_; }
+    float GetFixedWidth() const { return fixedWidth_; }
+    const Font* GetFont() const { return font_; }
+    void SetFont(const Font& font) { font_ = &font; }
+    void SetFontSize(float width, float height);
+
+private:
+    Color colorMapping_[2]; // For the darkest and the lightest point
+    Color vertexColors_[4];
+    Color textColors_[2];
+    GradationMode gradationMode_;
+    float scaleX_;
+    float scaleY_;
+    float cursor_[3];
+    GXTexFilter smallFilter_;
+    GXTexFilter largeFilter_;
+    u8 unused_[2];
+    u8 alpha_;
+    bool isWidthFixed_;
+    float fixedWidth_;
+    const Font* font_;
+};
+
+template <typename C> class TagProcessorBase;
+
+// Draws whole texts
+template <typename C> class TextWriterBase : public CharWriter {
+public:
+    TextWriterBase();
+    ~TextWriterBase();
+
+    void SetCharSpace(float space) { charSpace_ = space; }
+
+private:
+    float widthLimit_;
+    float charSpace_;
+    float lineSpace_;
+    int tabWidth_;
+    u32 drawFlags_;
+    TagProcessorBase<C>* tagProcessor_;
+};
+
 } // namespace ut
 } // namespace nw4r
 

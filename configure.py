@@ -438,6 +438,7 @@ config.libs = [
             Object(Matching, "game/ui/PaneRect.cpp"),
             Object(Matching, "game/ui/errmsg.cpp"),
             Object(Matching, "game/ui/homebutton.cpp"),
+            Object(Matching, "game/text/TextLayout.cpp"),
             Object(Matching, "game/animation/AnmObjChrGroup.cpp"),
             Object(Matching, "game/animation/AnmObjChrOverride.cpp"),
             Object(Matching, "game/animation/AnmObjChrRootScale.cpp"),
