@@ -1,4 +1,5 @@
 #include "game/ui/BUI.h"
+#include "game/ui/Callbacks.h"
 
 #include "game/ui/CUIManager.h"
 #include "game/ui/IUIInput.h"

@@ -1,7 +1,7 @@
-#include "game/ui/CUIMenu.h"
+#include <functional> // Before the others, for the order of the data
 
 #include "game/audio/Sound.h"
-#include <functional>
+#include "game/ui/CUIMenu.h"
 
 namespace {
 
@@ -55,3 +55,5 @@ void CUIMenuSoundCallback::OnCancel(BUI*) {
         PlaySE(SOUND_CANCEL);
     }
 }
+
+#include "game/ui/Callbacks.h" // After the constructor, for the order of the data

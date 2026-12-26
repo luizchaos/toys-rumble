@@ -79,7 +79,7 @@ public:
     CallbackList& GetFocusCallbacks() { return focusCallbacks_; }
 
 protected:
-    static void CallAll(const CallbackList& callbacks, BUI* argument) { callbacks.Call(argument); }
+    static void CallAll(const CallbackList& callbacks, BUI* argument);
 
     BUI* GetNeighbor(u32 direction) const { return neighbors_[direction].lock().get(); }
 
@@ -105,16 +105,6 @@ private:
     CallbackList otherCallbacks_; // Other files call these
 };
 
-inline std::tr1::shared_ptr<BUI::Callback> BUI::CallbackList::Add(const Callback& callback) {
-    if (callback) {
-        std::tr1::shared_ptr<Callback> copy(new Callback(callback));
-        if (callbacks_ == NULL) {
-            callbacks_ = new List;
-        }
-        callbacks_->push_back(copy);
-        return copy;
-    }
-    return std::tr1::shared_ptr<Callback>();
-}
+// The bodies of Add and CallAll are in game/ui/Callbacks.h
 
 #endif

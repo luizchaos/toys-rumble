@@ -1,4 +1,5 @@
 #include "game/ui/CUIMenu.h"
+#include "game/ui/Callbacks.h"
 
 #include "game/core/CFiber.h"
 #include "game/text/Format.h"

@@ -1,4 +1,5 @@
 #include "game/ui/CUIList.h"
+#include "game/ui/Callbacks.h"
 
 #include "game/core/Math.h"
 #include "game/text/Format.h"
