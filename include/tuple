@@ -14,6 +14,7 @@ template <typename T0 = nat, typename T1 = nat, typename T2 = nat, typename T3 =
 class tuple;
 
 template <typename T0> class __tuple_first;
+template <typename T0, typename T1> class __tuple_pair;
 
 template <typename T0> class tuple<T0&, nat, nat, nat, nat, nat, nat, nat, nat, nat> {
 public:
@@ -56,6 +57,28 @@ public:
 private:
     T0 first_;
     T1 second_;
+};
+
+template <typename T0, typename T1> class tuple<T0&, T1&, nat, nat, nat, nat, nat, nat, nat, nat> {
+public:
+    tuple(T0& first, T1& second) : first_(first), second_(second) {}
+
+private:
+    friend class __tuple_pair<T0, T1>;
+
+    T0& first_;
+    T1& second_;
+};
+
+template <typename T0, typename T1> class __tuple_pair {
+public:
+    explicit __tuple_pair(tuple<T0&, T1&>& tuple) : tuple_(tuple) {}
+
+    T0& first() { return tuple_.first_; }
+    T1& second() { return tuple_.second_; }
+
+private:
+    tuple<T0&, T1&>& tuple_;
 };
 
 template <typename T0, typename T1, typename T2> class tuple<T0, T1, T2, nat, nat, nat, nat, nat, nat, nat> {

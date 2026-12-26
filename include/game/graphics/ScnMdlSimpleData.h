@@ -29,6 +29,7 @@ public:
 
     nw4r::g3d::ScnMdlSimple* GetModel() { return model_.get(); }
     nw4r::g3d::ScnMdlSimple* GetModel() const { return model_.get(); }
+    bool IsLoaded() const { return model_; }
     FileVector& GetFiles() { return files_; }
     const FileVector& GetFiles() const { return files_; }
 

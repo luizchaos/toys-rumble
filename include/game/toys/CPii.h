@@ -7,6 +7,7 @@
 
 class CHPBar;
 class CPpuEnv;
+struct ToyMotion;
 
 namespace nw4r {
 namespace g3d {
@@ -14,7 +15,7 @@ class AnmObjTexSrtRes;
 } // namespace g3d
 } // namespace nw4r
 
-// Incomplete. A toy in a world.
+// A toy in a world
 class CPii : public BModelObj {
 public:
     enum { TYPE = TYPE_TOY };
@@ -66,10 +67,30 @@ public:
     CModel::MotionPtr EnqueueToyMotionFor(int motion, float frame, float length);
     bool IsPlayingToyMotion(int motion);
 
+    // Where the head looks
+    void LookForward();
+    void LookAt(const nw4r::math::VEC3& target);
+    void LookAt(BWorldObj* target);
+    void LookAt(BModelObj* target, const char* nodeName);
+
 private:
     enum ToyFlags {
+        FLAG_SHADOW_MOVED = 1 << 0,
+        FLAG_SHADOW_HIDDEN = 1 << 1,
         FLAG_MAP_MARKER = 1 << 2,
     };
+
+    static const u32 NO_NODE = 0xFFFFFFFF;
+
+    void LoadModel(bool background);
+    void MoveSpots(std::tr1::shared_ptr<CModel> model); // The spots of one species are different in each toy
+    void ReplaceTextures(ScnMdlSimpleData& model, const char* suffix); // With the ones that end with the suffix
+    bool SetTextureAnimation(const char* name);
+    bool OnMotion(CModel* model, const CModel::MotionPtr& motion);
+
+    const ToyMotion& GetToyMotion(int index);
+    void LoadMotionFile(const ToyMotion& info);
+    CModel::MotionPtr SetupToyMotion(const CModel::MotionPtr& motion, const ToyMotion& info);
 
     u32 toyFlags_;
     std::tr1::shared_ptr<CPiiPersonalData> data_;
