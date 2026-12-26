@@ -23,6 +23,8 @@ public:
     virtual void Calc();
 
     std::tr1::shared_ptr<CPiiPersonalData> GetToyData() const;
+    // While the player changes the toy
+    std::tr1::shared_ptr<CPiiPersonalData> GetNextToyData() const __attribute__((nothrow));
     CPlayerPii* GetToy(); // NULL when it is not in the world
     void FinishToyChange();
 

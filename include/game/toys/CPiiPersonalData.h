@@ -74,6 +74,8 @@ public:
     int GetHealth() const { return health_; }
     int GetMaxHealth() const { return maxHealth_; }
     int GetHealthBonus() const { return healthBonus_; }
+    int GetDamage() const { return damage_; }
+    int GetHeal() const { return heal_; }
     int GetLevel() const { return level_; }
     int GetLimitedLevel() const { return limitedLevel_; }
     int GetPower() const { return power_; }
