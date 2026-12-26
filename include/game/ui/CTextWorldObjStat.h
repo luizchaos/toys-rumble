@@ -8,9 +8,17 @@
 #include "nw4r/math.h"
 #include "types.h"
 
-// Incomplete. A text that goes up from an object, like the money that the player gets.
+// A text that goes up from an object, like the money that the player gets.
 class CTextWorldObjStat : public IWorldObjStat {
 public:
+    enum Kind {
+        KIND_MONEY,
+        KIND_STAT,
+        KIND_TICKET,
+        KIND_TIME,
+        KIND_COUNT,
+    };
+
     CTextWorldObjStat();
     virtual ~CTextWorldObjStat();
     virtual void Update(BWorldObj* object);
@@ -22,6 +30,13 @@ public:
     void Load(int kind, const wchar_t* text, bool background);
 
 private:
+    enum Flags {
+        FLAG_HAS_POSITION = 1 << 0,
+        FLAG_VISIBLE = 1 << 2,
+    };
+
+    enum { FIRST_TYPE = 6 }; // The type of an IWorldObjStat with the first kind
+
     u32 flags_;
     u32 type_;
     nw4r::math::VEC3 position_;

@@ -130,6 +130,7 @@ public:
         Pop(value);
         return value.ToReference();
     }
+    bool Reset(); // Stops the script
     CValue* PopArray(int* count);
     // Of the last argument
     bool IsIntArgument() const;

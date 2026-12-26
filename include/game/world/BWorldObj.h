@@ -55,11 +55,17 @@ public:
     virtual void UpdateVisibility();
 
     u32 GetType() const { return type_; }
+    bool IsVisible() const { return flags_ & FLAG_VISIBLE; }
+    const nw4r::math::VEC3& GetCurrentPosition() const { return position_; }
     u32 GetID() const { return id_; }
     void SwapRegister(CPpuRegister* other);
     void SetParent(std::tr1::shared_ptr<BWorldObj> parent);
 
 protected:
+    enum Flags {
+        FLAG_VISIBLE = 1 << 0,
+    };
+
     u32 flags_;
     u32 type_;
     BWorld* world_;

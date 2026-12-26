@@ -61,6 +61,7 @@ public:
         void Wait();      // Yields the fiber until the end of the motion
         void WaitStart(); // The same until it leaves the queue
 
+        bool IsFinished() const { return state_ == STATE_FINISHED; }
         void Finish() { state_ = STATE_FINISHED; }
 
         float startFrame_; // Negative to go on from the frame of the previous motion
@@ -108,6 +109,8 @@ public:
     void SetVisible(nw4r::lyt::Pane* pane, bool visible); // NULL for the whole layout
     void SetVisible(const char* paneName, bool visible);
 
+    const nw4r::ut::Rect& GetViewRect() const { return viewRect_; }
+    nw4r::lyt::Layout* GetLayout() const { return layout_.get(); }
     nw4r::math::_VEC2 GetViewScale() const;
     void SetViewScale(const nw4r::math::VEC2& scale);
     // From a position of the layout to a position between -1 and 1. The vertical axis points down.

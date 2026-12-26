@@ -8,7 +8,7 @@
 class CPpuEngine;
 class CPpuEnv;
 
-// Incomplete. A ground that is only one model.
+// A ground that is only one model.
 class CSimpleGround : public BModelObj {
 public:
     enum { TYPE = TYPE_SIMPLE_GROUND };

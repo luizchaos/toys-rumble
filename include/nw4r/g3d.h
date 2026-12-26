@@ -650,6 +650,7 @@ public:
     virtual ~ScnObj();
 
     void SetCallback(IScnObjCallback* callback) { callback_ = callback; }
+    void SetPriorityDrawXlu(int priority);
     void EnableScnObjCallbackTiming(Timing timing);
     void EnableScnObjCallbackExecOp(ExecOp operation);
 

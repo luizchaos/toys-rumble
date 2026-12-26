@@ -25,6 +25,7 @@ class BModelObj : public BWorldObj, public BSoundSource, public BKDTreeLink {
 public:
     enum { TYPE = TYPE_MODEL };
 
+    explicit BModelObj(u32 type);
     virtual ~BModelObj();
     virtual void Calc();
     virtual void CalcMtx();
@@ -51,6 +52,8 @@ public:
     virtual void SetSizeMode(int mode);
     virtual void AddStat(const std::tr1::shared_ptr<IWorldObjStat>& stat); // Something to draw over the object
 
+    // SetModel for an object that can be in the world: also changes the scene
+    void ChangeModel(const std::tr1::shared_ptr<CModel>& model, u32 flags);
     int GetMotionLength(const char* name);
     // Like the functions of the model
     CModel::MotionPtr PlayMotion(const char* name, float frame, float speed);

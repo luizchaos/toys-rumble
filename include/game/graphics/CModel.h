@@ -179,6 +179,7 @@ public:
     // For animations that are not in the file of the model
     void AddResourceFile(std::tr1::shared_ptr<CFileData> file);
     nw4r::g3d::ResFile GetResFile() const;
+    nw4r::g3d::ScnMdlSimple* GetSceneObject() const { return data_.GetModel(); }
     nw4r::g3d::ResMdl GetResMdl() const { return data_.GetModel()->GetResMdl(); }
 
     // The first node that the animation moves tells which part of the model it is for. The result is empty when the

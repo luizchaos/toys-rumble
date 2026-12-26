@@ -8,7 +8,7 @@
 class CPpuEngine;
 class CPpuEnv;
 
-// Incomplete. Something in a stage that has its own script.
+// Something in a stage that has its own script.
 class CItem : public BModelObj {
 public:
     enum { TYPE = TYPE_ITEM };

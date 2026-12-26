@@ -112,6 +112,13 @@ game/ui/CDisplayPhaseCtrl.cpp:
 	.sdata      start:0x804B5E48 end:0x804B5E68
 	.sdata2     start:0x804B9DA8 end:0x804B9DB0
 
+game/world/CFacility.cpp:
+	extab       start:0x80015BDC end:0x80015CA0
+	extabindex  start:0x80047BC8 end:0x80047BEC
+	.text       start:0x800A4C10 end:0x800A4EE8
+	.data       start:0x803A1760 end:0x803A1878
+	.sdata      start:0x804B66C0 end:0x804B66D8
+
 game/graphics/CGloballyReusableTexBuf.cpp:
 	extab       start:0x8001BC8C end:0x8001BFC0
 	extabindex  start:0x800488A0 end:0x80048930
@@ -122,6 +129,13 @@ game/graphics/CGloballyReusableTexBuf.cpp:
 	.sdata      start:0x804B6940 end:0x804B6960
 	.sbss       start:0x804B9008 end:0x804B9010
 	.sdata2     start:0x804B9F00 end:0x804B9F08
+
+game/world/CItem.cpp:
+	extab       start:0x8001C908 end:0x8001CA94
+	extabindex  start:0x80048A5C end:0x80048AA4
+	.text       start:0x800C0C60 end:0x800C1218
+	.rodata     start:0x80352BA8 end:0x80352BC0
+	.data       start:0x803A4938 end:0x803A49C8
 
 game/ui/CLayoutManager.cpp:
 	extab       start:0x8001CA94 end:0x8001CEF8
@@ -168,6 +182,14 @@ game/toys/PiiPropData.cpp:
 	.data       start:0x803A91C8 end:0x803A9218
 	.sdata      start:0x804B70E8 end:0x804B70F8
 
+game/world/CSimpleGround.cpp:
+	extab       start:0x80028F5C end:0x800290E8
+	extabindex  start:0x8004BCFC end:0x8004BD44
+	.text       start:0x8010D8E0 end:0x8010DDD8
+	.rodata     start:0x80354E20 end:0x80354E38
+	.data       start:0x803ADC90 end:0x803ADD58
+	.sdata      start:0x804B7360 end:0x804B7368
+
 game/script/CValueTable.cpp:
 	extab       start:0x800290E8 end:0x800292DC
 	extabindex  start:0x8004BD44 end:0x8004BE28
@@ -196,12 +218,41 @@ game/ui/CStrapReminder.cpp:
 	.data       start:0x803AE0D8 end:0x803AE3A8
 	.sdata      start:0x804B73A0 end:0x804B73D8
 
+game/ui/CTextWorldObjStat.cpp:
+	extab       start:0x80029D7C end:0x80029E78
+	extabindex  start:0x8004C08C end:0x8004C0BC
+	.text       start:0x80118C00 end:0x80119018
+	.data       start:0x803AE3A8 end:0x803AE428
+	.sdata      start:0x804B73D8 end:0x804B73F0
+	.sdata2     start:0x804BA128 end:0x804BA138
+
 game/ui/CUIMenuSoundCallback.cpp:
 	extab       start:0x8002A7A4 end:0x8002A924
 	extabindex  start:0x8004C4D0 end:0x8004C518
 	.text       start:0x8011D090 end:0x8011D7E0
 	.data       start:0x803AEF50 end:0x803AF390
 	.sdata      start:0x804B7578 end:0x804B7580
+
+game/ui/CUIStar.cpp:
+	extab       start:0x8002B228 end:0x8002B260
+	extabindex  start:0x8004C638 end:0x8004C65C
+	.text       start:0x8011FC80 end:0x8011FE38
+	.data       start:0x803AF868 end:0x803AF8D0
+	.sdata      start:0x804B7690 end:0x804B76B0
+
+game/ui/CUIType.cpp:
+	extab       start:0x8002B260 end:0x8002B2B0
+	extabindex  start:0x8004C65C end:0x8004C68C
+	.text       start:0x8011FE40 end:0x80120000
+	.data       start:0x803AF8D0 end:0x803AF938
+	.sdata      start:0x804B76B0 end:0x804B76D8
+
+game/world/CWarpZone.cpp:
+	extab       start:0x8002B2B0 end:0x8002B374
+	extabindex  start:0x8004C68C end:0x8004C6B0
+	.text       start:0x80120000 end:0x801202C8
+	.data       start:0x803AF938 end:0x803AFA18
+	.sdata      start:0x804B76D8 end:0x804B76E0
 
 game/input/RumblePatterns.cpp:
 	.rodata     start:0x803550B8 end:0x803550DC

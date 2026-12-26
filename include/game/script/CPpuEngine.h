@@ -46,6 +46,10 @@ public:
     void SetDescIndex(const MapIndex& index);
     MapIndex GetDescIndex() const { return descIndex_; }
 
+    // The environment has the functions and the variables that the script shares.
+    bool Load(const char* name, int mode, const std::tr1::shared_ptr<CPpuEnv>& environment);
+    bool Load(BWorldObj* owner, const char* name, int mode, const std::tr1::shared_ptr<CPpuEnv>& environment);
+
     std::tr1::shared_ptr<CFileData> LoadFile(const char* path, bool background);
     // The matrices of the nodes with this prefix, in the first frame of an animation
     bool LoadPlaces(const char* path, const char* animationName, const char* prefix, bool background);

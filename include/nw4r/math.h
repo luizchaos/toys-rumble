@@ -147,6 +147,8 @@ inline VEC3* VEC3Transform(VEC3* result, const MTX34* matrix, const VEC3* v) {
     return result;
 }
 
+VEC3* VEC3TransformCoord(VEC3* result, const MTX44* matrix, const VEC3* v); // With the division by w
+
 // Returns 0 when the matrix has no inverse
 inline u32 MTX34Inv(MTX34* result, const MTX34* matrix) {
     return PSMTXInverse(*matrix, *result);
