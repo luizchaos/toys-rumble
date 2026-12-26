@@ -15,18 +15,6 @@ std::tr1::shared_ptr<Work> sWork;
 
 } // namespace
 
-inline void WorkBuffer::Allocate(const TextureSize* textures, u32 count) {
-    size_ = 0;
-    for (u32 i = 0; i < count; ++i) {
-        u32 size = GXGetTexBufferSize(textures[i].width, textures[i].height, textures[i].format, GX_FALSE, 0);
-        size_ = std::max(size, size_);
-    }
-
-    u8* memory = static_cast<u8*>(Memory::Alloc(size_, 32));
-    memory_.reset(memory, Memory::Free);
-    DCFlushRange(memory_.get(), size_);
-}
-
 void InitWorkBuffers() {
     sWork.reset(new Work);
     sWork->buffers.resize(1);
@@ -41,4 +29,16 @@ WorkBuffer* GetWorkBuffer(int index) {
 
 void DeleteWorkBuffers() {
     sWork.reset();
+}
+
+inline void WorkBuffer::Allocate(const TextureSize* textures, u32 count) {
+    size_ = 0;
+    for (u32 i = 0; i < count; ++i) {
+        u32 size = GXGetTexBufferSize(textures[i].width, textures[i].height, textures[i].format, GX_FALSE, 0);
+        size_ = std::max(size, size_);
+    }
+
+    u8* memory = static_cast<u8*>(Memory::Alloc(size_, 32));
+    memory_.reset(memory, Memory::Free);
+    DCFlushRange(memory_.get(), size_);
 }

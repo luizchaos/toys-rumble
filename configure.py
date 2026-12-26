@@ -412,7 +412,7 @@ config.libs = [
             Object(Matching, "game/input/CControllerNunchaku.cpp"),
             Object(Matching, "game/input/CControllerWiiRemote.cpp"),
             Object(Matching, "game/ui/CDisplayPhaseCtrl.cpp"),
-            Object(NonMatching, "game/graphics/CGloballyReusableTexBuf.cpp"),
+            Object(Matching, "game/graphics/CGloballyReusableTexBuf.cpp"),
             Object(NonMatching, "game/ui/CLayoutManager.cpp"),
             Object(Matching, "game/ui/CMoneyLifeDisplay.cpp"),
             Object(NonMatching, "game/toys/CPiiCollectionBox.cpp"),
