@@ -22,7 +22,7 @@ public:
     virtual ~CPlayer();
     virtual void Calc();
 
-    std::tr1::shared_ptr<CPiiPersonalData> GetToyData() const;
+    std::tr1::shared_ptr<CPiiPersonalData> GetToyData() const __attribute__((nothrow));
     // While the player changes the toy
     std::tr1::shared_ptr<CPiiPersonalData> GetNextToyData() const __attribute__((nothrow));
     CPlayerPii* GetToy(); // NULL when it is not in the world
@@ -33,6 +33,7 @@ public:
     bool HasJoined() const { return state_.hasJoined; }
     bool WantsToyChange() const { return TestFlags(FLAG_WANTS_TOY_CHANGE); }
     void AddDefeat() { defeatCount_++; }
+    int GetDefeatCount() const { return defeatCount_; }
 
     // While the player collects, the scripts see a button until the end of the collection
     bool CollectsButtons() const { return TestFlags(FLAG_COLLECTS_BUTTONS); }

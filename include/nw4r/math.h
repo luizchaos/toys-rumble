@@ -89,6 +89,11 @@ struct VEC3 : _VEC3 {
         z = other.z;
     }
 
+    VEC3 operator+(const VEC3& other) const {
+        VEC3 result;
+        VEC3Add(&result, this, &other);
+        return result;
+    }
     VEC3 operator-(const VEC3& other) const {
         VEC3 result;
         VEC3Sub(&result, this, &other);
