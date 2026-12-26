@@ -93,6 +93,8 @@ struct ResNameData {
 class ResName : public ResCommon<const ResNameData> {
 public:
     explicit ResName(const void* data) : ResCommon<const ResNameData>(data) {}
+
+    const char* GetName() const { return ref().text; }
 };
 
 struct ResDicNodeData {
@@ -231,6 +233,7 @@ struct ResMdlData {
 };
 
 class ResFile;
+class ResMat;
 
 // A model of a resource file
 class ResMdl : public ResCommon<ResMdlData> {
@@ -243,6 +246,9 @@ public:
     ResNode GetResNode(const ResName name) const;
     ResNode GetResNode(int index) const;
     u32 GetResNodeNumEntries() const;
+    ResMat GetResMat(const char* name) const;
+    ResMat GetResMat(u32 index) const;
+    u32 GetResMatNumEntries() const;
 
     ResMdlInfo GetResMdlInfo() const { return ResMdlInfo(&ref().info); }
 };
@@ -320,7 +326,7 @@ struct ResAnmTexSrtData;
 // Moves the textures
 class ResAnmTexSrt : public ResCommon<ResAnmTexSrtData> {
 public:
-    explicit ResAnmTexSrt(void* data) : ResCommon<ResAnmTexSrtData>(data) {}
+    explicit ResAnmTexSrt(void* data = NULL) : ResCommon<ResAnmTexSrtData>(data) {}
 };
 
 struct ResAnmShpData;
@@ -414,15 +420,196 @@ public:
     AnmPolicy GetAnmPolicy() const { return ref().policy; }
 };
 
-struct ResTexData;
+struct ResBlockHeaderData {
+    char kind[4];
+    u32 size;
+};
+
+struct ResTexData {
+    enum Flags {
+        FLAG_PALETTE = 1 << 0,
+    };
+
+    ResBlockHeaderData header;
+    u32 revision;
+    s32 fileOffset;
+    s32 imageOffset;
+    s32 nameOffset;
+    u32 flags;
+};
 
 class ResTex : public ResCommon<ResTexData> {
 public:
-    explicit ResTex(void* data) : ResCommon<ResTexData>(data) {}
+    explicit ResTex(void* data = NULL) : ResCommon<ResTexData>(data) {}
+
+    bool HasPalette() const { return ref().flags & ResTexData::FLAG_PALETTE; }
+    // The arguments of GXInitTexObjCI and GXInitTexObjLOD
+    void GetTexObjCIParam(void** image, u16* width, u16* height, GXCITexFmt* format, float* minLod, float* maxLod,
+                          GXBool* mipmap) const;
 
     // The arguments of GXInitTexObj and GXInitTexObjLOD
     void GetTexObjParam(void** image, u16* width, u16* height, GXTexFmt* format, float* minLod, float* maxLod,
                         GXBool* mipmap) const;
+};
+
+struct ResPlttData {
+    ResBlockHeaderData header;
+    u32 revision;
+    s32 fileOffset;
+    s32 colorsOffset;
+    s32 nameOffset;
+    GXTlutFmt format;
+    u16 colorCount;
+};
+
+// The colors of a texture with a palette
+class ResPltt : public ResCommon<ResPlttData> {
+public:
+    explicit ResPltt(void* data = NULL) : ResCommon<ResPlttData>(data) {}
+
+    u16* GetPlttData() {
+        ResPlttData& data = ref();
+        return data.colorsOffset != 0 ? reinterpret_cast<u16*>(reinterpret_cast<u8*>(&data) + data.colorsOffset)
+                                      : NULL;
+    }
+    GXTlutFmt GetFmt() const { return ref().format; }
+    u32 GetNumEntries() const { return ref().colorCount; }
+};
+
+struct ResTexPlttInfoData {
+    s32 textureNameOffset;
+    s32 paletteNameOffset;
+    void* texture;
+    void* palette;
+    GXTexMapID map;
+    GXTlut tlut;
+    GXTexWrapMode wrapS;
+    GXTexWrapMode wrapT;
+    GXTexFilter minFilter;
+    GXTexFilter magFilter;
+    float lodBias;
+    GXAnisotropy anisotropy;
+    bool clampsBias;
+    bool hasEdgeLod;
+};
+
+// How a material uses a texture
+class ResTexPlttInfo : public ResCommon<ResTexPlttInfoData> {
+public:
+    explicit ResTexPlttInfo(void* data) : ResCommon<ResTexPlttInfoData>(data) {}
+
+    bool HasPalette() const { return ref().paletteNameOffset != 0; }
+    // The offsets are the ones of the texts, after the lengths
+    ResName GetTexResName() const {
+        const ResTexPlttInfoData& data = ref();
+        if (data.textureNameOffset != 0) {
+            return ResName(reinterpret_cast<const char*>(&data) + data.textureNameOffset - sizeof(u32));
+        }
+        return ResName(NULL);
+    }
+    ResName GetPlttResName() const {
+        const ResTexPlttInfoData& data = ref();
+        if (data.paletteNameOffset != 0) {
+            return ResName(reinterpret_cast<const char*>(&data) + data.paletteNameOffset - sizeof(u32));
+        }
+        return ResName(NULL);
+    }
+};
+
+struct ResTexObjData {
+    u32 usedMaps;
+    GXTexObj textures[8];
+};
+
+class ResTexObj : public ResCommon<ResTexObjData> {
+public:
+    explicit ResTexObj(void* data) : ResCommon<ResTexObjData>(data) {}
+
+    GXTexObj* GetTexObj(GXTexMapID map);
+    void Validate(GXTexMapID map);
+};
+
+struct ResTlutObjData {
+    u32 usedTluts;
+    GXTlutObj palettes[8];
+};
+
+class ResTlutObj : public ResCommon<ResTlutObjData> {
+public:
+    explicit ResTlutObj(void* data) : ResCommon<ResTlutObjData>(data) {}
+
+    GXTlutObj* GetTlut(GXTlut tlut);
+    void Validate(GXTlut tlut);
+};
+
+struct TexSrt {
+    enum Flags {
+        FLAG_EXISTS = 1 << 0,
+        FLAG_SCALE_ONE = 1 << 1,
+        FLAG_ROTATION_ZERO = 1 << 2,
+        FLAG_TRANSLATION_ZERO = 1 << 3,
+        FLAG_COUNT = 4,
+    };
+
+    float scaleS;
+    float scaleT;
+    float rotation;
+    float translationS;
+    float translationT;
+};
+
+struct TexMtxEffect {
+    s8 camera;
+    s8 light;
+    u8 mapMode;
+    u8 flags;
+    float transform[3][4];
+};
+
+struct ResTexSrtData {
+    u32 flags; // The ones of each TexSrt
+    u32 matrixMode;
+    TexSrt transforms[8];
+    TexMtxEffect effects[8];
+};
+
+class ResTexSrt : public ResCommon<ResTexSrtData> {
+public:
+    explicit ResTexSrt(void* data) : ResCommon<ResTexSrtData>(data) {}
+};
+
+struct ResMatData {
+    u32 size;
+    s32 modelOffset;
+    s32 nameOffset;
+    u32 id;
+    u32 flags;
+    u8 generationMode[8];
+    u8 misc[12];
+    s32 tevOffset;
+    u32 textureCount;
+    s32 texturesOffset;
+};
+
+class ResMat : public ResCommon<ResMatData> {
+public:
+    explicit ResMat(void* data) : ResCommon<ResMatData>(data) {}
+
+    u32 GetID() const { return ref().id; }
+    u32 GetNumResTexPlttInfo() const { return ref().textureCount; }
+    ResTexPlttInfo GetResTexPlttInfo(u32 index) {
+        ResTexPlttInfoData* textures = FromOffset<ResTexPlttInfoData>(ref().texturesOffset);
+        return ResTexPlttInfo(&textures[index]);
+    }
+
+private:
+    template <typename T> T* FromOffset(s32 offset) {
+        u8* data = reinterpret_cast<u8*>(data_);
+        if (offset != 0) {
+            return reinterpret_cast<T*>(data + offset);
+        }
+        return NULL;
+    }
 };
 
 struct ResFileData;
@@ -430,7 +617,7 @@ struct ResFileData;
 // A file with models, textures and animations
 class ResFile : public ResCommon<ResFileData> {
 public:
-    explicit ResFile(void* data) : ResCommon<ResFileData>(data) {}
+    explicit ResFile(void* data = NULL) : ResCommon<ResFileData>(data) {}
 
     // Connects the models to the textures that they use, in this file or in another one.
     // Returns whether nothing is missing.
@@ -438,6 +625,8 @@ public:
     bool Bind() { return Bind(*this); }
 
     ResTex GetResTex(const char* name) const;
+    ResTex GetResTex(const char* name, u32 length) const;
+    ResPltt GetResPltt(const char* name, u32 length) const;
     ResMdl GetResMdl(const char* name) const;
     ResMdl GetResMdl(int index) const;
     ResAnmChr GetResAnmChr(const char* name) const;
@@ -503,6 +692,14 @@ public:
     virtual const char* GetTypeName() const { return GetTypeObj().GetTypeName(); }
 
     static const TypeObj GetTypeObjStatic() { return TypeObj(TYPE_NAME); }
+
+    // NULL when the object is not of the class
+    template <typename T> static T* DynamicCast(G3dObj* object) {
+        if (object != NULL && object->IsDerivedFrom(T::GetTypeObjStatic())) {
+            return static_cast<T*>(object);
+        }
+        return NULL;
+    }
 
     void SetParent(G3dObj* parent) { parent_ = parent; }
 
@@ -821,6 +1018,8 @@ public:
         OPTION_DISABLE_DRAW_XLU,
         OPTION_DISABLE_UPDATEFRAME,
         OPTION_ENABLE_CULLING,
+
+        OPTION_IGNORE_TRANSLATION = 0x20001, // Of the animations of the nodes
     };
 
     enum Timing {
@@ -844,6 +1043,7 @@ public:
 
     void SetCallback(IScnObjCallback* callback) { callback_ = callback; }
     void SetPriorityDrawXlu(int priority);
+    bool SetMtx(ScnObjMtxType type, const math::MTX34& mtx);
     void EnableScnObjCallbackTiming(Timing timing);
     void EnableScnObjCallbackExecOp(ExecOp operation);
 
@@ -906,6 +1106,16 @@ private:
 
 // Objects that go together
 class ScnGroup : public ScnObj {
+public:
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~ScnGroup();
+    virtual ForEachResult ForEach(ForEachFunc function, void* info, bool postOrder);
+    virtual bool Insert(u32 index, ScnObj* object);
+    virtual ScnObj* Remove(u32 index);
+    virtual bool Remove(ScnObj* object);
+
+    bool PushBack(ScnObj* object) { return Insert(childCount_, object); }
+
 private:
     ScnObj** children_;
     u32 childCapacity_;
@@ -1021,10 +1231,33 @@ public:
         BUFFER_RESVTXCLR = 1 << 14,
     };
 
+    // The parts of a material that the model copied
+    class CopiedMatAccess {
+    public:
+        CopiedMatAccess(ScnMdl* model, u32 material);
+
+        bool IsValid() const { return model_ != NULL; }
+
+        // `isChanged` tells the model to calculate the material again
+        ResTexObj GetResTexObj(bool isChanged);
+        ResTlutObj GetResTlutObj(bool isChanged);
+        ResTexSrt GetResTexSrt(bool isChanged);
+
+    private:
+        ScnMdl* model_;
+        u32 material_;
+        void* parts_[11];
+    };
+
     static ScnMdl* Construct(MEMAllocator* allocator, u32* size, ResMdl model, u32 bufferOption, int viewCount);
 
     virtual void G3dProc(u32 task, u32 param, void* info);
     virtual ~ScnMdl();
+
+    static const TypeObj GetTypeObjStatic() { return TypeObj(TYPE_NAME); }
+
+private:
+    static const ResNameDataT<sizeof("ScnMdl")> TYPE_NAME;
 };
 
 namespace fastcast {

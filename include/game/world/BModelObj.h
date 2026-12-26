@@ -3,22 +3,13 @@
 
 #include <memory>
 
+// In this order, because the compiler writes the names of the classes in the reverse one
+#include "game/world/BWorldObj.h"
+#include "game/world/BKDTreeLink.h"
 #include "game/audio/BSoundSource.h"
 #include "game/graphics/CModel.h"
-#include "game/world/BWorldObj.h"
 
 class IWorldObjStat;
-
-// Incomplete. An object of a kd-tree is in a list of its leaf.
-class BKDTreeLink {
-public:
-    ~BKDTreeLink();
-
-private:
-    BKDTreeLink* next_;
-    BKDTreeLink* previous_;
-    void* owner_;
-};
 
 // Incomplete. An object with a model.
 class BModelObj : public BWorldObj, public BSoundSource, public BKDTreeLink {
@@ -63,6 +54,7 @@ public:
     CModel::MotionPtr PlayMotionFor(const char* name, float frame, float length);
     CModel::MotionPtr PlayNextMotionFor(const char* name, float frame, float length);
     CModel::MotionPtr EnqueueMotionFor(const char* name, float frame, float length);
+    float GetMotionSpeed(const char* name, float frame, float length); // The one that gives the length
     void PauseMotion(bool isPaused);
     void ResumeMotion();
 

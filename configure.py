@@ -436,6 +436,7 @@ config.libs = [
             Object(Matching, "game/world/CNullObj.cpp"),
             Object(Matching, "game/ui/CNumericInput.cpp"),
             Object(Matching, "game/ui/CPauseMenu.cpp"),
+            Object(Matching, "game/toys/CPii.cpp"),
             Object(NonMatching, "game/toys/CPiiCollectionBox.cpp"),
             Object(Matching, "game/toys/CPiiPersonalData.cpp"),
             Object(NonMatching, "game/toys/COyaInfo.cpp"),

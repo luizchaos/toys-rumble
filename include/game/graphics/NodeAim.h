@@ -33,6 +33,7 @@ public:
 
     bool Init(nw4r::g3d::ScnMdlSimple* model, nw4r::g3d::ResNode node);
     void SetParameters(const Parameters& parameters);
+    const Parameters& GetParameters() const { return *parameters_; }
 
     // `target` is in the same space as the matrices of the model
     void Update(const nw4r::math::VEC3& target, int frames);

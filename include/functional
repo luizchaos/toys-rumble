@@ -77,6 +77,19 @@ private:
     F target_;
 };
 
+template <typename R, typename A, typename B, typename F>
+class function_imp<R (*)(A, B), F, false, true> : public function_base<R (*)(A, B)> {
+public:
+    explicit function_imp(F target) : target_(target) {}
+
+    virtual function_base<R (*)(A, B)>* clone() const { return new function_imp(*this); }
+    virtual function_base<R (*)(A, B)>* clone(void* place) const { return new (place) function_imp(*this); }
+    virtual R operator()(A a, B b) { return static_cast<R>(target_(a, b)); }
+
+private:
+    F target_;
+};
+
 // A function of a class, with the object as its first argument
 template <typename R, typename C> class mem_fn_0 {
 public:
@@ -98,6 +111,16 @@ private:
     R (C::*target_)(A);
 };
 
+template <typename R, typename C, typename A, typename B> class mem_fn_2 {
+public:
+    explicit mem_fn_2(R (C::*target)(A, B)) : target_(target) {}
+
+    R operator()(C* const& object, A a, B b) const { return (object->*target_)(a, b); }
+
+private:
+    R (C::*target_)(A, B);
+};
+
 } // namespace detail
 
 namespace placeholders {
@@ -107,8 +130,9 @@ template <int N> struct ph {};
 
 } // namespace detail
 
-// The first argument of the call
+// The arguments of the call
 static detail::ph<1> _1;
+static detail::ph<2> _2;
 
 } // namespace placeholders
 
@@ -121,6 +145,14 @@ template <typename T, typename Call> inline T& argument(T& bound, Call&) {
 
 template <typename A> inline A& argument(placeholders::detail::ph<1>&, tuple<A&>& call) {
     return __tuple_first<A>(call).get();
+}
+
+template <typename A, typename B> inline A& argument(placeholders::detail::ph<1>&, tuple<A&, B&>& call) {
+    return __tuple_pair<A, B>(call).first();
+}
+
+template <typename A, typename B> inline B& argument(placeholders::detail::ph<2>&, tuple<A&, B&>& call) {
+    return __tuple_pair<A, B>(call).second();
 }
 
 // A function and some of its arguments. The others come from the call.
@@ -167,6 +199,11 @@ public:
         return target_(argument(bound_.first(), call), argument(bound_.second(), call),
                        argument(bound_.third(), call));
     }
+    template <typename A, typename B> R operator()(A& a, B& b) {
+        tuple<A&, B&> call(a, b);
+        return target_(argument(bound_.first(), call), argument(bound_.second(), call),
+                       argument(bound_.third(), call));
+    }
 
 private:
     F target_;
@@ -187,6 +224,14 @@ inline detail::bound_func<R, detail::mem_fn_1<R, C, A>, tuple<T, U> > bind(R (C:
     typedef tuple<T, U> arguments;
     typedef detail::mem_fn_1<R, C, A> function;
     return detail::bound_func<R, function, arguments>(function(target), arguments(first, second));
+}
+
+template <typename R, typename C, typename A, typename B, typename T, typename U, typename V>
+inline detail::bound_func<R, detail::mem_fn_2<R, C, A, B>, tuple<T, U, V> > bind(R (C::*target)(A, B), T first,
+                                                                                 U second, V third) {
+    typedef tuple<T, U, V> arguments;
+    typedef detail::mem_fn_2<R, C, A, B> function;
+    return detail::bound_func<R, function, arguments>(function(target), arguments(first, second, third));
 }
 
 template <typename R, typename A, typename B, typename T, typename U>
@@ -409,6 +454,7 @@ template <typename R, typename A, typename B> class function<R(A, B)> {
 
 public:
     function() : target_(NULL) {}
+    template <typename F> function(F target, detail::unused_argument* = NULL);
     function(const function& other);
     ~function();
 
@@ -430,6 +476,9 @@ public:
     }
 
 private:
+    static bool is_empty(...) { return false; }
+    template <typename F> static bool is_empty(F* target) { return target == NULL; }
+
     base* local() const { return reinterpret_cast<base*>(const_cast<char*>(local_)); }
 
     base* target_;
@@ -438,6 +487,19 @@ private:
         unsigned long words_[2];
     };
 };
+
+template <typename R, typename A, typename B>
+template <typename F>
+function<R(A, B)>::function(F target, detail::unused_argument*) : target_(NULL) {
+    if (!is_empty(target)) {
+        typedef detail::function_imp<R (*)(A, B), F, false, true> imp;
+        if (sizeof(imp) <= sizeof(local_)) {
+            target_ = new (local_) imp(target);
+        } else {
+            target_ = new imp(target);
+        }
+    }
+}
 
 template <typename R, typename A, typename B>
 inline function<R(A, B)>::function(const function& other) : target_(NULL) {

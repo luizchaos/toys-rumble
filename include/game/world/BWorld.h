@@ -86,6 +86,7 @@ public:
     CEffect* AddEffectWithObjectAngle(const CEffect::Param& param, BWorldObj* object, float angle);
     CEffect* AddEffect(const CEffect::Param& param, BWorldObj* object, BWorldObj* target);
     nw4r::g3d::ScnRoot* GetScene() const { return scene_.get(); }
+    nw4r::g3d::ScnGroup* GetModelGroup() const { return modelGroup_.get(); }
     CShadowCamera* GetShadowCamera();
 
     void FinishEffects(BOOL now);
@@ -100,7 +101,9 @@ private:
     u32 flags_;
     u8 unk10[0xC];
     std::tr1::shared_ptr<nw4r::g3d::ScnRoot> scene_;
-    u8 unk24[0x2C];
+    u8 unk24[8];
+    std::tr1::shared_ptr<nw4r::g3d::ScnGroup> modelGroup_;
+    u8 unk34[0x1C];
     std::tr1::weak_ptr<BWorldObj> ground_;
     u8 unk58[0x38];
 };

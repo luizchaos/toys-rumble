@@ -58,6 +58,8 @@ public:
 
         bool IsPlaying() const { return flags_ & (FLAG_PLAYING | FLAG_LOOPED); }
         bool IsOver() const { return flags_ & (FLAG_FINISHED | FLAG_STOPPED); }
+        const void* GetUserData() const { return userData_; }
+        void SetUserData(const void* data) { userData_ = data; }
         u32 GetID() const { return id_; }
         int GetLength() const { return length_; }
         float GetSpeed() const { return speed_; }
@@ -210,6 +212,8 @@ public:
     bool SetAimNode(const char* name);
     void SetAimTarget(const nw4r::math::VEC3& target, bool atOnce);
     void StopAim();
+    NodeAim& GetAim() { return aim_; }
+    ScnMdlSimpleData& GetData() { return data_; }
 
 private:
     friend void SetMotionNotify(const MotionPtr& motion, bool notify, CModel* model);
