@@ -61,6 +61,16 @@ public:
     basic_string& assign(const C* text) { return replace(0, size(), text); }
     basic_string& assign(const C* first, const C* last) { return replace(0, size(), first, last); }
 
+    void clear() {
+        if (!is_long()) {
+            value().short_text.text[0] = C();
+            value().short_text.size = 0;
+        } else {
+            value().long_text.text[0] = C();
+            value().long_text.size = 0;
+        }
+    }
+
     basic_string& append(const C* text) { return replace(size(), 0, text); }
     basic_string& append(const basic_string& other) { return replace(size(), 0, other); }
     basic_string& append(const C* first, const C* last) { return replace(size(), 0, first, last); }

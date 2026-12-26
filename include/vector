@@ -9,6 +9,8 @@
 
 namespace std {
 
+template <typename C, typename Traits, typename Allocator> class basic_string;
+
 // Select the functions for elements that are plain data, or for elements that have constructors and a destructor
 struct __true_type {};
 struct __false_type {};
@@ -17,6 +19,14 @@ template <typename T> struct __is_plain {
     typedef __false_type type;
 };
 template <typename T> struct __is_plain<T*> {
+    typedef __true_type type;
+};
+
+// Whether the bytes of an element can move to other memory, when zeros in the old place make an empty element
+template <typename T> struct __is_movable {
+    typedef typename __is_plain<T>::type type;
+};
+template <typename C, typename Traits, typename Allocator> struct __is_movable<basic_string<C, Traits, Allocator> > {
     typedef __true_type type;
 };
 
@@ -193,7 +203,14 @@ public:
     }
 
     // Copies the elements to the empty places before the first one
-    void prepend(T* first, T* last) { prepend(first, last, is_plain()); }
+    void prepend(T* first, T* last) { prepend(first, last, typename __is_movable<T>::type()); }
+    void prepend(T* first, T* last, __true_type) {
+        ptrdiff_t count = last - first;
+        start_ -= count;
+        memcpy(this->data_ + start_, first, count * sizeof(T));
+        memset(first, 0, count * sizeof(T));
+        this->size_ += count;
+    }
     void prepend(T* first, T* last, __false_type) {
         for (T* element = this->data_ + start_; first < last; --start_, ++this->size_) {
             this->capacity_.allocator().construct(--element, *--last);
@@ -201,7 +218,8 @@ public:
     }
 
     // Gives the new memory to the vector. The buffer deletes the old elements.
-    void exchange(__vector_memory<T, Allocator>& vector) {
+    void exchange(__vector_memory<T, Allocator>& vector) { swap_all(vector); }
+    void swap_all(__vector_memory<T, Allocator>& vector) {
         std::swap(vector.capacity_.count, this->capacity_.count);
         std::swap(vector.data_, this->data_);
         std::swap(vector.size_, this->size_);

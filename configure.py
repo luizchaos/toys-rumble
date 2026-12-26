@@ -445,6 +445,7 @@ config.libs = [
             Object(Matching, "game/text/CMsgRes.cpp"),
             Object(Matching, "game/text/Message.cpp"),
             Object(Matching, "game/text/Locale.cpp"),
+            Object(Matching, "game/text/ArgumentFormatter.cpp"),
             Object(Matching, "game/text/Format.cpp"),
             Object(Matching, "game/animation/AnmObjChrGroup.cpp"),
             Object(Matching, "game/animation/AnmObjChrOverride.cpp"),

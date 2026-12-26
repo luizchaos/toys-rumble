@@ -397,6 +397,13 @@ game/text/Locale.cpp:
 	.sdata      start:0x804B8760 end:0x804B8810
 	.sbss       start:0x804B9200 end:0x804B9208
 
+game/text/ArgumentFormatter.cpp:
+	extab       start:0x80043798 end:0x800440F0
+	extabindex  start:0x8005238C end:0x80052410
+	.text       start:0x801F18E0 end:0x801F5A44
+	.data       start:0x803C4160 end:0x803C41B0
+	.sdata      start:0x804B8810 end:0x804B8848
+
 game/text/Format.cpp:
 	extab       start:0x800440F0 end:0x80044150
 	extabindex  start:0x80052410 end:0x80052434
