@@ -1,6 +1,8 @@
 #ifndef GAME_WORLD_MAPINDEX_H
 #define GAME_WORLD_MAPINDEX_H
 
+#include "types.h"
+
 // The place of a map in the game
 struct MapIndex {
     int mode : 8;
@@ -26,7 +28,7 @@ struct StageID {
             int stage : 8;
             int unused : 8;
         };
-        int value;
+        u32 value;
     };
 };
 

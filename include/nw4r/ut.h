@@ -54,6 +54,7 @@ struct Rect {
     ~Rect() {}
 
     float GetWidth() const { return right - left; }
+    float GetHeight() const { return bottom - top; }
 };
 
 namespace {
