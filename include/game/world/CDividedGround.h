@@ -24,6 +24,8 @@ public:
         TREE_COUNT,
     };
 
+    static std::tr1::shared_ptr<CDividedGround> Create(u32 type); // Not in the game, but the order needs it
+
     explicit CDividedGround(u32 type);
     virtual ~CDividedGround();
     virtual void Calc();

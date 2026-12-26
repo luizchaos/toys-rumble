@@ -430,6 +430,7 @@ config.libs = [
             Object(Matching, "game/toys/CEnemyPii.cpp"),
             Object(Matching, "game/world/CFacility.cpp"),
             Object(Matching, "game/session/CGameEnding.cpp"),
+            Object(Matching, "game/world/CGameMap.cpp"),
             Object(Matching, "game/world/CGameStage.cpp"),
             Object(Matching, "game/graphics/CGloballyReusableTexBuf.cpp"),
             Object(Matching, "game/ui/CHPBar.cpp"),
