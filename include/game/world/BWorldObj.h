@@ -23,6 +23,7 @@ public:
     // Each class has a bit, and TYPE is the one of the class
     enum Type {
         TYPE_CAMERA = 1 << 1,
+        TYPE_SHADOW_CAMERA = 1 << 2,
         TYPE_STAGE_CAMERA = 1 << 3,
         TYPE_LIGHT_SET = 1 << 4,
         TYPE_MODEL = 1 << 5,
@@ -37,22 +38,29 @@ public:
         TYPE_NULL = 1 << 17,
     };
 
+    explicit BWorldObj(u32 type);
     virtual ~BWorldObj();
-    virtual void Calc();
-    virtual void CalcMtx();
-    virtual void SetPosition(const nw4r::math::VEC3& position);
-    virtual void SetScale(const nw4r::math::VEC3& scale);
-    virtual void SetRotation(float rotation);
-    virtual nw4r::math::VEC3 GetSize();
-    virtual nw4r::math::VEC3 GetPosition();
-    virtual void SetVisible(bool isVisible);
-    virtual CPpuEngine* GetEngine() const;
-    virtual CMiniMapMarker* GetMapMarker() const;
-    virtual void SetMapMarkerEnabled(bool isEnabled);
-    virtual ObjectStatList* GetStats();
-    virtual void OnEnterWorld();
-    virtual void OnLeaveWorld(BWorld* world);
-    virtual void UpdateVisibility();
+    virtual void Calc() {}
+    virtual void CalcMtx() {}
+    virtual void SetPosition(const nw4r::math::VEC3& position) { position_ = position; }
+    virtual void SetScale(const nw4r::math::VEC3& scale) { scale_ = scale; }
+    virtual void SetRotation(float rotation) { rotation_ = rotation; }
+    virtual nw4r::math::VEC3 GetSize() { return nw4r::math::VEC3(0.0f, 0.0f, 0.0f); }
+    virtual nw4r::math::VEC3 GetPosition() { return position_; }
+    virtual void SetVisible(bool isVisible) {
+        if (isVisible) {
+            flags_ |= FLAG_VISIBLE;
+        } else {
+            flags_ &= ~FLAG_VISIBLE;
+        }
+    }
+    virtual CPpuEngine* GetEngine() const { return NULL; }
+    virtual CMiniMapMarker* GetMapMarker() const { return NULL; }
+    virtual void SetMapMarkerEnabled(bool isEnabled) {}
+    virtual ObjectStatList* GetStats() { return NULL; }
+    virtual void OnEnterWorld() {}
+    virtual void OnLeaveWorld(BWorld* world) {}
+    virtual void UpdateVisibility() {}
 
     u32 GetType() const { return type_; }
     bool IsVisible() const { return flags_ & FLAG_VISIBLE; }
@@ -83,6 +91,14 @@ template <typename T, typename U> inline bool IsKindOf(const U* object) {
 // Without RTTI. NULL when the object is of another class.
 template <typename T, typename U> inline T* DynamicCast(U* object) {
     return IsKindOf<T>(object) ? static_cast<T*>(object) : NULL;
+}
+// The same for a shared object
+template <typename T, typename U> inline bool IsKindOf(const std::tr1::shared_ptr<U>& object) {
+    return object && (object->GetType() & T::TYPE);
+}
+template <typename T, typename U>
+inline std::tr1::shared_ptr<T> DynamicCast(const std::tr1::shared_ptr<U>& object) {
+    return IsKindOf<T>(object) ? std::tr1::static_pointer_cast<T>(object) : std::tr1::shared_ptr<T>();
 }
 
 #endif

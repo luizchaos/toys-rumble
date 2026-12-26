@@ -6,11 +6,11 @@
 #include <string>
 
 #include "game/world/BWorldObj.h"
+#include "nw4r/g3d.h"
 
 class CFileData;
-namespace nw4r { namespace g3d { class AnmScnRes; } }
 
-// Incomplete. The lights of a world.
+// The lights of a world.
 class BWorldLightSet : public BWorldObj {
 public:
     enum { TYPE = TYPE_LIGHT_SET };
@@ -19,14 +19,18 @@ public:
     class CMotionProgram {
     public:
         enum Flags {
+            FLAG_CREATED = 1 << 0,
             FLAG_WAITING = 1 << 1,
             FLAG_PLAYING = 1 << 2,
             FLAG_LOOPED = 1 << 3, // Still playing, but not for the first time
             FLAG_FINISHED = 1 << 4,
-            FLAG_STOPPED = 1 << 5, // Another motion took its place
+            FLAG_STOPPED = 1 << 5, // At its end, or because another motion took its place
             FLAG_PAUSED = 1 << 6,
+            STATE_MASK = FLAG_WAITING | FLAG_PLAYING | FLAG_LOOPED | FLAG_FINISHED | FLAG_STOPPED,
+            LOOP_COUNT_UNIT = 1 << 16,
         };
 
+        void SetState(u32 state) { flags_ = (flags_ & ~STATE_MASK) | state; }
         u32 GetID() const { return id_; }
         int GetLength() const { return length_; }
         float GetSpeed() const { return speed_; }
@@ -62,16 +66,20 @@ public:
         std::string name_;
         u32 unk20;
         float* frame_;
-        void* resource_;
-        std::tr1::shared_ptr<nw4r::g3d::AnmScnRes> animation_;
+        nw4r::g3d::ResAnmScn animation_;
+        std::tr1::shared_ptr<nw4r::g3d::AnmScnRes> player_;
         int length_;
     };
     typedef std::tr1::shared_ptr<CMotionProgram> MotionPtr;
+    typedef std::list<MotionPtr> MotionList;
 
     explicit BWorldLightSet(u32 type);
     virtual ~BWorldLightSet();
+    virtual void Calc();
+    virtual void OnEnterWorld();
+    virtual void OnLeaveWorld(BWorld* world);
 
-    void LoadAnimations(const char* path, bool background);
+    bool LoadAnimations(const char* path, bool background);
 
     MotionPtr GetMotion(); // The one that plays
     MotionPtr FindMotion(u32 id);
@@ -84,10 +92,19 @@ public:
     int GetMotionLength(const char* name);
 
 private:
+    bool SetAnimations(const std::tr1::shared_ptr<CFileData>& file);
+    MotionPtr PlayMotion(MotionPtr& motion);
+    MotionPtr RequestMotion(MotionPtr& motion);
+    MotionPtr RequestNextMotion(MotionPtr& motion);
+    MotionPtr CreateMotion(MotionPtr& motion, float frame, float speed);
+    MotionPtr CreateMotion(const char* name, float frame, float speed);
+    void Advance(float frameCount);
+    void Apply(MotionPtr& motion);
+
     u32 unk48;
     u32 nextMotionID_;
     std::tr1::shared_ptr<CFileData> file_;
-    std::list<MotionPtr> motions_; // The first one plays
+    MotionList motions_; // The first one plays
     float frame_;
 };
 

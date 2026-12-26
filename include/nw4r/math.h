@@ -71,12 +71,26 @@ struct _VEC3 {
     float z;
 };
 
+struct VEC3;
+inline VEC3* VEC3Add(VEC3* result, const VEC3* a, const VEC3* b);
+
 struct VEC3 : _VEC3 {
     VEC3() {}
     VEC3(float x, float y, float z) {
         this->x = x;
         this->y = y;
         this->z = z;
+    }
+
+    VEC3(const _VEC3& other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+    }
+
+    VEC3& operator+=(const VEC3& other) {
+        VEC3Add(this, this, &other);
+        return *this;
     }
 
     operator Vec*() { return reinterpret_cast<Vec*>(this); }
@@ -91,7 +105,14 @@ struct _MTX34 {
     };
 };
 
-struct MTX44;
+struct _MTX44 {
+    union {
+        float m[4][4];
+        float a[16];
+    };
+};
+
+struct MTX44 : _MTX44 {};
 
 struct MTX34 : _MTX34 {
     typedef f32 (*Rows)[4];
@@ -123,6 +144,25 @@ inline MTX34* MTX34Identity(MTX34* result) {
     return result;
 }
 
+inline VEC3* VEC3Add(register VEC3* result, register const VEC3* a, register const VEC3* b) {
+    register float left;
+    register float right;
+    register float sum;
+    // clang-format off
+    asm {
+        psq_l left, VEC3.x(a), 0, 0
+        psq_l right, VEC3.x(b), 0, 0
+        ps_add sum, left, right
+        psq_st sum, VEC3.x(result), 0, 0
+        psq_l left, VEC3.z(a), 1, 0
+        psq_l right, VEC3.z(b), 1, 0
+        ps_add sum, left, right
+        psq_st sum, VEC3.z(result), 1, 0
+    }
+    // clang-format on
+    return result;
+}
+
 inline float VEC3Dot(register const VEC3* a, register const VEC3* b) {
     register float ax;
     register float other;
@@ -139,6 +179,11 @@ inline float VEC3Dot(register const VEC3* a, register const VEC3* b) {
         ps_sum0 result, other, yz, yz
     }
     // clang-format on
+    return result;
+}
+
+inline MTX34* MTX34Mult(MTX34* result, const MTX34* a, const MTX34* b) {
+    PSMTXConcat(*a, *b, *result);
     return result;
 }
 

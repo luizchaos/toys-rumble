@@ -275,6 +275,7 @@ private:
     template <typename Y> friend class shared_ptr;
     template <typename Y> friend class weak_ptr;
     template <typename Y, typename U> friend shared_ptr<Y> dynamic_pointer_cast(const shared_ptr<U>& other);
+    template <typename Y, typename U> friend shared_ptr<Y> static_pointer_cast(const shared_ptr<U>& other);
 
     // Tells an object that inherits from enable_shared_from_this which counters it has
     template <typename Y, typename U> void share_from_this(const enable_shared_from_this<Y>* base, U* object) {
@@ -344,6 +345,10 @@ template <typename T> inline void shared_ptr<T>::swap(shared_ptr& other) {
 
 template <typename T> void shared_ptr<T>::reset() {
     shared_ptr().swap(*this);
+}
+
+template <typename T, typename U> shared_ptr<T> static_pointer_cast(const shared_ptr<U>& other) {
+    return other.counts_ != NULL ? shared_ptr<T>(static_cast<T*>(other.ptr_), other.counts_) : shared_ptr<T>();
 }
 
 // Empty when the object is not a T

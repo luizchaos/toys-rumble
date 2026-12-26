@@ -21,6 +21,22 @@ game/input/BController.cpp:
 	.sdata      start:0x804B5A20 end:0x804B5A40
 	.sdata2     start:0x804B9C60 end:0x804B9C88
 
+game/world/BWorldCamera.cpp:
+	extab       start:0x80009DDC end:0x8000A26C
+	extabindex  start:0x80044AB4 end:0x80044C04
+	.text       start:0x80066460 end:0x80068610
+	.data       start:0x80399F28 end:0x8039A160
+	.sdata      start:0x804B5B70 end:0x804B5B98
+	.sdata2     start:0x804B9CE8 end:0x804B9D10
+
+game/world/BWorldLightSet.cpp:
+	extab       start:0x8000A26C end:0x8000A6DC
+	extabindex  start:0x80044C04 end:0x80044D00
+	.text       start:0x80068610 end:0x8006A100
+	.data       start:0x8039A160 end:0x8039A2B8
+	.sdata      start:0x804B5B98 end:0x804B5BB0
+	.sdata2     start:0x804B9D10 end:0x804B9D28
+
 game/session/CBattleRoyalBox.cpp:
 	extab       start:0x8000A7F4 end:0x8000AAA0
 	extabindex  start:0x80044D48 end:0x80044E08
@@ -152,6 +168,14 @@ game/ui/CMoneyLifeDisplay.cpp:
 	.sdata      start:0x804B6AC0 end:0x804B6B20
 	.sbss       start:0x804B9020 end:0x804B9028
 	.sdata2     start:0x804B9F60 end:0x804B9F78
+
+game/world/CNullObj.cpp:
+	extab       start:0x80020CC0 end:0x800211E8
+	extabindex  start:0x80049B60 end:0x80049C74
+	.text       start:0x800D4B50 end:0x800D6790
+	.data       start:0x803A6BD0 end:0x803A6D10
+	.sdata      start:0x804B6E80 end:0x804B6E98
+	.sdata2     start:0x804B9FC0 end:0x804B9FD8
 
 game/toys/CPiiCollectionBox.cpp:
 	extab       start:0x80023AA0 end:0x80023E58

@@ -404,6 +404,8 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/input/BController.cpp"),
+            Object(Matching, "game/world/BWorldCamera.cpp"),
+            Object(Matching, "game/world/BWorldLightSet.cpp"),
             Object(NonMatching, "game/session/CBattleRoyalBox.cpp"),
             Object(Matching, "game/ui/CBattleRoyalDisplay.cpp"),
             Object(Matching, "game/ui/CColorBtnTagProc.cpp"),
@@ -420,6 +422,7 @@ config.libs = [
             Object(Matching, "game/world/CItem.cpp"),
             Object(NonMatching, "game/ui/CLayoutManager.cpp"),
             Object(Matching, "game/ui/CMoneyLifeDisplay.cpp"),
+            Object(Matching, "game/world/CNullObj.cpp"),
             Object(NonMatching, "game/toys/CPiiCollectionBox.cpp"),
             Object(Matching, "game/toys/CPiiPersonalData.cpp"),
             Object(NonMatching, "game/toys/COyaInfo.cpp"),

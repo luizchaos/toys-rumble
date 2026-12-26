@@ -5,10 +5,12 @@
 #include <vector>
 
 #include "game/graphics/CEffect.h"
+#include "nw4r/g3d.h"
 #include "nw4r/math.h"
 
 class BWorldCamera;
 class BWorldObj;
+class CShadowCamera;
 
 // Incomplete. It has the objects, the cameras and the lights of a scene.
 class BWorld : public ICalcDraw, public std::tr1::enable_shared_from_this<BWorld> {
@@ -37,6 +39,9 @@ public:
     CEffect* AddEffect(const CEffect::Param& param, BWorldObj* object, float angle);
     CEffect* AddEffectWithObjectAngle(const CEffect::Param& param, BWorldObj* object, float angle);
     CEffect* AddEffect(const CEffect::Param& param, BWorldObj* object, BWorldObj* target);
+    nw4r::g3d::ScnRoot* GetScene() const { return scene_.get(); }
+    CShadowCamera* GetShadowCamera();
+
     void FinishEffects(BOOL now);
 
     void SetCalcEnabled(bool isEnabled);
@@ -44,7 +49,9 @@ public:
 
 private:
     u32 flags_;
-    u8 unk10[0x40];
+    u8 unk10[0xC];
+    std::tr1::shared_ptr<nw4r::g3d::ScnRoot> scene_;
+    u8 unk24[0x2C];
     std::tr1::weak_ptr<BWorldObj> ground_;
 };
 

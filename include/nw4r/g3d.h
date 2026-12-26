@@ -55,6 +55,7 @@ struct ChrAnmResult {
     math::VEC3 rotation;
     math::MTX34 transform;
 
+    void GetMtx(math::MTX34* transform) const; // With the scale
     void GetRotTrans(math::MTX34* transform) const;
     void SetRotTrans(const math::MTX34* transform);
 };
@@ -276,7 +277,7 @@ struct ResAnmChrData {
 // The animations of a resource file. This one moves the nodes.
 class ResAnmChr : public ResCommon<ResAnmChrData> {
 public:
-    explicit ResAnmChr(void* data) : ResCommon<ResAnmChrData>(data) {}
+    explicit ResAnmChr(void* data = NULL) : ResCommon<ResAnmChrData>(data) {}
 
     const ResAnmChrNodeData* GetNodeAnm(int index) const {
         return static_cast<const ResAnmChrNodeData*>(ResDic(FromOffset<void>(ref().nodesOffset))[index]);
@@ -285,6 +286,7 @@ public:
         const ResAnmChrNodeData* node = GetNodeAnm(index);
         return ResName(reinterpret_cast<const u8*>(node) + (node->nameOffset - 4));
     }
+    void GetAnmResult(ChrAnmResult* result, u32 index, float frame) const;
     int GetNumFrame() const { return ref().frameCount; }
     AnmPolicy GetAnmPolicy() const { return ref().policy; }
 };
@@ -329,6 +331,89 @@ public:
     explicit ResAnmShp(void* data) : ResCommon<ResAnmShpData>(data) {}
 };
 
+struct ResAnmCameraDataTypedef {
+    enum CameraType {
+        CAMERATYPE_ROTATE,
+        CAMERATYPE_AIM,
+    };
+};
+
+// A camera at a point of an animation
+struct CameraAnmResult : ResAnmCameraDataTypedef {
+    enum {
+        FLAG_CAMERA_TYPE_MASK = 1 << 0,
+        FLAG_ANM_EXISTS = 1 << 1,
+    };
+
+    u32 flags;
+    GXProjectionType projection;
+    math::VEC3 position;
+    float aspect;
+    float near;
+    float far;
+    union {
+        struct {
+            math::_VEC3 rotation;
+        } rotate;
+        struct {
+            math::_VEC3 target;
+            float twist;
+        } aim;
+    };
+    union {
+        float fovY;   // GX_PERSPECTIVE
+        float height; // GX_ORTHOGRAPHIC
+    };
+};
+
+struct ResAnmCameraData;
+
+class ResAnmCamera : public ResCommon<ResAnmCameraData>, public ResAnmCameraDataTypedef {
+public:
+    explicit ResAnmCamera(void* data = NULL) : ResCommon<ResAnmCameraData>(data) {}
+
+    void GetAnmResult(CameraAnmResult* result, float frame) const;
+};
+
+struct ResAnmScnData {
+    u32 signature;
+    u32 size;
+    u32 revision;
+    s32 fileOffset;
+    s32 partsOffset;
+    s32 lightSetsOffset;
+    s32 ambientLightsOffset;
+    s32 lightsOffset;
+    s32 fogsOffset;
+    s32 camerasOffset;
+    s32 userDataOffset;
+    s32 nameOffset;
+    s32 pathOffset;
+    u16 frameCount;
+    u16 specularLightCount;
+    AnmPolicy policy;
+    u16 lightSetCount;
+    u16 ambientLightCount;
+    u16 lightCount;
+    u16 fogCount;
+    u16 cameraCount;
+};
+
+// Changes the lights, the fog and the cameras of a scene
+class ResAnmScn : public ResCommon<ResAnmScnData> {
+public:
+    explicit ResAnmScn(void* data = NULL) : ResCommon<ResAnmScnData>(data) {}
+
+    bool Bind(const ResAnmScn scene);
+    bool Bind() { return Bind(*this); }
+    bool HasResLightSet() const;
+    bool HasResAnmCamera() const;
+    ResAnmCamera GetResAnmCamera(int index) const;
+
+    int GetNumFrame() const { return ref().frameCount; }
+    AnmPolicy GetAnmPolicy() const { return ref().policy; }
+};
+
 struct ResTexData;
 
 class ResTex : public ResCommon<ResTexData> {
@@ -367,13 +452,16 @@ public:
     ResAnmTexSrt GetResAnmTexSrt(int index) const;
     ResAnmShp GetResAnmShp(const char* name) const;
     ResAnmShp GetResAnmShp(int index) const;
+    ResAnmScn GetResAnmScn(const char* name) const;
 
     bool HasResMdl() const;
+    bool HasResAnmChr() const;
     bool HasResAnmVis() const;
     bool HasResAnmClr() const;
     bool HasResAnmTexPat() const;
     bool HasResAnmTexSrt() const;
     bool HasResAnmShp() const;
+    bool HasResAnmScn() const;
 };
 
 // The library has its own type information, with the name of each class. The address of the name identifies the class.
@@ -569,6 +657,68 @@ private:
     NW4R_G3D_TYPE_DECL(AnmObjChrRes, AnmObjChr);
 };
 
+struct CameraData {
+    math::MTX34 cameraMtx;
+    math::MTX44 projectionMtx;
+    u32 flags;
+    math::VEC3 position;
+    math::VEC3 up;
+    math::VEC3 target;
+    math::VEC3 rotation;
+    float twist;
+    GXProjectionType projection;
+    float fovY;
+    float aspect;
+    float near;
+    float far;
+    float top;
+    float bottom;
+    float left;
+    float right;
+    float lightScaleS;
+    float lightScaleT;
+    float lightTransS;
+    float lightTransT;
+    math::VEC2 viewportOrigin;
+    math::VEC2 viewportSize;
+    float viewportNear;
+    float viewportFar;
+    u32 scissorX;
+    u32 scissorY;
+    u32 scissorWidth;
+    u32 scissorHeight;
+    s32 scissorOffsetX;
+    s32 scissorOffsetY;
+};
+
+class Camera : public ResCommon<CameraData> {
+public:
+    enum PostureType {
+        POSTURE_LOOKAT, // To the target, with a vector for up
+        POSTURE_ROTATE,
+        POSTURE_AIM, // To the target, with an angle around that line
+    };
+
+    struct PostureInfo {
+        PostureType type;
+        math::VEC3 up;
+        math::VEC3 target;
+        math::VEC3 rotation;
+        float twist;
+    };
+
+    explicit Camera(CameraData* data);
+
+    void SetPosition(const math::VEC3& position);
+    void SetPosture(const PostureInfo& posture);
+    void GetPosture(PostureInfo* posture) const;
+    void SetPerspective(float fovY, float aspect, float near, float far);
+    void SetOrtho(float top, float bottom, float left, float right, float near, float far);
+    void GetCameraMtx(math::MTX34* mtx) const;
+    void GetProjectionMtx(math::MTX44* mtx) const;
+    float GetAspect() const { return ref().aspect; }
+};
+
 // The other animations of the files. Incomplete: only what the game code uses so far.
 class AnmObjVisRes : public AnmObj {
 public:
@@ -596,6 +746,47 @@ public:
 class AnmObjShpRes : public AnmObj {
 public:
     static AnmObjShpRes* Construct(MEMAllocator* allocator, u32* size, ResAnmShp animation, ResMdl model, bool cache);
+};
+
+// The lights of a scene, in groups
+class LightSetting {
+private:
+    u16 lightCount_;
+    u16 lightSetCount_;
+    void* lights_;
+    void* ambientLights_;
+    void* lightSets_;
+};
+
+class AnmScnRes;
+
+// An animation for a whole scene
+class AnmScn : public G3dObj {
+public:
+    virtual ~AnmScn();
+
+    virtual void SetFrame(float frame) = 0;
+    virtual float GetFrame() const = 0;
+    virtual void SetUpdateRate(float rate) = 0;
+    virtual float GetUpdateRate() const = 0;
+    virtual void UpdateFrame() = 0;
+    virtual AnmScnRes* Attach(int index, AnmScnRes* animation);
+    virtual AnmScnRes* Detach(int index);
+    virtual u32 GetNumLightSet() const = 0;
+    virtual u32 GetNumAmbLight() const = 0;
+    virtual u32 GetNumDiffuseLight() const = 0;
+    virtual u32 GetNumSpecularLight() const = 0;
+    virtual u32 GetNumFog() const = 0;
+    virtual u32 GetNumCamera() const = 0;
+    virtual u32 GetLightSetMaxRefNumber() const = 0;
+
+    void GetLightSetting(LightSetting* setting);
+};
+
+// Incomplete. An animation from a file.
+class AnmScnRes : public AnmScn {
+public:
+    static AnmScnRes* Construct(MEMAllocator* allocator, u32* size, ResAnmScn animation, bool cache);
 };
 
 class IScnObjCallback;
@@ -709,6 +900,43 @@ public:
 
 private:
     math::VEC3 scale_;
+};
+
+// Objects that go together
+class ScnGroup : public ScnObj {
+private:
+    ScnObj** children_;
+    u32 childCapacity_;
+    u32 childCount_;
+};
+
+struct FogData {
+    GXFogType type;
+    float start;
+    float end;
+    float near;
+    float far;
+    GXColor color;
+    GXBool isAdjusted;
+    u16 center;
+    GXFogAdjTable table;
+};
+
+// Incomplete. The whole scene.
+class ScnRoot : public ScnGroup {
+public:
+    Camera GetCamera(int index);
+    LightSetting& GetLightSetting() { return lightSetting_; }
+
+private:
+    void* gatherer_;
+    u32 drawMode_;
+    u32 rootFlags_;
+    u8 camera_;
+    CameraData cameras_[32];
+    FogData fogs_[32];
+    LightSetting lightSetting_;
+    AnmScn* animation_;
 };
 
 // A model of the scene. Incomplete: only what the game code uses so far.

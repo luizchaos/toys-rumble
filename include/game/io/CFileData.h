@@ -35,6 +35,8 @@ private:
 };
 
 // With `background`, returns before the file is in memory
+std::tr1::shared_ptr<CFileData> CreateFileData(const char* path, u32 flags, int background);
+// The same, for a file that can be missing
 std::tr1::shared_ptr<CFileData> LoadResourceFile(const char* path, u32 flags, int background);
 
 // The same as LoadResourceFile
