@@ -60,6 +60,13 @@ game/ui/CBattleRoyalDisplay.cpp:
 	.sdata      start:0x804B5BD0 end:0x804B5C50
 	.sdata2     start:0x804B9D38 end:0x804B9D58
 
+game/toys/CBossPii.cpp:
+	extab       start:0x8000ACD8 end:0x8000AF60
+	extabindex  start:0x80044EB0 end:0x80044F40
+	.text       start:0x8006BEE0 end:0x8006C7A8
+	.data       start:0x8039A6A8 end:0x8039A960
+	.sdata      start:0x804B5C50 end:0x804B5C90
+
 game/ui/CColorBtnTagProc.cpp:
 	extab       start:0x8000AF60 end:0x8000B030
 	extabindex  start:0x80044F40 end:0x80044F70
@@ -161,6 +168,19 @@ game/ui/CDlgMsgWin.cpp:
 	.data       start:0x8039DB40 end:0x8039DED8
 	.sdata      start:0x804B61A8 end:0x804B6358
 	.sdata2     start:0x804B9DD0 end:0x804B9DE0
+
+game/toys/CDropPii.cpp:
+	extab       start:0x80014E20 end:0x80015000
+	extabindex  start:0x8004794C end:0x80047970
+	.text       start:0x8009FD40 end:0x800A0148
+	.data       start:0x803A1020 end:0x803A1108
+	.sdata      start:0x804B6598 end:0x804B65A0
+
+game/toys/CEnemyPii.cpp:
+	extab       start:0x800159FC end:0x80015BDC
+	extabindex  start:0x80047BA4 end:0x80047BC8
+	.text       start:0x800A47E0 end:0x800A4C08
+	.data       start:0x803A16B0 end:0x803A1760
 
 game/world/CFacility.cpp:
 	extab       start:0x80015BDC end:0x80015CA0
