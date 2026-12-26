@@ -19,6 +19,49 @@ public:
         FLAG_CALC_DISABLED = 1 << 1,
     };
 
+    enum DrawType {
+        DRAW_NORMAL,
+        DRAW_OUTLINE,
+        DRAW_2, // Not known
+        DRAW_OUTLINE_ALPHA,
+        DRAW_ALPHA,
+    };
+
+    // How to create a world
+    class Desc {
+    public:
+        Desc();
+
+        void SetDrawType(u32 type);
+        void SetObjectCapacity(u32 capacity);
+        void SetOutlineCapacity(u32 capacity);
+        void SetModelCapacity(u32 capacity);
+        void SetScnObjCapacity(u32 capacity);
+        void SetEffectCapacity(u32 capacity);
+        void SetCaptureEnable(bool isEnabled);
+        void SetSoundListenerEnable(bool isEnabled);
+
+        u32 GetDrawType() const { return drawType_; }
+        u32 GetObjectCapacity() const { return objectCapacity_; }
+        u32 GetOutlineCapacity() const { return outlineCapacity_; }
+        u32 GetModelCapacity() const { return modelCapacity_; }
+        u32 GetScnObjCapacity() const { return scnObjCapacity_; }
+        u32 GetEffectCapacity() const { return effectCapacity_; }
+        bool IsCaptureEnable() const { return isCaptureEnabled_; }
+        bool IsSoundListenerEnable() const { return isSoundListenerEnabled_; }
+
+    private:
+        u32 drawType_;
+        u32 objectCapacity_;
+        u32 outlineCapacity_; // Objects with an outline
+        u32 modelCapacity_;
+        u32 scnObjCapacity_;
+        u32 effectCapacity_;
+        bool isCaptureEnabled_; // The effects can use the picture of the scene
+        bool isSoundListenerEnabled_;
+    };
+
+    explicit BWorld(const Desc& desc);
     virtual ~BWorld();
     virtual void Calc();
     virtual void CalcMtx();
@@ -30,6 +73,8 @@ public:
     bool AddGround(std::tr1::shared_ptr<BWorldObj> ground);
     std::vector<BWorldObj*> GetObjects(u32 type);
     BWorldObj* GetGround() { return ground_.lock().get(); }
+    bool AddCamera(std::tr1::shared_ptr<BWorldCamera> camera, u32 index);
+    int AddCamera(std::tr1::shared_ptr<BWorldCamera> camera);
     BWorldCamera* GetCamera(int index);
     BWorldCamera* GetCurrentCamera();
 
@@ -44,6 +89,9 @@ public:
 
     void FinishEffects(BOOL now);
 
+    void SetOutlineAlpha(u8 alpha);
+    void SetOutlineWidth(int width);
+
     void SetCalcEnabled(bool isEnabled);
     bool IsCalcEnabled() const { return !(flags_ & FLAG_CALC_DISABLED); }
 
@@ -53,6 +101,7 @@ private:
     std::tr1::shared_ptr<nw4r::g3d::ScnRoot> scene_;
     u8 unk24[0x2C];
     std::tr1::weak_ptr<BWorldObj> ground_;
+    u8 unk58[0x38];
 };
 
 #endif

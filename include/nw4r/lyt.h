@@ -407,6 +407,8 @@ public:
     virtual u16 SetString(const wchar_t* text, u16 position);
     virtual u16 SetString(const wchar_t* text, u16 position, u16 length);
 
+    const wchar_t* GetText() const { return text_; }
+
     ut::Color GetTextColor(u32 end) const { return textColors_[end]; }
     void SetTextColor(u32 end, ut::Color color) { textColors_[end] = color; }
     const ut::Font* GetFont() const;
