@@ -62,6 +62,10 @@ public:
         void WaitStart(); // The same until it leaves the queue
 
         bool IsFinished() const { return state_ == STATE_FINISHED; }
+        // A motion with a loop never finishes, but it can count from its second time on
+        bool IsFinished(bool isLoopEnough) const {
+            return isLoopEnough ? (state_ == STATE_FINISHED || state_ == STATE_LOOPED) : state_ == STATE_FINISHED;
+        }
         void Finish() { state_ = STATE_FINISHED; }
 
         float startFrame_; // Negative to go on from the frame of the previous motion

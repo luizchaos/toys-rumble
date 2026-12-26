@@ -153,6 +153,15 @@ game/ui/CDlgInfo.cpp:
 	.sdata      start:0x804B60B0 end:0x804B61A8
 	.sdata2     start:0x804B9DC8 end:0x804B9DD0
 
+game/ui/CDlgMsgWin.cpp:
+	extab       start:0x8000FBC8 end:0x80010218
+	extabindex  start:0x80045D68 end:0x80046368
+	.text       start:0x80084D40 end:0x80088C18
+	.rodata     start:0x80352B00 end:0x80352B18
+	.data       start:0x8039DB40 end:0x8039DED8
+	.sdata      start:0x804B61A8 end:0x804B6358
+	.sdata2     start:0x804B9DD0 end:0x804B9DE0
+
 game/world/CFacility.cpp:
 	extab       start:0x80015BDC end:0x80015CA0
 	extabindex  start:0x80047BC8 end:0x80047BEC
