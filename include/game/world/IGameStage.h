@@ -1,0 +1,27 @@
+#ifndef GAME_WORLD_IGAMESTAGE_H
+#define GAME_WORLD_IGAMESTAGE_H
+
+#include "game/core/ICalcDraw.h"
+#include "game/world/MapIndex.h"
+#include <memory>
+
+class IGameMap;
+
+// The group of maps that the player crosses with the same lives
+class IGameStage : public ICalcDraw, public std::tr1::enable_shared_from_this<IGameStage> {
+public:
+    virtual ~IGameStage() {}
+
+    virtual void Run() = 0;
+    virtual IGameMap* GetGameMap() = 0;
+    virtual int GetLives() = 0;
+    virtual void SetLives(int count) = 0;
+    virtual void ChangeMap(MapIndex index) = 0;
+    virtual void RequestState(int state) = 0;
+    virtual void PlayBackgroundSound(int id) = 0;
+    virtual void StopBackgroundSound() = 0;
+};
+
+IGameStage* GetGameStage();
+
+#endif
