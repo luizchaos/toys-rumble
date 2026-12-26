@@ -13,4 +13,21 @@ struct MapIndex {
     }
 };
 
+bool IsBattleRoyalMap(MapIndex index);
+bool IsFirstBattleRoyalMap(MapIndex index);
+bool IsLobbyMap(MapIndex index); // Where the players wait for a battle royal
+
+// The same without the map
+struct StageID {
+    union {
+        struct {
+            int mode : 8;
+            int area : 8;
+            int stage : 8;
+            int unused : 8;
+        };
+        int value;
+    };
+};
+
 #endif

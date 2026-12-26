@@ -78,5 +78,6 @@ public:
 };
 
 IGameMap* GetGameMap();
+IGameMap* GetActiveGameMap(); // NULL when there is no stage
 
 #endif

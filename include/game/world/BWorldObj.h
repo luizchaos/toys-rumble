@@ -31,6 +31,8 @@ public:
         TYPE_ITEM = 1 << 11,
         TYPE_WARP_ZONE = 1 << 12,
         TYPE_FACILITY = 1 << 13,
+        TYPE_SIMPLE_GROUND = 1 << 14,
+        TYPE_DIVIDED_GROUND = 1 << 15,
         TYPE_ATTACK = 1 << 16,
         TYPE_NULL = 1 << 17,
     };

@@ -5,12 +5,16 @@
 #include "game/script/CPpuRegister.h"
 #include "game/script/NPpuVM.h"
 #include "game/world/MapIndex.h"
+#include "nw4r/math.h"
 #include <memory>
+#include <set>
+#include <vector>
 
 class BWorld;
 class BWorldObj;
 class CPiiPersonalData;
 class CEffect;
+class CFileData;
 class CPpuEnv;
 class PiiSpeciesData;
 
@@ -42,6 +46,12 @@ public:
     void SetDescIndex(const MapIndex& index);
     MapIndex GetDescIndex() const { return descIndex_; }
 
+    std::tr1::shared_ptr<CFileData> LoadFile(const char* path, bool background);
+    // The matrices of the nodes with this prefix, in the first frame of an animation
+    bool LoadPlaces(const char* path, const char* animationName, const char* prefix, bool background);
+    u32 GetPlaceCount() const { return places_.size(); }
+    const nw4r::math::MTX34& GetPlace(u32 index) const { return places_[index]; }
+
     void FinishInit(); // The script starts to work with the other objects
     // The function of the script runs when a message with this ID arrives
     int AddCallback(int message, int function, int position);
@@ -52,7 +62,11 @@ private:
     u8 unk70[0x18];
     CPpuRegister register_;
     MapIndex descIndex_;
-    u8 unk94[0x2C];
+    std::set<std::tr1::shared_ptr<CFileData> > files_;
+    std::vector<nw4r::math::MTX34> places_;
+    std::tr1::shared_ptr<CPiiPersonalData> toy_;
+    int lastToyID_;
+    std::tr1::weak_ptr<CPiiPersonalData> lastToy_;
 
 public:
     virtual ~CPpuEngine();

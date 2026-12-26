@@ -71,6 +71,8 @@ public:
     explicit BWorldLightSet(u32 type);
     virtual ~BWorldLightSet();
 
+    void LoadAnimations(const char* path, bool background);
+
     MotionPtr GetMotion(); // The one that plays
     MotionPtr FindMotion(u32 id);
     MotionPtr PlayMotion(const char* name, float frame, float speed);

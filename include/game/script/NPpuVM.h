@@ -29,6 +29,7 @@ public:
     float ToFloat() const;
     Slice* ToReference() const;
 
+    bool IsInt() const { return type_ == TYPE_INT || type_ == TYPE_FUNCTION; }
     void SetInt(int value) {
         type_ = TYPE_INT;
         bits_ = value;
@@ -129,6 +130,7 @@ public:
         Pop(value);
         return value.ToReference();
     }
+    CValue* PopArray(int* count);
     // Of the last argument
     bool IsIntArgument() const;
     void GetThis(CValue& value) const;

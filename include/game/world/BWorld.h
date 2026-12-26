@@ -2,6 +2,7 @@
 #define GAME_WORLD_BWORLD_H
 
 #include <memory>
+#include <vector>
 
 #include "game/graphics/CEffect.h"
 #include "nw4r/math.h"
@@ -24,7 +25,11 @@ public:
 
     // Gives an ID to the object. False when the world has no space for it.
     bool Add(std::tr1::shared_ptr<BWorldObj> object);
+    bool AddGround(std::tr1::shared_ptr<BWorldObj> ground);
+    std::vector<BWorldObj*> GetObjects(u32 type);
+    BWorldObj* GetGround() { return ground_.lock().get(); }
     BWorldCamera* GetCamera(int index);
+    BWorldCamera* GetCurrentCamera();
 
     // They return NULL when there is no space for more effects
     CEffect* AddEffect(const CEffect::Param& param, const nw4r::math::VEC3& position, float angle);
@@ -39,6 +44,8 @@ public:
 
 private:
     u32 flags_;
+    u8 unk10[0x40];
+    std::tr1::weak_ptr<BWorldObj> ground_;
 };
 
 #endif
