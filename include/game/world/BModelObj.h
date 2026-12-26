@@ -11,7 +11,7 @@
 
 class IWorldObjStat;
 
-// Incomplete. An object with a model.
+// An object with a model
 class BModelObj : public BWorldObj, public BSoundSource, public BKDTreeLink {
 public:
     enum { TYPE = TYPE_MODEL };
@@ -60,7 +60,57 @@ public:
 
     const std::tr1::shared_ptr<CModel>& GetModel() const { return model_; }
 
+    // The outlines have an alpha for each object, so that two of them do not mix
+    enum OutlineType {
+        OUTLINE_NONE,
+        OUTLINE_BY_ID,
+        OUTLINE_FIXED,
+    };
+    void SetOutlineType(int type);
+    void UpdateOutline();
+
+    enum SizeMode {
+        SIZE_LARGEST,  // The largest one of the width and the length
+        SIZE_SMALLEST, // The smallest one
+    };
+    nw4r::math::VEC3 CalcSize(int mode);
+    const nw4r::math::AABB& GetBounds() const { return bounds_; }
+
+    // For SetModel
+    enum ModelFlags {
+        MODEL_NORMAL = 0,
+        MODEL_WITH_SHADOWS = 1, // Shows the shadows of the others
+        MODEL_WITH_OUTLINE = 2,
+        MODEL_KIND = 3,
+        MODEL_IS_SCALED = 1 << 2, // The scale of the model changes the size of the object
+    };
+
 private:
+    enum ObjectFlags {
+        FLAG_MOVED = 1 << 0,
+        FLAG_HIDDEN = 1 << 1,
+        FLAG_HAS_BASE_MTX = 1 << 2,
+        FLAG_IN_TREE = 1 << 3,
+        FLAG_HAS_OUTLINE = 1 << 4,
+        FLAG_SMALLEST_SIZE = 1 << 5,
+        FLAG_NO_BOUNDS = 1 << 6,
+        FLAG_HAS_SHADOWS = 1 << 7,
+        FLAG_MODEL_IS_SCALED = 1 << 8,
+    };
+
+    static bool CanHaveOutline(const std::tr1::shared_ptr<CModel>& model);
+    void AddToScene();
+    void AddToTree();
+    void CalcWidth(const nw4r::math::AABB& bounds, int mode, nw4r::math::VEC3& size) const;
+    void UpdateBounds() {
+        bounds_.min.x = BWorldObj::position_.x - size_.x;
+        bounds_.min.y = BWorldObj::position_.y;
+        bounds_.min.z = BWorldObj::position_.z - size_.z;
+        bounds_.max.x = BWorldObj::position_.x + size_.x;
+        bounds_.max.y = BWorldObj::position_.y + 2.0f * size_.y;
+        bounds_.max.z = BWorldObj::position_.z + size_.z;
+    }
+
     u32 modelFlags_;
     std::tr1::shared_ptr<CModel> model_;
     nw4r::math::VEC3 modelScale_;
@@ -68,7 +118,7 @@ private:
     nw4r::math::AABB bounds_;
     nw4r::math::VEC3 velocity_;
     nw4r::math::MTX34 baseMtx_;
-    int sizeMode_;
+    int outlineType_;
     ObjectStatList stats_;
 };
 

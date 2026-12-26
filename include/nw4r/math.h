@@ -94,6 +94,7 @@ struct VEC3 : _VEC3 {
         VEC3Sub(&result, this, &other);
         return result;
     }
+    bool operator==(const VEC3& other) const { return x == other.x && y == other.y && z == other.z; }
     VEC3& operator+=(const VEC3& other) {
         VEC3Add(this, this, &other);
         return *this;

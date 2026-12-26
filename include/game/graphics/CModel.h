@@ -214,6 +214,8 @@ public:
     void StopAim();
     NodeAim& GetAim() { return aim_; }
     ScnMdlSimpleData& GetData() { return data_; }
+    const nw4r::math::AABB& GetBounds() const { return bounds_; }
+    const std::tr1::shared_ptr<nw4r::g3d::AnmObjChrRootScale>& GetRootScale() const { return rootScale_; }
 
 private:
     friend void SetMotionNotify(const MotionPtr& motion, bool notify, CModel* model);
