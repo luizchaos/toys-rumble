@@ -422,7 +422,7 @@ config.libs = [
             Object(NonMatching, "game/ui/CDlgInfo.cpp"),
             Object(NonMatching, "game/ui/CDlgMsgWin.cpp"),
             Object(Matching, "game/world/CFacility.cpp"),
-            Object(NonMatching, "game/session/CGameEnding.cpp"),
+            Object(Matching, "game/session/CGameEnding.cpp"),
             Object(Matching, "game/graphics/CGloballyReusableTexBuf.cpp"),
             Object(Matching, "game/ui/CIconCollection.cpp"),
             Object(Matching, "game/world/CItem.cpp"),

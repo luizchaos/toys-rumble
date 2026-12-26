@@ -10,7 +10,7 @@ extern "C" {
 typedef unsigned short wchar_t;
 #endif
 
-size_t wcslen(const wchar_t* str);
+size_t wcslen(const wchar_t* str) __attribute__((nothrow));
 wchar_t* wmemcpy(wchar_t* to, const wchar_t* from, size_t count);
 wchar_t* wmemmove(wchar_t* to, const wchar_t* from, size_t count);
 int wmemcmp(const wchar_t* lhs, const wchar_t* rhs, size_t count);
