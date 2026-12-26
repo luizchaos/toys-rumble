@@ -58,9 +58,29 @@ public:
 
         bool IsPlaying() const { return flags_ & (FLAG_PLAYING | FLAG_LOOPED); }
         bool IsOver() const { return flags_ & (FLAG_FINISHED | FLAG_STOPPED); }
+        u32 GetID() const { return id_; }
+        int GetLength() const { return length_; }
+        float GetSpeed() const { return speed_; }
+        u32 GetLoopCount() const { return flags_ >> 16; }
+        bool IsStarted() const { return !(flags_ & FLAG_WAITING); }
+        bool IsInFirstLoop() const { return (flags_ & FLAG_PLAYING) != 0; }
+        bool HasEnded() const { return flags_ & (FLAG_LOOPED | FLAG_FINISHED | FLAG_STOPPED); }
+        bool IsPaused() const { return (flags_ & FLAG_PAUSED) != 0; }
+        void Pause() { flags_ |= FLAG_PAUSED; }
+        void Resume() { flags_ &= ~FLAG_PAUSED; }
         bool AllowsAim() const { return !(flags_ & FLAG_AIMS); }
 
         float GetFrame() {
+            if (flags_ & FLAG_WAITING) {
+                return 0.0f;
+            }
+            if (flags_ & (FLAG_PLAYING | FLAG_LOOPED)) {
+                return *frame_;
+            }
+            return length_;
+        }
+        // The same. The compiler reads the flags only once because of the const.
+        float GetCurrentFrame() const {
             if (flags_ & FLAG_WAITING) {
                 return 0.0f;
             }

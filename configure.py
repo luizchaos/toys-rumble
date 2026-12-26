@@ -434,6 +434,8 @@ config.libs = [
             Object(Matching, "game/script/ScriptCameraMotion.cpp"),
             Object(Matching, "game/script/ScriptMessages.cpp"),
             Object(Matching, "game/script/ScriptLightMotion.cpp"),
+            Object(Matching, "game/script/ScriptModel.cpp"),
+            Object(Matching, "game/script/ScriptNullMotion.cpp"),
             Object(Matching, "game/script/ScriptPiiStats.cpp"),
             Object(Matching, "game/script/ScriptPiiProperties.cpp"),
             Object(NonMatching, "game/io/SaveData.cpp"),

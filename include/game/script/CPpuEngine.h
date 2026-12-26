@@ -2,9 +2,11 @@
 #define GAME_SCRIPT_CPPUENGINE_H
 
 #include "game/core/ICalcDraw.h"
+#include "game/script/CPpuRegister.h"
 #include "game/script/NPpuVM.h"
 #include <memory>
 
+class BWorld;
 class BWorldObj;
 class CPiiPersonalData;
 class CPpuEnv;
@@ -19,9 +21,13 @@ public:
 
     std::tr1::shared_ptr<CPiiPersonalData> PopToy();
     BWorldObj* PopWorldObj();
+    BWorld* GetWorld() const;
+    CPpuRegister* GetRegister() { return &register_; }
 
 private:
-    u8 unk70[0x50];
+    u8 unk70[0x18];
+    CPpuRegister register_;
+    u8 unk90[0x30];
 
 public:
     virtual ~CPpuEngine();
