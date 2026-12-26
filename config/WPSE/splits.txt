@@ -342,6 +342,14 @@ game/toys/CPiiCollectionBox.cpp:
 	.sdata      start:0x804B7040 end:0x804B7058
 	.sdata2     start:0x804BA058 end:0x804BA060
 
+game/ui/CPiiInfoWorldObjStat.cpp:
+	extab       start:0x80023E58 end:0x80023F74
+	extabindex  start:0x8004A274 end:0x8004A2A4
+	.text       start:0x800E5090 end:0x800E5618
+	.data       start:0x803A8B70 end:0x803A8BC8
+	.sdata      start:0x804B7058 end:0x804B7090
+	.sdata2     start:0x804BA060 end:0x804BA070
+
 game/toys/CPiiPersonalData.cpp:
 	extab       start:0x800250BC end:0x8002523C
 	extabindex  start:0x8004A4CC end:0x8004A580
@@ -447,12 +455,26 @@ game/ui/CUIMenuSoundCallback.cpp:
 	.data       start:0x803AEF50 end:0x803AF390
 	.sdata      start:0x804B7578 end:0x804B7580
 
+game/ui/CUIPiiListItem.cpp:
+	extab       start:0x8002A924 end:0x8002A9E0
+	extabindex  start:0x8004C518 end:0x8004C554
+	.text       start:0x8011D7E0 end:0x8011DCF0
+	.data       start:0x803AF390 end:0x803AF3F8
+	.sdata      start:0x804B7580 end:0x804B75B8
+
 game/ui/CUIPiiSpec.cpp:
 	extab       start:0x8002A9E0 end:0x8002B1F8
 	extabindex  start:0x8004C554 end:0x8004C608
 	.text       start:0x8011DCF0 end:0x8011F800
 	.data       start:0x803AF3F8 end:0x803AF7E0
 	.sdata      start:0x804B75B8 end:0x804B7660
+
+game/ui/CUIPlayerID.cpp:
+	extab       start:0x8002B1F8 end:0x8002B228
+	extabindex  start:0x8004C608 end:0x8004C638
+	.text       start:0x8011F800 end:0x8011FC80
+	.data       start:0x803AF7E0 end:0x803AF868
+	.sdata      start:0x804B7660 end:0x804B7690
 
 game/ui/CUIStar.cpp:
 	extab       start:0x8002B228 end:0x8002B260
