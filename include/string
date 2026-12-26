@@ -49,6 +49,8 @@ template <typename C, typename Traits = char_traits<C>, typename Allocator = all
 public:
     basic_string() { clear_words(); }
     basic_string(const C* text);
+    basic_string(const C* text, size_t length);
+    basic_string(const C* first, const C* last);
     basic_string(const basic_string& other);
     basic_string(const basic_string& other, size_t position, size_t count, const Allocator& allocator);
     ~basic_string();
@@ -93,6 +95,7 @@ public:
     void reserve(size_t capacity);
 
     int compare(const basic_string& other) const;
+    int compare(const C* text) const { return compare_start(size(), text, Traits::length(text)); }
     int compare(size_t position, size_t count, const C* text, size_t length) const;
 
     basic_string& replace(size_t position, size_t count, const C* first, const C* last) {
@@ -163,6 +166,7 @@ private:
     }
 
     basic_string& do_replace(size_t position, size_t count, const C* first, const C* last, random_access_iterator_tag);
+    int compare_start(size_t count, const C* text, size_t length) const;
 
     bool is_long() const { return value().long_text.is_long; }
     unsigned char short_size() const { return value().short_text.size; }
@@ -207,6 +211,20 @@ inline basic_string<C, Traits, Allocator>::basic_string(const C* text) {
     size_t length = Traits::length(text);
     reserve(length);
     do_replace(0, 0, text, text + length, random_access_iterator_tag());
+}
+
+template <typename C, typename Traits, typename Allocator>
+inline basic_string<C, Traits, Allocator>::basic_string(const C* text, size_t length) {
+    clear_words();
+    reserve(length);
+    replace(0, 0, text, text + length);
+}
+
+template <typename C, typename Traits, typename Allocator>
+inline basic_string<C, Traits, Allocator>::basic_string(const C* first, const C* last) {
+    clear_words();
+    reserve(last - first);
+    do_replace(0, 0, first, last, random_access_iterator_tag());
 }
 
 template <typename C, typename Traits, typename Allocator>
@@ -255,7 +273,7 @@ inline int basic_string<C, Traits, Allocator>::compare(size_t position, size_t c
     size_t ownLength;
     get_text(ownText, ownLength);
     if (position > ownLength) {
-        throw out_of_range("string index out of range in compare");
+        throw out_of_range("basic_string: out_of_range");
     }
     size_t compared = min(ownLength - position, count);
     int result = Traits::compare(ownText + position, text, min(compared, length));
@@ -269,6 +287,36 @@ inline int basic_string<C, Traits, Allocator>::compare(size_t position, size_t c
         return 1;
     }
     return result;
+}
+
+// If the two functions share the comparison, the compiler writes other code
+template <typename C, typename Traits, typename Allocator>
+inline int basic_string<C, Traits, Allocator>::compare_start(size_t count, const C* text, size_t length) const {
+    const C* ownText;
+    size_t ownLength;
+    get_text(ownText, ownLength);
+    size_t compared = min(size_t(ownLength), count);
+    int result = Traits::compare(ownText, text, min(compared, length));
+    if (result == 0) {
+        if (compared < length) {
+            return -1;
+        }
+        if (compared == length) {
+            return 0;
+        }
+        return 1;
+    }
+    return result;
+}
+
+template <typename C, typename Traits, typename Allocator>
+inline bool operator==(const basic_string<C, Traits, Allocator>& a, const C* b) {
+    return a.compare(b) == 0;
+}
+
+template <typename C, typename Traits, typename Allocator>
+inline bool operator!=(const basic_string<C, Traits, Allocator>& a, const C* b) {
+    return a.compare(b) != 0;
 }
 
 template <typename C, typename Traits, typename Allocator>

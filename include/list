@@ -90,6 +90,7 @@ public:
     iterator erase(iterator position);
     iterator erase(iterator first, iterator last) { return erase(this, first, last); }
     void pop_front() { erase(begin()); }
+    void pop_back() { erase(--end()); }
     void clear() { erase(this, begin(), end()); }
     void swap(__list_deleter& other);
 
@@ -233,6 +234,7 @@ public:
     using base::erase;
     using base::front;
     using base::insert;
+    using base::pop_back;
     using base::pop_front;
     using base::push_back;
     using base::size;

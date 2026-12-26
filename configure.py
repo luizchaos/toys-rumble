@@ -415,6 +415,7 @@ config.libs = [
             Object(Matching, "game/core/MainLoop.cpp"),
             Object(Matching, "game/core/Random.cpp"),
             Object(Matching, "game/core/CFiber.cpp"),
+            Object(Matching, "game/io/CPath.cpp"),
             Object(Matching, "game/core/VideoClock.cpp"),
             Object(Matching, "game/io/SdCard.cpp"),
             Object(Matching, "game/io/Nand.cpp"),

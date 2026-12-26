@@ -103,6 +103,13 @@ game/core/CFiber.cpp:
 	.sdata      start:0x804B80F8 end:0x804B8108
 	.sbss       start:0x804B9120 end:0x804B9128
 
+game/io/CPath.cpp:
+	extab       start:0x80037AA8 end:0x80037BEC
+	extabindex  start:0x800505E0 end:0x80050640
+	.text       start:0x801AE670 end:0x801AF774
+	.data       start:0x803BF000 end:0x803BF2E0
+	.sdata      start:0x804B81A0 end:0x804B81D8
+
 game/core/VideoClock.cpp:
 	extab       start:0x80037C80 end:0x80037C88
 	extabindex  start:0x800506AC end:0x800506B8
