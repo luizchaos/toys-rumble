@@ -328,6 +328,17 @@ game/ui/errmsg.cpp:
 	.sbss       start:0x804B9190 end:0x804B9198
 	.sdata2     start:0x804BA500 end:0x804BA510
 
+game/ui/homebutton.cpp:
+	extab       start:0x800400B0 end:0x8004123C
+	extabindex  start:0x80051E58 end:0x80051FB4
+	.text       start:0x801E2110 end:0x801E5D98
+	.ctors      start:0x80352A2C end:0x80352A30
+	.data       start:0x803C20D0 end:0x803C2B88
+	.bss        start:0x803EA910 end:0x803EAF88
+	.sdata      start:0x804B85C8 end:0x804B8608
+	.sbss       start:0x804B9198 end:0x804B91E0
+	.sdata2     start:0x804BA510 end:0x804BA570
+
 revolution/fa/pf_buffering.c:
 	.text       start:0x8021A520 end:0x8021A54C
 

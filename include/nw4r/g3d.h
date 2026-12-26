@@ -329,6 +329,17 @@ public:
     explicit ResAnmShp(void* data) : ResCommon<ResAnmShpData>(data) {}
 };
 
+struct ResTexData;
+
+class ResTex : public ResCommon<ResTexData> {
+public:
+    explicit ResTex(void* data) : ResCommon<ResTexData>(data) {}
+
+    // The arguments of GXInitTexObj and GXInitTexObjLOD
+    void GetTexObjParam(void** image, u16* width, u16* height, GXTexFmt* format, float* minLod, float* maxLod,
+                        GXBool* mipmap) const;
+};
+
 struct ResFileData;
 
 // A file with models, textures and animations
@@ -341,6 +352,7 @@ public:
     bool Bind(const ResFile file);
     bool Bind() { return Bind(*this); }
 
+    ResTex GetResTex(const char* name) const;
     ResMdl GetResMdl(const char* name) const;
     ResMdl GetResMdl(int index) const;
     ResAnmChr GetResAnmChr(const char* name) const;

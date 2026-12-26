@@ -17,6 +17,10 @@ extern "C" {
 
 #define SC_LANG_JAPANESE 0
 #define SC_LANG_ENGLISH 1
+#define SC_LANG_GERMAN 2
+#define SC_LANG_FRENCH 3
+#define SC_LANG_SPANISH 4
+#define SC_LANG_ITALIAN 5
 #define SC_LANG_DUTCH 6
 #define SC_LANG_KOREAN 9
 

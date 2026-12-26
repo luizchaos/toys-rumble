@@ -13,6 +13,10 @@ template <typename T> inline T Max(T a, T b) {
     return a < b ? b : a;
 }
 
+template <typename T> inline T Clamp(T value, T low, T high) {
+    return value > high ? high : (value < low ? low : value);
+}
+
 // `alignment` is a power of 2
 template <typename T> inline T RoundUp(T value, unsigned int alignment) {
     return (alignment + value - 1) & ~(alignment - 1);
@@ -21,6 +25,12 @@ template <typename T> inline T RoundUp(T value, unsigned int alignment) {
 struct Color : GXColor {
     Color() { *this = 0xFFFFFFFF; }
     Color(u32 rgba) { *this = rgba; }
+    Color(int red, int green, int blue, int alpha) {
+        r = red;
+        g = green;
+        b = blue;
+        a = alpha;
+    }
     Color(const GXColor& color) { *this = color; }
     ~Color() {}
 

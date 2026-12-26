@@ -15,6 +15,16 @@ static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
     GX_PUTF(z);
 }
 
+static inline void GXPosition2s16(s16 x, s16 y) {
+    GX_PUTS16(x);
+    GX_PUTS16(y);
+}
+
+static inline void GXTexCoord2s16(s16 s, s16 t) {
+    GX_PUTS16(s);
+    GX_PUTS16(t);
+}
+
 static inline void GXColor1u32(u32 color) {
     GX_PUT32(color);
 }
