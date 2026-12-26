@@ -21,7 +21,7 @@ public:
     bool IsPlayingToyMotion(int motion);
 
 private:
-    u8 unk7C[0xD0]; // With the end of BModelObj
+    u8 unkF8[0x54];
 };
 
 #endif

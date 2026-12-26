@@ -2,6 +2,7 @@
 #define GAME_WORLD_BWORLDOBJ_H
 
 #include <memory>
+#include <set>
 
 #include "game/core/ICalcDraw.h"
 #include "game/script/CPpuRegister.h"
@@ -11,7 +12,10 @@
 class BWorld;
 class CMiniMapMarker;
 class CPpuEngine;
-class ObjectStatList;
+class IWorldObjStat;
+
+// What goes over an object
+typedef std::set<std::tr1::shared_ptr<IWorldObjStat> > ObjectStatList;
 
 // Incomplete. Something that a world has.
 class BWorldObj : public ICalc, public std::tr1::enable_shared_from_this<BWorldObj> {
@@ -24,6 +28,9 @@ public:
         TYPE_MODEL = 1 << 5,
         TYPE_TOY = 1 << 6,
         TYPE_PLAYER_TOY = 1 << 7,
+        TYPE_ITEM = 1 << 11,
+        TYPE_WARP_ZONE = 1 << 12,
+        TYPE_FACILITY = 1 << 13,
         TYPE_NULL = 1 << 17,
     };
 
@@ -47,6 +54,7 @@ public:
     u32 GetType() const { return type_; }
     u32 GetID() const { return id_; }
     void SwapRegister(CPpuRegister* other);
+    void SetParent(std::tr1::shared_ptr<BWorldObj> parent);
 
 protected:
     u32 flags_;

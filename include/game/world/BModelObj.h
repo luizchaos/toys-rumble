@@ -68,6 +68,13 @@ public:
 private:
     u32 modelFlags_;
     std::tr1::shared_ptr<CModel> model_;
+    nw4r::math::VEC3 modelScale_;
+    nw4r::math::VEC3 size_;
+    nw4r::math::AABB bounds_;
+    nw4r::math::VEC3 velocity_;
+    nw4r::math::MTX34 baseMtx_;
+    int sizeMode_;
+    ObjectStatList stats_;
 };
 
 #endif
