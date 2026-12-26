@@ -47,6 +47,7 @@ public:
 
     CallbackList& GetSelectCallbacks() { return selectCallbacks_; }
     CallbackList& GetAcceptCallbacks() { return acceptCallbacks_; }
+    CallbackList& GetScrollCallbacks() { return scrollCallbacks_; }
 
 protected:
     std::tr1::shared_ptr<IUIListItem> GetItem(int index) { return GetItem(static_cast<u32>(index)); }

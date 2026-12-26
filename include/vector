@@ -332,6 +332,7 @@ protected:
     __vector_elements() {}
     explicit __vector_elements(size_t count) { fill(count); }
     __vector_elements(const T* first, const T* last) { fill(first, last); }
+    __vector_elements(const __vector_elements& other) { copy_all(*this, other); }
 
     // For a new vector
     void fill(size_t count) {
@@ -341,8 +342,22 @@ protected:
         }
     }
 
-    void fill(const T* first, const T* last) { fill_range(first, last); }
-    void fill_range(const T* first, const T* last) {
+    // The compiler writes other code without `range`
+    static void copy_all(__vector_elements& vector, const __vector_elements& other) {
+        struct {
+            const T* first;
+            const T* last;
+        } range;
+        range.first = other.data_;
+        range.last = other.data_ + other.size_;
+        size_t count = range.last - range.first;
+        if (count != 0) {
+            vector.allocate(count);
+            vector.construct_range(range.first, range.last);
+        }
+    }
+
+    void fill(const T* first, const T* last) {
         size_t count = last - first;
         if (count != 0) {
             this->allocate(count);
@@ -505,17 +520,6 @@ void __vector_elements<T, Allocator>::append(size_t count, typename __vector_mem
 }
 
 template <typename T, typename Allocator>
-void __vector_elements<T, Allocator>::append_to_new_memory(size_t count) {
-    __vector_buffer<T, Allocator> buffer(this->capacity_.allocator());
-    buffer.allocate(this->size_ + count, this->grow(this->size_ + count - this->capacity_.count));
-    buffer.start_ = this->size_;
-    buffer.append(count);
-    buffer.prepend(this->data_, this->data_ + this->size_);
-    this->forget();
-    buffer.exchange(*this);
-}
-
-template <typename T, typename Allocator>
 void __vector_elements<T, Allocator>::append_to_new_memory(size_t count, const T& value) {
     __vector_buffer<T, Allocator> buffer(this->capacity_.allocator());
     buffer.allocate(this->grow(this->size_ + count - this->capacity_.count));
@@ -623,7 +627,7 @@ public:
 
     vector() {}
     explicit vector(size_t count) : base(count) {}
-    vector(const vector& other) { base::fill(other.first(), other.last()); }
+    vector(const vector& other) : base(other) {}
 
     vector& operator=(const vector& other) {
         if (this != &other) {
@@ -660,7 +664,7 @@ public:
     typedef __vector_iterator<T* const> const_iterator;
 
     vector() {}
-    vector(const vector& other) { base::fill(other.first(), other.last()); }
+    vector(const vector& other) : base(other) {}
     ~vector() {}
 
     void reserve(size_t count) { base::reserve(count); }
@@ -703,7 +707,7 @@ public:
     typedef __vector_iterator<const short> const_iterator;
 
     vector() {}
-    vector(const vector& other) { base::fill(other.first(), other.last()); }
+    vector(const vector& other) : base(other) {}
     ~vector() {}
 
     void reserve(size_t count) { base::reserve(count); }
@@ -735,6 +739,17 @@ private:
     short* elements() { return reinterpret_cast<short*>(this->data_); }
     const short* elements() const { return reinterpret_cast<const short*>(this->data_); }
 };
+
+template <typename T, typename Allocator>
+void __vector_elements<T, Allocator>::append_to_new_memory(size_t count) {
+    __vector_buffer<T, Allocator> buffer(this->capacity_.allocator());
+    buffer.allocate(this->size_ + count, this->grow(this->size_ + count - this->capacity_.count));
+    buffer.start_ = this->size_;
+    buffer.append(count);
+    buffer.prepend(this->data_, this->data_ + this->size_);
+    this->forget();
+    buffer.exchange(*this);
+}
 
 } // namespace std
 
