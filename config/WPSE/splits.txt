@@ -342,6 +342,13 @@ game/script/ScriptAudio.cpp:
 	.text       start:0x8015CA00 end:0x8015D144
 	.sdata2     start:0x804BA2E8 end:0x804BA2F8
 
+game/script/ScriptWorld.cpp:
+	extab       start:0x800327D8 end:0x80032AA8
+	extabindex  start:0x8004F8D8 end:0x8004FA7C
+	.text       start:0x8015D150 end:0x8015EEB0
+	.data       start:0x803B7348 end:0x803B73E0
+	.sdata      start:0x804B7AB8 end:0x804B7AC8
+
 game/io/SaveData.cpp:
 	extab       start:0x80032AA8 end:0x80033D8C
 	extabindex  start:0x8004FA7C end:0x8004FD94

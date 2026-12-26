@@ -447,6 +447,7 @@ config.libs = [
             Object(Matching, "game/script/ScriptPiiStats.cpp"),
             Object(Matching, "game/script/ScriptPiiProperties.cpp"),
             Object(Matching, "game/script/ScriptAudio.cpp"),
+            Object(Matching, "game/script/ScriptWorld.cpp"),
             Object(NonMatching, "game/io/SaveData.cpp"),
             Object(Matching, "game/core/luckyhelper.cpp"),
             Object(Matching, "game/core/MainLoop.cpp"),

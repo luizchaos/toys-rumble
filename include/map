@@ -526,6 +526,9 @@ template <typename T> struct __is_word<T*> {
 template <> struct __is_word<int> {
     enum { value = true };
 };
+template <> struct __is_word<unsigned long> {
+    enum { value = true };
+};
 template <typename K> struct __is_pointer_key {
     enum { value = false };
 };

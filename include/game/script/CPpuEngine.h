@@ -4,6 +4,7 @@
 #include "game/core/ICalcDraw.h"
 #include "game/script/CPpuRegister.h"
 #include "game/script/NPpuVM.h"
+#include "game/world/MapIndex.h"
 #include <memory>
 
 class BWorld;
@@ -16,6 +17,12 @@ class PiiSpeciesData;
 // Incomplete. Runs a script with the functions of the game.
 class CPpuEngine : public NPpu::CEngine, public ICalc, public std::tr1::enable_shared_from_this<CPpuEngine> {
 public:
+    struct Message {
+        int sender; // The object
+        int id;
+        NPpu::CValue argument;
+    };
+
     CPpuEngine();
 
     // The mode is a value for the script
@@ -31,10 +38,21 @@ public:
     NPpu::CEnvironment* GetEnvironment() const;
     CPpuRegister* GetRegister() { return &register_; }
 
+    // The stage or map that the script describes
+    void SetDescIndex(const MapIndex& index);
+    MapIndex GetDescIndex() const { return descIndex_; }
+
+    void FinishInit(); // The script starts to work with the other objects
+    // The function of the script runs when a message with this ID arrives
+    int AddCallback(int message, int function, int position);
+    int RemoveCallback(int message, int function);
+    int SendMessage(const Message& message);
+
 private:
     u8 unk70[0x18];
     CPpuRegister register_;
-    u8 unk90[0x30];
+    MapIndex descIndex_;
+    u8 unk94[0x2C];
 
 public:
     virtual ~CPpuEngine();

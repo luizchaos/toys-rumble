@@ -18,6 +18,7 @@ public:
     // Keeps a copy of the texts, so the table is valid after the script ends
     void Set(int row, int column, const NPpu::CValue& value, const NPpu::CEngine* engine);
     NPpu::CValue* Get(int row, int column);
+    int GetRowCount() const { return rowCount_; }
 
 private:
     NPpu::CValue& GetAt(int index);

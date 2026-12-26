@@ -84,6 +84,11 @@ public:
         Push(value);
     }
     void PushNull() { PushInt(0); }
+    void PushZero() {
+        CValue& value = stack_[stackSize_++];
+        value.type_ = CValue::TYPE_INT;
+        value.bits_ = 0;
+    }
     int PopInt() {
         CValue value;
         Pop(value);
@@ -126,6 +131,7 @@ public:
     }
     // Of the last argument
     bool IsIntArgument() const;
+    void GetThis(CValue& value) const;
     bool IsStringArgument() const;
     void Drop(int count) { stackSize_ -= count; }
 
