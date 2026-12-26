@@ -2,6 +2,7 @@
 #define VECTOR
 
 #include <algorithm>
+#include <iterator>
 #include <memory>
 #include <stddef.h>
 #include <stdexcept>
@@ -563,6 +564,8 @@ template <typename T, typename Allocator> struct __vector_base<T, Allocator, __t
 template <typename T> class __vector_iterator {
 public:
     typedef T value_type;
+    typedef T& reference;
+    typedef T* pointer;
 
     __vector_iterator() {}
     explicit __vector_iterator(T* element) : element_(element) {}
@@ -612,6 +615,7 @@ class vector : private __vector_base<T, Allocator, typename __is_plain<T>::type>
 public:
     typedef __vector_iterator<T> iterator;
     typedef __vector_iterator<const T> const_iterator;
+    typedef reverse_iterator<const_iterator> const_reverse_iterator;
 
     vector() {}
     explicit vector(size_t count) : base(count) {}
@@ -638,6 +642,8 @@ public:
     const_iterator begin() const { return const_iterator(this->data_); }
     iterator end() { return iterator(this->last()); }
     const_iterator end() const { return const_iterator(this->data_ + this->size_); }
+    const_reverse_iterator rbegin() const { return const_reverse_iterator(end()); }
+    const_reverse_iterator rend() const { return const_reverse_iterator(begin()); }
 
     size_t size() const { return this->size_; }
     bool empty() const { return this->size_ == 0; }

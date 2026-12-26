@@ -342,6 +342,13 @@ game/toys/CPii.cpp:
 	.sdata      start:0x804B6F70 end:0x804B7028
 	.sdata2     start:0x804BA020 end:0x804BA058
 
+game/toys/CPiiBox.cpp:
+	extab       start:0x800236E8 end:0x80023AA0
+	extabindex  start:0x8004A0DC end:0x8004A190
+	.text       start:0x800E0200 end:0x800E1AD0
+	.data       start:0x803A8930 end:0x803A8A68
+	.sdata      start:0x804B7028 end:0x804B7040
+
 game/toys/CPiiCollectionBox.cpp:
 	extab       start:0x80023AA0 end:0x80023E58
 	extabindex  start:0x8004A190 end:0x8004A274

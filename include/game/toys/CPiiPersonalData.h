@@ -14,6 +14,7 @@ public:
     // The save data has only the first 16
     enum Flag {
         FLAG_FAVORITE = 1 << 1,
+        FLAG_IN_TEAM = 1 << 16,
         FLAG_IN_REMOTE = 1 << 17, // It is in the memory of a controller
         FLAG_ABILITY_HIDDEN = 1 << 18,
         FLAG_NEWLY_SHOWN = 1 << 19,
@@ -86,6 +87,7 @@ public:
     int GetSpeedBonus() const { return speedBonus_; }
     int GetBattlePoints() const { return battlePoints_; }
     int GetPrice() const { return price_; }
+    const s64& GetTime() const { return time_; }
     int GetGroup() const { return group_; }
     CPpuRegister* GetRegister() { return &register_; }
 
@@ -105,6 +107,8 @@ public:
     bool IsNewlyShown() const { return HasFlag(FLAG_NEWLY_SHOWN); }
     bool IsAbilityHidden() const { return HasFlag(FLAG_ABILITY_HIDDEN); }
     void SetAbilityHidden(bool isHidden) { SetFlag(FLAG_ABILITY_HIDDEN, isHidden); }
+    void SetInTeam(bool isInTeam) { SetFlag(FLAG_IN_TEAM, isInTeam); }
+    void SetInRemote(bool isInRemote) { SetFlag(FLAG_IN_REMOTE, isInRemote); }
     bool IsInRemote() const { return HasFlag(FLAG_IN_REMOTE); }
 
 private:

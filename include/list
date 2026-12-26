@@ -2,6 +2,7 @@
 #define LIST
 
 #include <algorithm>
+#include <iterator>
 #include <memory>
 #include <stddef.h>
 
@@ -41,6 +42,9 @@ public:
 
     class iterator {
     public:
+        typedef T& reference;
+        typedef T* pointer;
+
         iterator() {}
         iterator(const iterator& other) : node_(other.node_) {}
         explicit iterator(node_base* position) : node_(static_cast<node*>(position)) {}
@@ -237,11 +241,15 @@ template <typename T, typename Allocator = allocator<T> > class list : private _
 public:
     typedef typename base::iterator iterator;
     typedef typename base::const_iterator const_iterator;
+    typedef std::reverse_iterator<iterator> reverse_iterator;
 
     list() {}
     list(const list& other) : base(other) {}
 
     void swap(list& other) { base::swap(other); }
+
+    reverse_iterator rbegin() { return reverse_iterator(this->end()); }
+    reverse_iterator rend() { return reverse_iterator(this->begin()); }
 
     using base::back;
     using base::begin;

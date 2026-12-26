@@ -1,0 +1,32 @@
+#ifndef ITERATOR
+#define ITERATOR
+
+namespace std {
+
+// Goes from the end to the beginning
+template <typename Iterator> class reverse_iterator {
+public:
+    explicit reverse_iterator(Iterator position) : position_(position) {}
+
+    typename Iterator::reference operator*() const {
+        previous_ = position_;
+        return *--previous_;
+    }
+    typename Iterator::pointer operator->() const { return &(operator*()); }
+    reverse_iterator& operator++() {
+        --position_;
+        return *this;
+    }
+
+    Iterator base() const { return position_; }
+
+    friend bool operator!=(const reverse_iterator& a, const reverse_iterator& b) { return a.base() != b.base(); }
+
+private:
+    mutable Iterator previous_; // To give the element
+    Iterator position_;
+};
+
+} // namespace std
+
+#endif
