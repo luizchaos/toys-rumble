@@ -1,7 +1,9 @@
+// Before the strings, for the order of the functions
+#include "game/core/CFiber.h"
+
 #include "game/ui/INumericInput.h"
 
 #include "game/audio/Sound.h"
-#include "game/core/CFiber.h"
 #include "game/core/Math.h"
 #include "game/input/Controllers.h"
 #include "game/io/l10n_files.h"
@@ -127,7 +129,7 @@ inline void CNumericInput::Run() {
         }
         isConfirmed_ = false;
         text_.clear();
-        IGameMap* map = GetActiveGameMap();
+        IGameMap* map = GetGameMap();
         if (map) {
             map->SetPaused(true);
         }
