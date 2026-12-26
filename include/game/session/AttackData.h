@@ -1,0 +1,20 @@
+#ifndef GAME_SESSION_ATTACKDATA_H
+#define GAME_SESSION_ATTACKDATA_H
+
+#include "game/script/CValueTable.h"
+
+// The attacks of the game, one in each row
+class AttackData : public CValueTable {
+public:
+    enum Column {
+        COLUMN_EFFECT = 1,
+        COLUMN_FRAMES = 3,
+        COLUMN_KIND = 4,
+        COLUMN_RANGE = 5,
+        COLUMN_LENGTH = 6,
+        COLUMN_SIZE = 7, // Or an angle in degrees
+        COLUMN_SPEED = 8,
+    };
+};
+
+#endif

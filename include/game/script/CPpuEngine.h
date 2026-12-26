@@ -9,6 +9,7 @@
 class BWorld;
 class BWorldObj;
 class CPiiPersonalData;
+class CEffect;
 class CPpuEnv;
 class PiiSpeciesData;
 
@@ -22,6 +23,7 @@ public:
 
     std::tr1::shared_ptr<CPiiPersonalData> PopToy();
     const PiiSpeciesData* PopSpeciesData();
+    CEffect* PopEffect();
     void SetToy(std::tr1::shared_ptr<CPiiPersonalData> toy); // Keeps it alive
     BWorldObj* PopWorldObj();
     BWorld* GetWorld() const;

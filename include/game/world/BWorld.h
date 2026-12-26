@@ -3,6 +3,9 @@
 
 #include <memory>
 
+#include "game/graphics/CEffect.h"
+#include "nw4r/math.h"
+
 class BWorldCamera;
 class BWorldObj;
 
@@ -12,6 +15,14 @@ public:
     // Gives an ID to the object. False when the world has no space for it.
     bool Add(std::tr1::shared_ptr<BWorldObj> object);
     BWorldCamera* GetCamera(int index);
+
+    // They return NULL when there is no space for more effects
+    CEffect* AddEffect(const CEffect::Param& param, const nw4r::math::VEC3& position, float angle);
+    CEffect* AddEffect(const CEffect::Param& param, BWorldObj* object);
+    CEffect* AddEffect(const CEffect::Param& param, BWorldObj* object, float angle);
+    CEffect* AddEffectWithObjectAngle(const CEffect::Param& param, BWorldObj* object, float angle);
+    CEffect* AddEffect(const CEffect::Param& param, BWorldObj* object, BWorldObj* target);
+    void FinishEffects(BOOL now);
 };
 
 #endif

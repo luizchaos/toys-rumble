@@ -432,6 +432,7 @@ config.libs = [
             Object(Matching, "game/input/pad.cpp"),
             Object(Matching, "game/io/l10n_files.cpp"),
             Object(Matching, "game/script/ScriptCameraMotion.cpp"),
+            Object(Matching, "game/script/ScriptEffect.cpp"),
             Object(Matching, "game/script/ScriptMessages.cpp"),
             Object(Matching, "game/script/ScriptLayout.cpp", extra_cflags=["-dialect c99"]),
             Object(Matching, "game/script/ScriptLightMotion.cpp"),

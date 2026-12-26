@@ -37,4 +37,10 @@ static inline float ceilf(float x) {
 }
 #endif
 
+#ifdef __cplusplus
+inline float ceil(float x) {
+    return (float)ceil((double)x);
+}
+#endif
+
 #endif
