@@ -34,6 +34,9 @@ private:
 // With `background`, returns before the file is in memory
 std::tr1::shared_ptr<CFileData> LoadResourceFile(const char* path, u32 flags, int background);
 
+// The same as LoadResourceFile
+std::tr1::shared_ptr<CFileData> LoadFile(const char* path, u32 flags, int background);
+
 // Only the first step, to start several files before waiting for them
 std::tr1::shared_ptr<CFileData> OpenFile(const char* path, u32 flags);
 

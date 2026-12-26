@@ -440,6 +440,8 @@ config.libs = [
             Object(Matching, "game/ui/homebutton.cpp"),
             Object(Matching, "game/text/TextLayout.cpp"),
             Object(Matching, "game/world/CBSPTree.cpp"),
+            Object(Matching, "game/audio/sound.cpp"),
+            Object(Matching, "game/audio/BSoundSource.cpp"),
             Object(Matching, "game/text/Locale.cpp"),
             Object(Matching, "game/text/Format.cpp"),
             Object(Matching, "game/animation/AnmObjChrGroup.cpp"),

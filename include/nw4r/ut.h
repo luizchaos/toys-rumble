@@ -56,6 +56,20 @@ struct Rect {
     float GetWidth() const { return right - left; }
 };
 
+namespace {
+
+class NonCopyable {
+protected:
+    NonCopyable() {}
+    ~NonCopyable() {}
+
+private:
+    NonCopyable(const NonCopyable&);
+    NonCopyable& operator=(const NonCopyable&);
+};
+
+} // namespace
+
 // A member of an object that can be in a list
 class LinkListNode {
 public:
@@ -94,8 +108,12 @@ public:
     };
 
 protected:
+    ~LinkListImpl();
+
     Iterator GetBeginIter() { return Iterator(end_.GetNext()); }
     Iterator GetEndIter() { return Iterator(&end_); }
+
+    Iterator Insert(Iterator position, LinkListNode* node);
 
 private:
     u32 size_;
@@ -124,11 +142,19 @@ public:
         friend bool operator!=(Iterator a, Iterator b) { return !(a == b); }
 
     private:
+        friend class LinkList;
+
         detail::LinkListImpl::Iterator position_;
     };
 
     Iterator GetBeginIter() { return Iterator(detail::LinkListImpl::GetBeginIter()); }
     Iterator GetEndIter() { return Iterator(detail::LinkListImpl::GetEndIter()); }
+
+    Iterator Insert(Iterator position, T* object) {
+        LinkListNode* node = reinterpret_cast<LinkListNode*>(reinterpret_cast<char*>(object) + OFFSET);
+        return Iterator(detail::LinkListImpl::Insert(position.position_, node));
+    }
+    void PushBack(T* object) { Insert(GetEndIter(), object); }
 };
 
 namespace detail {

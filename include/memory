@@ -336,13 +336,13 @@ template <typename T> shared_ptr<T>& shared_ptr<T>::operator=(const shared_ptr& 
 }
 
 template <typename T> inline void shared_ptr<T>::swap(shared_ptr& other) {
-    T* ptr = ptr_;
+    void* old = const_cast<void*>(static_cast<const void*>(ptr_));
     ptr_ = other.ptr_;
-    other.ptr_ = ptr;
+    other.ptr_ = static_cast<T*>(old);
 
-    detail::shared_ptr_deleter_common* counts = counts_;
+    old = counts_;
     counts_ = other.counts_;
-    other.counts_ = counts;
+    other.counts_ = static_cast<detail::shared_ptr_deleter_common*>(old);
 }
 
 template <typename T> void shared_ptr<T>::reset() {
