@@ -95,6 +95,7 @@ protected:
     void allocate(size_t, size_t capacity, is_plain tag) { allocate(capacity, tag); }
     void allocate_plain(size_t count) { allocate_memory(count); }
     void allocate_memory(size_t count);
+    void allocate_memory(size_t count, size_t capacity);
     void deallocate();
 
     void clear() { remove_last(size_); }
@@ -157,6 +158,14 @@ template <typename T, typename Allocator> void __vector_memory<T, Allocator>::al
     }
     data_ = capacity_.allocator().allocate(count);
     capacity_.count = count;
+}
+
+template <typename T, typename Allocator> void __vector_memory<T, Allocator>::allocate_memory(size_t, size_t capacity) {
+    if (capacity > max_size()) {
+        throw_length_error();
+    }
+    data_ = capacity_.allocator().allocate(capacity);
+    capacity_.count = capacity;
 }
 
 template <typename T, typename Allocator> void __vector_memory<T, Allocator>::deallocate() {
@@ -249,11 +258,10 @@ public:
 
     void allocate(size_t count) { allocate(count, is_plain()); }
     void allocate(size_t count, is_plain) { allocate_memory(count); }
+    void allocate_memory(size_t count);
     // The count is what the vector needs now. The original does not use it.
     void allocate(size_t count, size_t capacity) { allocate(count, capacity, is_plain()); }
-    void allocate(size_t count, size_t capacity, is_plain) { allocate_memory(count, capacity); }
-    void allocate_memory(size_t count);
-    void allocate_memory(size_t count, size_t capacity);
+    void allocate(size_t count, size_t capacity, is_plain) { memory::allocate_memory(count, capacity); }
 
     size_t start_;
 };
@@ -267,15 +275,6 @@ template <typename T, typename Allocator> void __vector_buffer<T, Allocator>::al
     }
     this->data_ = this->capacity_.allocator().allocate(count);
     this->capacity_.count = count;
-}
-
-template <typename T, typename Allocator>
-void __vector_buffer<T, Allocator>::allocate_memory(size_t, size_t capacity) {
-    if (capacity > this->max_size()) {
-        this->throw_length_error();
-    }
-    this->data_ = this->capacity_.allocator().allocate(capacity);
-    this->capacity_.count = capacity;
 }
 
 template <typename T, typename Allocator> __vector_buffer<T, Allocator>::~__vector_buffer() {
@@ -352,14 +351,7 @@ protected:
 
     // Appends elements with the default value
     void append(size_t count) { append(count, is_plain()); }
-    void append(size_t count, is_plain) {
-        if ((count <= this->capacity_.count && this->size_ <= this->capacity_.count - count) ||
-            extend(this->size_ + count - this->capacity_.count)) {
-            construct(count);
-        } else {
-            append_to_new_memory(count);
-        }
-    }
+    void append(size_t count, is_plain);
 
 private:
     // Tries to have more memory in the same place. No allocator can do it, but the original still calculates the size.
@@ -412,15 +404,7 @@ private:
     // Not used. The compiler needs the whole class of the buffer here to get the order of its functions.
     void append(__vector_buffer<T, Allocator> buffer);
 
-    void append_to_new_memory(size_t count) {
-        __vector_buffer<T, Allocator> buffer(this->capacity_.allocator());
-        buffer.allocate(this->size_ + count, this->grow(this->size_ + count - this->capacity_.count));
-        buffer.start_ = this->size_;
-        buffer.append(count);
-        buffer.prepend(this->data_, this->data_ + this->size_);
-        this->forget();
-        buffer.exchange(*this);
-    }
+    void append_to_new_memory(size_t count);
 
 };
 
@@ -432,6 +416,27 @@ void __vector_elements<T, Allocator>::push_back_slow(const T& value, __false_typ
     } else {
         append_to_new_memory(1, value);
     }
+}
+
+template <typename T, typename Allocator>
+void __vector_elements<T, Allocator>::append(size_t count, typename __vector_memory<T, Allocator>::is_plain) {
+    if ((count <= this->capacity_.count && this->size_ <= this->capacity_.count - count) ||
+        extend(this->size_ + count - this->capacity_.count)) {
+        construct(count);
+    } else {
+        append_to_new_memory(count);
+    }
+}
+
+template <typename T, typename Allocator>
+void __vector_elements<T, Allocator>::append_to_new_memory(size_t count) {
+    __vector_buffer<T, Allocator> buffer(this->capacity_.allocator());
+    buffer.allocate(this->size_ + count, this->grow(this->size_ + count - this->capacity_.count));
+    buffer.start_ = this->size_;
+    buffer.append(count);
+    buffer.prepend(this->data_, this->data_ + this->size_);
+    this->forget();
+    buffer.exchange(*this);
 }
 
 template <typename T, typename Allocator>
