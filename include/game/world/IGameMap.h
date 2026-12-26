@@ -6,6 +6,7 @@
 #include <stddef.h>
 
 class BWorld;
+class CPpuEnv;
 class IBattleRoyalDisplay;
 class IComboDisplay;
 class IDlg;
@@ -30,6 +31,13 @@ struct MapDesc;
 // The map where the player is. Each kind of map has only some of the parts.
 class IGameMap : public ICalcDraw, public std::tr1::enable_shared_from_this<IGameMap> {
 public:
+    struct Param {
+        Param() : mapDesc(NULL) {}
+
+        MapDesc* mapDesc;
+        std::tr1::shared_ptr<CPpuEnv> environment;
+    };
+
     virtual ~IGameMap() {}
 
     virtual void RunAction() = 0;
@@ -75,6 +83,8 @@ public:
 
     virtual void HideModels() {}
     virtual void ShowModels() {}
+
+    static std::tr1::shared_ptr<IGameMap> Create(const Param& param);
 };
 
 IGameMap* GetGameMap();

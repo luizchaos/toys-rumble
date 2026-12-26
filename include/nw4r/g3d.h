@@ -977,13 +977,64 @@ public:
 };
 
 // The lights of a scene, in groups
+class LightObj {
+public:
+    void InitLightPos(float x, float y, float z);
+    void GetLightPos(math::VEC3* position) const;
+
+    bool IsSpotLight() const { return (flags_ & FLAG_SPOT) ? true : false; }
+
+private:
+    enum Flags {
+        FLAG_SPOT = 1 << 0,
+        FLAG_SPECULAR = 1 << 1,
+        FLAG_ENABLED = 1 << 2,
+        FLAG_SPECULAR_DIRECTION = 1 << 3,
+        FLAG_NO_COLOR = 1 << 4,
+        FLAG_NO_ALPHA = 1 << 5,
+    };
+
+    u32 flags_;
+    GXLightObj light_;
+};
+
+struct LightSetData {
+    s8 lights[8]; // -1 for none
+    s8 ambientLight;
+    u8 unused[3];
+};
+
+class LightSetting;
+
+// The lights that reach a model at the same time
+class LightSet {
+public:
+    LightSet(LightSetting* setting, LightSetData* data) : setting_(setting), data_(data) {}
+    ~LightSet() {}
+
+    LightObj* GetLightObj(u32 index); // NULL when the set has no such light
+
+private:
+    LightSetting* setting_;
+    LightSetData* data_;
+};
+
 class LightSetting {
+public:
+    u32 GetNumLightSet() const { return lightSetCount_; }
+    LightSet GetLightSet(int index) {
+        if (index < lightSetCount_ && index >= 0) {
+            return LightSet(this, &lightSets_[index]);
+        }
+        return LightSet(this, NULL);
+    }
+
 private:
     u16 lightCount_;
     u16 lightSetCount_;
-    void* lights_;
+    LightObj* lights_;
     void* ambientLights_;
-    void* lightSets_;
+    LightSetData* lightSets_;
 };
 
 class AnmScnRes;
