@@ -5,7 +5,7 @@
 
 // The steps of a frame, in the order the loop calls them. The first group may run several times per picture
 // when the game is late.
-class IMainLoopSteps {
+class IGameLoopCallback {
 public:
     virtual BOOL ShouldContinue() = 0;
     virtual void OnTimingLost() = 0;
@@ -24,6 +24,6 @@ extern int gFrameCount;       // Frames advanced since the start of the game
 extern int gFramesPerPicture; // Frames advanced for the current picture
 extern bool gIgnoreLateFrame; // Set after a slow operation, so that the loop does not try to catch up
 
-void RunMainLoop(IMainLoopSteps* steps);
+void RunMainLoop(IGameLoopCallback* steps);
 
 #endif

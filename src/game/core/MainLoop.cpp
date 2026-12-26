@@ -13,7 +13,7 @@ static int sShownCount;
 static int sHistoryIndex;
 static bool sShownHistory[PICTURE_HISTORY];
 
-void RunMainLoop(IMainLoopSteps* steps) {
+void RunMainLoop(IGameLoopCallback* steps) {
     u32 lastRetrace = VideoClock::GetRetraceCount();
     int retraceTicks = VideoClock::GetRetraceTicks();
     int frameTicks = VideoClock::GetFrameTicks();

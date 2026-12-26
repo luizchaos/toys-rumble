@@ -10,7 +10,7 @@ extern "C" {
 void* memcpy(void* dst, const void* src, size_t n) __attribute__((nothrow));
 void* memset(void* dst, int c, size_t n) __attribute__((nothrow));
 void* memmove(void* dst, const void* src, size_t n) __attribute__((nothrow));
-int memcmp(const void* lhs, const void* rhs, size_t n);
+int memcmp(const void* lhs, const void* rhs, size_t n) __attribute__((nothrow));
 size_t strlen(const char* str) __attribute__((nothrow));
 char* strcpy(char* dst, const char* src) __attribute__((nothrow));
 char* strncpy(char* dst, const char* src, size_t n);

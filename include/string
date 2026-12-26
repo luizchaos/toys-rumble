@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <memory>
 #include <stddef.h>
+#include <stdexcept>
 #include <string.h>
 #include <wchar.h>
 
@@ -63,6 +64,8 @@ private:
 
     bool is_long() const { return value().long_text.is_long; }
     unsigned char short_size() const { return value().short_text.size; }
+    C* long_text() { return value().long_text.text; }
+    size_t long_capacity() const { return value().long_text.capacity; }
 
     void get_text(const C*& text, size_t& length) const {
         if (!is_long()) {
@@ -140,6 +143,9 @@ inline int basic_string<C, Traits, Allocator>::compare(size_t position, size_t c
     const C* ownText;
     size_t ownLength;
     get_text(ownText, ownLength);
+    if (position > ownLength) {
+        throw out_of_range("string index out of range in compare");
+    }
     size_t compared = min(ownLength - position, count);
     int result = Traits::compare(ownText + position, text, min(compared, length));
     if (result == 0) {
@@ -164,7 +170,7 @@ basic_string<C, Traits, Allocator> operator+(const basic_string<C, Traits, Alloc
 
 template <typename C, typename Traits, typename Allocator> basic_string<C, Traits, Allocator>::~basic_string() {
     if (is_long()) {
-        words_.deallocate(value().long_text.text, value().long_text.capacity);
+        words_.deallocate(long_text(), long_capacity());
     }
 }
 

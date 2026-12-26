@@ -40,9 +40,6 @@ class CDisable {
 public:
     CDisable();
     ~CDisable();
-
-private:
-    int mUnused;
 };
 
 } // namespace NResetMgr

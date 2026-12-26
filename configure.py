@@ -435,6 +435,8 @@ config.libs = [
             Object(NonMatching, "game/ui/CLayout.cpp"),
             Object(NonMatching, "game/ui/CUIList.cpp"),
             Object(Matching, "game/ui/CUIMenu.cpp"),
+            Object(Matching, "game/ui/PaneRect.cpp"),
+            Object(Matching, "game/ui/errmsg.cpp"),
             Object(Matching, "game/animation/AnmObjChrGroup.cpp"),
             Object(Matching, "game/animation/AnmObjChrOverride.cpp"),
             Object(Matching, "game/animation/AnmObjChrRootScale.cpp"),

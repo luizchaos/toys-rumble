@@ -311,6 +311,23 @@ game/ui/CUIMenu.cpp:
 	.sbss       start:0x804B9188 end:0x804B9190
 	.sdata2     start:0x804BA4E0 end:0x804BA4F8
 
+game/ui/PaneRect.cpp:
+	extab       start:0x8003F8E8 end:0x8003F900
+	extabindex  start:0x80051CF0 end:0x80051D14
+	.text       start:0x801DF650 end:0x801DF9C0
+	.sdata2     start:0x804BA4F8 end:0x804BA500
+
+game/ui/errmsg.cpp:
+	extab       start:0x8003F900 end:0x800400B0
+	extabindex  start:0x80051D14 end:0x80051E58
+	.text       start:0x801DF9C0 end:0x801E2110
+	.ctors      start:0x80352A28 end:0x80352A2C
+	.data       start:0x803C1DD8 end:0x803C20D0
+	.bss        start:0x803EA900 end:0x803EA910
+	.sdata      start:0x804B8530 end:0x804B85C8
+	.sbss       start:0x804B9190 end:0x804B9198
+	.sdata2     start:0x804BA500 end:0x804BA510
+
 revolution/fa/pf_buffering.c:
 	.text       start:0x8021A520 end:0x8021A54C
 

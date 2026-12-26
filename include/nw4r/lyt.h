@@ -360,7 +360,7 @@ protected:
     bool isUserAllocated_;
 };
 
-// A pane with a text. Incomplete: without the members.
+// A pane with a text. Incomplete: without the members of the end.
 class TextBox : public Pane {
 public:
     virtual ~TextBox();
@@ -382,7 +382,31 @@ public:
     virtual u16 SetString(const wchar_t* text, u16 position);
     virtual u16 SetString(const wchar_t* text, u16 position, u16 length);
 
+    const Size& GetFontSize() const { return fontSize_; }
+    void SetFontSize(const Size& size) {
+        fontSize_ = size;
+        changes_ |= CHANGE_DRAW_RECT;
+    }
+
     static ut::detail::RuntimeTypeInfo typeInfo;
+
+private:
+    enum Changes {
+        CHANGE_DRAW_RECT = 1 << 0,
+    };
+
+    wchar_t* text_;
+    ut::Color textColors_[2]; // At the top and at the bottom
+    const ut::Font* font_;
+    Size fontSize_;
+    float lineSpace_;
+    float charSpace_;
+    void* tagProcessor_;
+    u16 bufferSize_;
+    u16 length_;
+    u8 textPosition_;
+    u8 flags_;
+    mutable u32 changes_; // What to calculate again
 };
 
 // The panes of a layout file (.brlyt)

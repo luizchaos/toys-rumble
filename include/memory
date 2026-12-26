@@ -264,6 +264,10 @@ public:
     ~shared_ptr() throw();
 
     shared_ptr& operator=(const shared_ptr& other);
+    template <typename Y> shared_ptr& operator=(const shared_ptr<Y>& other) {
+        shared_ptr(other).swap(*this);
+        return *this;
+    }
 
     void swap(shared_ptr& other);
     void reset();
