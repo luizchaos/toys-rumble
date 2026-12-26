@@ -72,23 +72,40 @@ public:
     u32 GetID() const { return id_; }
     void SwapRegister(CPpuRegister* other);
     float GetRotation() const { return rotation_; }
+    BWorld* GetWorld() const { return world_; }
     bool IsInWorld() const { return world_ != NULL; }
     // The register is a list of variables for the scripts
     NPpu::CValue GetRegister(u32 index);
     void SetRegister(u32 index, const NPpu::CValue& value);
     void SetParent(std::tr1::shared_ptr<BWorldObj> parent);
     BWorldObj* GetParent(); // NULL when it left the world
+    void SetWaitsForScreens(bool waits) { SetFlag(FLAG_WAITS_FOR_SCREENS, waits); }
+    bool WaitsForScreens() const { return HasFlag(FLAG_WAITS_FOR_SCREENS); }
+    void SetStopsWithHits(bool stops) { SetFlag(FLAG_STOPS_WITH_HITS, stops); }
+    bool StopsWithHits() const { return HasFlag(FLAG_STOPS_WITH_HITS); }
+    void SetNeverPauses(bool neverPauses) { SetFlag(FLAG_NEVER_PAUSES, neverPauses); }
+    bool NeverPauses() const { return HasFlag(FLAG_NEVER_PAUSES); }
     void Pause(); // Also hides it
     void Resume();
 
 protected:
     enum Flags {
         FLAG_VISIBLE = 1 << 0,
+        FLAG_WAITS_FOR_SCREENS = 1 << 1, // Stops when a screen of the game asks for it
         FLAG_STOPS_WITH_HITS = 1 << 2,
         FLAG_NEVER_PAUSES = 1 << 3,
         FLAG_PAUSED = 1 << 4,
         FLAG_VISIBLE_BEFORE_PAUSE = 1 << 5,
     };
+
+    bool HasFlag(u32 flag) const { return (flags_ & flag) != 0; }
+    void SetFlag(u32 flag, bool isSet) {
+        if (isSet) {
+            flags_ |= flag;
+        } else {
+            flags_ &= ~flag;
+        }
+    }
 
     u32 flags_;
     u32 type_;

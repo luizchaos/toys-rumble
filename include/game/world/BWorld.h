@@ -1,6 +1,7 @@
 #ifndef GAME_WORLD_BWORLD_H
 #define GAME_WORLD_BWORLD_H
 
+#include <list>
 #include <memory>
 #include <vector>
 
@@ -73,7 +74,17 @@ public:
     // Gives an ID to the object. False when the world has no space for it.
     bool Add(std::tr1::shared_ptr<BWorldObj> object);
     bool AddGround(std::tr1::shared_ptr<BWorldObj> ground);
+    void Remove(std::tr1::shared_ptr<BWorldObj> object);
     std::vector<BWorldObj*> GetObjects(u32 type);
+    int CountObjects(u32 type);
+    BWorldObj* FindNearestObject(u32 type, BWorldObj* object); // To this object
+    // The height does not count. The angles are in degrees.
+    std::list<BWorldObj*> FindObjectsInArc(u32 type, const nw4r::math::VEC3& center, float innerRadius,
+                                           float outerRadius, float startAngle, float endAngle);
+    std::list<BWorldObj*> FindObjectsInRing(u32 type, const nw4r::math::VEC3& center, float innerRadius,
+                                            float outerRadius);
+    std::list<BWorldObj*> FindObjectsInRect(u32 type, const nw4r::math::VEC3& center, float angle, float back,
+                                            float front, float left, float right);
     BWorldObj* GetGround() { return ground_.lock().get(); }
     bool AddCamera(std::tr1::shared_ptr<BWorldCamera> camera, u32 index);
     int AddCamera(std::tr1::shared_ptr<BWorldCamera> camera);

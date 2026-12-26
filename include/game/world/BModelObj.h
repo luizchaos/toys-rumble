@@ -67,6 +67,7 @@ public:
         OUTLINE_FIXED,
     };
     void SetOutlineType(int type);
+    int GetOutlineType() const { return outlineType_; }
     void UpdateOutline();
 
     enum SizeMode {
@@ -74,6 +75,8 @@ public:
         SIZE_SMALLEST, // The smallest one
     };
     nw4r::math::VEC3 CalcSize(int mode);
+    bool UsesSmallestSize() const { return HasModelFlag(FLAG_SMALLEST_SIZE) != 0; }
+    const nw4r::math::VEC3& GetModelScale() const { return modelScale_; }
     const nw4r::math::AABB& GetBounds() const { return bounds_; }
 
     // For SetModel
@@ -98,6 +101,7 @@ private:
         FLAG_MODEL_IS_SCALED = 1 << 8,
     };
 
+    bool HasModelFlag(u32 flag) const { return (modelFlags_ & flag) != 0; }
     static bool CanHaveOutline(const std::tr1::shared_ptr<CModel>& model);
     void AddToScene();
     void AddToTree();
