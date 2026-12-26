@@ -60,6 +60,7 @@ public:
     basic_string& operator=(const basic_string& other) { return assign(other); }
     basic_string& operator+=(const C* text) { return append(text); }
     basic_string& operator+=(const basic_string& other) { return append(other); }
+    basic_string& operator+=(C character) { return append(&character, &character + 1); }
     basic_string& assign(const basic_string& other);
     basic_string& assign(const C* text) { return replace(0, size(), text); }
     basic_string& assign(const C* first, const C* last) { return replace(0, size(), first, last); }

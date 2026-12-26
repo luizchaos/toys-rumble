@@ -31,10 +31,10 @@ int CStatistic::Get(int id) {
             return 0;
         }
         if (id == STATISTIC_COUNTER_A) {
-            return GetSaveSlot(-1)->counterA_;
+            return GetSaveSlot(-1)->data_.firstCounter;
         }
         if (id == STATISTIC_COUNTER_B) {
-            return GetSaveSlot(-1)->counterB_;
+            return GetSaveSlot(-1)->data_.secondCounter;
         }
         return 0;
     }
@@ -58,9 +58,9 @@ void CStatistic::Set(int id, int value) {
             Grow(system_, index);
             system_[index].value = newValue;
         } else if (id == STATISTIC_COUNTER_A) {
-            GetSaveSlot(-1)->counterA_ = newValue;
+            GetSaveSlot(-1)->data_.firstCounter = newValue;
         } else if (id == STATISTIC_COUNTER_B) {
-            GetSaveSlot(-1)->counterB_ = newValue;
+            GetSaveSlot(-1)->data_.secondCounter = newValue;
         } else {
             return;
         }
@@ -147,16 +147,16 @@ void CStatistic::Backup() {
     systemBackup_ = system_;
     numbersBackup_ = numbers_;
     usedMovesBackup_ = usedMoves_;
-    counterBackup_[0] = GetSaveSlot(-1)->counterA_;
-    counterBackup_[1] = GetSaveSlot(-1)->counterB_;
+    counterBackup_[0] = GetSaveSlot(-1)->data_.firstCounter;
+    counterBackup_[1] = GetSaveSlot(-1)->data_.secondCounter;
 }
 
 void CStatistic::Restore() {
     system_ = systemBackup_;
     numbers_ = numbersBackup_;
     usedMoves_ = usedMovesBackup_;
-    GetSaveSlot(-1)->counterA_ = counterBackup_[0];
-    GetSaveSlot(-1)->counterB_ = counterBackup_[1];
+    GetSaveSlot(-1)->data_.firstCounter = counterBackup_[0];
+    GetSaveSlot(-1)->data_.secondCounter = counterBackup_[1];
 }
 
 void CStatistic::Export(Numbers& system, Numbers& numbers, Numbers& usedMoves) {

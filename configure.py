@@ -426,6 +426,7 @@ config.libs = [
             Object(Matching, "game/input/RumblePatterns.cpp"),
             Object(Matching, "game/input/pad.cpp"),
             Object(Matching, "game/io/l10n_files.cpp"),
+            Object(NonMatching, "game/io/SaveData.cpp"),
             Object(Matching, "game/core/luckyhelper.cpp"),
             Object(Matching, "game/core/MainLoop.cpp"),
             Object(Matching, "game/core/Random.cpp"),

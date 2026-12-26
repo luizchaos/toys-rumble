@@ -46,6 +46,7 @@ typedef struct TPLPalette {
 } TPLPalette;
 
 void TPLBind(TPLPalette* palette);
+TPLDescriptor* TPLGet(TPLPalette* palette, u32 index);
 void TPLGetGXTexObjFromPalette(TPLPalette* palette, GXTexObj* object, u32 index);
 
 #ifdef __cplusplus

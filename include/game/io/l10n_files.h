@@ -16,6 +16,11 @@ void ShutdownLocalizedFiles();
 std::tr1::shared_ptr<FileList> LoadLocalizedFiles(const char* const** paths, const char* path, u32 flags,
                                                   int background, const char* root);
 
+inline std::tr1::shared_ptr<FileList> LoadOptionalLocalizedFiles(const char* const** paths, const char* path,
+                                                                 u32 flags, int background, const char* root) {
+    return LoadLocalizedFiles(paths, path, flags | FILE_FLAG_OPTIONAL, background, root);
+}
+
 // Loads the first file of the folders. `path` can have an archive: "a/b.arc/c" is the file "c" of "a/b.arc".
 std::tr1::shared_ptr<CFileData> LoadLocalizedFile(const char* path, u32 flags, int background, const char* root);
 
