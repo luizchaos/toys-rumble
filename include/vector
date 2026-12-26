@@ -125,7 +125,9 @@ protected:
     void deallocate();
 
     void clear() { remove_last(size_); }
-    void remove_last(size_t count) { remove_last(count, is_plain()); }
+    void remove_last(size_t count) {
+        remove_last(count, typename __type_if<__has_plain_destructor<T>::value>::type());
+    }
     void remove_last(size_t count, __true_type) { size_ -= count; }
     void remove_last(size_t count, __false_type);
 
@@ -628,6 +630,7 @@ public:
     vector() {}
     explicit vector(size_t count) : base(count) {}
     vector(const vector& other) : base(other) {}
+    ~vector() {}
 
     vector& operator=(const vector& other) {
         if (this != &other) {

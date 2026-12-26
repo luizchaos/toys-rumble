@@ -248,6 +248,15 @@ game/ui/CNumericInput.cpp:
 	.sdata      start:0x804B6E98 end:0x804B6EF0
 	.sdata2     start:0x804B9FD8 end:0x804B9FE0
 
+game/ui/CPauseMenu.cpp:
+	extab       start:0x800217CC end:0x800229AC
+	extabindex  start:0x80049D28 end:0x80049EC0
+	.text       start:0x800D83B0 end:0x800DCA04
+	.rodata     start:0x80352C10 end:0x80352C60
+	.data       start:0x803A75A0 end:0x803A7F98
+	.sdata      start:0x804B6EF0 end:0x804B6F70
+	.sdata2     start:0x804B9FE0 end:0x804BA020
+
 game/toys/CPiiCollectionBox.cpp:
 	extab       start:0x80023AA0 end:0x80023E58
 	extabindex  start:0x8004A190 end:0x8004A274

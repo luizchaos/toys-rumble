@@ -26,6 +26,7 @@ struct StageRank {
     int message;
 };
 
+extern const int gModeMessages[]; // The names of the modes
 extern const StageRank gStageRanks[];
 extern const StageArea gStageAreas[];
 
