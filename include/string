@@ -195,9 +195,13 @@ private:
 
     words& value() { return words_.value; }
     const words& value() const { return words_.value; }
+    const Allocator& allocator() const { return words_; }
 
     // The allocator is an empty base class, which uses no memory
-    struct : Allocator {
+    struct storage : Allocator {
+        storage() {}
+        storage(const Allocator& allocator) : Allocator(allocator) {}
+
         words value;
     } words_;
 };
@@ -209,7 +213,7 @@ inline void basic_string<C, Traits, Allocator>::resize(size_t length, C characte
         replace(oldLength, 0, length - oldLength, character);
     } else {
         replace(length, oldLength - length, 0, C());
-}
+    }
 }
 
 template <typename C, typename Traits, typename Allocator>
@@ -240,7 +244,7 @@ inline basic_string<C, Traits, Allocator>::basic_string(const C* first, const C*
 }
 
 template <typename C, typename Traits, typename Allocator>
-inline basic_string<C, Traits, Allocator>::basic_string(const basic_string& other) {
+inline basic_string<C, Traits, Allocator>::basic_string(const basic_string& other) : words_(other.allocator()) {
     if (!other.is_long()) {
         value() = other.value();
     } else {

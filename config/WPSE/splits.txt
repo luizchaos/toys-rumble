@@ -145,6 +145,14 @@ game/ui/CDisplayPhaseCtrl.cpp:
 	.sdata      start:0x804B5E48 end:0x804B5E68
 	.sdata2     start:0x804B9DA8 end:0x804B9DB0
 
+game/ui/CDlgInfo.cpp:
+	extab       start:0x8000E5D4 end:0x8000FBC8
+	extabindex  start:0x80045A2C end:0x80045D68
+	.text       start:0x8007E5D0 end:0x80084D34
+	.data       start:0x8039D060 end:0x8039DB40
+	.sdata      start:0x804B60B0 end:0x804B61A8
+	.sdata2     start:0x804B9DC8 end:0x804B9DD0
+
 game/world/CFacility.cpp:
 	extab       start:0x80015BDC end:0x80015CA0
 	extabindex  start:0x80047BC8 end:0x80047BEC

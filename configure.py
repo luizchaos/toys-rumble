@@ -419,6 +419,7 @@ config.libs = [
             Object(Matching, "game/input/CControllerWiiRemote.cpp"),
             Object(Matching, "game/ui/CDisconMsg.cpp"),
             Object(Matching, "game/ui/CDisplayPhaseCtrl.cpp"),
+            Object(NonMatching, "game/ui/CDlgInfo.cpp"),
             Object(Matching, "game/world/CFacility.cpp"),
             Object(Matching, "game/graphics/CGloballyReusableTexBuf.cpp"),
             Object(Matching, "game/ui/CIconCollection.cpp"),

@@ -262,7 +262,7 @@ public:
 
     void swap(shared_ptr& other);
     void reset();
-    template <typename Y> void reset(Y* object) { shared_ptr(object).swap(*this); }
+    template <typename Y> void reset(Y* object);
     template <typename Y, typename D> void reset(Y* object, D deleter) { shared_ptr(object, deleter).swap(*this); }
 
     T* get() const { return ptr_; }
@@ -343,6 +343,10 @@ template <typename T> inline void shared_ptr<T>::swap(shared_ptr& other) {
     old = counts_;
     counts_ = other.counts_;
     other.counts_ = static_cast<detail::shared_ptr_deleter_common*>(old);
+}
+
+template <typename T> template <typename Y> void shared_ptr<T>::reset(Y* object) {
+    shared_ptr(object).swap(*this);
 }
 
 template <typename T> void shared_ptr<T>::reset() {
