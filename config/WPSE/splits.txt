@@ -394,6 +394,13 @@ game/toys/CPiiTex.cpp:
 	.sdata      start:0x804B70F8 end:0x804B7108
 	.sdata2     start:0x804BA080 end:0x804BA0B0
 
+game/session/CPlayer.cpp:
+	extab       start:0x800261C0 end:0x80026418
+	extabindex  start:0x8004A88C end:0x8004AA84
+	.text       start:0x800F77E0 end:0x800F8D5C
+	.data       start:0x803A9320 end:0x803A93C8
+	.sdata      start:0x804B7108 end:0x804B7120
+
 game/graphics/CPostEffect.cpp:
 	extab       start:0x800269D4 end:0x80026DC4
 	extabindex  start:0x8004B108 end:0x8004B198

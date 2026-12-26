@@ -27,6 +27,9 @@ public:
     void destroy(T* object);
 };
 
+// They have no data, so all of them are equal
+template <typename T, typename U> inline bool operator!=(const allocator<T>&, const allocator<U>&) { return false; }
+
 template <typename T> void allocator<T>::destroy(T* object) {
     object->~T();
 }

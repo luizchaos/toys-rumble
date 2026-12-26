@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
+#include <stdexcept>
 #include <stddef.h>
 
 namespace std {
@@ -113,6 +114,8 @@ public:
     void pop_back() { erase(--end()); }
     void clear() { erase(this, begin(), end()); }
     void swap(__list_deleter& other);
+    const_iterator nth(size_t index) const; // From the nearest end
+    void splice(iterator position, __list_deleter& other); // Moves all the nodes
 
 protected:
     __list_deleter() {
@@ -132,6 +135,7 @@ private:
     // With `&tail_.value` in `end`, the compiler writes other code
     node_base* end_node() { return &tail_.value; }
 
+    size_t& size_ref() { return size_.value; }
     Allocator& alloc() { return size_; }
     node_allocator& node_alloc() { return tail_; }
 
@@ -186,7 +190,7 @@ __list_deleter<T, Allocator>::erase(__list_deleter* list, iterator first, iterat
         node* erased = first.get();
         ++first;
         list->node_alloc().deallocate(erased, 1);
-        --list->size_.value;
+        --list->size_ref();
     }
     return last;
 }
@@ -222,10 +226,42 @@ template <typename T, typename Allocator> inline void __list_deleter<T, Allocato
     }
 }
 
+template <typename T, typename Allocator>
+typename __list_deleter<T, Allocator>::const_iterator __list_deleter<T, Allocator>::nth(size_t index) const {
+    size_t count = size();
+    const_iterator it;
+    if (index <= count / 2) {
+        it = begin();
+        advance(it, index);
+    } else {
+        it = end();
+        advance(it, index - count);
+    }
+    return it;
+}
+
+template <typename T, typename Allocator>
+void __list_deleter<T, Allocator>::splice(iterator position, __list_deleter& other) {
+    if (other.size_ref() != 0) {
+        if (alloc() != other.alloc()) {
+            throw runtime_error("list::splice called with unequal allocators");
+        }
+        node_base* tail = other.end_node();
+        node_base* first = tail->next_;
+        node_base* last = tail->prev_;
+        tail->next_ = static_cast<node*>(tail);
+        tail->prev_ = static_cast<node*>(tail);
+        link(position.get(), first, last);
+        size_ref() += other.size_ref();
+        other.size_ref() = 0;
+    }
+}
+
 template <typename T, typename Allocator> class __list_imp : public __list_deleter<T, Allocator> {
 public:
     __list_imp() {}
     __list_imp(const __list_imp& other) { insert_range(other.begin(), other.end()); }
+    template <typename Iterator> __list_imp(Iterator first, Iterator last) { insert_range(first, last); }
     void push_front(const T& value) { this->insert(this->begin(), value); }
     void push_back(const T& value) { this->insert(this->end(), value); }
     template <typename Iterator> void insert_range(Iterator first, Iterator last) {
@@ -246,6 +282,11 @@ public:
     list() {}
     list(const list& other) : base(other) {}
 
+    list& operator=(const list& other) {
+        copy_from(other);
+        return *this;
+    }
+
     void swap(list& other) { base::swap(other); }
 
     reverse_iterator rbegin() { return reverse_iterator(this->end()); }
@@ -264,6 +305,29 @@ public:
     using base::push_back;
     using base::push_front;
     using base::size;
+
+private:
+    list& copy_from(const list& other) {
+        if (this != &other) {
+            assign(other.begin(), other.nth(std::min(this->size(), other.size())), other.end());
+        }
+        return *this;
+    }
+    // The elements before `middle` use the nodes that are already here
+    void assign(const_iterator first, const_iterator middle, const_iterator last) {
+        if (middle != last) {
+            base rest(middle, last);
+            this->splice(copy(first, middle, this->begin()), rest);
+        } else {
+            this->erase(copy(first, middle, this->begin()), this->end());
+        }
+    }
+    static iterator copy(const_iterator first, const_iterator last, iterator result) {
+        for (; first != last; ++first, ++result) {
+            *result = *first;
+        }
+        return result;
+    }
 };
 
 } // namespace std
