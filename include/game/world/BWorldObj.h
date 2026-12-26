@@ -19,6 +19,7 @@ public:
     // Each class has a bit, and TYPE is the one of the class
     enum Type {
         TYPE_CAMERA = 1 << 1,
+        TYPE_STAGE_CAMERA = 1 << 3,
         TYPE_LIGHT_SET = 1 << 4,
         TYPE_MODEL = 1 << 5,
         TYPE_TOY = 1 << 6,
