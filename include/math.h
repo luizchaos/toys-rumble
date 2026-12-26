@@ -17,6 +17,18 @@ double sqrt(double x);
 double tan(double x);
 float roundf(float x);
 
+int __fpclassifyf(float x);
+int __fpclassifyd(double x);
+
+#define FP_NAN 1
+#define FP_INFINITE 2
+#define FP_ZERO 3
+#define FP_NORMAL 4
+#define FP_SUBNORMAL 5
+
+#define fpclassify(x) ((sizeof(x) == sizeof(float)) ? __fpclassifyf((float)(x)) : __fpclassifyd((double)(x)))
+#define isfinite(x) (fpclassify(x) > FP_INFINITE)
+
 static inline double fabs(double x) {
     return __fabs(x);
 }
@@ -27,6 +39,10 @@ static inline float fabsf(float x) {
 
 static inline float powf(float x, float y) {
     return (float)pow(x, y);
+}
+
+static inline float tanf(float x) {
+    return (float)tan(x);
 }
 
 static inline float ceilf(float x) {

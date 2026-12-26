@@ -145,6 +145,8 @@ public:
     explicit ResUserDataEntry(const void* data) : ResCommon<const ResUserDataEntryData>(data) {}
 
     u32 GetType() const { return ref().type; }
+    u32 GetCount() const { return ref().count; }
+    const GXColor& GetColor() const { return *reinterpret_cast<const GXColor*>(GetInts()); }
     s32 GetInt() const { return *GetInts(); }
     const s32* GetInts() const {
         const u8* data = reinterpret_cast<const u8*>(data_);
@@ -590,6 +592,77 @@ struct ResTexSrtData {
     TexMtxEffect effects[8];
 };
 
+struct ResGenModeData {
+    u8 texGenCount;
+    u8 channelCount;
+    u8 tevStageCount;
+    u8 indirectStageCount;
+    GXCullMode cullMode;
+};
+
+class ResGenMode : public ResCommon<ResGenModeData> {
+public:
+    explicit ResGenMode(void* data) : ResCommon<ResGenModeData>(data) {}
+
+    void GXSetNumTexGens(u8 count);
+    void GXSetNumTevStages(u8 count);
+    u8 GXGetNumTexGens() const { return IsValid() ? data_->texGenCount : 0; }
+    u8 GXGetNumTevStages() const { return IsValid() ? data_->tevStageCount : 0; }
+};
+
+// The next ones are commands of the graphics processor
+struct ResTevColorDL {
+    u8 commands[0x80];
+};
+
+class ResMatTevColor : public ResCommon<ResTevColorDL> {
+public:
+    explicit ResMatTevColor(void* data) : ResCommon<ResTevColorDL>(data) {}
+
+    void GXSetTevKColor(GXTevKColorID id, GXColor color);
+    void DCStore(bool sync);
+};
+
+struct ResTexCoordGenDL {
+    u8 commands[0xA0];
+};
+
+class ResMatTexCoordGen : public ResCommon<ResTexCoordGenDL> {
+public:
+    explicit ResMatTexCoordGen(void* data) : ResCommon<ResTexCoordGenDL>(data) {}
+
+    void GXSetTexCoordGen2(GXTexCoordID id, GXTexGenType type, GXTexGenSrc source, GXBool isNormalized,
+                           u32 postMatrix);
+    void DCStore(bool sync);
+};
+
+struct ResTevData {
+    u32 size;
+    s32 modelOffset;
+    u32 id;
+    u8 stageCount;
+    u8 unused[3];
+    u8 maps[8]; // By texture coordinate
+    u8 unusedToo[8]; // The game keeps values in the last two
+    u8 commands[0x1E0];
+};
+
+class ResTev : public ResCommon<ResTevData> {
+public:
+    explicit ResTev(void* data) : ResCommon<ResTevData>(data) {}
+
+    void SetNumTevStages(u8 count);
+    void GXSetTevKColorSel(GXTevStageID stage, GXTevKColorSel color);
+    void GXSetTevOrder(GXTevStageID stage, GXTexCoordID coordinate, GXTexMapID map, GXChannelID channel);
+    void GXSetTevColorIn(GXTevStageID stage, GXTevColorArg a, GXTevColorArg b, GXTevColorArg c, GXTevColorArg d);
+    void GXSetTevColorOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale scale, GXBool clamp,
+                         GXTevRegID result);
+    void GXSetTevAlphaIn(GXTevStageID stage, GXTevAlphaArg a, GXTevAlphaArg b, GXTevAlphaArg c, GXTevAlphaArg d);
+    void GXSetTevAlphaOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale scale, GXBool clamp,
+                         GXTevRegID result);
+    void DCStore(bool sync);
+};
+
 // What a material does with the pixels, as commands of the graphics processor
 struct ResPixDL {
     u8 commands[32];
@@ -605,6 +678,9 @@ public:
 class ResTexSrt : public ResCommon<ResTexSrtData> {
 public:
     explicit ResTexSrt(void* data) : ResCommon<ResTexSrtData>(data) {}
+
+    bool SetEffectMtx(u32 index, const math::MTX34* mtx);
+    bool SetMapMode(u32 index, u32 mode, int camera, int light);
 };
 
 struct ResMatData {
@@ -625,6 +701,8 @@ public:
     explicit ResMat(void* data) : ResCommon<ResMatData>(data) {}
 
     u32 GetID() const { return ref().id; }
+    const char* GetName() const { return ResCommon<ResMatData>::FromOffset<char>(ref().nameOffset); }
+    ResUserData GetResUserData();
     u32 GetNumResTexPlttInfo() const { return ref().textureCount; }
     ResTexPlttInfo GetResTexPlttInfo(u32 index) {
         ResTexPlttInfoData* textures = FromOffset<ResTexPlttInfoData>(ref().texturesOffset);
@@ -884,6 +962,12 @@ private:
 };
 
 struct CameraData {
+    enum Flags {
+        FLAG_FRUSTUM = 1 << 4,
+        FLAG_PERSPECTIVE = 1 << 5,
+        FLAG_ORTHO = 1 << 6,
+    };
+
     math::MTX34 cameraMtx;
     math::MTX44 projectionMtx;
     u32 flags;
@@ -983,6 +1067,8 @@ public:
     void InitLightPos(float x, float y, float z);
     void GetLightPos(math::VEC3* position) const;
 
+    bool IsSpecularLight() const { return (flags_ & FLAG_SPECULAR) ? true : false; }
+    bool IsDiffuseLight() const { return !IsSpotLight() && !IsSpecularLight(); }
     bool IsSpotLight() const { return (flags_ & FLAG_SPOT) ? true : false; }
 
 private:
@@ -1013,6 +1099,7 @@ public:
     LightSet(LightSetting* setting, LightSetData* data) : setting_(setting), data_(data) {}
     ~LightSet() {}
 
+    bool IsValid() const { return setting_ != NULL && data_ != NULL; }
     LightObj* GetLightObj(u32 index); // NULL when the set has no such light
 
 private:
@@ -1243,6 +1330,7 @@ public:
                               u32 lightSetCount);
 
     Camera GetCamera(int index);
+    LightSet GetLightSet(int index);
     void SetCurrentCamera(int index);
 
     // For each picture, in this order
@@ -1360,6 +1448,10 @@ public:
         ResTlutObj GetResTlutObj(bool isChanged);
         ResTexSrt GetResTexSrt(bool isChanged);
         ResMatPix GetResMatPix(bool isChanged);
+        ResGenMode GetResGenMode(bool isChanged);
+        ResMatTevColor GetResMatTevColor(bool isChanged);
+        ResMatTexCoordGen GetResMatTexCoordGen(bool isChanged);
+        ResTev GetResTev(bool isChanged);
 
     private:
         ScnMdl* model_;
