@@ -3,6 +3,10 @@
 
 namespace std {
 
+// Choose between two versions of a function
+struct __true_type {};
+struct __false_type {};
+
 // Goes from the end to the beginning
 template <typename Iterator> class reverse_iterator {
 public:

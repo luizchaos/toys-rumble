@@ -160,6 +160,15 @@ game/ui/CDisplayPhaseCtrl.cpp:
 	.sdata      start:0x804B5E48 end:0x804B5E68
 	.sdata2     start:0x804B9DA8 end:0x804B9DB0
 
+game/world/CDividedGround.cpp:
+	extab       start:0x8000BB5C end:0x8000CD9C
+	extabindex  start:0x80045264 end:0x800455AC
+	.text       start:0x80071220 end:0x800776A8
+	.rodata     start:0x80352AC0 end:0x80352B00
+	.data       start:0x8039B7B8 end:0x8039BFE8
+	.sdata      start:0x804B5E68 end:0x804B5F30
+	.sdata2     start:0x804B9DB0 end:0x804B9DC8
+
 game/ui/CDlgCollection.cpp:
 	extab       start:0x8000CD9C end:0x8000E5D4
 	extabindex  start:0x800455AC end:0x80045A2C

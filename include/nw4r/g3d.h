@@ -117,6 +117,12 @@ class ResDic : public ResCommon<const ResDicData> {
 public:
     explicit ResDic(const void* data) : ResCommon<const ResDicData>(data) {}
 
+    u32 GetNumData() const {
+        if (IsValid()) {
+            return ref().count;
+        }
+        return 0;
+    }
     void* operator[](const char* name) const;
     const void* operator[](int index) const {
         if (IsValid()) {
@@ -307,6 +313,7 @@ public:
     const ResAnmChrNodeData* GetNodeAnm(int index) const {
         return static_cast<const ResAnmChrNodeData*>(ResDic(FromOffset<void>(ref().nodesOffset))[index]);
     }
+    u32 GetNodeCount() const { return ResDic(FromOffset<void>(ref().nodesOffset)).GetNumData(); }
     ResName GetNodeName(int index) const {
         const ResAnmChrNodeData* node = GetNodeAnm(index);
         return ResName(reinterpret_cast<const u8*>(node) + (node->nameOffset - 4));
@@ -1283,6 +1290,8 @@ private:
 // Objects that go together
 class ScnGroup : public ScnObj {
 public:
+    static ScnGroup* Construct(MEMAllocator* allocator, u32* size, u32 childCapacity);
+
     virtual void G3dProc(u32 task, u32 param, void* info);
     virtual ~ScnGroup();
     virtual ForEachResult ForEach(ForEachFunc function, void* info, bool postOrder);
@@ -1309,6 +1318,21 @@ private:
     ScnObj** children_;
     u32 childCapacity_;
     u32 childCount_;
+};
+
+class ModelDrawGather;
+
+// The children are copies of one model, so the group draws them together
+class ScnGroupEx : public ScnGroup {
+public:
+    static ScnGroupEx* Construct(MEMAllocator* allocator, u32* size, u32 childCapacity, u32 modelCapacity,
+                                 ResMdl model);
+
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~ScnGroupEx();
+
+private:
+    ModelDrawGather* gather_;
 };
 
 struct FogData {
