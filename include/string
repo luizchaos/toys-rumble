@@ -20,13 +20,27 @@ template <typename C> struct char_traits;
 template <> struct char_traits<char> {
     static size_t length(const char* text) { return strlen(text); }
     static int compare(const char* a, const char* b, size_t count) { return memcmp(a, b, count); }
+    static char* copy(char* to, const char* from, size_t count) {
+        return static_cast<char*>(memcpy(to, from, count));
+    }
+    static char* move(char* to, const char* from, size_t count) {
+        return static_cast<char*>(memmove(to, from, count));
+    }
+    static void assign(char& to, const char& from) { to = from; }
 };
 
 template <> struct char_traits<wchar_t> {
     static size_t length(const wchar_t* text) { return wcslen(text); }
+    static wchar_t* copy(wchar_t* to, const wchar_t* from, size_t count) {
+        return wmemcpy(to, from, count);
+    }
+    static wchar_t* move(wchar_t* to, const wchar_t* from, size_t count) {
+        return wmemmove(to, from, count);
+    }
+    static void assign(wchar_t& to, const wchar_t& from) { to = from; }
 };
 
-// Incomplete: only what the game code uses so far
+// Incomplete: only what the decompiled code uses so far
 template <typename C, typename Traits = char_traits<C>, typename Allocator = allocator<C> > class basic_string {
 public:
     basic_string() { clear_words(); }
@@ -38,6 +52,7 @@ public:
     basic_string& operator=(const basic_string& other);
     basic_string& operator+=(const C* text) { return append(text); }
     basic_string& assign(const C* text) { return replace(0, size(), text); }
+    basic_string& assign(const C* first, const C* last) { return replace(0, size(), first, last); }
 
     basic_string& append(const C* text) { return replace(size(), 0, text); }
 
@@ -51,22 +66,24 @@ public:
     int compare(const basic_string& other) const;
     int compare(size_t position, size_t count, const C* text, size_t length) const;
 
+    basic_string& replace(size_t position, size_t count, const C* first, const C* last) {
+        return do_replace(position, count, first, last, random_access_iterator_tag());
+    }
+
+    // Puts the text before the character at `position`
+    basic_string& insert(size_t position, const C* first, const C* last) {
+        return do_replace(position, 0, first, last, random_access_iterator_tag());
+    }
+
+    size_t max_size() const {
+        const size_t count = size_t(-1) / sizeof(C);
+        return (sizeof(C) > 1 ? count : count / 2) - 1;
+    }
     size_t size() const { return !is_long() ? short_size() : value().long_text.size; }
     const C* c_str() const { return data(); }
     const C* data() const { return !is_long() ? value().short_text.text : value().long_text.text; }
 
-private:
-    enum {
-        WORD_COUNT = 3,
-    };
-
-    basic_string& do_replace(size_t position, size_t count, const C* first, const C* last, random_access_iterator_tag);
-
-    bool is_long() const { return value().long_text.is_long; }
-    unsigned char short_size() const { return value().short_text.size; }
-    C* long_text() { return value().long_text.text; }
-    size_t long_capacity() const { return value().long_text.capacity; }
-
+    // Faster than data() and size() together
     void get_text(const C*& text, size_t& length) const {
         if (!is_long()) {
             text = value().short_text.text;
@@ -76,6 +93,24 @@ private:
             length = value().long_text.size;
         }
     }
+
+private:
+    enum {
+        WORD_COUNT = 3,
+        SHORT_CAPACITY = WORD_COUNT * sizeof(size_t) / sizeof(C) - 1, // With the terminator
+    };
+
+    static size_t round_capacity(size_t capacity) {
+        const size_t alignment = 16 / sizeof(C);
+        return (capacity + alignment - 1) & ~(alignment - 1);
+    }
+
+    basic_string& do_replace(size_t position, size_t count, const C* first, const C* last, random_access_iterator_tag);
+
+    bool is_long() const { return value().long_text.is_long; }
+    unsigned char short_size() const { return value().short_text.size; }
+    C* long_text() { return value().long_text.text; }
+    size_t long_capacity() const { return value().long_text.capacity; }
 
     void clear_words() {
         size_t(&values)[WORD_COUNT] = value().values;
@@ -95,7 +130,7 @@ private:
         struct {
             unsigned char is_long : 1;
             unsigned char size : 7;
-            C text[WORD_COUNT * sizeof(size_t) / sizeof(C) - 1];
+            C text[SHORT_CAPACITY];
         } short_text;
         size_t values[WORD_COUNT];
     };
@@ -166,7 +201,157 @@ inline bool operator<(const basic_string<C, Traits, Allocator>& a, const basic_s
 }
 
 template <typename C, typename Traits, typename Allocator>
-basic_string<C, Traits, Allocator> operator+(const basic_string<C, Traits, Allocator>& a, const C* b);
+basic_string<C, Traits, Allocator> operator+(const basic_string<C, Traits, Allocator>& a, const C* b) {
+    basic_string<C, Traits, Allocator> result;
+    const size_t lengthB = Traits::length(b);
+    size_t lengthA;
+    const C* textA;
+    a.get_text(textA, lengthA);
+    result.reserve(lengthA + lengthB);
+    result.insert(0, textA, textA + lengthA).insert(lengthA, b, b + lengthB);
+    return result;
+}
+
+template <typename C, typename Traits, typename Allocator>
+void basic_string<C, Traits, Allocator>::reserve(size_t capacity) {
+    if (capacity > max_size()) {
+        throw length_error("basic_string::reserve length_error");
+    }
+
+    const bool wasLong = is_long();
+    size_t length;
+    size_t oldCapacity;
+    if (!wasLong) {
+        length = short_size();
+        oldCapacity = SHORT_CAPACITY;
+    } else {
+        length = value().long_text.size;
+        oldCapacity = long_capacity();
+    }
+    if (capacity < length) {
+        capacity = length;
+    }
+    capacity++;
+    if (capacity <= SHORT_CAPACITY) {
+        capacity = SHORT_CAPACITY;
+    } else {
+        capacity = round_capacity(capacity);
+    }
+    if (capacity == oldCapacity) {
+        return;
+    }
+
+    C* text;
+    C* oldText;
+    bool isLong;
+    if (capacity == SHORT_CAPACITY) {
+        text = value().short_text.text;
+        isLong = false;
+        oldText = value().long_text.text;
+    } else {
+        if (capacity > oldCapacity) {
+            text = words_.allocate(capacity);
+        } else {
+            // A smaller text only saves memory, so it can stay as it was
+            try {
+                text = words_.allocate(capacity);
+            } catch (...) {
+                return;
+            }
+        }
+        isLong = true;
+        oldText = wasLong ? value().long_text.text : value().short_text.text;
+    }
+
+    const C* oldEnd = oldText + length;
+    const size_t count = oldEnd - oldText;
+    memmove(text, oldText, count * sizeof(C));
+    text[count] = C();
+    if (wasLong) {
+        words_.deallocate(oldText, oldCapacity);
+    }
+    value().long_text.is_long = isLong;
+    if (!isLong) {
+        value().short_text.size = length;
+    } else {
+        value().long_text.text = text;
+        value().long_text.size = length;
+        value().long_text.capacity = capacity;
+    }
+}
+
+template <typename C, typename Traits, typename Allocator>
+basic_string<C, Traits, Allocator>&
+basic_string<C, Traits, Allocator>::do_replace(size_t position, size_t count, const C* first, const C* last,
+                                               random_access_iterator_tag) {
+    C* text;
+    size_t length;
+    size_t capacity;
+    const bool wasLong = is_long();
+    if (!wasLong) {
+        text = value().short_text.text;
+        length = short_size();
+        capacity = SHORT_CAPACITY;
+    } else {
+        text = value().long_text.text;
+        length = value().long_text.size;
+        capacity = long_capacity();
+    }
+    if (position > length) {
+        throw out_of_range("basic_string: out_of_range");
+    }
+    const size_t removed = min(count, length - position);
+    const size_t added = last - first;
+    if (added > max_size() || length - removed > max_size() - added) {
+        throw length_error("basic_string: length_error");
+    }
+    const size_t newLength = length - removed + added;
+    const size_t after = length - (position + removed);
+
+    if (newLength >= capacity) {
+        size_t newCapacity = round_capacity(capacity);
+        while (newCapacity < newLength + 1) {
+            newCapacity = round_capacity(newCapacity * 2);
+        }
+        C* newText = words_.allocate(newCapacity);
+        if (position > 0) {
+            Traits::copy(newText, text, position);
+        }
+        memmove(newText + position, first,
+                (const_cast<C*>(last) - const_cast<C*>(first)) * sizeof(C));
+        if (after > 0) {
+            Traits::copy(newText + position + added, text + position + removed, after);
+        }
+        Traits::assign(newText[newLength], C());
+        if (wasLong) {
+            words_.deallocate(text, capacity);
+        } else {
+            value().long_text.is_long = true;
+        }
+        value().long_text.text = newText;
+        value().long_text.size = newLength;
+        value().long_text.capacity = newCapacity;
+    } else {
+        basic_string copy;
+        if (after > 0 && text + position + added < last && last <= text + length) {
+            // The characters after the change will cover the new ones, which are in this string
+            copy.assign(first, last);
+            size_t copyLength;
+            copy.get_text(first, copyLength);
+        }
+        if (after > 0) {
+            Traits::move(text + position + added, text + position + removed, after);
+        }
+        Traits::move(text + position, first, added);
+        Traits::assign(text[newLength], C());
+        if (!wasLong) {
+            value().short_text.size = newLength;
+        } else {
+            value().long_text.size = newLength;
+        }
+    }
+    return *this;
+}
 
 template <typename C, typename Traits, typename Allocator> basic_string<C, Traits, Allocator>::~basic_string() {
     if (is_long()) {
