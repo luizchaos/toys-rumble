@@ -32,6 +32,23 @@ inline bool NormalizeSafe(nw4r::math::VEC3* result, const nw4r::math::VEC3* v) {
     return false;
 }
 
+// False when the matrix has no inverse
+inline bool Invert(nw4r::math::MTX34* result, const nw4r::math::MTX34* mtx) {
+    return nw4r::math::MTX34Inv(result, mtx);
+}
+
+inline nw4r::math::VEC3 Transform(const nw4r::math::MTX34& mtx, const nw4r::math::VEC3& v) {
+    nw4r::math::VEC3 result;
+    nw4r::math::VEC3Transform(&result, &mtx, &v);
+    return result;
+}
+
+inline nw4r::math::VEC3 Cross(const nw4r::math::VEC3& a, const nw4r::math::VEC3& b) {
+    nw4r::math::VEC3 result;
+    nw4r::math::VEC3Cross(&result, &a, &b);
+    return result;
+}
+
 float Pow(float base, int exponent);
 
 // Equivalent angles, in degrees

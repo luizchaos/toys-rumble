@@ -1,6 +1,8 @@
 #ifndef GAME_TOYS_CPLAYERPII_H
 #define GAME_TOYS_CPLAYERPII_H
 
+#include <deque>
+
 #include "game/toys/CPii.h"
 
 class CPlayer;
@@ -21,10 +23,11 @@ public:
     bool LoadScript(int mode, const std::tr1::shared_ptr<CPpuEnv>& environment);
     bool LoadScript(const std::tr1::shared_ptr<CPpuEnv>& environment) { return LoadScript(0, environment); }
     CPlayer* GetPlayer() { return player_; }
+    const std::deque<nw4r::math::VEC3>& GetLastPositions() { return lastPositions_; } // The last one is the newest
 
 private:
     CPlayer* player_;
-    u8 lastPositions_[0x18]; // The other toys follow this path
+    std::deque<nw4r::math::VEC3> lastPositions_;
 };
 
 #endif

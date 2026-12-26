@@ -473,6 +473,7 @@ config.libs = [
             Object(Matching, "game/input/RumblePatterns.cpp"),
             Object(Matching, "game/input/pad.cpp"),
             Object(Matching, "game/io/l10n_files.cpp"),
+            Object(NonMatching, "game/script/ScriptCamera.cpp"),
             Object(Matching, "game/script/ScriptCameraMotion.cpp"),
             Object(Matching, "game/script/ScriptEffect.cpp"),
             Object(Matching, "game/script/ScriptGame.cpp"),
