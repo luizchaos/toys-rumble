@@ -23,12 +23,18 @@ public:
     basic_formatter& operator%(const char* value);
     basic_formatter& operator%(const wchar_t* value);
 
+    basic_formatter& SetNextFormat(const C* format) {
+        nextFormat_ = format;
+        return *this;
+    }
+
     const std::basic_string<C>& str() {
         if (!hasResult_) {
             Format();
         }
         return result_;
     }
+    const C* c_str() { return str().c_str(); }
 
 private:
     void Format() {

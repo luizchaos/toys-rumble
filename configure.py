@@ -439,6 +439,7 @@ config.libs = [
             Object(NonMatching, "game/ui/CMiniMap.cpp"),
             Object(Matching, "game/ui/CMiniMapMarker.cpp"),
             Object(Matching, "game/ui/CMoneyLifeDisplay.cpp"),
+            Object(NonMatching, "game/ui/CMsgBalloon.cpp"),
             Object(Matching, "game/ui/CMultiRanking.cpp"),
             Object(Matching, "game/world/CNullObj.cpp"),
             Object(Matching, "game/ui/CNumericInput.cpp"),
