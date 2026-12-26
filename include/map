@@ -476,15 +476,19 @@ public:
     using base::size;
 };
 
-template <typename T> struct __is_pointer {
+// Whether a map of these keys or values uses the smaller version of the comparison
+template <typename T> struct __uses_small_compare {
     enum { value = false };
 };
-template <typename T> struct __is_pointer<T*> {
+template <typename T> struct __uses_small_compare<T*> {
+    enum { value = true };
+};
+template <> struct __uses_small_compare<int> {
     enum { value = true };
 };
 
 // Orders the elements of a map by their keys
-template <typename K, typename V, typename Compare, bool HAS_POINTERS> class __map_compare {
+template <typename K, typename V, typename Compare, bool IS_SMALL> class __map_compare {
 public:
     bool operator()(const pair<const K, V>& a, const pair<const K, V>& b) const { return compare_(a.first, b.first); }
     bool operator()(const pair<const K, V>& a, const K& b) const { return compare_(a.first, b); }
@@ -494,7 +498,7 @@ private:
     Compare compare_;
 };
 
-// The maps of pointers have a smaller version, which uses no memory
+// The smaller version, which uses no memory
 template <typename K, typename V, typename Compare> class __map_compare<K, V, Compare, true> : private Compare {
 public:
     bool operator()(const pair<const K, V>& a, const pair<const K, V>& b) const { return compare()(a.first, b.first); }
@@ -506,7 +510,7 @@ private:
 };
 
 template <typename K, typename V, typename Compare, typename Allocator> class __map_base {
-    typedef __map_compare<K, V, Compare, __is_pointer<K>::value || __is_pointer<V>::value> compare;
+    typedef __map_compare<K, V, Compare, __uses_small_compare<K>::value || __uses_small_compare<V>::value> compare;
     typedef __tree<pair<const K, V>, compare, Allocator> tree;
 
 public:

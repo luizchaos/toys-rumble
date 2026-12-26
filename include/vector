@@ -318,8 +318,8 @@ protected:
     // Appends elements with the default value
     void append(size_t count) { append(count, is_plain()); }
     void append(size_t count, is_plain) {
-        size_t capacity = this->capacity_.count;
-        if ((count <= capacity && this->size_ <= capacity - count) || extend(this->size_ + count - capacity)) {
+        if ((count <= this->capacity_.count && this->size_ <= this->capacity_.count - count) ||
+            extend(this->size_ + count - this->capacity_.count)) {
             construct(count);
         } else {
             append_to_new_memory(count);

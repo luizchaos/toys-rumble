@@ -409,6 +409,7 @@ config.libs = [
             Object(Matching, "game/input/CControllerGCPad.cpp"),
             Object(Matching, "game/input/CControllerNunchaku.cpp"),
             Object(Matching, "game/input/CControllerWiiRemote.cpp"),
+            Object(Matching, "game/io/CStatistic.cpp"),
             Object(Matching, "game/input/Controllers.cpp"),
             Object(Matching, "game/input/RumblePatterns.cpp"),
             Object(Matching, "game/input/pad.cpp"),

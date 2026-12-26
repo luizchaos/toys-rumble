@@ -61,6 +61,13 @@ game/input/CControllerWiiRemote.cpp:
 	.sdata      start:0x804B5DA8 end:0x804B5DD0
 	.sdata2     start:0x804B9D98 end:0x804B9DA0
 
+game/io/CStatistic.cpp:
+	extab       start:0x800295E8 end:0x80029AA4
+	extabindex  start:0x8004BF0C end:0x8004BFE4
+	.text       start:0x80112EF0 end:0x80118180
+	.data       start:0x803ADFC8 end:0x803AE0D8
+	.sdata      start:0x804B7388 end:0x804B73A0
+
 game/input/RumblePatterns.cpp:
 	.rodata     start:0x803550B8 end:0x803550DC
 	.sdata      start:0x804B7728 end:0x804B7740
