@@ -474,7 +474,7 @@ void BModelObj::CalcMtx() {
     }
 }
 
-void BModelObj::SetVisible(bool isVisible) {
+inline void BModelObj::SetVisible(bool isVisible) {
     BWorldObj::SetVisible(isVisible);
     if (isVisible) {
         AddToTree();
@@ -483,7 +483,7 @@ void BModelObj::SetVisible(bool isVisible) {
     }
 }
 
-void BModelObj::SetRotation(float rotation) {
+inline void BModelObj::SetRotation(float rotation) {
     rotation_ = rotation;
     modelFlags_ |= FLAG_MOVED;
 }

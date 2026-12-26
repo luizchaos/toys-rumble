@@ -191,6 +191,14 @@ game/toys/CDropPii.cpp:
 	.data       start:0x803A1020 end:0x803A1108
 	.sdata      start:0x804B6598 end:0x804B65A0
 
+game/ui/CEnemyInfo.cpp:
+	extab       start:0x80015608 end:0x800159FC
+	extabindex  start:0x80047B2C end:0x80047BA4
+	.text       start:0x800A3B10 end:0x800A47E0
+	.data       start:0x803A14E8 end:0x803A16B0
+	.sdata      start:0x804B6628 end:0x804B66C0
+	.sdata2     start:0x804B9E58 end:0x804B9E68
+
 game/toys/CEnemyPii.cpp:
 	extab       start:0x800159FC end:0x80015BDC
 	extabindex  start:0x80047BA4 end:0x80047BC8
@@ -212,6 +220,14 @@ game/session/CGameEnding.cpp:
 	.sdata      start:0x804B66D8 end:0x804B6790
 	.sbss       start:0x804B8FF8 end:0x804B9000
 	.sdata2     start:0x804B9E68 end:0x804B9E70
+
+game/world/CGameStage.cpp:
+	extab       start:0x8001B840 end:0x8001BC8C
+	extabindex  start:0x800487D4 end:0x800488A0
+	.text       start:0x800BCAA0 end:0x800BD9C0
+	.data       start:0x803A4088 end:0x803A4260
+	.sdata      start:0x804B6918 end:0x804B6940
+	.sdata2     start:0x804B9EF8 end:0x804B9F00
 
 game/graphics/CGloballyReusableTexBuf.cpp:
 	extab       start:0x8001BC8C end:0x8001BFC0
@@ -376,6 +392,14 @@ game/script/CPpuRegister.cpp:
 	.text       start:0x801119B0 end:0x801128C0
 	.data       start:0x803ADDC0 end:0x803ADF30
 	.sdata      start:0x804B7370 end:0x804B7380
+
+game/world/CStageCamera.cpp:
+	extab       start:0x80029534 end:0x800295E8
+	extabindex  start:0x8004BEAC end:0x8004BF0C
+	.text       start:0x801128C0 end:0x80112EE8
+	.data       start:0x803ADF30 end:0x803ADFC8
+	.sdata      start:0x804B7380 end:0x804B7388
+	.sdata2     start:0x804BA108 end:0x804BA128
 
 game/io/CStatistic.cpp:
 	extab       start:0x800295E8 end:0x80029AA4
