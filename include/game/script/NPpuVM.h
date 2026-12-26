@@ -74,6 +74,14 @@ public:
 // Incomplete
 class CEngine {
 public:
+    enum State {
+        STATE_EMPTY = 0,
+        STATE_STOPPED = 1,
+        STATE_WAITING = 2,
+        STATE_FINISHED = 3, // The functions of the script can still run
+        STATE_FAILED = 4,
+    };
+
     CEngine();
     ~CEngine();
 
@@ -130,7 +138,14 @@ public:
         Pop(value);
         return value.ToReference();
     }
+    void Init(Code* code, CEnvironment* environment, int frameCapacity, int baseCount, int handlerCapacity);
+    int Run(); // Until the script waits or ends. Returns the state.
+    bool Call(CValue* result, int function, int argumentCount, const CValue* arguments);
     bool Reset(); // Stops the script
+    State GetState() const { return static_cast<State>(state_); }
+    CEnvironment* GetEnvironment() const { return environment_; }
+    void SetID(int id);
+    static void SetNextID(int id);
     CValue* PopArray(int* count);
     // Of the last argument
     bool IsIntArgument() const;
@@ -142,6 +157,7 @@ public:
     u32 Fetch() { return code_->code[pc_++]; }
     int FetchArgumentCount() { return Fetch(); }
     void GetArgument(int index, CValue& value) const; // 0 is the last one
+    int GetIntArgument(int index) const;
 
     const char* ToString(const CValue& value) const;
     const wchar_t* ToWString(const CValue& value) const;
@@ -154,7 +170,9 @@ public:
 private:
     int id_;
     Code* code_;
-    u8 unk8[0x18];
+    CEnvironment* environment_;
+    u8 unkC[0x10];
+    int state_;
     int pc_;
     int stackSize_;
     CValue* stack_;
