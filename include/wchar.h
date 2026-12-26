@@ -1,6 +1,7 @@
 #ifndef WCHAR_H
 #define WCHAR_H
 
+#include "stdarg.h"
 #include "string.h"
 
 #ifdef __cplusplus
@@ -12,7 +13,10 @@ typedef unsigned short wchar_t;
 size_t wcslen(const wchar_t* str);
 wchar_t* wmemcpy(wchar_t* to, const wchar_t* from, size_t count);
 wchar_t* wmemmove(wchar_t* to, const wchar_t* from, size_t count);
+wchar_t* wmemset(wchar_t* to, wchar_t value, size_t count);
 int wcscmp(const wchar_t* lhs, const wchar_t* rhs);
+int vswprintf(wchar_t* str, size_t size, const wchar_t* format, va_list args);
+int __count_wprintf(const wchar_t* format, va_list args);
 wchar_t* wcsncpy(wchar_t* dst, const wchar_t* src, size_t n);
 
 #ifdef __cplusplus

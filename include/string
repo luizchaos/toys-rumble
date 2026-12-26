@@ -27,6 +27,7 @@ template <> struct char_traits<char> {
         return static_cast<char*>(memmove(to, from, count));
     }
     static void assign(char& to, const char& from) { to = from; }
+    static char* assign(char* to, size_t count, char value) { return static_cast<char*>(memset(to, static_cast<unsigned char>(value), count)); }
 };
 
 template <> struct char_traits<wchar_t> {
@@ -38,6 +39,7 @@ template <> struct char_traits<wchar_t> {
         return wmemmove(to, from, count);
     }
     static void assign(wchar_t& to, const wchar_t& from) { to = from; }
+    static wchar_t* assign(wchar_t* to, size_t count, wchar_t value) { return wmemset(to, value, count); }
 };
 
 // Incomplete: only what the decompiled code uses so far
@@ -59,6 +61,15 @@ public:
     basic_string& append(const C* text) { return replace(size(), 0, text); }
     basic_string& append(const basic_string& other) { return replace(size(), 0, other); }
     basic_string& append(const C* first, const C* last) { return replace(size(), 0, first, last); }
+    basic_string& replace(size_t position, size_t count, size_t newCount, C character);
+    void resize(size_t length, C character = C()) {
+        const size_t oldLength = size();
+        if (length > oldLength) {
+            replace(oldLength, 0, length - oldLength, character);
+        } else {
+            replace(length, oldLength - length, 0, C());
+        }
+    }
     void push_back(C character) { append(&character, &character + 1); }
 
     // Puts the text in the place of `count` characters
@@ -321,6 +332,69 @@ basic_string<C, Traits, Allocator>::replace(size_t position, size_t count, const
     text += otherPosition;
     otherCount = min(otherCount, length - otherPosition);
     return do_replace(position, count, text, text + otherCount, random_access_iterator_tag());
+}
+
+template <typename C, typename Traits, typename Allocator>
+basic_string<C, Traits, Allocator>&
+basic_string<C, Traits, Allocator>::replace(size_t position, size_t count, size_t newCount, C character) {
+    C* text;
+    size_t length;
+    size_t capacity;
+    const bool wasLong = is_long();
+    if (!wasLong) {
+        text = value().short_text.text;
+        length = short_size();
+        capacity = SHORT_CAPACITY;
+    } else {
+        text = value().long_text.text;
+        length = value().long_text.size;
+        capacity = long_capacity();
+    }
+    if (position > length) {
+        throw out_of_range("basic_string: out_of_range");
+    }
+    const size_t removed = min(count, length - position);
+    if (newCount > max_size() || length - removed > max_size() - newCount) {
+        throw length_error("basic_string: length_error");
+    }
+    const size_t newLength = length - removed + newCount;
+    const size_t after = length - (position + removed);
+
+    if (newLength >= capacity) {
+        size_t newCapacity = round_capacity(capacity);
+        while (newCapacity < newLength + 1) {
+            newCapacity = round_capacity(newCapacity * 2);
+        }
+        C* newText = words_.allocate(newCapacity);
+        if (position > 0) {
+            Traits::copy(newText, text, position);
+        }
+        Traits::assign(newText + position, newCount, character);
+        if (after > 0) {
+            Traits::copy(newText + position + newCount, text + position + removed, after);
+        }
+        Traits::assign(newText[newLength], C());
+        if (wasLong) {
+            words_.deallocate(text, capacity);
+        } else {
+            value().long_text.is_long = true;
+        }
+        value().long_text.text = newText;
+        value().long_text.size = newLength;
+        value().long_text.capacity = newCapacity;
+    } else {
+        if (after > 0) {
+            Traits::move(text + position + newCount, text + position + removed, after);
+        }
+        Traits::assign(text + position, newCount, character);
+        Traits::assign(text[newLength], C());
+        if (!wasLong) {
+            value().short_text.size = newLength;
+        } else {
+            value().long_text.size = newLength;
+        }
+    }
+    return *this;
 }
 
 template <typename C, typename Traits, typename Allocator>

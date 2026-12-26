@@ -20,6 +20,10 @@ static inline double fabs(double x) {
     return __fabs(x);
 }
 
+static inline float fabsf(float x) {
+    return (float)__fabs(x);
+}
+
 static inline float powf(float x, float y) {
     return (float)pow(x, y);
 }

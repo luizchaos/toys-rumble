@@ -346,6 +346,27 @@ game/text/TextLayout.cpp:
 	.data       start:0x803C2B88 end:0x803C2BE0
 	.sdata2     start:0x804BA570 end:0x804BA580
 
+game/world/CBSPTree.cpp:
+	extab       start:0x80041348 end:0x80041358
+	extabindex  start:0x80051FD8 end:0x80051FF0
+	.text       start:0x801E6700 end:0x801E6D44
+	.sdata2     start:0x804BA580 end:0x804BA588
+
+game/text/Locale.cpp:
+	extab       start:0x80043768 end:0x80043798
+	extabindex  start:0x80052344 end:0x8005238C
+	.text       start:0x801F11C0 end:0x801F18D8
+	.data       start:0x803C3F78 end:0x803C4160
+	.sdata      start:0x804B8760 end:0x804B8810
+	.sbss       start:0x804B9200 end:0x804B9208
+
+game/text/Format.cpp:
+	extab       start:0x800440F0 end:0x80044150
+	extabindex  start:0x80052410 end:0x80052434
+	.text       start:0x801F5A50 end:0x801F6060
+	.data       start:0x803C41B0 end:0x803C4258
+	.sdata      start:0x804B8848 end:0x804B8850
+
 revolution/fa/pf_buffering.c:
 	.text       start:0x8021A520 end:0x8021A54C
 

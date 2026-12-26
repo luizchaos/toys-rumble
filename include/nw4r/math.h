@@ -118,6 +118,25 @@ inline MTX34* MTX34Identity(MTX34* result) {
     return result;
 }
 
+inline float VEC3Dot(register const VEC3* a, register const VEC3* b) {
+    register float ax;
+    register float other;
+    register float yz;
+    register float result;
+    // clang-format off
+    asm {
+        psq_l yz, VEC3.y(a), 0, 0
+        psq_l other, VEC3.y(b), 0, 0
+        ps_mul yz, yz, other
+        psq_l ax, VEC3.x(a), 1, 0
+        psq_l other, VEC3.x(b), 1, 0
+        ps_madd other, ax, other, yz
+        ps_sum0 result, other, yz, yz
+    }
+    // clang-format on
+    return result;
+}
+
 inline VEC3* VEC3Transform(VEC3* result, const MTX34* matrix, const VEC3* v) {
     PSMTXMultVec(*matrix, *v, *result);
     return result;

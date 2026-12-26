@@ -14,5 +14,6 @@ void* __va_arg(va_list ap, int type);
 
 #define va_arg(ap, type) (*((type*)__va_arg(ap, _var_arg_typeof(type))))
 #define va_end(ap) ((void)0)
+#define va_copy(to, from) (*(to) = *(from))
 
 #endif
