@@ -239,6 +239,17 @@ template <typename T, typename Allocator> class __vector_elements : protected __
     typedef typename memory::is_plain is_plain;
 
 protected:
+    __vector_elements() {}
+    explicit __vector_elements(size_t count) { fill(count); }
+
+    // For a new vector
+    void fill(size_t count) {
+        if (count != 0) {
+            this->allocate(count);
+            construct(count);
+        }
+    }
+
     void resize(size_t count) {
         if (count > this->size_) {
             append(count - this->size_);
@@ -439,6 +450,7 @@ public:
     typedef __vector_iterator<const T> const_iterator;
 
     vector() {}
+    explicit vector(size_t count) : base(count) {}
 
     vector& operator=(const vector& other) {
         if (this != &other) {

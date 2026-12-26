@@ -27,7 +27,9 @@ template <> struct char_traits<char> {
         return static_cast<char*>(memmove(to, from, count));
     }
     static void assign(char& to, const char& from) { to = from; }
-    static char* assign(char* to, size_t count, char value) { return static_cast<char*>(memset(to, static_cast<unsigned char>(value), count)); }
+    static char* assign(char* to, size_t count, char value) {
+        return static_cast<char*>(memset(to, static_cast<unsigned char>(value), count));
+    }
 };
 
 template <> struct char_traits<wchar_t> {
@@ -52,9 +54,10 @@ public:
     ~basic_string();
 
     basic_string& operator=(const C* text) { return assign(text); }
-    basic_string& operator=(const basic_string& other);
+    basic_string& operator=(const basic_string& other) { return assign(other); }
     basic_string& operator+=(const C* text) { return append(text); }
     basic_string& operator+=(const basic_string& other) { return append(other); }
+    basic_string& assign(const basic_string& other);
     basic_string& assign(const C* text) { return replace(0, size(), text); }
     basic_string& assign(const C* first, const C* last) { return replace(0, size(), first, last); }
 
@@ -110,8 +113,22 @@ public:
     }
     size_t size() const { return !is_long() ? short_size() : value().long_text.size; }
     const C& operator[](size_t index) const { return data()[index]; }
+    C& operator[](size_t index) { return const_cast<C*>(data())[index]; }
     const C* c_str() const { return data(); }
     const C* data() const { return !is_long() ? value().short_text.text : value().long_text.text; }
+
+    // Changes the length without looking at the capacity. Returns the characters, for the caller to write.
+    C* set_size(size_t length) {
+        C* text;
+        if (is_long()) {
+            value().long_text.size = length;
+            text = value().long_text.text;
+        } else {
+            value().short_text.size = length;
+            text = value().short_text.text;
+        }
+        return text;
+    }
 
     // Faster than data() and size() together
     void get_text(const C*& text, size_t& length) const {
@@ -195,6 +212,16 @@ inline basic_string<C, Traits, Allocator>::basic_string(const basic_string& othe
 }
 
 template <typename C, typename Traits, typename Allocator>
+inline basic_string<C, Traits, Allocator>& basic_string<C, Traits, Allocator>::assign(const basic_string& other) {
+    const bool wasLong = is_long();
+    if (!wasLong && !other.is_long()) {
+        value() = other.value();
+        return *this;
+    }
+    return replace(0, wasLong ? value().long_text.size : short_size(), other);
+}
+
+template <typename C, typename Traits, typename Allocator>
 basic_string<C, Traits, Allocator>::basic_string(const basic_string& other, size_t position, size_t count,
                                                  const Allocator&) {
     clear_words();
@@ -248,6 +275,16 @@ basic_string<C, Traits, Allocator> operator+(const basic_string<C, Traits, Alloc
     a.get_text(textA, lengthA);
     result.reserve(lengthA + lengthB);
     result.insert(0, textA, textA + lengthA).insert(lengthA, b, b + lengthB);
+    return result;
+}
+
+template <typename C, typename Traits, typename Allocator>
+basic_string<C, Traits, Allocator> operator+(const basic_string<C, Traits, Allocator>& a, C b) {
+    basic_string<C, Traits, Allocator> result;
+    C* text = result.set_size(1);
+    text[0] = b;
+    text[1] = C();
+    result.replace(0, 0, a);
     return result;
 }
 

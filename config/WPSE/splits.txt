@@ -379,6 +379,16 @@ game/text/CMsgRes.cpp:
 	.data       start:0x803C35D0 end:0x803C3A28
 	.sdata      start:0x804B86A0 end:0x804B86D8
 
+game/text/Message.cpp:
+	extab       start:0x80043500 end:0x80043768
+	extabindex  start:0x800522A8 end:0x80052344
+	.text       start:0x801EF6F0 end:0x801F11B8
+	.ctors      start:0x80352A34 end:0x80352A38
+	.data       start:0x803C3A28 end:0x803C3F78
+	.bss        start:0x803EAF98 end:0x803EAFA8
+	.sdata      start:0x804B86D8 end:0x804B8760
+	.sbss       start:0x804B91F8 end:0x804B9200
+
 game/text/Locale.cpp:
 	extab       start:0x80043768 end:0x80043798
 	extabindex  start:0x80052344 end:0x8005238C
