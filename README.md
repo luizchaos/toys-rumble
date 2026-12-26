@@ -15,11 +15,11 @@ This repository contains **no game code, data or assets**. To build it you need 
 ![Code progress map](docs/progress-map.svg)
 
 <!-- progress:start -->
-**31.4% of the code is decompiled** (969,244 of 3,090,884 bytes, 3,632 of 16,028 functions).
+**43.9% of the code is decompiled** (1,353,028 of 3,081,376 bytes, 5,793 of 14,835 functions).
 
 | Part | Code | Functions done | Done |
 |---|---:|---:|---:|
-| Game code | 1,532,676 B | 2,125 / 9,722 | 38.2% |
+| Game code | 1,523,168 B | 4,286 / 8,529 | 63.7% |
 | Nintendo libraries | 1,478,588 B | 1,495 / 5,981 | 25.8% |
 | Metrowerks runtime and C library | 58,776 B | 12 / 182 | 1.8% |
 | Debugger (MetroTRK) | 20,844 B | 0 / 143 | 0% |
@@ -30,7 +30,7 @@ This repository contains **no game code, data or assets**. To build it you need 
 | Library | Range | Code | Functions done | Done |
 |---|---|---:|---:|---:|
 | Startup | `80004000`–`800066C0` | 1,728 B | 8 / 12 | 47.7% |
-| Game: logic and screens | `80052500`–`801770F4` | 1,177,176 B | 1,222 / 8,482 | 27.8% |
+| Game: logic and screens | `80052500`–`801770F4` | 1,167,668 B | 3,383 / 7,289 | 60.8% |
 | RevoEX, NCD and CNT (approx.) | `801770F4`–`8017B000` | 15,508 B | 0 / 111 | 0% |
 | HBM (HOME button menu) (approx.) | `8017B000`–`8019DC50` | 139,652 B | 0 / 473 | 0% |
 | Game: engine | `8019DC50`–`801F6060` | 355,500 B | 903 / 1,240 | 73.0% |
