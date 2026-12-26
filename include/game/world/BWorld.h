@@ -8,9 +8,11 @@
 #include "nw4r/g3d.h"
 #include "nw4r/math.h"
 
+class BModelObj;
 class BWorldCamera;
 class BWorldObj;
 class CShadowCamera;
+template <typename T> class CKDTree;
 
 // Incomplete. It has the objects, the cameras and the lights of a scene.
 class BWorld : public ICalcDraw, public std::tr1::enable_shared_from_this<BWorld> {
@@ -86,7 +88,10 @@ public:
     CEffect* AddEffectWithObjectAngle(const CEffect::Param& param, BWorldObj* object, float angle);
     CEffect* AddEffect(const CEffect::Param& param, BWorldObj* object, BWorldObj* target);
     nw4r::g3d::ScnRoot* GetScene() const { return scene_.get(); }
+    nw4r::g3d::ScnGroup* GetOutlineGroup() const { return outlineGroup_.get(); }
     nw4r::g3d::ScnGroup* GetModelGroup() const { return modelGroup_.get(); }
+    CKDTree<BModelObj>* GetModelTree() const { return modelTree_.get(); }
+    bool HasOutlines() const { return outlineData_; }
     CShadowCamera* GetShadowCamera();
 
     void FinishEffects(BOOL now);
@@ -98,14 +103,19 @@ public:
     bool IsCalcEnabled() const { return !(flags_ & FLAG_CALC_DISABLED); }
 
 private:
+    struct OutlineData;
+
     u32 flags_;
     u8 unk10[0xC];
     std::tr1::shared_ptr<nw4r::g3d::ScnRoot> scene_;
-    u8 unk24[8];
+    std::tr1::shared_ptr<nw4r::g3d::ScnGroup> outlineGroup_; // The models with an outline
     std::tr1::shared_ptr<nw4r::g3d::ScnGroup> modelGroup_;
     u8 unk34[0x1C];
     std::tr1::weak_ptr<BWorldObj> ground_;
-    u8 unk58[0x38];
+    u8 unk58[0x20];
+    std::tr1::shared_ptr<CKDTree<BModelObj> > modelTree_;
+    u8 unk80[8];
+    std::tr1::shared_ptr<OutlineData> outlineData_; // Empty when the world has no outlines
 };
 
 #endif

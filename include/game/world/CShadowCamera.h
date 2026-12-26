@@ -4,6 +4,8 @@
 #include "game/graphics/COffScreenTexture.h"
 #include "game/world/BWorldCamera.h"
 
+class CModel;
+
 // Incomplete. Draws the shadows, from the place of a light.
 class CShadowCamera : public BWorldCamera {
 public:
@@ -12,6 +14,7 @@ public:
     explicit CShadowCamera(u32 type);
     virtual ~CShadowCamera();
     virtual void UpdateVisibility();
+    void SetupModel(std::tr1::shared_ptr<CModel> model); // Draws the shadows over it
     void Setup(u16 width, u16 height, int textureCount, bool usesAlpha);
 
     bool FollowsLight() const { return followsLight_; }

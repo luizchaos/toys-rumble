@@ -20,7 +20,9 @@ public:
     bool bit() const { return (bits_ & 1) == 1; }
     unsigned long color() const { return bits_ & 1; } // The same, for balance_erase
     void set_bit() { bits_ |= 1; }
-    void clear_bit() { bits_ = reinterpret_cast<unsigned long>(static_cast<Pointer>(*this)); }
+    void clear_bit() { bits_ &= ~1UL; }
+    // The same. The compiler uses again the pointer that it already has.
+    void erase_bit() { bits_ = reinterpret_cast<unsigned long>(static_cast<Pointer>(*this)); }
     void copy_bit(const __pointer_plus_bit& other) {
         if (other.bits_ & 1) {
             set_bit();
@@ -203,7 +205,7 @@ template <typename Node> Node* __red_black_tree<Node>::balance_erase(Node* node,
             if (isLeft) {
                 Node* sibling = parent->right_;
                 if (sibling->parent_.color() == 1) {
-                    sibling->parent_.clear_bit();
+                    sibling->parent_.erase_bit();
                     parent->parent_.set_bit();
                     rotate_left(parent, root);
                     sibling = parent->right_;
@@ -216,21 +218,21 @@ template <typename Node> Node* __red_black_tree<Node>::balance_erase(Node* node,
                     isLeft = child == parent->left_;
                 } else {
                     if ((sibling->right_ == NULL || sibling->right_->parent_.color() == 0)) {
-                        sibling->left_->parent_.clear_bit();
+                        sibling->left_->parent_.erase_bit();
                         sibling->parent_.set_bit();
                         rotate_right(sibling, root);
                         sibling = parent->right_;
                     }
                     sibling->parent_.copy_bit(parent->parent_);
-                    parent->parent_.clear_bit();
-                    sibling->right_->parent_.clear_bit();
+                    parent->parent_.erase_bit();
+                    sibling->right_->parent_.erase_bit();
                     rotate_left(parent, root);
                     child = root;
                 }
             } else {
                 Node* sibling = parent->left_;
                 if (sibling->parent_.color() == 1) {
-                    sibling->parent_.clear_bit();
+                    sibling->parent_.erase_bit();
                     parent->parent_.set_bit();
                     rotate_right(parent, root);
                     sibling = parent->left_;
@@ -243,21 +245,21 @@ template <typename Node> Node* __red_black_tree<Node>::balance_erase(Node* node,
                     isLeft = child == parent->left_;
                 } else {
                     if ((sibling->left_ == NULL || sibling->left_->parent_.color() == 0)) {
-                        sibling->right_->parent_.clear_bit();
+                        sibling->right_->parent_.erase_bit();
                         sibling->parent_.set_bit();
                         rotate_left(sibling, root);
                         sibling = parent->left_;
                     }
                     sibling->parent_.copy_bit(parent->parent_);
-                    parent->parent_.clear_bit();
-                    sibling->left_->parent_.clear_bit();
+                    parent->parent_.erase_bit();
+                    sibling->left_->parent_.erase_bit();
                     rotate_right(parent, root);
                     child = root;
                 }
             }
         }
         if (child != NULL) {
-            child->parent_.clear_bit();
+            child->parent_.erase_bit();
         }
     }
     return next;

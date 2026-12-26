@@ -136,8 +136,24 @@ struct ResUserDataEntryData {
 // Values with a name that the artists add to a node
 class ResUserDataEntry : public ResCommon<const ResUserDataEntryData> {
 public:
+    enum Type {
+        TYPE_INT,
+        TYPE_FLOAT,
+        TYPE_STRING,
+    };
+
     explicit ResUserDataEntry(const void* data) : ResCommon<const ResUserDataEntryData>(data) {}
 
+    u32 GetType() const { return ref().type; }
+    s32 GetInt() const { return *GetInts(); }
+    const s32* GetInts() const {
+        const u8* data = reinterpret_cast<const u8*>(data_);
+        s32 offset = ref().valuesOffset;
+        if (offset != 0) {
+            return reinterpret_cast<const s32*>(data + offset);
+        }
+        return NULL;
+    }
     const float* GetFloats() const {
         s32 offset = ref().valuesOffset;
         return offset != 0 ? reinterpret_cast<const float*>(reinterpret_cast<const u8*>(data_) + offset) : NULL;
@@ -153,6 +169,7 @@ class ResUserData : public ResCommon<const ResUserDataData> {
 public:
     explicit ResUserData(const void* data) : ResCommon<const ResUserDataData>(data) {}
 
+    ResUserDataEntry GetEntry(const char* name) const { return ResUserDataEntry(ResDic(&ref().entries)[name]); }
 };
 
 struct ResNodeData {
@@ -571,6 +588,18 @@ struct ResTexSrtData {
     u32 matrixMode;
     TexSrt transforms[8];
     TexMtxEffect effects[8];
+};
+
+// What a material does with the pixels, as commands of the graphics processor
+struct ResPixDL {
+    u8 commands[32];
+};
+
+class ResMatPix : public ResCommon<ResPixDL> {
+public:
+    explicit ResMatPix(void* data) : ResCommon<ResPixDL>(data) {}
+
+    void GXSetDstAlpha(GXBool isEnabled, u8 alpha);
 };
 
 class ResTexSrt : public ResCommon<ResTexSrtData> {
@@ -1022,6 +1051,12 @@ public:
         OPTION_IGNORE_TRANSLATION = 0x20001, // Of the animations of the nodes
     };
 
+    enum ScnObjBoundingVolumeType {
+        BOUNDINGVOLUME_AABB_LOCAL,
+        BOUNDINGVOLUME_AABB_WORLD,
+        BOUNDINGVOLUME_MAX,
+    };
+
     enum Timing {
         CALLBACK_TIMING_A = 1 << 0, // Before the work
         CALLBACK_TIMING_B = 1 << 1,
@@ -1043,7 +1078,9 @@ public:
 
     void SetCallback(IScnObjCallback* callback) { callback_ = callback; }
     void SetPriorityDrawXlu(int priority);
+    int GetPriorityDrawXlu() const { return priorityTranslucent_; }
     bool SetMtx(ScnObjMtxType type, const math::MTX34& mtx);
+    bool SetBoundingVolume(ScnObjBoundingVolumeType type, const math::AABB* volume); // NULL for none
     void EnableScnObjCallbackTiming(Timing timing);
     void EnableScnObjCallbackExecOp(ExecOp operation);
 
@@ -1242,6 +1279,7 @@ public:
         ResTexObj GetResTexObj(bool isChanged);
         ResTlutObj GetResTlutObj(bool isChanged);
         ResTexSrt GetResTexSrt(bool isChanged);
+        ResMatPix GetResMatPix(bool isChanged);
 
     private:
         ScnMdl* model_;
