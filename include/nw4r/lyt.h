@@ -340,6 +340,8 @@ public:
 
     const math::VEC3& GetTranslate() const { return translation_; }
     void SetTranslate(const math::VEC3& translation) { translation_ = translation; }
+    // The values that the animations change: the position, the rotation, the scale and the size
+    void SetSRTElement(u32 index, float value) { reinterpret_cast<float*>(&translation_)[index] = value; }
     ut::Rect GetPaneRect() const; // From the center of the pane
     const Size& GetSize() const { return size_; }
     void SetSize(const Size& size) { size_ = size; }
