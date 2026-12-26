@@ -80,6 +80,13 @@ protected:
         }
         return NULL;
     }
+    // For a part that has a class
+    template <typename U> U GetObject(s32 offset) const {
+        if (offset != 0) {
+            return U(reinterpret_cast<const u8*>(data_) + offset);
+        }
+        return U(NULL);
+    }
 
     T* data_;
 };
@@ -311,9 +318,9 @@ public:
     explicit ResAnmChr(void* data = NULL) : ResCommon<ResAnmChrData>(data) {}
 
     const ResAnmChrNodeData* GetNodeAnm(int index) const {
-        return static_cast<const ResAnmChrNodeData*>(ResDic(FromOffset<void>(ref().nodesOffset))[index]);
+        return static_cast<const ResAnmChrNodeData*>(GetObject<ResDic>(ref().nodesOffset)[index]);
     }
-    u32 GetNodeCount() const { return ResDic(FromOffset<void>(ref().nodesOffset)).GetNumData(); }
+    u32 GetNodeCount() const { return GetObject<ResDic>(ref().nodesOffset).GetNumData(); }
     ResName GetNodeName(int index) const {
         const ResAnmChrNodeData* node = GetNodeAnm(index);
         return ResName(reinterpret_cast<const u8*>(node) + (node->nameOffset - 4));

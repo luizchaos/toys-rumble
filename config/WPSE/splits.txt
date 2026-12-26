@@ -419,6 +419,17 @@ game/graphics/CPostEffect.cpp:
 	.sdata      start:0x804B7128 end:0x804B7148
 	.sdata2     start:0x804BA0B0 end:0x804BA0D0
 
+game/script/CPpuEngine.cpp:
+	extab       start:0x80026DC4 end:0x80027C60
+	extabindex  start:0x8004B198 end:0x8004B39C
+	.text       start:0x800FE5F0 end:0x801035C8
+	.ctors      start:0x803529DC end:0x803529E0
+	.data       start:0x803A96D8 end:0x803A97D8
+	.bss        start:0x803E6630 end:0x803E6660
+	.sdata      start:0x804B7148 end:0x804B7168
+	.sbss       start:0x804B9048 end:0x804B9068
+	.sdata2     start:0x804BA0D0 end:0x804BA0D8
+
 game/world/CShadowCamera.cpp:
 	extab       start:0x80028E54 end:0x80028F5C
 	extabindex  start:0x8004BC9C end:0x8004BCFC

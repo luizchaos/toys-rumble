@@ -620,6 +620,16 @@ public:
 
     vector() {}
     explicit vector(size_t count) : base(count) {}
+    template <typename Iterator> vector(Iterator first, Iterator last) {
+        size_t count = 0;
+        for (Iterator it = first; it != last; ++it) {
+            ++count;
+        }
+        if (count != 0) {
+            this->allocate(count, __false_type());
+            this->construct_range(first, last, __false_type());
+        }
+    }
     vector(const vector& other) : base(other) {}
     ~vector() {}
 

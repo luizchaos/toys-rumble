@@ -75,6 +75,7 @@ public:
     bool Add(std::tr1::shared_ptr<BWorldObj> object);
     bool AddGround(std::tr1::shared_ptr<BWorldObj> ground);
     void Remove(std::tr1::shared_ptr<BWorldObj> object);
+    BWorldObj* GetObject(u32 id); // NULL when it does not exist
     std::vector<BWorldObj*> GetObjects(u32 type);
     int CountObjects(u32 type);
     BWorldObj* FindNearestObject(u32 type, BWorldObj* object); // To this object
@@ -98,6 +99,7 @@ public:
     CEffect* AddEffect(const CEffect::Param& param, BWorldObj* object, float angle);
     CEffect* AddEffectWithObjectAngle(const CEffect::Param& param, BWorldObj* object, float angle);
     CEffect* AddEffect(const CEffect::Param& param, BWorldObj* object, BWorldObj* target);
+    CEffect* GetEffect(u32 id);
     nw4r::g3d::ScnRoot* GetScene() const { return scene_.get(); }
     nw4r::g3d::ScnGroup* GetOutlineGroup() const { return outlineGroup_.get(); }
     nw4r::g3d::ScnGroup* GetModelGroup() const { return modelGroup_.get(); }

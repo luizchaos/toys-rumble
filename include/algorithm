@@ -19,6 +19,13 @@ template <typename T> inline void swap(T& a, T& b) {
     b = previous;
 }
 
+template <typename Iterator, typename Result> inline Result copy(Iterator first, Iterator last, Result result) {
+    for (; first != last; ++first, ++result) {
+        *result = *first;
+    }
+    return result;
+}
+
 template <typename T> inline void fill_n(T* place, unsigned long count, const T& value) {
     for (; count != 0; --count, ++place) {
         *place = value;

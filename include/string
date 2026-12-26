@@ -51,7 +51,7 @@ public:
     basic_string() { clear_words(); }
     basic_string(const C* text);
     basic_string(const C* text, size_t length);
-    basic_string(const C* first, const C* last);
+    basic_string(const C* first, const C* last, void* = NULL); // The last one has no use
     basic_string(const basic_string& other);
     basic_string(const basic_string& other, size_t position, size_t count, const Allocator& allocator);
     ~basic_string();
@@ -237,7 +237,7 @@ inline basic_string<C, Traits, Allocator>::basic_string(const C* text, size_t le
 }
 
 template <typename C, typename Traits, typename Allocator>
-inline basic_string<C, Traits, Allocator>::basic_string(const C* first, const C* last) {
+inline basic_string<C, Traits, Allocator>::basic_string(const C* first, const C* last, void*) {
     clear_words();
     reserve(last - first);
     do_replace(0, 0, first, last, random_access_iterator_tag());
