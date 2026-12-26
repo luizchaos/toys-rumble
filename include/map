@@ -190,20 +190,33 @@ protected:
         root_.value = NULL;
         begin_.value = end_node();
     }
+    explicit __tree_deleter(const Compare& compare) : size_(0), root_(NULL), begin_(Compare(compare)) {
+        begin_.value = end_node();
+    }
 
     Allocator& alloc() { return size_; }
     Compare& compare() { return begin_; }
+    const Compare& compare() const { return begin_; }
     node_allocator& node_alloc() { return root_; }
     node_base* end_node() { return reinterpret_cast<node_base*>(&root_.value); }
 
     // The allocators are empty base classes, which use no memory
-    struct : Allocator {
+    struct size_place : Allocator {
+        size_place() {}
+        explicit size_place(size_t value) : value(value) {}
+
         size_t value;
     } size_;
-    struct : node_allocator {
+    struct root_place : node_allocator {
+        root_place() {}
+        explicit root_place(node_base* value) : value(value) {}
+
         node_base* value;
     } root_;
-    struct : Compare {
+    struct begin_place : Compare {
+        begin_place() {}
+        explicit begin_place(const Compare& compare) : Compare(compare) {}
+
         node_base* value;
     } begin_;
 
@@ -222,11 +235,8 @@ public:
     typedef typename base::node_base node_base;
 
     __tree_imp() {}
-    ~__tree_imp() {
-        if (this->root_.value != NULL) {
-            this->destroy(static_cast<node*>(this->root_.value));
-        }
-    }
+    explicit __tree_imp(const Compare& compare) : base(compare) {}
+    ~__tree_imp();
 
     void swap(__tree_imp& other) {
         if (this != &other) {
@@ -334,6 +344,12 @@ void __tree_imp<T, Compare, Allocator>::destroy(node* top) {
     this->root_.deallocate(top, 1);
 }
 
+template <typename T, typename Compare, typename Allocator> __tree_imp<T, Compare, Allocator>::~__tree_imp() {
+    if (this->root_.value != NULL) {
+        this->destroy(static_cast<node*>(this->root_.value));
+    }
+}
+
 template <typename T, typename Compare, typename Allocator>
 void __tree_imp<T, Compare, Allocator>::copy_children(node* parent, node* source, bool isLeft) {
     typedef typename base::node_allocator node_allocator;
@@ -371,7 +387,7 @@ void __tree_imp<T, Compare, Allocator>::copy(const __tree_imp& other) {
     if (other.root_.value != NULL) {
         Metrowerks::alloc_ptr<node, node_allocator&> holder(this->node_alloc().allocate(1), this->node_alloc());
         this->alloc().construct(&holder->value_, static_cast<node*>(other.root_.value)->value_);
-        __tree_imp copied;
+        __tree_imp copied(this->compare());
         holder->left_ = holder->right_ = NULL;
         holder->parent_.set_pointer(copied.end_node());
         holder->parent_.copy_bit(other.root_.value->parent_);
@@ -463,7 +479,7 @@ public:
     typedef typename base::node node;
 
     __tree_base() {}
-    __tree_base(const __tree_base& other) { this->copy(other); }
+    __tree_base(const __tree_base& other) : base(other.compare()) { this->copy(other); }
 
     void swap(__tree_base& other) { base::swap(other); }
 

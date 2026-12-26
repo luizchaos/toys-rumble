@@ -10,6 +10,7 @@
 namespace std {
 
 template <typename C, typename Traits, typename Allocator> class basic_string;
+template <typename K, typename V, typename Compare, typename Allocator> class map;
 
 // Select the functions for elements that are plain data, or for elements that have constructors and a destructor
 struct __true_type {};
@@ -30,8 +31,13 @@ template <typename T> struct __has_plain_destructor {
 template <typename T> struct __is_movable {
     typedef typename __is_plain<T>::type type;
 };
+struct __swap_type {}; // For elements that move with their function swap
 template <typename C, typename Traits, typename Allocator> struct __is_movable<basic_string<C, Traits, Allocator> > {
     typedef __true_type type;
+};
+template <typename K, typename V, typename Compare, typename Allocator>
+struct __is_movable<map<K, V, Compare, Allocator> > {
+    typedef __swap_type type;
 };
 
 template <bool> struct __vector_common {
@@ -225,6 +231,14 @@ public:
         }
     }
 
+    // For elements that have a function swap
+    void prepend(T* first, T* last, __swap_type) {
+        for (T* element = this->data_ + start_; first < last; --start_, ++this->size_) {
+            new (--element) T();
+            element->swap(*--last);
+        }
+    }
+
     // Gives the new memory to the vector. The buffer deletes the old elements.
     void exchange(__vector_memory<T, Allocator>& vector) { swap_all(vector); }
     void swap_all(__vector_memory<T, Allocator>& vector) {
@@ -235,7 +249,11 @@ public:
 
     void allocate(size_t count) { allocate(count, is_plain()); }
     void allocate(size_t count, is_plain) { allocate_memory(count); }
+    // The count is what the vector needs now. The original does not use it.
+    void allocate(size_t count, size_t capacity) { allocate(count, capacity, is_plain()); }
+    void allocate(size_t count, size_t capacity, is_plain) { allocate_memory(count, capacity); }
     void allocate_memory(size_t count);
+    void allocate_memory(size_t count, size_t capacity);
 
     size_t start_;
 };
@@ -249,6 +267,15 @@ template <typename T, typename Allocator> void __vector_buffer<T, Allocator>::al
     }
     this->data_ = this->capacity_.allocator().allocate(count);
     this->capacity_.count = count;
+}
+
+template <typename T, typename Allocator>
+void __vector_buffer<T, Allocator>::allocate_memory(size_t, size_t capacity) {
+    if (capacity > this->max_size()) {
+        this->throw_length_error();
+    }
+    this->data_ = this->capacity_.allocator().allocate(capacity);
+    this->capacity_.count = capacity;
 }
 
 template <typename T, typename Allocator> __vector_buffer<T, Allocator>::~__vector_buffer() {
@@ -387,7 +414,7 @@ private:
 
     void append_to_new_memory(size_t count) {
         __vector_buffer<T, Allocator> buffer(this->capacity_.allocator());
-        buffer.allocate(this->grow(this->size_ + count - this->capacity_.count));
+        buffer.allocate(this->size_ + count, this->grow(this->size_ + count - this->capacity_.count));
         buffer.start_ = this->size_;
         buffer.append(count);
         buffer.prepend(this->data_, this->data_ + this->size_);

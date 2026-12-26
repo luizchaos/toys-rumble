@@ -49,7 +49,7 @@ std::tr1::shared_ptr<CPiiPersonalData> COyaInfo::Find(u32 id) const {
 
 void COyaInfo::RunInitScripts(bool mode, const std::tr1::shared_ptr<CPpuEnv>& environment) {
     for (std::vector<ToyMap>::iterator toys = toys_.begin(); toys != toys_.end(); ++toys) {
-        for (ToyMap::iterator toy = toys->begin(); toy != toys->end(); ++toy) {
+        for (ToyMap::iterator toy = toys->begin(), end = toys->end(); toy != end; ++toy) {
             std::tr1::shared_ptr<CPiiPersonalData> data = toy->second.lock();
             if (data) {
                 data->RunInitScript(mode, environment);
@@ -66,7 +66,7 @@ std::tr1::shared_ptr<CPiiPersonalData> COyaInfo::Add(std::tr1::shared_ptr<CPiiPe
 
     // Those that are no longer in use go away
     ToyMap used;
-    for (ToyMap::iterator toy = toys.begin(); toy != toys.end(); ++toy) {
+    for (ToyMap::iterator toy = toys.begin(), end = toys.end(); toy != end; ++toy) {
         std::tr1::shared_ptr<CPiiPersonalData> other = toy->second.lock();
         if (other) {
             used.insert(ToyMap::value_type(other->GetID(), std::tr1::weak_ptr<CPiiPersonalData>(other)));

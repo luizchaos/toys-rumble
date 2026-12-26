@@ -409,7 +409,7 @@ config.libs = [
             Object(Matching, "game/input/CControllerGCPad.cpp"),
             Object(Matching, "game/input/CControllerNunchaku.cpp"),
             Object(Matching, "game/input/CControllerWiiRemote.cpp"),
-            Object(NonMatching, "game/toys/CPiiPersonalData.cpp"),
+            Object(Matching, "game/toys/CPiiPersonalData.cpp"),
             Object(NonMatching, "game/toys/COyaInfo.cpp"),
             Object(NonMatching, "game/script/CValueTable.cpp"),
             Object(Matching, "game/script/CPpuRegister.cpp"),

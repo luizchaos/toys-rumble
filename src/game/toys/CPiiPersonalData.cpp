@@ -256,8 +256,9 @@ std::tr1::shared_ptr<CPiiPersonalData> CPiiPersonalData::Load(u32 id, const Save
     data->title_ = saved.title;
     data->flags_ = saved.flags | (data->flags_ & 0xFFFF0000);
     data->seed_ = saved.seed;
-    data->time_ = (static_cast<s64>(saved.timeHigh) << 32) | saved.timeLow;
-    data->ownerID_ = saved.ownerID;
+    const volatile SavedToy& source = saved; // The compiler must not move the next reads
+    data->time_ = (static_cast<s64>(saved.timeHigh) << 32) | source.timeLow;
+    data->ownerID_ = source.ownerID;
     return data;
 }
 

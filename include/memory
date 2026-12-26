@@ -231,15 +231,6 @@ private:
     target target_;
 };
 
-// Tells an object that inherits from enable_shared_from_this which counters it has
-template <typename T, typename U, typename Y>
-inline void share_from_this(const shared_ptr<T>* pointer, U* object, enable_shared_from_this<Y>* base) {
-    if (object != NULL) {
-        weak_ptr<Y>(object, pointer->counts_).swap(base->this_);
-    }
-}
-template <typename T> inline void share_from_this(const shared_ptr<T>*, void*, void*) {}
-
 } // namespace detail
 
 template <typename T> class shared_ptr {
@@ -283,9 +274,15 @@ public:
 private:
     template <typename Y> friend class shared_ptr;
     template <typename Y> friend class weak_ptr;
-    template <typename V, typename U, typename Y>
-    friend void detail::share_from_this(const shared_ptr<V>* pointer, U* object, enable_shared_from_this<Y>* base);
     template <typename Y, typename U> friend shared_ptr<Y> dynamic_pointer_cast(const shared_ptr<U>& other);
+
+    // Tells an object that inherits from enable_shared_from_this which counters it has
+    template <typename Y, typename U> void share_from_this(const enable_shared_from_this<Y>* base, U* object) {
+        if (object != NULL) {
+            weak_ptr<Y>(object, counts_).swap(base->this_);
+        }
+    }
+    void share_from_this(const void*, const void*) {}
 
     // Another pointer to an object that already has counters
     shared_ptr(T* object, detail::shared_ptr_deleter_common* counts) : ptr_(object), counts_(counts) {
@@ -306,7 +303,7 @@ shared_ptr<T>::shared_ptr(Y* object) : ptr_(object) {
     Metrowerks::move_ptr<Y> holder(object);
     counts_ = new detail::shared_ptr_deleter<Y, std::detail::default_delete<Y> >(object);
     holder.release();
-    detail::share_from_this(this, object, object);
+    share_from_this(object, object);
 }
 
 template <typename T>
@@ -376,8 +373,7 @@ public:
     ~weak_ptr();
 
 private:
-    template <typename V, typename U, typename Y>
-    friend void detail::share_from_this(const shared_ptr<V>* pointer, U* object, enable_shared_from_this<Y>* base);
+    template <typename Y> friend class shared_ptr;
 
     weak_ptr(T* object, detail::shared_ptr_deleter_common* counts) : ptr_(object), counts_(counts) {
         counts_->retain_weak();
@@ -458,10 +454,9 @@ protected:
     ~enable_shared_from_this() {}
 
 private:
-    template <typename V, typename U, typename Y>
-    friend void detail::share_from_this(const shared_ptr<V>* pointer, U* object, enable_shared_from_this<Y>* base);
+    template <typename Y> friend class shared_ptr;
 
-    weak_ptr<T> this_;
+    mutable weak_ptr<T> this_;
 };
 
 } // namespace tr1
