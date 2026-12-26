@@ -331,12 +331,21 @@ template <typename T, typename Allocator> class __vector_elements : protected __
 protected:
     __vector_elements() {}
     explicit __vector_elements(size_t count) { fill(count); }
+    __vector_elements(const T* first, const T* last) { fill(first, last); }
 
     // For a new vector
     void fill(size_t count) {
         if (count != 0) {
             this->allocate(count);
             construct(count);
+        }
+    }
+
+    void fill(const T* first, const T* last) {
+        size_t count = last - first;
+        if (count != 0) {
+            this->allocate(count);
+            construct_range(first, last);
         }
     }
 
@@ -599,6 +608,8 @@ public:
 
     vector() {}
     explicit vector(size_t count) : base(count) {}
+    // Always a function of its own in the original
+    vector(const vector& other) __attribute__((never_inline)) : base(other.first(), other.last()) {}
 
     vector& operator=(const vector& other) {
         if (this != &other) {
