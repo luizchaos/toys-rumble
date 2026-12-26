@@ -37,6 +37,13 @@ game/world/BWorldLightSet.cpp:
 	.sdata      start:0x804B5B98 end:0x804B5BB0
 	.sdata2     start:0x804B9D10 end:0x804B9D28
 
+game/world/BWorldObj.cpp:
+	extab       start:0x8000A6DC end:0x8000A7F4
+	extabindex  start:0x80044D00 end:0x80044D48
+	.text       start:0x8006A100 end:0x8006A544
+	.data       start:0x8039A2B8 end:0x8039A300
+	.sdata2     start:0x804B9D28 end:0x804B9D30
+
 game/session/CBattleRoyalBox.cpp:
 	extab       start:0x8000A7F4 end:0x8000AAA0
 	extabindex  start:0x80044D48 end:0x80044E08
@@ -61,6 +68,16 @@ game/ui/CColorBtnTagProc.cpp:
 	.data       start:0x8039A960 end:0x8039A9E8
 	.bss        start:0x803E6580 end:0x803E65E0
 	.sdata      start:0x804B5C90 end:0x804B5CA0
+
+game/ui/CColorConst.cpp:
+	extab       start:0x8000B030 end:0x8000B23C
+	extabindex  start:0x80044F70 end:0x8004500C
+	.text       start:0x8006CE30 end:0x8006DDD8
+	.ctors      start:0x803529C8 end:0x803529CC
+	.data       start:0x8039A9E8 end:0x8039AE00
+	.bss        start:0x803E65E0 end:0x803E65F0
+	.sdata      start:0x804B5CA0 end:0x804B5CD0
+	.sbss       start:0x804B8FC0 end:0x804B8FC8
 
 game/ui/CComboDisplay.cpp:
 	extab       start:0x8000B23C end:0x8000B4A4
@@ -145,6 +162,17 @@ game/graphics/CGloballyReusableTexBuf.cpp:
 	.sdata      start:0x804B6940 end:0x804B6960
 	.sbss       start:0x804B9008 end:0x804B9010
 	.sdata2     start:0x804B9F00 end:0x804B9F08
+
+game/ui/CIconCollection.cpp:
+	extab       start:0x8001C7B0 end:0x8001C908
+	extabindex  start:0x800489D8 end:0x80048A5C
+	.text       start:0x800C0490 end:0x800C0C58
+	.ctors      start:0x803529D8 end:0x803529DC
+	.data       start:0x803A45D0 end:0x803A4938
+	.bss        start:0x803E6620 end:0x803E6630
+	.sdata      start:0x804B6A10 end:0x804B6A30
+	.sbss       start:0x804B9018 end:0x804B9020
+	.sdata2     start:0x804B9F30 end:0x804B9F38
 
 game/world/CItem.cpp:
 	extab       start:0x8001C908 end:0x8001CA94
@@ -277,6 +305,20 @@ game/world/CWarpZone.cpp:
 	.text       start:0x80120000 end:0x801202C8
 	.data       start:0x803AF938 end:0x803AFA18
 	.sdata      start:0x804B76D8 end:0x804B76E0
+
+game/toys/CWaza.cpp:
+	extab       start:0x8002B374 end:0x8002B4C4
+	extabindex  start:0x8004C6B0 end:0x8004C71C
+	.text       start:0x801202D0 end:0x80121338
+	.data       start:0x803AFA18 end:0x803AFAA0
+	.sdata      start:0x804B76E0 end:0x804B76F8
+
+game/ui/CWorldObjStatDisplay.cpp:
+	extab       start:0x8002B4C4 end:0x8002C200
+	extabindex  start:0x8004C71C end:0x8004C818
+	.text       start:0x80121340 end:0x801248C0
+	.data       start:0x803AFAA0 end:0x803AFC38
+	.sdata      start:0x804B76F8 end:0x804B7728
 
 game/input/RumblePatterns.cpp:
 	.rodata     start:0x803550B8 end:0x803550DC

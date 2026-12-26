@@ -112,7 +112,9 @@ struct _MTX44 {
     };
 };
 
-struct MTX44 : _MTX44 {};
+struct MTX44 : _MTX44 {
+    MTX44() {}
+};
 
 struct MTX34 : _MTX34 {
     typedef f32 (*Rows)[4];

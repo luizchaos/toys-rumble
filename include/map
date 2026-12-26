@@ -180,6 +180,8 @@ public:
 
     iterator begin() { return iterator(begin_.value); }
     iterator end() { return iterator(end_node()); }
+    iterator begin() const { return iterator(begin_.value); }
+    iterator end() const { return iterator(const_cast<__tree_deleter*>(this)->end_node()); }
     size_t size() const { return size_.value; }
 
 protected:
@@ -233,6 +235,7 @@ public:
     typedef typename base::iterator iterator;
     typedef typename base::node node;
     typedef typename base::node_base node_base;
+    typedef typename base::algorithms algorithms;
 
     __tree_imp() {}
     explicit __tree_imp(const Compare& compare) : base(compare) {}
@@ -477,6 +480,8 @@ public:
     typedef typename base::iterator iterator;
 
     typedef typename base::node node;
+    typedef typename base::node_base node_base;
+    typedef typename base::algorithms algorithms;
 
     __tree_base() {}
     __tree_base(const __tree_base& other) : base(other.compare()) { this->copy(other); }
@@ -500,7 +505,12 @@ class __tree : private __tree_base<T, Compare, Allocator> {
 
 public:
     typedef typename base::node node;
+    typedef typename base::node_base node_base;
+    typedef typename base::algorithms algorithms;
     typedef typename base::iterator iterator;
+
+    __tree() {}
+    __tree(const __tree& other) : base(other) {}
 
     // With one step less, the compiler writes other code
     template <typename Key> iterator find(const Key& key) { return base::find(key); }

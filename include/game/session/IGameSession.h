@@ -80,4 +80,7 @@ public:
     static IGameSession* GetInstance();
 };
 
+// The same object as GetInstance
+IGameSession* GetGameSession();
+
 #endif

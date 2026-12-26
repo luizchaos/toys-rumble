@@ -969,6 +969,7 @@ public:
 
     ResMdl GetResMdl() { return model_; }
 
+    bool GetScnMtxPos(math::MTX34* transform, ScnObjMtxType type, u32 node) const;
     // The transform of each node, from the node to the world
     const math::MTX34* GetWldMtxArray() const { return worldMatrices_; }
 

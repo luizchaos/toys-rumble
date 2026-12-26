@@ -17,11 +17,12 @@ class IWorldObjStat;
 // What goes over an object
 typedef std::set<std::tr1::shared_ptr<IWorldObjStat> > ObjectStatList;
 
-// Incomplete. Something that a world has.
+// Something that a world has.
 class BWorldObj : public ICalc, public std::tr1::enable_shared_from_this<BWorldObj> {
 public:
     // Each class has a bit, and TYPE is the one of the class
     enum Type {
+        TYPE_ANY = 1 << 0,
         TYPE_CAMERA = 1 << 1,
         TYPE_SHADOW_CAMERA = 1 << 2,
         TYPE_STAGE_CAMERA = 1 << 3,
@@ -67,11 +68,23 @@ public:
     const nw4r::math::VEC3& GetCurrentPosition() const { return position_; }
     u32 GetID() const { return id_; }
     void SwapRegister(CPpuRegister* other);
+    float GetRotation() const { return rotation_; }
+    bool IsInWorld() const { return world_ != NULL; }
+    // The register is a list of variables for the scripts
+    NPpu::CValue GetRegister(u32 index);
+    void SetRegister(u32 index, const NPpu::CValue& value);
     void SetParent(std::tr1::shared_ptr<BWorldObj> parent);
+    BWorldObj* GetParent(); // NULL when it left the world
+    void Pause(); // Also hides it
+    void Resume();
 
 protected:
     enum Flags {
         FLAG_VISIBLE = 1 << 0,
+        FLAG_STOPS_WITH_HITS = 1 << 2,
+        FLAG_NEVER_PAUSES = 1 << 3,
+        FLAG_PAUSED = 1 << 4,
+        FLAG_VISIBLE_BEFORE_PAUSE = 1 << 5,
     };
 
     u32 flags_;
@@ -84,6 +97,9 @@ protected:
     nw4r::math::VEC3 position_;
     nw4r::math::VEC3 scale_;
 };
+
+// Empty when the object left the world
+std::tr1::shared_ptr<BWorldObj> LockInWorld(std::tr1::weak_ptr<BWorldObj> object);
 
 template <typename T, typename U> inline bool IsKindOf(const U* object) {
     return object != NULL && (object->GetType() & T::TYPE);

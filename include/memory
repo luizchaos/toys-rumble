@@ -269,6 +269,8 @@ public:
     T& operator*() const { return *ptr_; }
     T* operator->() const { return ptr_; }
     long use_count() const { return counts_ != NULL ? counts_->use_count() : 0; }
+    // By the counters, so the pointers to the same object are equal
+    template <typename Y> bool operator<(const shared_ptr<Y>& other) const { return counts_ < other.counts_; }
     operator int bool_type::*() const { return ptr_ != NULL ? &bool_type::member : NULL; }
 
 private:

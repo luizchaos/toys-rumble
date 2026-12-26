@@ -8,6 +8,8 @@ class CControllerWiiRemote : public BController {
 public:
     CControllerWiiRemote();
 
+    bool UsesClassic() const { return mUsesClassic; }
+
     virtual Type GetType() const;
     virtual void Update();
     virtual void StartRumble(const RumblePattern& pattern) const;

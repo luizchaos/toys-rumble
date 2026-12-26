@@ -176,6 +176,23 @@ protected:
 // A texture and how to read it
 class TexMap {
 public:
+    TexMap() : image_(NULL), width_(0), height_(0) {
+        flags_.textureFormat = 0;
+        flags_.mipmap = 0;
+        flags_.wrapS = 0;
+        flags_.wrapT = 0;
+        flags_.minFilter = 1;
+        flags_.magFilter = 1;
+        minLod_ = 0.0f;
+        maxLod_ = 0.0f;
+        lodBias_ = 0;
+        flags_.biasClampEnable = 0;
+        flags_.edgeLodEnable = 0;
+        palette_ = NULL;
+        flags_.anisotropy = 0;
+        flags_.paletteFormat = 0;
+        paletteEntryCount_ = 0;
+    }
     TexMap(TPLPalette* file, u32 index) { Set(file, index); }
 
     void Set(TPLPalette* file, u32 index);
@@ -211,6 +228,7 @@ class Material {
 public:
     virtual ~Material();
 
+    const TexMap* GetTexMapAry() const;
     TexMap* GetTexMapAry();
     TexMap* GetTexturePtr(u8 index) { return &GetTexMapAry()[index]; }
     u8 GetTexCoordGenNum() const { return counts_.texCoordGen; }
@@ -382,6 +400,8 @@ public:
     virtual u16 SetString(const wchar_t* text, u16 position);
     virtual u16 SetString(const wchar_t* text, u16 position, u16 length);
 
+    ut::Color GetTextColor(u32 end) const { return textColors_[end]; }
+    void SetTextColor(u32 end, ut::Color color) { textColors_[end] = color; }
     const ut::Font* GetFont() const;
     float GetCharSpace() const { return charSpace_; }
     void SetTagProcessor(ut::TagProcessorBase<wchar_t>* processor) {
@@ -414,6 +434,26 @@ private:
     u8 textPosition_;
     u8 flags_;
     mutable u32 changes_; // What to calculate again
+};
+
+// A pane with a texture. Incomplete: without the members of the end.
+class Picture : public Pane {
+public:
+    virtual ~Picture();
+
+    virtual const ut::detail::RuntimeTypeInfo* GetRuntimeTypeInfo() const { return &typeInfo; }
+
+    virtual void DrawSelf(const DrawInfo& info);
+    virtual ut::Color GetVtxColor(u32 index) const;
+    virtual void SetVtxColor(u32 index, ut::Color color);
+    virtual u8 GetVtxColorElement(u32 index) const;
+    virtual void SetVtxColorElement(u32 index, u8 value);
+    virtual void Append(const TexMap& texture);
+
+    static ut::detail::RuntimeTypeInfo typeInfo;
+
+private:
+    ut::Color vertexColors_[4];
 };
 
 // The panes of a layout file (.brlyt)

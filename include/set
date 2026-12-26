@@ -26,6 +26,11 @@ public:
         const T& operator*() const { return node_->value_; }
         const T* operator->() const { return &node_->value_; }
 
+        iterator& operator++() {
+            base::algorithms::increment(reinterpret_cast<typename base::node_base*&>(node_));
+            return *this;
+        }
+
         bool operator==(const iterator& other) const { return node_ == other.node_; }
         bool operator!=(const iterator& other) const { return node_ != other.node_; }
 
@@ -34,13 +39,17 @@ public:
     };
 
     set() {}
+    set(const set& other) : base(other) {}
 
     using base::clear;
     using base::size;
 
     pair<iterator, bool> insert(const T& value) { return base::insert_pair(value); }
     iterator find(const T& value) { return base::find(value); }
+    iterator begin() { return base::begin(); }
     iterator end() { return base::end(); }
+    iterator begin() const { return base::begin(); }
+    iterator end() const { return base::end(); }
     void swap(set& other) { base::swap(other); }
     bool empty() const { return size() == 0; }
 };
