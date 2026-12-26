@@ -61,6 +61,14 @@ game/input/CControllerWiiRemote.cpp:
 	.sdata      start:0x804B5DA8 end:0x804B5DD0
 	.sdata2     start:0x804B9D98 end:0x804B9DA0
 
+game/toys/CPiiCollectionBox.cpp:
+	extab       start:0x80023AA0 end:0x80023E58
+	extabindex  start:0x8004A190 end:0x8004A274
+	.text       start:0x800E1AD0 end:0x800E5084
+	.data       start:0x803A8A68 end:0x803A8B70
+	.sdata      start:0x804B7040 end:0x804B7058
+	.sdata2     start:0x804BA058 end:0x804BA060
+
 game/toys/CPiiPersonalData.cpp:
 	extab       start:0x800250BC end:0x8002523C
 	extabindex  start:0x8004A4CC end:0x8004A580

@@ -8,6 +8,19 @@ struct SavedNumber {
     u32 value;
 };
 
+// What the player did with one species
+struct SavedSpecies {
+    u32 state : 3;
+    u32 bestRank0 : 3; // For each difficulty
+    u32 bestRank1 : 3;
+    u32 bestRank2 : 3;
+    u8 hasFirstRareForm : 1;
+    u32 reserved : 19;
+    u32 defeatCount;
+    u32 forms; // One bit for each form
+    u32 rareForms;
+};
+
 // One toy of the player
 struct SavedToy {
     u16 species : 9;

@@ -23,6 +23,33 @@ template <typename T> struct __is_plain<T*> {
     typedef __true_type type;
 };
 
+template <> struct __is_plain<unsigned short> {
+    typedef __true_type type;
+};
+
+template <bool> struct __type_if {
+    typedef __false_type type;
+};
+template <> struct __type_if<true> {
+    typedef __true_type type;
+};
+
+template <typename T> struct __is_same_as_plain_type {
+    enum { value = false };
+};
+template <typename T> struct __is_same_as_plain_type<T*> {
+    enum { value = true };
+};
+template <> struct __is_same_as_plain_type<unsigned short> {
+    enum { value = true };
+};
+
+// Whether the compiler writes the copy functions and the destructor
+template <typename T> struct __is_copyable {
+    enum { value = __is_same_as_plain_type<T>::value || (__builtin_trivial_members(T) & 7) == 7 };
+    typedef typename __type_if<value>::type type;
+};
+
 template <typename T> struct __has_plain_destructor {
     enum { value = (__builtin_trivial_members(T) & 1) != 0 };
 };
@@ -88,12 +115,11 @@ protected:
 
     // With fewer steps, the compiler writes other code
     void allocate(size_t count) { allocate(count, is_plain()); }
-    void allocate(size_t count, __true_type) { allocate_plain(count); }
+    void allocate(size_t count, __true_type) { allocate_memory(count); }
     void allocate(size_t count, __false_type) { allocate_memory(count); }
     // The count is what the vector needs now. The original does not use it.
     void allocate(size_t count, size_t capacity) { allocate(count, capacity, is_plain()); }
     void allocate(size_t, size_t capacity, is_plain tag) { allocate(capacity, tag); }
-    void allocate_plain(size_t count) { allocate_memory(count); }
     void allocate_memory(size_t count);
     void allocate_memory(size_t count, size_t capacity);
     void deallocate();
@@ -119,6 +145,14 @@ protected:
             ++size_;
         }
     }
+    void move(T* first, T* last) { move(first, last, is_plain()); }
+    void move(T* first, T* last, __false_type tag) { construct(first, last, tag); }
+    void move(T* first, T* last, __true_type) {
+        ptrdiff_t count = last - first;
+        memcpy(data_ + size_, first, count * sizeof(T));
+        memset(first, 0, count * sizeof(T));
+        size_ += count;
+    }
 
     // After the elements moved to other memory
     void forget() { forget(is_plain()); }
@@ -132,7 +166,7 @@ protected:
     void move_to_new_memory(size_t count) {
         __vector_memory memory;
         memory.allocate(count);
-        memory.construct(data_, data_ + size_);
+        memory.move(data_, data_ + size_);
         forget();
         // With the function swap, the compiler writes other code
         std::swap(capacity_.count, memory.capacity_.count);
@@ -218,7 +252,11 @@ public:
         }
     }
 
-    void append(size_t count, const T& value) { append(count, value, is_plain()); }
+    void append(size_t count, const T& value) { append(count, value, typename __is_copyable<T>::type()); }
+    void append(size_t count, const T& value, __true_type) {
+        fill_n(this->data_ + start_ + this->size_, count, value);
+        this->size_ += count;
+    }
     void append(size_t count, const T& value, __false_type) {
         for (T* element = this->data_ + start_ + this->size_; count > 0; --count, ++element, ++this->size_) {
             this->capacity_.allocator().construct(element, value);
@@ -310,12 +348,22 @@ protected:
         }
     }
 
+    T& back() { return this->data_[this->size_ - 1]; }
+
     // With `data_ + size_` in `end`, the compiler writes other code
     T* last() { return this->data_ + this->size_; }
     const T* first() const { return this->data_; }
     const T* last() const { return this->data_ + this->size_; }
 
-    void push_back(const T& value) { push_back(value, is_plain()); }
+    void push_back(const T& value) { push_back(value, typename __is_copyable<T>::type()); }
+    void push_back(const T& value, __true_type) {
+        if (this->size_ < this->capacity_.count) {
+            ++this->size_;
+            back() = value;
+        } else {
+            push_back_slow(value);
+        }
+    }
     void push_back(const T& value, __false_type) {
         if (this->size_ < this->capacity_.count) {
             this->capacity_.allocator().construct(this->data_ + this->size_, value);
@@ -353,7 +401,6 @@ protected:
     void append(size_t count) { append(count, is_plain()); }
     void append(size_t count, is_plain);
 
-private:
     // Tries to have more memory in the same place. No allocator can do it, but the original still calculates the size.
     bool extend(size_t extra) { return extend(extra, is_plain()); }
     bool extend(size_t extra, is_plain) {
@@ -397,7 +444,8 @@ private:
         }
     }
 
-    void push_back_slow(const T& value) { push_back_slow(value, is_plain()); }
+    void push_back_slow(const T& value) { push_back_slow(value, typename __is_copyable<T>::type()); }
+    void push_back_slow(const T& value, __true_type);
     void push_back_slow(const T& value, __false_type);
 
     void append_to_new_memory(size_t count, const T& value);
@@ -413,6 +461,16 @@ void __vector_elements<T, Allocator>::push_back_slow(const T& value, __false_typ
     if (extend(1)) {
         this->capacity_.allocator().construct(this->data_ + this->size_, value);
         ++this->size_;
+    } else {
+        append_to_new_memory(1, value);
+    }
+}
+
+template <typename T, typename Allocator>
+void __vector_elements<T, Allocator>::push_back_slow(const T& value, __true_type) {
+    if (extend(1)) {
+        ++this->size_;
+        back() = value;
     } else {
         append_to_new_memory(1, value);
     }
@@ -453,12 +511,23 @@ void __vector_elements<T, Allocator>::append_to_new_memory(size_t count, const T
 // Plain data can be copied as raw memory
 template <typename T, typename Allocator> class __vector_plain : protected __vector_elements<T, Allocator> {
 protected:
+    // One step less than for other data that can be copied
+    void push_back(const T& value) { push_back(value, __true_type()); }
+    void push_back(const T& value, __true_type) {
+        if (this->size_ < this->capacity_.count) {
+            ++this->size_;
+            this->back() = value;
+        } else {
+            this->push_back_slow(value, __true_type());
+        }
+    }
+
     template <typename Iterator> void assign(Iterator first, Iterator last) {
         size_t count = last - first;
         if (count > this->capacity_.count) {
             size_t capacity = this->grow(count - this->capacity_.count);
             this->deallocate();
-            this->allocate(capacity, __true_type());
+            this->allocate(capacity);
         }
         copy(first, last, this->data_);
         this->size_ = count;
@@ -488,8 +557,29 @@ public:
         ++element_;
         return *this;
     }
+    __vector_iterator& operator--() {
+        --element_;
+        return *this;
+    }
+    __vector_iterator& operator+=(ptrdiff_t count) {
+        element_ += count;
+        return *this;
+    }
+    __vector_iterator operator+(ptrdiff_t count) const {
+        __vector_iterator result(*this);
+        result += count;
+        return result;
+    }
+    __vector_iterator operator-(ptrdiff_t count) const { return *this + -count; }
+    ptrdiff_t operator-(__vector_iterator other) const {
+        T* element = element_; // Needed to load this pointer first
+        return element - other.element_;
+    }
 
-    bool operator==(const __vector_iterator& other) const { return element_ == other.element_; }
+    T* base() const { return element_; }
+    bool operator==(const __vector_iterator& other) const { return base() == other.base(); }
+    bool operator<(const __vector_iterator& other) const { return element_ < other.element_; }
+    bool operator>=(const __vector_iterator& other) const { return !(*this < other); }
 
 private:
     T* element_;
@@ -533,6 +623,48 @@ public:
 
     size_t size() const { return this->size_; }
     bool empty() const { return this->size_ == 0; }
+};
+
+// All the vectors of pointers share the functions of one type
+template <typename T, typename Allocator>
+class vector<T*, Allocator> : private __vector_plain<void*, allocator<void*> > {
+    typedef __vector_plain<void*, allocator<void*> > base;
+
+public:
+    typedef __vector_iterator<T*> iterator;
+    typedef __vector_iterator<T* const> const_iterator;
+
+    vector() {}
+    ~vector() {}
+
+    void reserve(size_t count) { base::reserve(count); }
+    void push_back(T* const& value) { base::push_back(reinterpret_cast<void* const&>(value)); }
+
+    vector& operator=(const vector& other) {
+        if (this != &other) {
+            base::assign(other.first(), other.last());
+        }
+        return *this;
+    }
+
+    void resize(size_t count) { base::resize(count); }
+    void clear() { base::clear(); }
+    void swap(vector& other) { base::swap(other); }
+
+    T*& operator[](size_t index) { return elements()[index]; }
+    T* const& operator[](size_t index) const { return elements()[index]; }
+
+    iterator begin() { return iterator(elements()); }
+    const_iterator begin() const { return const_iterator(elements()); }
+    iterator end() { return iterator(elements() + this->size_); }
+    const_iterator end() const { return const_iterator(elements() + this->size_); }
+
+    size_t size() const { return this->size_; }
+    bool empty() const { return this->size_ == 0; }
+
+private:
+    T** elements() { return reinterpret_cast<T**>(this->data_); }
+    T* const* elements() const { return reinterpret_cast<T* const*>(this->data_); }
 };
 
 } // namespace std

@@ -17,6 +17,155 @@ template <typename T> inline void swap(T& a, T& b) {
     b = previous;
 }
 
+template <typename T> inline void fill_n(T* place, unsigned long count, const T& value) {
+    for (; count != 0; --count, ++place) {
+        *place = value;
+    }
+}
+
+template <typename Iterator, typename Compare>
+inline Iterator min_element(Iterator first, Iterator last, Compare compare) {
+    Iterator smallest = first;
+    if (first != last) {
+        for (++first; first != last; ++first) {
+            if (compare(*first, *smallest)) {
+                smallest = first;
+            }
+        }
+    }
+    return smallest;
+}
+
+template <typename Compare, typename Iterator>
+inline void __selection_sort(Iterator first, Iterator last, Compare compare) {
+    if (first == last) {
+        return;
+    }
+
+    Iterator end = last;
+    for (--end; first != end; ++first) {
+        Iterator smallest = min_element<Iterator, Compare&>(first, last, compare);
+        if (smallest != first) {
+            swap(*smallest, *first);
+        }
+    }
+}
+
+// Sorts three elements, and leaves the middle one in the last place
+template <typename Compare, typename Iterator>
+void __sort132(Iterator first, Iterator second, Iterator third, Compare compare) {
+    bool isFirstSmaller = !compare(*third, *first);
+    bool isThirdSmaller = !compare(*second, *third);
+    if (isFirstSmaller && isThirdSmaller) {
+        return;
+    }
+
+    if (!isFirstSmaller && !isThirdSmaller) {
+        swap(*first, *second);
+        return;
+    }
+
+    if (compare(*second, *first)) {
+        swap(*first, *second);
+    }
+    if (isFirstSmaller) {
+        swap(*second, *third);
+    } else {
+        swap(*first, *third);
+    }
+}
+
+// Quicksort. The places of the elements that give the pivot change each time.
+template <typename Iterator, typename Compare> void sort(Iterator first, Iterator last, Compare compare) {
+    const int MAX_SELECTION_COUNT = 20;
+    const int SHUFFLE_COUNT = 5;
+
+    while (true) {
+        long count = last - first;
+        if (count <= 1) {
+            return;
+        }
+        if (count <= MAX_SELECTION_COUNT) {
+            __selection_sort<Compare&, Iterator>(first, last, compare);
+            return;
+        }
+
+        static int shuffle = 1 - SHUFFLE_COUNT;
+        Iterator low = first + (count / 4 + shuffle % SHUFFLE_COUNT);
+        if (++shuffle >= SHUFFLE_COUNT) {
+            shuffle = 1 - SHUFFLE_COUNT;
+        }
+        Iterator high = first + (count * 3 / 4 + shuffle % SHUFFLE_COUNT);
+        if (++shuffle >= SHUFFLE_COUNT) {
+            shuffle = 1 - SHUFFLE_COUNT;
+        }
+        Iterator pivot = last - 1;
+        __sort132<Compare&, Iterator>(low, high, pivot, compare);
+
+        low = first;
+        high = pivot;
+        while (compare(*low, *pivot)) {
+            ++low;
+        }
+        do {
+            --high;
+        } while (low != high && !compare(*high, *pivot));
+
+        if (low < high) {
+            swap(*low, *high);
+            ++low;
+            while (true) {
+                while (compare(*low, *pivot)) {
+                    ++low;
+                }
+                while (!compare(*--high, *pivot)) {
+                }
+                if (low >= high) {
+                    break;
+                }
+                swap(*low, *high);
+                ++low;
+            }
+        }
+
+        if (low == first) {
+            // No element is smaller than the pivot: puts those equal to it first
+            swap(*low, *pivot);
+            ++low;
+            high = last;
+            if (!compare(*first, *--high)) {
+                while (low != last && !compare(*first, *low)) {
+                    ++low;
+                }
+                if (low < high) {
+                    swap(*low, *high);
+                }
+            }
+            if (low < high) {
+                while (true) {
+                    while (!compare(*first, *low)) {
+                        ++low;
+                    }
+                    while (compare(*first, *--high)) {
+                    }
+                    if (low >= high) {
+                        break;
+                    }
+                    swap(*low, *high);
+                    ++low;
+                }
+            }
+            first = low;
+        } else if (low - first < last - low) {
+            sort<Iterator, Compare&>(first, low, compare);
+            first = low;
+        } else {
+            sort<Iterator, Compare&>(low, last, compare);
+            last = low;
+        }
+    }
+}
+
 } // namespace std
 
 #endif
