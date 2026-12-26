@@ -135,6 +135,13 @@ game/toys/COyaInfo.cpp:
 	.text       start:0x800ED1B0 end:0x800F2580
 	.data       start:0x803A9160 end:0x803A91C8
 
+game/toys/PiiPropData.cpp:
+	extab       start:0x80025684 end:0x80025BAC
+	extabindex  start:0x8004A694 end:0x8004A7CC
+	.text       start:0x800F2580 end:0x800F60B4
+	.data       start:0x803A91C8 end:0x803A9218
+	.sdata      start:0x804B70E8 end:0x804B70F8
+
 game/script/CValueTable.cpp:
 	extab       start:0x800290E8 end:0x800292DC
 	extabindex  start:0x8004BD44 end:0x8004BE28

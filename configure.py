@@ -418,6 +418,7 @@ config.libs = [
             Object(NonMatching, "game/toys/CPiiCollectionBox.cpp"),
             Object(Matching, "game/toys/CPiiPersonalData.cpp"),
             Object(NonMatching, "game/toys/COyaInfo.cpp"),
+            Object(NonMatching, "game/toys/PiiPropData.cpp"),
             Object(NonMatching, "game/script/CValueTable.cpp"),
             Object(Matching, "game/script/CPpuRegister.cpp"),
             Object(Matching, "game/io/CStatistic.cpp"),

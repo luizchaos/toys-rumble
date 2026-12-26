@@ -70,7 +70,13 @@ struct SavedPassword {
     int password;
 };
 
-struct SavedGame {
+// Makes the compiler write a function that copies the members one by one
+struct CopiedByMember {
+    CopiedByMember() {}
+    CopiedByMember(CopiedByMember&) {}
+};
+
+struct SavedGame : CopiedByMember {
     enum {
         DIFFICULTY_COUNT = 3,
         AREA_COUNT = 5,
@@ -212,6 +218,7 @@ public:
     typedef SavedGame Data;
 
     SlotData() { Clear(); }
+    SlotData(const SlotData& other);
 
     static u16 GetDataSize() { return sizeof(Data); }
     void Clear() { memset(&data_, 0, sizeof(data_)); }
@@ -235,6 +242,14 @@ public:
 
     static SaveListKind sLists[8];
 };
+
+// The original compiler gave up on expanding calls here
+#pragma dont_inline on
+inline SlotData::SlotData(const SlotData& other)
+    : VectorStructs(other), data_(const_cast<Data&>(other.data_)), toys_(other.toys_), species_(other.species_),
+      battleRoyals_(other.battleRoyals_), systemNumbers_(other.systemNumbers_), numbers_(other.numbers_),
+      usedMoves_(other.usedMoves_), passwords_(other.passwords_) {}
+#pragma dont_inline reset
 
 // The whole file
 class SaveData : public VectorStructs {
