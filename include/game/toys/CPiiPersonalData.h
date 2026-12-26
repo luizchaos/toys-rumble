@@ -100,6 +100,7 @@ public:
     bool IsBoss() const { return HasFlag(FLAG_BOSS); }
     bool IsBossHealthHidden() const { return HasFlag(FLAG_BOSS_HEALTH_HIDDEN); }
     void SetBossHealthHidden(bool isHidden) { SetFlag(FLAG_BOSS_HEALTH_HIDDEN, isHidden); }
+    bool IsFavorite() const { return HasFlag(FLAG_FAVORITE); }
     bool IsSelling() const { return HasFlag(FLAG_SELLING); }
     bool IsNewlyShown() const { return HasFlag(FLAG_NEWLY_SHOWN); }
     bool IsAbilityHidden() const { return HasFlag(FLAG_ABILITY_HIDDEN); }
