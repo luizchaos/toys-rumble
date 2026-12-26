@@ -21,6 +21,12 @@ public:
     // The copy can use another format than the texture, to choose which channels or depth bits to keep
     void CopyFromEFB(GXTexFmt format, bool clear);
 
+    const GXTexObj& GetTexObj() const { return texture_; }
+    u16 GetWidth() const { return GXGetTexObjWidth(&texture_); }
+    u16 GetHeight() const { return GXGetTexObjHeight(&texture_); }
+    GXTexFmt GetFormat() const { return GXGetTexObjFmt(&texture_); }
+    u8* GetImage() const { return image_.get(); }
+
 private:
     GXTexObj texture_;
     std::tr1::shared_ptr<u8> image_;

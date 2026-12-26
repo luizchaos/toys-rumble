@@ -188,6 +188,14 @@ game/ui/CLayoutManager.cpp:
 	.data       start:0x803A49C8 end:0x803A4B48
 	.sdata      start:0x804B6A30 end:0x804B6A50
 
+game/ui/CMiniMap.cpp:
+	extab       start:0x8001CEF8 end:0x8001D4A8
+	extabindex  start:0x80048B40 end:0x80048C00
+	.text       start:0x800C2680 end:0x800C4810
+	.data       start:0x803A4B48 end:0x803A4D00
+	.sdata      start:0x804B6A50 end:0x804B6AB8
+	.sdata2     start:0x804B9F38 end:0x804B9F60
+
 game/ui/CMoneyLifeDisplay.cpp:
 	extab       start:0x8001D4F0 end:0x8001DB14
 	extabindex  start:0x80048C24 end:0x80048C90
@@ -204,6 +212,15 @@ game/world/CNullObj.cpp:
 	.data       start:0x803A6BD0 end:0x803A6D10
 	.sdata      start:0x804B6E80 end:0x804B6E98
 	.sdata2     start:0x804B9FC0 end:0x804B9FD8
+
+game/ui/CNumericInput.cpp:
+	extab       start:0x800211E8 end:0x800217CC
+	extabindex  start:0x80049C74 end:0x80049D28
+	.text       start:0x800D6790 end:0x800D83B0
+	.rodata     start:0x80352BC0 end:0x80352C10
+	.data       start:0x803A6D10 end:0x803A75A0
+	.sdata      start:0x804B6E98 end:0x804B6EF0
+	.sdata2     start:0x804B9FD8 end:0x804B9FE0
 
 game/toys/CPiiCollectionBox.cpp:
 	extab       start:0x80023AA0 end:0x80023E58

@@ -146,6 +146,7 @@ public:
     bool Detach();
     void DetachChildren();
 
+    void SetDepthCompare(GXCompare compare) { depthCompare_ = compare; }
     void SetMoved(); // After a change in the position of a pane. Also for the attached layouts.
 
 private:

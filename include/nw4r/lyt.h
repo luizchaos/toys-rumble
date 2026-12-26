@@ -197,6 +197,12 @@ public:
 
     void Set(TPLPalette* file, u32 index);
 
+    void SetImage(void* image) { image_ = image; }
+    void SetSize(u16 width, u16 height) {
+        width_ = width;
+        height_ = height;
+    }
+    void SetTexelFormat(GXTexFmt format) { flags_.textureFormat = format; }
     void SetBiasClampEnable(bool value) { flags_.biasClampEnable = value; }
     void SetAnisotropy(GXAnisotropy anisotropy) { flags_.anisotropy = anisotropy; }
 
@@ -334,6 +340,7 @@ public:
 
     const math::VEC3& GetTranslate() const { return translation_; }
     void SetTranslate(const math::VEC3& translation) { translation_ = translation; }
+    ut::Rect GetPaneRect() const; // From the center of the pane
     const Size& GetSize() const { return size_; }
     void SetSize(const Size& size) { size_ = size; }
 

@@ -21,6 +21,12 @@ struct StageArea {
     int message; // The name for the player
 };
 
+struct StageRank {
+    const char* name;
+    int message;
+};
+
+extern const StageRank gStageRanks[];
 extern const StageArea gStageAreas[];
 
 #endif
