@@ -1,6 +1,8 @@
 #ifndef NW4R_MATH_H
 #define NW4R_MATH_H
 
+#include <math.h>
+
 #include "revolution/mtx.h"
 #include "types.h"
 
@@ -31,6 +33,14 @@ inline float CosDeg(float degrees) {
 
 inline void SinCosDeg(float* sin, float* cos, float degrees) {
     SinCosFIdx(sin, cos, degrees * (256.0f / 360.0f));
+}
+
+inline float TanFIdx(float index) {
+    return tanf(index * (3.1415927f / 128.0f));
+}
+
+inline float TanDeg(float degrees) {
+    return TanFIdx(degrees * (256.0f / 360.0f));
 }
 
 inline float Atan2Deg(float y, float x) {
@@ -74,6 +84,8 @@ struct _VEC3 {
 struct VEC3;
 inline VEC3* VEC3Add(VEC3* result, const VEC3* a, const VEC3* b);
 inline VEC3* VEC3Sub(VEC3* result, const VEC3* a, const VEC3* b);
+inline VEC3* VEC3Scale(VEC3* result, const VEC3* v, float scale);
+inline float VEC3LenSq(const VEC3* v);
 
 struct VEC3 : _VEC3 {
     VEC3() {}
@@ -99,6 +111,16 @@ struct VEC3 : _VEC3 {
         VEC3Sub(&result, this, &other);
         return result;
     }
+    VEC3 operator*(float scale) const {
+        VEC3 result;
+        VEC3Scale(&result, this, scale);
+        return result;
+    }
+    VEC3 operator/(float divisor) const {
+        float scale = 1 / divisor;
+        return *this * scale;
+    }
+    float LenSq() const { return VEC3LenSq(this); }
     bool operator==(const VEC3& other) const { return x == other.x && y == other.y && z == other.z; }
     VEC3& operator+=(const VEC3& other) {
         VEC3Add(this, this, &other);
@@ -191,6 +213,39 @@ inline VEC3* VEC3Sub(register VEC3* result, register const VEC3* a, register con
         psq_l right, VEC3.z(b), 1, 0
         ps_sub difference, left, right
         psq_st difference, VEC3.z(result), 1, 0
+    }
+    // clang-format on
+    return result;
+}
+
+inline VEC3* VEC3Scale(register VEC3* result, register const VEC3* v, register float scale) {
+    register float pair;
+    register float product;
+    // clang-format off
+    asm {
+        psq_l pair, VEC3.x(v), 0, 0
+        ps_muls0 product, pair, scale
+        psq_st product, VEC3.x(result), 0, 0
+        psq_l pair, VEC3.z(v), 1, 0
+        ps_muls0 product, pair, scale
+        psq_st product, VEC3.z(result), 1, 0
+    }
+    // clang-format on
+    return result;
+}
+
+// The length squared
+inline float VEC3LenSq(register const VEC3* v) {
+    register float xy;
+    register float z;
+    register float result;
+    // clang-format off
+    asm {
+        psq_l xy, VEC3.x(v), 0, 0
+        ps_mul xy, xy, xy
+        lfs z, VEC3.z(v)
+        ps_madd result, z, z, xy
+        ps_sum0 result, result, xy, xy
     }
     // clang-format on
     return result;

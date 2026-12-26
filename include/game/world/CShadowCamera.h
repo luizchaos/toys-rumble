@@ -6,7 +6,7 @@
 
 class CModel;
 
-// Incomplete. Draws the shadows, from the place of a light.
+// Draws the shadows, from the place of a light
 class CShadowCamera : public BWorldCamera {
 public:
     enum { TYPE = TYPE_SHADOW_CAMERA };
@@ -17,10 +17,15 @@ public:
     void SetupModel(std::tr1::shared_ptr<CModel> model); // Draws the shadows over it
     void Setup(u16 width, u16 height, int textureCount, bool usesAlpha);
 
+    int GetTextureCount() const { return textureCount_; }
+    const COffScreenTexture& GetTexture(int index) const { return textures_[index]; }
+
     bool FollowsLight() const { return followsLight_; }
     void ChooseLight();
 
 private:
+    bool UpdateProjection(); // Covers the ground that the current camera shows. False if it shows none.
+
     int textureCount_; // Each one has a quarter of the size of the previous one
     COffScreenTexture textures_[3];
     bool usesAlpha_;
