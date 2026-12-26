@@ -9,6 +9,7 @@ double asin(double x);
 double atan(double x);
 double ceil(double x);
 double cos(double x);
+double floor(double x);
 double fmod(double x, double y);
 double pow(double x, double y);
 double sin(double x);

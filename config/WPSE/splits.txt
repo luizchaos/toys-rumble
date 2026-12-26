@@ -260,6 +260,14 @@ game/script/ScriptLightMotion.cpp:
 	.text       start:0x801440A0 end:0x80145A94
 	.sdata2     start:0x804BA228 end:0x804BA240
 
+game/script/ScriptUtilities.cpp:
+	extab       start:0x8002FB20 end:0x8002FCB0
+	extabindex  start:0x8004E144 end:0x8004E288
+	.text       start:0x80145AA0 end:0x80146EE0
+	.data       start:0x803B6DF0 end:0x803B6EB0
+	.sdata      start:0x804B7A30 end:0x804B7A40
+	.sdata2     start:0x804BA240 end:0x804BA250
+
 game/script/ScriptModel.cpp:
 	extab       start:0x8002FCB0 end:0x80030310
 	extabindex  start:0x8004E288 end:0x8004E420

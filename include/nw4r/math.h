@@ -85,8 +85,13 @@ struct VEC3 : _VEC3 {
 
 // Rows first. The last column is the translation.
 struct _MTX34 {
-    float m[3][4];
+    union {
+        float m[3][4];
+        float a[12];
+    };
 };
+
+struct MTX44;
 
 struct MTX34 : _MTX34 {
     typedef f32 (*Rows)[4];

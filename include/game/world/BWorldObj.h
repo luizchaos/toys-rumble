@@ -9,6 +9,9 @@
 #include "types.h"
 
 class BWorld;
+class CMiniMapMarker;
+class CPpuEngine;
+class ObjectStatList;
 
 // Incomplete. Something that a world has.
 class BWorldObj : public ICalc, public std::tr1::enable_shared_from_this<BWorldObj> {
@@ -25,6 +28,20 @@ public:
 
     virtual ~BWorldObj();
     virtual void Calc();
+    virtual void CalcMtx();
+    virtual void SetPosition(const nw4r::math::VEC3& position);
+    virtual void SetScale(const nw4r::math::VEC3& scale);
+    virtual void SetRotation(float rotation);
+    virtual nw4r::math::VEC3 GetSize();
+    virtual nw4r::math::VEC3 GetPosition();
+    virtual void SetVisible(bool isVisible);
+    virtual CPpuEngine* GetEngine() const;
+    virtual CMiniMapMarker* GetMapMarker() const;
+    virtual void SetMapMarkerEnabled(bool isEnabled);
+    virtual ObjectStatList* GetStats();
+    virtual void OnEnterWorld();
+    virtual void OnLeaveWorld(BWorld* world);
+    virtual void UpdateVisibility();
 
     u32 GetType() const { return type_; }
     u32 GetID() const { return id_; }

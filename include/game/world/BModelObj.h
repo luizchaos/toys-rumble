@@ -7,6 +7,8 @@
 #include "game/graphics/CModel.h"
 #include "game/world/BWorldObj.h"
 
+class IWorldObjStat;
+
 // Incomplete. An object of a kd-tree is in a list of its leaf.
 class BKDTreeLink {
 public:
@@ -24,6 +26,30 @@ public:
     enum { TYPE = TYPE_MODEL };
 
     virtual ~BModelObj();
+    virtual void Calc();
+    virtual void CalcMtx();
+    virtual void SetPosition(const nw4r::math::VEC3& position);
+    virtual void SetScale(const nw4r::math::VEC3& scale);
+    virtual void SetRotation(float rotation);
+    virtual nw4r::math::VEC3 GetSize();
+    virtual void SetVisible(bool isVisible);
+    virtual ObjectStatList* GetStats();
+    virtual void OnEnterWorld();
+    virtual void OnLeaveWorld(BWorld* world);
+
+    virtual void SetModel(const std::tr1::shared_ptr<CModel>& model, u32 flags);
+    virtual void Move(const nw4r::math::VEC3& position, const nw4r::math::VEC3& velocity);
+    virtual void SetModelScale(const nw4r::math::VEC3& scale);
+    // Goes before the position, the rotation and the scale
+    virtual void SetBaseMtx(const nw4r::math::MTX34& mtx);
+    virtual void ClearBaseMtx();
+    // At once, without a new calculation of the size
+    virtual void MoveNow(const nw4r::math::VEC3& position, const nw4r::math::VEC3& velocity);
+    virtual void SetScaleNow(const nw4r::math::VEC3& scale);
+    virtual void SetModelScaleNow(const nw4r::math::VEC3& scale);
+    virtual void SetBoundsEnabled(bool isEnabled);
+    virtual void SetSizeMode(int mode);
+    virtual void AddStat(const std::tr1::shared_ptr<IWorldObjStat>& stat); // Something to draw over the object
 
     int GetMotionLength(const char* name);
     // Like the functions of the model
