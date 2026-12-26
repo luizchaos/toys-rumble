@@ -41,6 +41,7 @@ public:
     u32 GetObjectType(int argument); // Leaves the argument in the stack
     void SetToy(std::tr1::shared_ptr<CPiiPersonalData> toy); // Keeps it alive
     BWorldObj* PopWorldObj();
+    BWorldObj* GetOwner() const { return owner_; } // The object that runs the script
     BWorld* GetWorld() const;
     NPpu::CEnvironment* GetEnvironment() const;
     CPpuRegister* GetRegister() { return &register_; }
@@ -66,7 +67,9 @@ public:
     int SendMessage(const Message& message);
 
 private:
-    u8 unk70[0x18];
+    u8 unk70[4];
+    BWorldObj* owner_;
+    u8 unk78[0x10];
     CPpuRegister register_;
     MapIndex descIndex_;
     std::set<std::tr1::shared_ptr<CFileData> > files_;

@@ -25,19 +25,6 @@ const u8 SHADOW_MARK = 195;
 
 } // namespace
 
-inline bool NormalizeSafe(VEC3* result, const VEC3* v) {
-    if (v->x == 0.0f && v->y == 0.0f && v->z == 0.0f) {
-        return false;
-    }
-    VEC3 normalized;
-    nw4r::math::VEC3Normalize(&normalized, v);
-    if (isfinite(normalized.x) && isfinite(normalized.y) && isfinite(normalized.z)) {
-        *result = normalized;
-        return true;
-    }
-    return false;
-}
-
 inline bool Invert(MTX34* result, const MTX34* mtx) {
     return nw4r::math::MTX34Inv(result, mtx);
 }

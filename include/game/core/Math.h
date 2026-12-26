@@ -2,6 +2,9 @@
 #define GAME_CORE_MATH_H
 
 #include <algorithm>
+#include <math.h>
+
+#include "nw4r/math.h"
 
 template <typename T> inline T Max(T a, T b) {
     return a < b ? b : a;
@@ -13,6 +16,20 @@ template <typename T> inline T Min(T a, T b) {
 
 template <typename T> inline T Clamp(T value, T low, T high) {
     return std::min(std::max(low, value), high);
+}
+
+// False when the vector has no direction
+inline bool NormalizeSafe(nw4r::math::VEC3* result, const nw4r::math::VEC3* v) {
+    if (v->x == 0.0f && v->y == 0.0f && v->z == 0.0f) {
+        return false;
+    }
+    nw4r::math::VEC3 normalized;
+    nw4r::math::VEC3Normalize(&normalized, v);
+    if (isfinite(normalized.x) && isfinite(normalized.y) && isfinite(normalized.z)) {
+        *result = normalized;
+        return true;
+    }
+    return false;
 }
 
 float Pow(float base, int exponent);

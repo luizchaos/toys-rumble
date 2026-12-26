@@ -17,11 +17,16 @@ public:
                 u32 dataOffset;
             } leaf;
         };
+
+        float GetDistance(const nw4r::math::VEC3& point) const { return distance + normal.Dot(point); }
     };
 
-    struct Trace {
+    struct Line {
         nw4r::math::VEC3 start;
         nw4r::math::VEC3 direction;
+    };
+
+    struct Trace : Line {
         // The result: a point at `start` + `direction` * `position`
         float position;
         const Node* node;

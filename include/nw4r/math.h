@@ -56,6 +56,10 @@ struct _VEC2 {
     float y;
 };
 
+struct VEC2;
+inline VEC2* VEC2Sub(VEC2* result, const VEC2* a, const VEC2* b);
+inline float VEC2LenSq(const VEC2* v);
+
 struct VEC2 : _VEC2 {
     VEC2() {}
     VEC2(const _VEC2& other) {
@@ -86,6 +90,7 @@ inline VEC3* VEC3Add(VEC3* result, const VEC3* a, const VEC3* b);
 inline VEC3* VEC3Sub(VEC3* result, const VEC3* a, const VEC3* b);
 inline VEC3* VEC3Scale(VEC3* result, const VEC3* v, float scale);
 inline float VEC3LenSq(const VEC3* v);
+inline float VEC3Dot(const VEC3* a, const VEC3* b);
 
 struct VEC3 : _VEC3 {
     VEC3() {}
@@ -120,6 +125,11 @@ struct VEC3 : _VEC3 {
         float scale = 1 / divisor;
         return *this * scale;
     }
+    VEC3& operator*=(float scale) {
+        VEC3Scale(this, this, scale);
+        return *this;
+    }
+    float Dot(const VEC3& other) const { return VEC3Dot(this, &other); }
     float LenSq() const { return VEC3LenSq(this); }
     bool operator==(const VEC3& other) const { return x == other.x && y == other.y && z == other.z; }
     VEC3& operator+=(const VEC3& other) {
@@ -216,6 +226,17 @@ inline VEC3* VEC3Sub(register VEC3* result, register const VEC3* a, register con
     }
     // clang-format on
     return result;
+}
+
+inline VEC2* VEC2Sub(VEC2* result, const VEC2* a, const VEC2* b) {
+    result->x = a->x - b->x;
+    result->y = a->y - b->y;
+    return result;
+}
+
+// The length squared
+inline float VEC2LenSq(const VEC2* v) {
+    return v->x * v->x + v->y * v->y;
 }
 
 inline VEC3* VEC3Scale(register VEC3* result, register const VEC3* v, register float scale) {
