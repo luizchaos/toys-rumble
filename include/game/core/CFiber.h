@@ -21,6 +21,11 @@ public:
     };
 
     CFiber() throw() { Init(); }
+    // The name was for the developers
+    CFiber(const char*, const Function& function, u32 stackSize) throw() {
+        Init();
+        Start(function, stackSize);
+    }
 
     // Runs the function up to its first YieldReady, or up to its end
     void Start(const Function& function, u32 stackSize) throw();

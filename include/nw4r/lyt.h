@@ -384,6 +384,10 @@ public:
 
     const ut::Font* GetFont() const;
     float GetCharSpace() const { return charSpace_; }
+    void SetTagProcessor(ut::TagProcessorBase<wchar_t>* processor) {
+        tagProcessor_ = processor;
+        changes_ |= CHANGE_TAG_PROCESSOR;
+    }
     const Size& GetFontSize() const { return fontSize_; }
     void SetFontSize(const Size& size) {
         fontSize_ = size;
@@ -395,6 +399,7 @@ public:
 private:
     enum Changes {
         CHANGE_DRAW_RECT = 1 << 0,
+        CHANGE_TAG_PROCESSOR = 1 << 3,
     };
 
     wchar_t* text_;
@@ -403,7 +408,7 @@ private:
     Size fontSize_;
     float lineSpace_;
     float charSpace_;
-    void* tagProcessor_;
+    ut::TagProcessorBase<wchar_t>* tagProcessor_;
     u16 bufferSize_;
     u16 length_;
     u8 textPosition_;

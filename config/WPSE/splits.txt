@@ -29,6 +29,23 @@ game/session/CBattleRoyalBox.cpp:
 	.sdata      start:0x804B5BB0 end:0x804B5BD0
 	.sdata2     start:0x804B9D30 end:0x804B9D38
 
+game/ui/CBattleRoyalDisplay.cpp:
+	extab       start:0x8000AAA0 end:0x8000ACD8
+	extabindex  start:0x80044E08 end:0x80044EB0
+	.text       start:0x8006B470 end:0x8006BEE0
+	.data       start:0x8039A4B8 end:0x8039A6A8
+	.sdata      start:0x804B5BD0 end:0x804B5C50
+	.sdata2     start:0x804B9D38 end:0x804B9D58
+
+game/ui/CColorBtnTagProc.cpp:
+	extab       start:0x8000AF60 end:0x8000B030
+	extabindex  start:0x80044F40 end:0x80044F70
+	.text       start:0x8006C7B0 end:0x8006CE2C
+	.ctors      start:0x803529C4 end:0x803529C8
+	.data       start:0x8039A960 end:0x8039A9E8
+	.bss        start:0x803E6580 end:0x803E65E0
+	.sdata      start:0x804B5C90 end:0x804B5CA0
+
 game/ui/CComboDisplay.cpp:
 	extab       start:0x8000B23C end:0x8000B4A4
 	extabindex  start:0x8004500C end:0x80045090
@@ -77,6 +94,15 @@ game/input/CControllerWiiRemote.cpp:
 	.data       start:0x8039B250 end:0x8039B2C8
 	.sdata      start:0x804B5DA8 end:0x804B5DD0
 	.sdata2     start:0x804B9D98 end:0x804B9DA0
+
+game/ui/CDisconMsg.cpp:
+	extab       start:0x8000B55C end:0x8000B964
+	extabindex  start:0x80045138 end:0x80045240
+	.text       start:0x8006FBF0 end:0x80070C20
+	.data       start:0x8039B2C8 end:0x8039B780
+	.sdata      start:0x804B5DD0 end:0x804B5E48
+	.sbss       start:0x804B8FD0 end:0x804B8FD8
+	.sdata2     start:0x804B9DA0 end:0x804B9DA8
 
 game/ui/CDisplayPhaseCtrl.cpp:
 	extab       start:0x8000B964 end:0x8000BB5C
@@ -162,6 +188,13 @@ game/io/CStatistic.cpp:
 	.text       start:0x80112EF0 end:0x80118180
 	.data       start:0x803ADFC8 end:0x803AE0D8
 	.sdata      start:0x804B7388 end:0x804B73A0
+
+game/ui/CStrapReminder.cpp:
+	extab       start:0x80029AA4 end:0x80029D7C
+	extabindex  start:0x8004BFE4 end:0x8004C08C
+	.text       start:0x80118180 end:0x80118C00
+	.data       start:0x803AE0D8 end:0x803AE3A8
+	.sdata      start:0x804B73A0 end:0x804B73D8
 
 game/ui/CUIMenuSoundCallback.cpp:
 	extab       start:0x8002A7A4 end:0x8002A924

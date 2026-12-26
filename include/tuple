@@ -36,6 +36,16 @@ private:
     tuple<T0&>& tuple_;
 };
 
+template <typename T0> class tuple<T0, nat, nat, nat, nat, nat, nat, nat, nat, nat> {
+public:
+    explicit tuple(const T0& first) : first_(first) {}
+
+    T0& first() { return first_; }
+
+private:
+    T0 first_;
+};
+
 template <typename T0, typename T1> class tuple<T0, T1, nat, nat, nat, nat, nat, nat, nat, nat> {
 public:
     tuple(const T0& first, const T1& second) : first_(first), second_(second) {}

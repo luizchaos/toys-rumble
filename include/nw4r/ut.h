@@ -401,7 +401,22 @@ public:
     void SetFont(const Font& font) { font_ = &font; }
     void SetFontSize(float width, float height);
 
+    GradationMode GetGradationMode() const { return gradationMode_; }
+    void SetGradationMode(GradationMode mode) {
+        gradationMode_ = mode;
+        UpdateVertexColor();
+    }
+    Color GetTextColorStart() const { return textColors_[0]; }
+    Color GetTextColorEnd() const { return textColors_[1]; }
+    void SetTextColor(Color start, Color end) {
+        textColors_[0] = start;
+        textColors_[1] = end;
+        UpdateVertexColor();
+    }
+
 private:
+    void UpdateVertexColor();
+
     Color colorMapping_[2]; // For the darkest and the lightest point
     Color vertexColors_[4];
     Color textColors_[2];
@@ -435,6 +450,36 @@ private:
     int tabWidth_;
     u32 drawFlags_;
     TagProcessorBase<C>* tagProcessor_;
+};
+
+// The point that the writer reached in a text
+template <typename C> struct PrintContext {
+    TextWriterBase<C>* writer;
+    const C* text;
+    float originX;
+    float originY;
+    u32 flags;
+};
+
+// Obeys the control characters of a text, like the end of a line
+template <typename C> class TagProcessorBase {
+public:
+    typedef PrintContext<C> Context;
+
+    // What the writer does after the control character
+    enum Operation {
+        OPERATION_DEFAULT,
+        OPERATION_NO_CHAR_SPACE,
+        OPERATION_CHAR_SPACE,
+        OPERATION_NEXT_LINE,
+        OPERATION_END,
+    };
+
+    TagProcessorBase();
+    virtual ~TagProcessorBase();
+
+    virtual Operation Process(u16 character, Context* context);
+    virtual Operation CalcRect(Rect* rect, u16 character, Context* context);
 };
 
 } // namespace ut

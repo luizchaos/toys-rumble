@@ -125,6 +125,7 @@ public:
     MotionPtr EnqueueMotion(const char* name, const char* paneName, float startFrame, float speed);
     MotionPtr PlayMotion(const char* name) { return PlayMotion(name, sWholeLayout, 0.0f, 1.0f); }
     MotionPtr PlayMotionNext(const char* name) { return PlayMotionNext(name, sWholeLayout, 0.0f, 1.0f); }
+    MotionPtr EnqueueMotion(const char* name) { return EnqueueMotion(name, sWholeLayout, 0.0f, 1.0f); }
     void StopMotions(nw4r::lyt::Pane* pane);
     u16 GetMotionLength(const char* name);
 

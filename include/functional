@@ -55,8 +55,8 @@ template <typename R, typename F> class function_imp<R (*)(), F, false, false> :
 public:
     explicit function_imp(F target) : target_(target) {}
 
-    virtual function_base<R (*)()>* clone() const { return new function_imp(target_); }
-    virtual function_base<R (*)()>* clone(void* place) const { return new (place) function_imp(target_); }
+    virtual function_base<R (*)()>* clone() const { return new function_imp(*this); }
+    virtual function_base<R (*)()>* clone(void* place) const { return new (place) function_imp(*this); }
     virtual R operator()() { return target_(); }
 
 private:
@@ -78,6 +78,16 @@ private:
 };
 
 // A function of a class, with the object as its first argument
+template <typename R, typename C> class mem_fn_0 {
+public:
+    explicit mem_fn_0(R (C::*target)()) : target_(target) {}
+
+    R operator()(C* const& object) const { return (object->*target_)(); }
+
+private:
+    R (C::*target_)();
+};
+
 template <typename R, typename C, typename A> class mem_fn_1 {
 public:
     explicit mem_fn_1(R (C::*target)(A)) : target_(target) {}
@@ -116,6 +126,19 @@ template <typename A> inline A& argument(placeholders::detail::ph<1>&, tuple<A&>
 // A function and some of its arguments. The others come from the call.
 template <typename R, typename F, typename Arguments> class bound_func;
 
+template <typename R, typename F, typename T> class bound_func<R, F, tuple<T> > {
+    typedef tuple<T> arguments;
+
+public:
+    bound_func(const F& target, const arguments& bound) : target_(target), bound_(bound) {}
+
+    R operator()() { return target_(bound_.first()); }
+
+private:
+    F target_;
+    arguments bound_;
+};
+
 template <typename R, typename F, typename T, typename U> class bound_func<R, F, tuple<T, U> > {
     typedef tuple<T, U> arguments;
 
@@ -152,6 +175,13 @@ private:
 
 } // namespace detail
 
+template <typename R, typename C, typename T>
+inline detail::bound_func<R, detail::mem_fn_0<R, C>, tuple<T> > bind(R (C::*target)(), T first) {
+    typedef tuple<T> arguments;
+    typedef detail::mem_fn_0<R, C> function;
+    return detail::bound_func<R, function, arguments>(function(target), arguments(first));
+}
+
 template <typename R, typename C, typename A, typename T, typename U>
 inline detail::bound_func<R, detail::mem_fn_1<R, C, A>, tuple<T, U> > bind(R (C::*target)(A), T first, U second) {
     typedef tuple<T, U> arguments;
@@ -184,6 +214,7 @@ template <typename R> class function<R()> {
 public:
     function() : target_(NULL) {}
     function(R (*target)());
+    template <typename F> function(F target, detail::unused_argument* = NULL);
     function(const function& other);
     ~function();
 
@@ -205,6 +236,9 @@ public:
     }
 
 private:
+    static bool is_empty(...) { return false; }
+    template <typename F> static bool is_empty(F* target) { return target == NULL; }
+
     base* local() const { return reinterpret_cast<base*>(const_cast<char*>(local_)); }
 
     base* target_;
@@ -213,6 +247,19 @@ private:
         unsigned long words_[2];
     };
 };
+
+template <typename R>
+template <typename F>
+function<R()>::function(F target, detail::unused_argument*) : target_(NULL) {
+    if (!is_empty(target)) {
+        typedef detail::function_imp<R (*)(), F, false, false> imp;
+        if (sizeof(imp) <= sizeof(local_)) {
+            target_ = new (local_) imp(target);
+        } else {
+            target_ = new imp(target);
+        }
+    }
+}
 
 template <typename R> inline function<R()>::function(R (*target)()) : target_(NULL) {
     if (target != NULL) {

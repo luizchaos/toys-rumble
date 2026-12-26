@@ -21,6 +21,7 @@ public:
     void Show();
     void Hide();
     bool IsVisible() const;
+    bool IsActive() const { return phase_ != PHASE_HIDDEN; } // The same, but always expanded
 
 private:
     enum Phase {
