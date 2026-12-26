@@ -21,6 +21,14 @@ game/input/BController.cpp:
 	.sdata      start:0x804B5A20 end:0x804B5A40
 	.sdata2     start:0x804B9C60 end:0x804B9C88
 
+game/session/CBattleRoyalBox.cpp:
+	extab       start:0x8000A7F4 end:0x8000AAA0
+	extabindex  start:0x80044D48 end:0x80044E08
+	.text       start:0x8006A550 end:0x8006B464
+	.data       start:0x8039A300 end:0x8039A4B8
+	.sdata      start:0x804B5BB0 end:0x804B5BD0
+	.sdata2     start:0x804B9D30 end:0x804B9D38
+
 game/ui/CComboDisplay.cpp:
 	extab       start:0x8000B23C end:0x8000B4A4
 	extabindex  start:0x8004500C end:0x80045090
@@ -78,6 +86,24 @@ game/ui/CDisplayPhaseCtrl.cpp:
 	.sdata      start:0x804B5E48 end:0x804B5E68
 	.sdata2     start:0x804B9DA8 end:0x804B9DB0
 
+game/graphics/CGloballyReusableTexBuf.cpp:
+	extab       start:0x8001BC8C end:0x8001BFC0
+	extabindex  start:0x800488A0 end:0x80048930
+	.text       start:0x800BD9C0 end:0x800BE9D8
+	.ctors      start:0x803529D0 end:0x803529D4
+	.data       start:0x803A4260 end:0x803A4440
+	.bss        start:0x803E6600 end:0x803E6610
+	.sdata      start:0x804B6940 end:0x804B6960
+	.sbss       start:0x804B9008 end:0x804B9010
+	.sdata2     start:0x804B9F00 end:0x804B9F08
+
+game/ui/CLayoutManager.cpp:
+	extab       start:0x8001CA94 end:0x8001CEF8
+	extabindex  start:0x80048AA4 end:0x80048B40
+	.text       start:0x800C1220 end:0x800C2678
+	.data       start:0x803A49C8 end:0x803A4B48
+	.sdata      start:0x804B6A30 end:0x804B6A50
+
 game/ui/CMoneyLifeDisplay.cpp:
 	extab       start:0x8001D4F0 end:0x8001DB14
 	extabindex  start:0x80048C24 end:0x80048C90
@@ -130,6 +156,13 @@ game/io/CStatistic.cpp:
 	.data       start:0x803ADFC8 end:0x803AE0D8
 	.sdata      start:0x804B7388 end:0x804B73A0
 
+game/ui/CUIMenuSoundCallback.cpp:
+	extab       start:0x8002A7A4 end:0x8002A924
+	extabindex  start:0x8004C4D0 end:0x8004C518
+	.text       start:0x8011D090 end:0x8011D7E0
+	.data       start:0x803AEF50 end:0x803AF390
+	.sdata      start:0x804B7578 end:0x804B7580
+
 game/input/RumblePatterns.cpp:
 	.rodata     start:0x803550B8 end:0x803550DC
 	.sdata      start:0x804B7728 end:0x804B7740
@@ -167,6 +200,12 @@ game/io/l10n_files.cpp:
 	.bss        start:0x803E90D8 end:0x803E90FC
 	.sdata      start:0x804B7840 end:0x804B78A0
 	.sbss       start:0x804B90A0 end:0x804B90B8
+
+game/core/luckyhelper.cpp:
+	extab       start:0x8003500C end:0x8003501C
+	extabindex  start:0x80050034 end:0x8005004C
+	.text       start:0x801768E0 end:0x801770F4
+	.rodata     start:0x80366760 end:0x803667C8
 
 game/core/MainLoop.cpp:
 	extab       start:0x8003501C end:0x80035024

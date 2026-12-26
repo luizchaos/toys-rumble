@@ -45,6 +45,25 @@ public:
     BUI::CallbackList cancel_;
 };
 
+// Plays the sounds of the menu
+class CUIMenuSoundCallback : public MenuCallback {
+public:
+    enum Mode {
+        MODE_ALL_SOUNDS = 0,
+        MODE_NO_CANCEL_SOUND = 1,
+    };
+
+    explicit CUIMenuSoundCallback(int mode);
+
+private:
+    void OnAccept(BUI* menu);
+    void OnSelect(BUI* menu);
+    void OnCancel(BUI* menu);
+
+    int mode_;
+    bool isFirstSelect_; // The menu selects an option when it opens, without a sound
+};
+
 struct MenuOption {
     const wchar_t* title;
     int value; // Negative for an option that the player cannot select

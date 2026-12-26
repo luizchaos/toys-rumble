@@ -8,6 +8,11 @@ struct SavedNumber {
     u32 value;
 };
 
+// The result in one Battle Royale
+struct SavedBattleRoyal {
+    float bestTime;
+};
+
 // What the player did with one species
 struct SavedSpecies {
     u32 state : 3;
