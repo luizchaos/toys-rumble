@@ -410,7 +410,7 @@ config.libs = [
             Object(NonMatching, "game/session/CBattleRoyalBox.cpp"),
             Object(Matching, "game/ui/CBattleRoyalDisplay.cpp"),
             Object(Matching, "game/ui/CColorBtnTagProc.cpp"),
-            Object(NonMatching, "game/ui/CColorConst.cpp"),
+            Object(Matching, "game/ui/CColorConst.cpp"),
             Object(Matching, "game/ui/CComboDisplay.cpp"),
             Object(Matching, "game/input/CControllerClassic.cpp"),
             Object(Matching, "game/input/CControllerComposition.cpp"),
