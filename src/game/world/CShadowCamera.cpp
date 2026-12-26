@@ -25,10 +25,6 @@ const u8 SHADOW_MARK = 195;
 
 } // namespace
 
-inline bool Invert(MTX34* result, const MTX34* mtx) {
-    return nw4r::math::MTX34Inv(result, mtx);
-}
-
 CShadowCamera::CShadowCamera(u32 type)
     : BWorldCamera(type | TYPE), usesAlpha_(true), alpha_(255), followsLight_(true), lightSet_(0), light_(0),
       groundHeight_(0.0f) {}

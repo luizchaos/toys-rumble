@@ -21,6 +21,7 @@ public:
     virtual void OnIndexChange(int previousIndex);
 
     void LoadScript(int mode, const std::tr1::shared_ptr<CPpuEnv>& environment);
+    void LoadScript(const std::tr1::shared_ptr<CPpuEnv>& environment) { LoadScript(0, environment); }
     // The direction of the stick from the point of view of the camera
     float GetWorldAngle(const IUIInput* input);
 

@@ -526,6 +526,9 @@ protected:
     explicit __vector_plain(size_t count) : __vector_elements<T, Allocator>(count) {}
     __vector_plain(const T* first, const T* last) : __vector_elements<T, Allocator>(first, last) {}
 
+    void pop_back() { pop_back(__true_type()); }
+    void pop_back(__true_type) { --this->size_; }
+
     // One step less than for other data that can be copied
     void push_back(const T& value) { push_back(value, __true_type()); }
     void push_back(const T& value, __true_type) {
@@ -664,6 +667,8 @@ public:
 
     void reserve(size_t count) { base::reserve(count); }
     void push_back(T* const& value) { base::push_back(reinterpret_cast<void* const&>(value)); }
+    T*& back() { return reinterpret_cast<T*&>(base::back()); }
+    void pop_back() { base::pop_back(); }
 
     vector& operator=(const vector& other) {
         if (this != &other) {

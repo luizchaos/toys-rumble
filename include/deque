@@ -1,0 +1,46 @@
+#ifndef _DEQUE
+#define _DEQUE
+
+#include "types.h"
+
+namespace std {
+
+// Incomplete. A circular list of pointers.
+class __circular_pointers {
+public:
+    void* const* operator[](u32 index) const {
+        u32 size = capacity();
+        return data_ + (first_ + index) % size;
+    }
+
+private:
+    const u32& capacity() const { return capacity_; }
+
+    void** data_;
+    u32 first_;
+    u32 size_;
+    u32 capacity_;
+};
+
+// Incomplete. The elements are in blocks of 1 KB.
+template <typename T> class deque {
+public:
+    u32 size() const { return size_; }
+    const T& operator[](u32 index) const {
+        index += first_;
+        return static_cast<const T*>(*blocks()[index / BLOCK_LENGTH])[index % BLOCK_LENGTH];
+    }
+
+private:
+    enum { BLOCK_LENGTH = 1024 / sizeof(T) };
+
+    const __circular_pointers& blocks() const { return blocks_; }
+
+    u32 first_; // In the first block
+    u32 size_;
+    __circular_pointers blocks_;
+};
+
+} // namespace std
+
+#endif

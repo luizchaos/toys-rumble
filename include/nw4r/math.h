@@ -301,6 +301,11 @@ inline MTX34* MTX34Mult(MTX34* result, const MTX34* a, const MTX34* b) {
     return result;
 }
 
+inline VEC3* VEC3Cross(VEC3* result, const VEC3* a, const VEC3* b) {
+    PSVECCrossProduct(*a, *b, *result);
+    return result;
+}
+
 inline VEC3* VEC3Transform(VEC3* result, const MTX34* matrix, const VEC3* v) {
     PSMTXMultVec(*matrix, *v, *result);
     return result;
@@ -342,9 +347,35 @@ struct LINE3 {
     VEC3 direction;
 };
 
+// Only the points after the first one
+struct RAY3 {
+    RAY3() {}
+    RAY3(const VEC3& point, const VEC3& direction, bool isNormalized) : point(point), direction(direction) {
+        if (!isNormalized) {
+            Normalize();
+        }
+    }
+
+    void Normalize() { VEC3Normalize(&direction, &direction); }
+
+    VEC3 point;
+    VEC3 direction;
+};
+
 // The points where the dot product with the normal is -distance
 struct PLANE {
     PLANE() {}
+    PLANE(float x, float y, float z, float distance, bool isNormalized) : normal(x, y, z), distance(distance) {
+        if (!isNormalized) {
+            Normalize();
+        }
+    }
+
+    void Normalize() {
+        float scale = FrSqrt(VEC3LenSq(&normal));
+        VEC3Scale(&normal, &normal, scale);
+        distance *= scale;
+    }
 
     VEC3 normal;
     float distance;
@@ -358,6 +389,7 @@ enum IntersectionResult {
 
 // `t` receives the position along the line, and can be NULL
 IntersectionResult IntersectionLine3Plane(const LINE3* line, const PLANE* plane, float* t, VEC3* point);
+IntersectionResult IntersectionRay3Plane(const RAY3* ray, const PLANE* plane, float* t, VEC3* point);
 
 } // namespace math
 } // namespace nw4r

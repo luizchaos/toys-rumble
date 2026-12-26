@@ -12,12 +12,6 @@ using nw4r::g3d::LightSetting;
 using nw4r::math::MTX34;
 using nw4r::math::VEC3;
 
-static inline VEC3 Transform(const MTX34& mtx, const VEC3& v) {
-    VEC3 result;
-    nw4r::math::VEC3Transform(&result, &mtx, &v);
-    return result;
-}
-
 CStageCamera::CStageCamera(u32 type) : BWorldCamera(type | TYPE), unk94(0) {}
 
 CStageCamera::~CStageCamera() {}
