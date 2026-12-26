@@ -11,6 +11,9 @@ typedef struct LocaleCtype {
     const unsigned short* classMap;
     const unsigned char* upperMap;
     const unsigned char* lowerMap;
+    const unsigned short* wideClassMap;
+    const unsigned short* wideUpperMap;
+    const unsigned short* wideLowerMap;
 } LocaleCtype;
 
 typedef struct Locale {

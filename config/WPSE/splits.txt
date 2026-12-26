@@ -371,6 +371,14 @@ game/audio/BSoundSource.cpp:
 	.sdata      start:0x804B8618 end:0x804B8628
 	.sdata2     start:0x804BA5A0 end:0x804BA5A8
 
+game/text/CMsgRes.cpp:
+	extab       start:0x800434B8 end:0x80043500
+	extabindex  start:0x8005223C end:0x800522A8
+	.text       start:0x801EE470 end:0x801EF6EC
+	.rodata     start:0x803670A8 end:0x803677E8
+	.data       start:0x803C35D0 end:0x803C3A28
+	.sdata      start:0x804B86A0 end:0x804B86D8
+
 game/text/Locale.cpp:
 	extab       start:0x80043768 end:0x80043798
 	extabindex  start:0x80052344 end:0x8005238C
