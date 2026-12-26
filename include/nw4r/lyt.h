@@ -194,8 +194,10 @@ public:
         paletteEntryCount_ = 0;
     }
     TexMap(TPLPalette* file, u32 index) { Set(file, index); }
+    TexMap(const GXTexObj& texture) { Set(texture); }
 
     void Set(TPLPalette* file, u32 index);
+    void Set(const GXTexObj& texture); // Without the palette
 
     void SetImage(void* image) { image_ = image; }
     void SetSize(u16 width, u16 height) {
@@ -203,6 +205,9 @@ public:
         height_ = height;
     }
     void SetTexelFormat(GXTexFmt format) { flags_.textureFormat = format; }
+    void SetPalette(void* palette) { palette_ = palette; }
+    void SetPaletteFormat(GXTlutFmt format) { flags_.paletteFormat = format; }
+    void SetPaletteEntryNum(u16 count) { paletteEntryCount_ = count; }
     void SetBiasClampEnable(bool value) { flags_.biasClampEnable = value; }
     void SetAnisotropy(GXAnisotropy anisotropy) { flags_.anisotropy = anisotropy; }
 
@@ -340,9 +345,14 @@ public:
 
     const math::VEC3& GetTranslate() const { return translation_; }
     void SetTranslate(const math::VEC3& translation) { translation_ = translation; }
+    void SetTranslate(const math::VEC2& translation) {
+        SetTranslate(math::VEC3(translation.x, translation.y, 0.0f));
+    }
     // The values that the animations change: the position, the rotation, the scale and the size
     void SetSRTElement(u32 index, float value) { reinterpret_cast<float*>(&translation_)[index] = value; }
     ut::Rect GetPaneRect() const; // From the center of the pane
+    const math::VEC2& GetScale() const { return scale_; }
+    void SetScale(const math::VEC2& scale) { scale_ = scale; }
     const Size& GetSize() const { return size_; }
     void SetSize(const Size& size) { size_ = size; }
 

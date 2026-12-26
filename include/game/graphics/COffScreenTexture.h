@@ -25,7 +25,9 @@ public:
     u16 GetWidth() const { return GXGetTexObjWidth(&texture_); }
     u16 GetHeight() const { return GXGetTexObjHeight(&texture_); }
     GXTexFmt GetFormat() const { return GXGetTexObjFmt(&texture_); }
+    u32 GetSize() const { return size_; }
     u8* GetImage() const { return image_.get(); }
+    std::tr1::shared_ptr<u8> ShareImage() const { return image_; }
 
 private:
     GXTexObj texture_;

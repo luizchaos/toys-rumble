@@ -4,6 +4,7 @@
 #include <memory>
 #include <wchar.h>
 
+#include "game/core/CFiber.h"
 #include "game/ui/IDlg.h"
 
 // The window for messages, questions and choices. The player -1 is any player.
@@ -27,6 +28,20 @@ public:
     virtual void OpenFootnote(const wchar_t* text) = 0;
     virtual void OpenNotice(const wchar_t* text) = 0;
     virtual bool IsClosed() = 0;
+
+    // Only a fiber can call these
+    bool Ask(const wchar_t* text) {
+        OpenQuestion(text);
+        while (!IsQuestionClosed()) {
+            CFiber::Yield();
+        }
+        return GetAnswer();
+    }
+    void WaitClosed() {
+        while (!IsClosed()) {
+            CFiber::Yield();
+        }
+    }
 
     static std::tr1::shared_ptr<IDlgMsgWin> Create(bool isUpdated, bool background);
 };
