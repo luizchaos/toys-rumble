@@ -182,8 +182,11 @@ template <typename T> inline const RuntimeTypeInfo* GetTypeInfo(T*) {
 // NULL when the object is not of this type
 template <typename To, typename From> inline To DynamicCast(From* object) {
     const detail::RuntimeTypeInfo* type = detail::GetTypeInfo(static_cast<To>(NULL));
-    if (object != NULL && object->GetRuntimeTypeInfo()->IsDerivedFrom(type)) {
-        return static_cast<To>(object);
+    // With a single condition, the compiler uses other registers
+    if (object != NULL) {
+        if (object->GetRuntimeTypeInfo()->IsDerivedFrom(type)) {
+            return static_cast<To>(object);
+        }
     }
     return NULL;
 }
