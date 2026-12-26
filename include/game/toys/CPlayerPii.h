@@ -22,6 +22,9 @@ public:
     void Load() { Load(false); }
     bool LoadScript(int mode, const std::tr1::shared_ptr<CPpuEnv>& environment);
     bool LoadScript(const std::tr1::shared_ptr<CPpuEnv>& environment) { return LoadScript(0, environment); }
+    std::tr1::shared_ptr<CPlayerPii> GetShared() {
+        return std::tr1::static_pointer_cast<CPlayerPii>(shared_from_this());
+    }
     CPlayer* GetPlayer() { return player_; }
     const std::deque<nw4r::math::VEC3>& GetLastPositions() { return lastPositions_; } // The last one is the newest
 
