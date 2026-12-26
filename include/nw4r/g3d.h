@@ -710,6 +710,7 @@ public:
     explicit Camera(CameraData* data);
 
     void SetPosition(const math::VEC3& position);
+    void GetPosition(math::VEC3* position) const;
     void SetPosture(const PostureInfo& posture);
     void GetPosture(PostureInfo* posture) const;
     void SetPerspective(float fovY, float aspect, float near, float far);

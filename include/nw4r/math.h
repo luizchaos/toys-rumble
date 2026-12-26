@@ -73,6 +73,7 @@ struct _VEC3 {
 
 struct VEC3;
 inline VEC3* VEC3Add(VEC3* result, const VEC3* a, const VEC3* b);
+inline VEC3* VEC3Sub(VEC3* result, const VEC3* a, const VEC3* b);
 
 struct VEC3 : _VEC3 {
     VEC3() {}
@@ -88,6 +89,11 @@ struct VEC3 : _VEC3 {
         z = other.z;
     }
 
+    VEC3 operator-(const VEC3& other) const {
+        VEC3 result;
+        VEC3Sub(&result, this, &other);
+        return result;
+    }
     VEC3& operator+=(const VEC3& other) {
         VEC3Add(this, this, &other);
         return *this;
@@ -165,6 +171,30 @@ inline VEC3* VEC3Add(register VEC3* result, register const VEC3* a, register con
     return result;
 }
 
+inline VEC3* VEC3Sub(register VEC3* result, register const VEC3* a, register const VEC3* b) {
+    register float left;
+    register float right;
+    register float difference;
+    // clang-format off
+    asm {
+        psq_l left, VEC3.x(a), 0, 0
+        psq_l right, VEC3.x(b), 0, 0
+        ps_sub difference, left, right
+        psq_st difference, VEC3.x(result), 0, 0
+        psq_l left, VEC3.z(a), 1, 0
+        psq_l right, VEC3.z(b), 1, 0
+        ps_sub difference, left, right
+        psq_st difference, VEC3.z(result), 1, 0
+    }
+    // clang-format on
+    return result;
+}
+
+inline VEC3* VEC3Normalize(VEC3* result, const VEC3* v) {
+    PSVECNormalize(*v, *result);
+    return result;
+}
+
 inline float VEC3Dot(register const VEC3* a, register const VEC3* b) {
     register float ax;
     register float other;
@@ -221,6 +251,31 @@ struct AABB {
     VEC3 min;
     VEC3 max;
 };
+
+struct LINE3 {
+    LINE3() {}
+    LINE3(const VEC3& point, const VEC3& direction) : point(point), direction(direction) {}
+
+    VEC3 point;
+    VEC3 direction;
+};
+
+// The points where the dot product with the normal is -distance
+struct PLANE {
+    PLANE() {}
+
+    VEC3 normal;
+    float distance;
+};
+
+enum IntersectionResult {
+    INTERSECTION_NONE,
+    INTERSECTION_1,
+    INTERSECTION_LINE3_ON_PLANE,
+};
+
+// `t` receives the position along the line, and can be NULL
+IntersectionResult IntersectionLine3Plane(const LINE3* line, const PLANE* plane, float* t, VEC3* point);
 
 } // namespace math
 } // namespace nw4r

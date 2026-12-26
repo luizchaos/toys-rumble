@@ -27,6 +27,7 @@ public:
     // The child appears in the place of a pane of this layout
     bool AttachChild(const char* paneName, std::tr1::shared_ptr<BUILayout> child);
 
+    nw4r::lyt::TextBox* SetText(const char* paneName, const wchar_t* text) { return layout_.SetText(paneName, text); }
     CLayout* GetLayout() { return &layout_; }
 
 private:

@@ -79,14 +79,8 @@ public:
     basic_string& append(const basic_string& other) { return replace(size(), 0, other); }
     basic_string& append(const C* first, const C* last) { return replace(size(), 0, first, last); }
     basic_string& replace(size_t position, size_t count, size_t newCount, C character);
-    void resize(size_t length, C character = C()) {
-        const size_t oldLength = size();
-        if (length > oldLength) {
-            replace(oldLength, 0, length - oldLength, character);
-        } else {
-            replace(length, oldLength - length, 0, C());
-        }
-    }
+    void resize(size_t length, C character);
+    void resize(size_t length);
     void push_back(C character) { append(&character, &character + 1); }
 
     // Puts the text in the place of `count` characters
@@ -209,6 +203,21 @@ private:
 };
 
 template <typename C, typename Traits, typename Allocator>
+void basic_string<C, Traits, Allocator>::resize(size_t length, C character) {
+    const size_t oldLength = size();
+    if (length > oldLength) {
+        replace(oldLength, 0, length - oldLength, character);
+    } else {
+        replace(length, oldLength - length, 0, C());
+}
+}
+
+template <typename C, typename Traits, typename Allocator>
+void basic_string<C, Traits, Allocator>::resize(size_t length) {
+    resize(length, C());
+}
+
+template <typename C, typename Traits, typename Allocator>
 inline basic_string<C, Traits, Allocator>::basic_string(const C* text) {
     clear_words();
     size_t length = Traits::length(text);
@@ -325,6 +334,21 @@ inline bool operator!=(const basic_string<C, Traits, Allocator>& a, const C* b) 
 template <typename C, typename Traits, typename Allocator>
 inline bool operator<(const basic_string<C, Traits, Allocator>& a, const basic_string<C, Traits, Allocator>& b) {
     return a.compare(b) < 0;
+}
+
+template <typename C, typename Traits, typename Allocator>
+basic_string<C, Traits, Allocator> operator+(const basic_string<C, Traits, Allocator>& a,
+                                             const basic_string<C, Traits, Allocator>& b) {
+    basic_string<C, Traits, Allocator> result;
+    size_t lengthA;
+    size_t lengthB;
+    const C* textA;
+    const C* textB;
+    a.get_text(textA, lengthA);
+    b.get_text(textB, lengthB);
+    result.reserve(lengthA + lengthB);
+    result.insert(0, textA, textA + lengthA).insert(lengthA, textB, textB + lengthB);
+    return result;
 }
 
 template <typename C, typename Traits, typename Allocator>
