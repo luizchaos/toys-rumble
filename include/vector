@@ -334,28 +334,13 @@ protected:
     __vector_elements() {}
     explicit __vector_elements(size_t count) { fill(count); }
     __vector_elements(const T* first, const T* last) { fill(first, last); }
-    __vector_elements(const __vector_elements& other) { copy_all(*this, other); }
+    __vector_elements(const __vector_elements& other) { fill(other.data_, other.data_ + other.size_); }
 
     // For a new vector
     void fill(size_t count) {
         if (count != 0) {
             this->allocate(count);
             construct(count);
-        }
-    }
-
-    // The compiler writes other code without `range`
-    static void copy_all(__vector_elements& vector, const __vector_elements& other) {
-        struct {
-            const T* first;
-            const T* last;
-        } range;
-        range.first = other.data_;
-        range.last = other.data_ + other.size_;
-        size_t count = range.last - range.first;
-        if (count != 0) {
-            vector.allocate(count);
-            vector.construct_range(range.first, range.last);
         }
     }
 
@@ -458,8 +443,9 @@ protected:
         construct_range(first, last, is_plain());
     }
     void construct_range(const T* first, const T* last, __true_type) {
+        ptrdiff_t count = last - first;
         copy_memory(const_cast<T*>(first), const_cast<T*>(last), this->data_ + this->size_);
-        this->size_ += last - first;
+        this->size_ += count;
     }
     static void copy_memory(T* first, T* last, T* result) {
         size_t count = last - first;

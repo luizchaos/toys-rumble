@@ -420,6 +420,7 @@ config.libs = [
             Object(Matching, "game/input/CControllerWiiRemote.cpp"),
             Object(Matching, "game/ui/CDisconMsg.cpp"),
             Object(Matching, "game/ui/CDisplayPhaseCtrl.cpp"),
+            Object(NonMatching, "game/ui/CDlgCollection.cpp"),
             Object(NonMatching, "game/ui/CDlgInfo.cpp"),
             Object(NonMatching, "game/ui/CDlgMsgWin.cpp"),
             Object(Matching, "game/toys/CDropPii.cpp"),

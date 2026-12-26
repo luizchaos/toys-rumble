@@ -163,6 +163,7 @@ namespace tr1 {
 
 class bad_weak_ptr : public exception {
 public:
+    bad_weak_ptr() throw() {}
     virtual const char* what() const throw() { return "bad_weak_ptr"; }
 };
 
@@ -251,7 +252,7 @@ public:
             counts_->retain();
         }
     }
-    explicit shared_ptr(const weak_ptr<T>& other); // Throws bad_weak_ptr when the object no longer exists
+    template <typename Y> explicit shared_ptr(const weak_ptr<Y>& other); // Throws bad_weak_ptr without the object
     ~shared_ptr() throw();
 
     shared_ptr& operator=(const shared_ptr& other);
@@ -369,6 +370,7 @@ public:
     weak_ptr() : ptr_(NULL), counts_(NULL) {}
     weak_ptr(const weak_ptr& other);
     weak_ptr(const shared_ptr<T>& other);
+    ~weak_ptr(); // Not after the assignments, for the order of the functions
 
     weak_ptr& operator=(const weak_ptr& other);
 
@@ -379,9 +381,6 @@ public:
 
     bool expired() const { return counts_ == NULL || counts_->use_count() == 0; }
     shared_ptr<T> lock() const; // Empty when the object no longer exists
-
-    // After lock, because the compiler writes the functions in this order. CUIList needs the opposite.
-    ~weak_ptr();
 
 private:
     template <typename Y> friend class shared_ptr;
@@ -413,12 +412,12 @@ template <typename T> weak_ptr<T>::~weak_ptr() {
     }
 }
 
-template <typename T> inline weak_ptr<T>& weak_ptr<T>::operator=(const weak_ptr& other) {
+template <typename T> weak_ptr<T>& weak_ptr<T>::operator=(const weak_ptr& other) {
     weak_ptr(other).swap(*this);
     return *this;
 }
 
-template <typename T> inline weak_ptr<T>& weak_ptr<T>::operator=(const shared_ptr<T>& other) {
+template <typename T> weak_ptr<T>& weak_ptr<T>::operator=(const shared_ptr<T>& other) {
     weak_ptr(other).swap(*this);
     return *this;
 }
@@ -447,7 +446,9 @@ template <typename T> shared_ptr<T> weak_ptr<T>::lock() const {
     return locked;
 }
 
-template <typename T> inline shared_ptr<T>::shared_ptr(const weak_ptr<T>& other) : ptr_(NULL), counts_(NULL) {
+template <typename T>
+template <typename Y>
+shared_ptr<T>::shared_ptr(const weak_ptr<Y>& other) : ptr_(NULL), counts_(NULL) {
     shared_ptr locked(other.lock());
     if (locked.use_count() == 0) {
         throw bad_weak_ptr();
