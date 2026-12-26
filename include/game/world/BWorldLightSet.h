@@ -1,11 +1,13 @@
 #ifndef GAME_WORLD_BWORLDLIGHTSET_H
 #define GAME_WORLD_BWORLDLIGHTSET_H
 
+#include <list>
 #include <memory>
 #include <string>
 
 #include "game/world/BWorldObj.h"
 
+class CFileData;
 namespace nw4r { namespace g3d { class AnmScnRes; } }
 
 // Incomplete. The lights of a world.
@@ -66,6 +68,7 @@ public:
     };
     typedef std::tr1::shared_ptr<CMotionProgram> MotionPtr;
 
+    explicit BWorldLightSet(u32 type);
     virtual ~BWorldLightSet();
 
     MotionPtr GetMotion(); // The one that plays
@@ -77,6 +80,13 @@ public:
     void StopMotion();
     void PauseMotion(bool isPaused);
     int GetMotionLength(const char* name);
+
+private:
+    u32 unk48;
+    u32 nextMotionID_;
+    std::tr1::shared_ptr<CFileData> file_;
+    std::list<MotionPtr> motions_; // The first one plays
+    float frame_;
 };
 
 #endif
