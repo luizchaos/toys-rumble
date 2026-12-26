@@ -21,6 +21,7 @@ public:
     virtual int GetType() const;
 
     void Load(std::tr1::shared_ptr<CPiiPersonalData> toy, bool background);
+    void Load(std::tr1::shared_ptr<CPiiPersonalData> toy) { Load(toy, false); }
 
 private:
     enum { TYPE = 107 };

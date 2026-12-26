@@ -16,6 +16,7 @@ public:
     int GetForm() const;
     int GetBoneType() const;
     int GetFlyHeight() const;
+    bool IsFlying() const { return GetFlyHeight() != 0; }
     int GetSize() const;
     float GetModelScale() const;
     float GetMotionRate() const;

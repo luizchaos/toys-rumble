@@ -663,6 +663,14 @@ game/script/ScriptInput.cpp:
 	.sdata      start:0x804B7A60 end:0x804B7A68
 	.sdata2     start:0x804BA2A8 end:0x804BA2B0
 
+game/script/ScriptPii.cpp:
+	extab       start:0x80030E60 end:0x80031570
+	extabindex  start:0x8004EDD4 end:0x8004F308
+	.text       start:0x801527C0 end:0x80155FD8
+	.data       start:0x803B6FA8 end:0x803B72F8
+	.sdata      start:0x804B7A68 end:0x804B7AB8
+	.sdata2     start:0x804BA2B0 end:0x804BA2D0
+
 game/script/ScriptPiiMotion.cpp:
 	extab       start:0x80031570 end:0x80031B28
 	extabindex  start:0x8004F308 end:0x8004F41C
