@@ -14,8 +14,6 @@ template <typename C, typename Traits, typename Allocator> class basic_string;
 template <typename K, typename V, typename Compare, typename Allocator> class map;
 
 // Select the functions for elements that are plain data, or for elements that have constructors and a destructor
-struct __true_type {};
-struct __false_type {};
 
 template <typename T> struct __is_plain {
     typedef __false_type type;
@@ -666,7 +664,7 @@ public:
     ~vector() {}
 
     void reserve(size_t count) { base::reserve(count); }
-    void push_back(T* const& value) { base::push_back(reinterpret_cast<void* const&>(value)); }
+    void push_back(T* const& value) { base::push_back((void* const&)value); }
     T*& back() { return reinterpret_cast<T*&>(base::back()); }
     void pop_back() { base::pop_back(); }
 

@@ -55,6 +55,7 @@ public:
     bool Load(BWorldObj* owner, const char* name, int mode, const std::tr1::shared_ptr<CPpuEnv>& environment);
 
     std::tr1::shared_ptr<CFileData> LoadFile(const char* path, bool background);
+    static std::tr1::shared_ptr<CFileData> LoadScriptFile(const char* name, int background);
     // The matrices of the nodes with this prefix, in the first frame of an animation
     bool LoadPlaces(const char* path, const char* animationName, const char* prefix, bool background);
     u32 GetPlaceCount() const { return places_.size(); }

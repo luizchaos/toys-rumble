@@ -262,6 +262,16 @@ public:
     __list_imp() {}
     __list_imp(const __list_imp& other) { insert_range(other.begin(), other.end()); }
     template <typename Iterator> __list_imp(Iterator first, Iterator last) { insert_range(first, last); }
+    using __list_deleter<T, Allocator>::insert;
+    template <typename Iterator> void insert(typename __list_deleter<T, Allocator>::iterator position, Iterator first,
+                                             Iterator last) {
+        insert(position, first, last, __false_type());
+    }
+    template <typename Iterator> void insert(typename __list_deleter<T, Allocator>::iterator position, Iterator first,
+                                             Iterator last, __false_type) {
+        __list_imp rest(first, last);
+        this->splice(position, rest);
+    }
     void push_front(const T& value) { this->insert(this->begin(), value); }
     void push_back(const T& value) { this->insert(this->end(), value); }
     template <typename Iterator> void insert_range(Iterator first, Iterator last) {
