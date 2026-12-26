@@ -241,12 +241,24 @@ game/io/l10n_files.cpp:
 	.sdata      start:0x804B7840 end:0x804B78A0
 	.sbss       start:0x804B90A0 end:0x804B90B8
 
+game/script/ScriptCameraMotion.cpp:
+	extab       start:0x8002E278 end:0x8002E6C0
+	extabindex  start:0x8004D520 end:0x8004D64C
+	.text       start:0x801352F0 end:0x80136EE8
+	.sdata2     start:0x804BA1E8 end:0x804BA200
+
 game/script/ScriptMessages.cpp:
 	extab       start:0x8002F32C end:0x8002F3B4
 	extabindex  start:0x8004DF34 end:0x8004DFA0
 	.text       start:0x801420F0 end:0x80143158
 	.data       start:0x803B6980 end:0x803B6D40
 	.sdata      start:0x804B7A10 end:0x804B7A18
+
+game/script/ScriptLightMotion.cpp:
+	extab       start:0x8002F700 end:0x8002FB20
+	extabindex  start:0x8004E024 end:0x8004E144
+	.text       start:0x801440A0 end:0x80145A94
+	.sdata2     start:0x804BA228 end:0x804BA240
 
 game/script/ScriptPiiStats.cpp:
 	extab       start:0x80031E68 end:0x80032320

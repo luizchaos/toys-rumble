@@ -33,6 +33,10 @@ public:
         type_ = TYPE_INT;
         bits_ = value;
     }
+    void SetFloat(float value) {
+        type_ = TYPE_FLOAT;
+        *reinterpret_cast<float*>(&bits_) = value;
+    }
     void SetStringPointer(const char* text) {
         type_ = TYPE_STRING_POINTER;
         bits_ = reinterpret_cast<int>(text);
@@ -72,6 +76,16 @@ public:
         CValue value;
         Pop(value);
         return value.ToInt();
+    }
+    void PushFloat(float number) {
+        CValue value;
+        value.SetFloat(number);
+        Push(value);
+    }
+    float PopFloat() {
+        CValue value;
+        Pop(value);
+        return value.ToFloat();
     }
     void PushString(const char* text) {
         CValue value;

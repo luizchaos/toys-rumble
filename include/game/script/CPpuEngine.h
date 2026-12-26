@@ -5,6 +5,7 @@
 #include "game/script/NPpuVM.h"
 #include <memory>
 
+class BWorldObj;
 class CPiiPersonalData;
 class CPpuEnv;
 
@@ -17,6 +18,7 @@ public:
     bool Execute(const char* path, int mode, const std::tr1::shared_ptr<CPpuEnv>& environment);
 
     std::tr1::shared_ptr<CPiiPersonalData> PopToy();
+    BWorldObj* PopWorldObj();
 
 private:
     u8 unk70[0x50];
