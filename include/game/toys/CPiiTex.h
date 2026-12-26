@@ -30,8 +30,11 @@ public:
     nw4r::lyt::TexMap GetTexMap() const;
 
 private:
+    void Init(u16 width, u16 height);
+    void AimCamera(); // At the first visible toy
+
     std::vector<std::tr1::shared_ptr<CPii> > toys_;
-    std::tr1::shared_ptr<COffScreenTexture> texture_;
+    mutable std::tr1::shared_ptr<COffScreenTexture> texture_;
     std::tr1::shared_ptr<BWorld> world_;
 };
 
