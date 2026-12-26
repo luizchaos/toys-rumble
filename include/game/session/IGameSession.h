@@ -20,7 +20,7 @@ class CStatistic;
 class IController;
 class IDisconMsg;
 class IGameStage;
-class PiiSpeciesData;
+class PiiPropData;
 struct MapDesc;
 struct StageDesc;
 
@@ -37,7 +37,7 @@ public:
     virtual ~IGameSession() {}
 
     virtual AttackData* GetAttackData() = 0;
-    virtual PiiSpeciesData* GetSpeciesData() = 0;
+    virtual PiiPropData* GetPropData() = 0;
     virtual CPiiCollectionBox* GetCollectionBox() = 0;
     virtual int GetCollectionState(u16 species) = 0;
     virtual CBattleRoyalBox* GetBattleRoyalBox() = 0;
