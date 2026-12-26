@@ -78,6 +78,7 @@ public:
     basic_string& append(const C* text) { return replace(size(), 0, text); }
     basic_string& append(const basic_string& other) { return replace(size(), 0, other); }
     basic_string& append(const C* first, const C* last) { return replace(size(), 0, first, last); }
+    void reserve(size_t capacity);
     basic_string& replace(size_t position, size_t count, size_t newCount, C character);
     void resize(size_t length, C character);
     void resize(size_t length);
@@ -88,7 +89,6 @@ public:
         return do_replace(position, count, text, text + Traits::length(text), random_access_iterator_tag());
     }
 
-    void reserve(size_t capacity);
 
     int compare(const basic_string& other) const;
     int compare(const C* text) const { return compare_start(size(), text, Traits::length(text)); }
@@ -203,7 +203,7 @@ private:
 };
 
 template <typename C, typename Traits, typename Allocator>
-void basic_string<C, Traits, Allocator>::resize(size_t length, C character) {
+inline void basic_string<C, Traits, Allocator>::resize(size_t length, C character) {
     const size_t oldLength = size();
     if (length > oldLength) {
         replace(oldLength, 0, length - oldLength, character);
@@ -213,7 +213,7 @@ void basic_string<C, Traits, Allocator>::resize(size_t length, C character) {
 }
 
 template <typename C, typename Traits, typename Allocator>
-void basic_string<C, Traits, Allocator>::resize(size_t length) {
+inline void basic_string<C, Traits, Allocator>::resize(size_t length) {
     resize(length, C());
 }
 
