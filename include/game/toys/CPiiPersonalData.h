@@ -71,6 +71,7 @@ public:
     const PiiSpeciesData* GetSpeciesData() const { return speciesData_; }
     int GetSex() const { return sex_; }
     int GetTitle() const { return title_; }
+    int GetHealth() const { return health_; }
     int GetMaxHealth() const { return maxHealth_; }
     int GetHealthBonus() const { return healthBonus_; }
     int GetLevel() const { return level_; }

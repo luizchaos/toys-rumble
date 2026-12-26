@@ -119,6 +119,14 @@ public:
         Pop(value);
         return ToWString(value);
     }
+    CValue* PopReference() {
+        CValue value;
+        Pop(value);
+        return value.ToReference();
+    }
+    // Of the last argument
+    bool IsIntArgument() const;
+    bool IsStringArgument() const;
     void Drop(int count) { stackSize_ -= count; }
 
     // The number of arguments is in the code, after the call

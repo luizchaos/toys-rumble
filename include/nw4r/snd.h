@@ -170,6 +170,8 @@ class SoundArchive {
 public:
     virtual ~SoundArchive();
 
+    u32 ConvertLabelStringToSoundId(const char* label) const;
+
 private:
     u8 unknown04_[0x104];
 };
@@ -202,8 +204,11 @@ public:
     void Shutdown();
     void Update();
 
+    const SoundArchive& GetSoundArchive() const;
+
 private:
-    u8 unknown10_[0xDC];
+    const SoundArchive* archive_;
+    u8 unknown14_[0xD8];
 };
 
 // A group of sounds, like all the sounds of a character

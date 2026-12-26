@@ -10,6 +10,7 @@ class BWorld;
 class BWorldObj;
 class CPiiPersonalData;
 class CPpuEnv;
+class PiiSpeciesData;
 
 // Incomplete. Runs a script with the functions of the game.
 class CPpuEngine : public NPpu::CEngine, public ICalc, public std::tr1::enable_shared_from_this<CPpuEngine> {
@@ -20,6 +21,8 @@ public:
     bool Execute(const char* path, int mode, const std::tr1::shared_ptr<CPpuEnv>& environment);
 
     std::tr1::shared_ptr<CPiiPersonalData> PopToy();
+    const PiiSpeciesData* PopSpeciesData();
+    void SetToy(std::tr1::shared_ptr<CPiiPersonalData> toy); // Keeps it alive
     BWorldObj* PopWorldObj();
     BWorld* GetWorld() const;
     NPpu::CEnvironment* GetEnvironment() const;

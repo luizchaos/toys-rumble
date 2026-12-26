@@ -280,6 +280,11 @@ game/script/ScriptPiiMotion.cpp:
 	.text       start:0x80155FE0 end:0x80157DD4
 	.sdata2     start:0x804BA2D0 end:0x804BA2E0
 
+game/script/ScriptPiiManagement.cpp:
+	extab       start:0x80031C68 end:0x80031E68
+	extabindex  start:0x8004F578 end:0x8004F620
+	.text       start:0x80159770 end:0x8015A0D4
+
 game/script/ScriptPiiStats.cpp:
 	extab       start:0x80031E68 end:0x80032320
 	extabindex  start:0x8004F620 end:0x8004F74C
@@ -289,6 +294,12 @@ game/script/ScriptPiiProperties.cpp:
 	extab       start:0x80032320 end:0x80032790
 	extabindex  start:0x8004F74C end:0x8004F86C
 	.text       start:0x8015B630 end:0x8015C9F4
+
+game/script/ScriptAudio.cpp:
+	extab       start:0x80032790 end:0x800327D8
+	extabindex  start:0x8004F86C end:0x8004F8D8
+	.text       start:0x8015CA00 end:0x8015D144
+	.sdata2     start:0x804BA2E8 end:0x804BA2F8
 
 game/io/SaveData.cpp:
 	extab       start:0x80032AA8 end:0x80033D8C

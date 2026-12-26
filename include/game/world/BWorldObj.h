@@ -19,6 +19,7 @@ public:
         TYPE_LIGHT_SET = 1 << 4,
         TYPE_MODEL = 1 << 5,
         TYPE_TOY = 1 << 6,
+        TYPE_PLAYER_TOY = 1 << 7,
         TYPE_NULL = 1 << 17,
     };
 

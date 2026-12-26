@@ -15,6 +15,9 @@ void LoadSoundArchive(const char* path);
 
 // Music. The old one stays paused, and with `resume` it goes on from the same point.
 void PlayBGM(u32 id, float fadeTime, bool resume);
+// With the usual time. The second one does not start again the music that already plays.
+void ChangeBGM(u32 id);
+void ContinueBGM(u32 id);
 void ResumeBGM(u32 id, float fadeTime);
 void StopBGM(float fadeTime);
 void SetBGMVolume(float volume, float fadeTime);

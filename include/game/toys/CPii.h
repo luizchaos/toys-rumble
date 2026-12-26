@@ -19,6 +19,9 @@ public:
     CModel::MotionPtr PlayNextToyMotionFor(int motion, float frame, float length);
     CModel::MotionPtr EnqueueToyMotionFor(int motion, float frame, float length);
     bool IsPlayingToyMotion(int motion);
+
+private:
+    u8 unk7C[0xD0]; // With the end of BModelObj
 };
 
 #endif
