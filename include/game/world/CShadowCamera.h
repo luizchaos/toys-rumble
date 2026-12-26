@@ -12,6 +12,7 @@ public:
     explicit CShadowCamera(u32 type);
     virtual ~CShadowCamera();
     virtual void UpdateVisibility();
+    void Setup(u16 width, u16 height, int textureCount, bool usesAlpha);
 
     bool FollowsLight() const { return followsLight_; }
     void ChooseLight();

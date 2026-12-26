@@ -19,6 +19,9 @@ class CPpuEnv;
 class PiiSpeciesData;
 
 // Incomplete. Runs a script with the functions of the game.
+// Runs a script until its end
+void RunScript(const char* name, int mode, const std::tr1::shared_ptr<CPpuEnv>& environment);
+
 class CPpuEngine : public NPpu::CEngine, public ICalc, public std::tr1::enable_shared_from_this<CPpuEngine> {
 public:
     struct Message {

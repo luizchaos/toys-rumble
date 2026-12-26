@@ -134,6 +134,7 @@ public:
     MotionPtr PlayMotionNext(const char* name) { return PlayMotionNext(name, sWholeLayout, 0.0f, 1.0f); }
     MotionPtr EnqueueMotion(const char* name) { return EnqueueMotion(name, sWholeLayout, 0.0f, 1.0f); }
     void StopMotions(nw4r::lyt::Pane* pane);
+    void StopMotions() { StopMotions(sWholeLayout); }
     u16 GetMotionLength(const char* name);
 
     // A negative index changes the textures that the designer of the layout chose for this
