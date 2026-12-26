@@ -72,6 +72,12 @@ private:
     bool hasResult_;
 };
 
+// The text with the argument in its place
+template <typename A> std::wstring FormatMessage(const wchar_t* format, const A& argument) {
+    basic_formatter<wchar_t> formatter(format);
+    return (formatter % argument).str();
+}
+
 } // namespace NIntl
 
 #endif
