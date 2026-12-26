@@ -241,6 +241,13 @@ game/io/l10n_files.cpp:
 	.sdata      start:0x804B7840 end:0x804B78A0
 	.sbss       start:0x804B90A0 end:0x804B90B8
 
+game/script/ScriptMessages.cpp:
+	extab       start:0x8002F32C end:0x8002F3B4
+	extabindex  start:0x8004DF34 end:0x8004DFA0
+	.text       start:0x801420F0 end:0x80143158
+	.data       start:0x803B6980 end:0x803B6D40
+	.sdata      start:0x804B7A10 end:0x804B7A18
+
 game/script/ScriptPiiStats.cpp:
 	extab       start:0x80031E68 end:0x80032320
 	extabindex  start:0x8004F620 end:0x8004F74C

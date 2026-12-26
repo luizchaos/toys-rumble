@@ -1,6 +1,8 @@
 #ifndef GAME_SCRIPT_NPPUVM_H
 #define GAME_SCRIPT_NPPUVM_H
 
+#include <string>
+
 #include "types.h"
 
 // The virtual machine that runs the scripts of the game
@@ -24,6 +26,8 @@ public:
     bool IsWString() const { return type_ == TYPE_WSTRING || type_ == TYPE_WSTRING_POINTER; }
 
     int ToInt() const;
+    float ToFloat() const;
+    Slice* ToReference() const;
 
     void SetInt(int value) {
         type_ = TYPE_INT;
@@ -44,6 +48,12 @@ public:
 
 typedef Slice CValue;
 
+// Incomplete. A compiled script.
+struct Code {
+    u8 unk0[0x14];
+    const u32* code;
+};
+
 // Incomplete
 class CEngine {
 public:
@@ -63,13 +73,46 @@ public:
         Pop(value);
         return value.ToInt();
     }
+    void PushString(const char* text) {
+        CValue value;
+        value.SetStringPointer(text);
+        Push(value);
+    }
+    void PushWString(const wchar_t* text) {
+        CValue value;
+        value.SetWStringPointer(text);
+        Push(value);
+    }
+    const char* PopString() {
+        CValue value;
+        Pop(value);
+        return ToString(value);
+    }
+    const wchar_t* PopWString() {
+        CValue value;
+        Pop(value);
+        return ToWString(value);
+    }
+    void Drop(int count) { stackSize_ -= count; }
 
-    void SetThis(const CValue& value);
+    // The number of arguments is in the code, after the call
+    u32 Fetch() { return code_->code[pc_++]; }
+    int FetchArgumentCount() { return Fetch(); }
+    void GetArgument(int index, CValue& value) const; // 0 is the last one
+
     const char* ToString(const CValue& value) const;
     const wchar_t* ToWString(const CValue& value) const;
+    // Copies of the texts, which live until no value uses them
+    const char* AllocString(const std::string& text);
+    const wchar_t* AllocWString(const std::wstring& text);
+
+    void SetThis(const CValue& value);
 
 private:
-    u8 unk0[0x24];
+    int id_;
+    Code* code_;
+    u8 unk8[0x18];
+    int pc_;
     int stackSize_;
     CValue* stack_;
     u8 unk2C[0x38];
