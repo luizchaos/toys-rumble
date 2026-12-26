@@ -121,8 +121,8 @@ inline bool CGameEnding::IsStaffOver() {
 
 inline void CGameEnding::ShowNextButton() {
     next_.PlayMotion("begin");
-    next_.PlayMotionNext("loop");
-    nextMotion_ = next_.PlayMotionNext("end");
+    next_.EnqueueMotion("loop");
+    nextMotion_ = next_.EnqueueMotion("end");
     next_.SetVisible(true);
 }
 
