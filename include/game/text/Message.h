@@ -16,6 +16,9 @@ void SetMessageFile(int group, std::tr1::shared_ptr<CMsgRes> file);
 
 // `other` when there is no such message
 const wchar_t* GetMessageText(int id, const wchar_t* other);
+inline const wchar_t* GetMessageOrEmpty(int id) {
+    return GetMessageText(id, L"");
+}
 
 // The IDs of the messages that make a date. The names of months and of days of the week have consecutive IDs.
 struct DateMessages {

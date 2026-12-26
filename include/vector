@@ -22,6 +22,10 @@ template <typename T> struct __is_plain<T*> {
     typedef __true_type type;
 };
 
+template <typename T> struct __has_plain_destructor {
+    enum { value = (__builtin_trivial_members(T) & 1) != 0 };
+};
+
 // Whether the bytes of an element can move to other memory, when zeros in the old place make an empty element
 template <typename T> struct __is_movable {
     typedef typename __is_plain<T>::type type;
@@ -112,7 +116,11 @@ protected:
     // After the elements moved to other memory
     void forget() { forget(is_plain()); }
     void forget(__true_type) { size_ = 0; }
-    void forget(__false_type) {}
+    void forget(__false_type) {
+        if (__has_plain_destructor<T>::value) {
+            size_ = 0;
+        }
+    }
 
     void move_to_new_memory(size_t count) {
         __vector_memory memory;
@@ -484,6 +492,7 @@ public:
     void swap(vector& other) { base::swap(other); }
 
     T& operator[](size_t index) { return this->data_[index]; }
+    const T& operator[](size_t index) const { return this->data_[index]; }
 
     iterator begin() { return iterator(this->data_); }
     const_iterator begin() const { return const_iterator(this->data_); }

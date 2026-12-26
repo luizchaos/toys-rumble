@@ -6,7 +6,7 @@
 // The virtual machine that runs the scripts of the game
 namespace NPpu {
 
-class CValue {
+class Slice {
 public:
     // The texts of the scripts are in tables of the engine, and the texts of the game are pointers
     enum Type {
@@ -23,6 +23,10 @@ public:
     bool IsString() const { return type_ == TYPE_STRING || type_ == TYPE_STRING_POINTER; }
     bool IsWString() const { return type_ == TYPE_WSTRING || type_ == TYPE_WSTRING_POINTER; }
 
+    void SetInt(int value) {
+        type_ = TYPE_INT;
+        bits_ = value;
+    }
     void SetStringPointer(const char* text) {
         type_ = TYPE_STRING_POINTER;
         bits_ = reinterpret_cast<int>(text);
@@ -36,11 +40,20 @@ public:
     int bits_;
 };
 
+typedef Slice CValue;
+
 // Incomplete
 class CEngine {
 public:
+    CEngine();
+    ~CEngine();
+
+    void SetThis(const CValue& value);
     const char* ToString(const CValue& value) const;
     const wchar_t* ToWString(const CValue& value) const;
+
+private:
+    u8 unk0[0x64];
 };
 
 } // namespace NPpu

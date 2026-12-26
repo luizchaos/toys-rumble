@@ -192,6 +192,7 @@ protected:
     }
 
     Allocator& alloc() { return size_; }
+    Compare& compare() { return begin_; }
     node_allocator& node_alloc() { return root_; }
     node_base* end_node() { return reinterpret_cast<node_base*>(&root_.value); }
 
@@ -231,6 +232,7 @@ public:
         if (this != &other) {
             std::swap(this->size_.value, other.size_.value);
             std::swap(this->root_.value, other.root_.value);
+            std::swap(this->compare(), other.compare());
             std::swap(this->begin_.value, other.begin_.value);
             take_root();
             other.take_root();
@@ -556,6 +558,7 @@ public:
     pair<iterator, bool> insert(const pair<const K, V>& value) { return tree_.insert(value); }
     iterator find(const K& key) { return tree_.find(key); }
     iterator erase(iterator position) { return tree_.erase(position); }
+    void swap(__map_base& other) { tree_.swap(other.tree_); }
 
     iterator begin() { return tree_.begin(); }
     iterator end() { return tree_.end(); }

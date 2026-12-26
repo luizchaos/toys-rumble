@@ -8,6 +8,23 @@ struct SavedNumber {
     u32 value;
 };
 
+// One toy of the player
+struct SavedToy {
+    u16 species : 9;
+    u16 form : 5;
+    u16 sex : 2;
+    u16 attacks[2];
+    u16 level;
+    u16 bonusLow[4]; // Health, attack, defense and speed
+    u16 title;
+    u16 flags;
+    u32 seed;
+    u16 bonusHigh[4];
+    u32 timeHigh;
+    u32 timeLow;
+    u32 ownerID;
+};
+
 // Incomplete. One of the games that the player saved.
 class SaveSlot {
 public:
