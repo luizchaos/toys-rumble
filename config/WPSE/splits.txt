@@ -371,6 +371,15 @@ game/toys/CPiiTex.cpp:
 	.sdata      start:0x804B70F8 end:0x804B7108
 	.sdata2     start:0x804BA080 end:0x804BA0B0
 
+game/graphics/CPostEffect.cpp:
+	extab       start:0x800269D4 end:0x80026DC4
+	extabindex  start:0x8004B108 end:0x8004B198
+	.text       start:0x800FD500 end:0x800FE5F0
+	.rodata     start:0x80352EA0 end:0x80352EB8
+	.data       start:0x803A9588 end:0x803A96D8
+	.sdata      start:0x804B7128 end:0x804B7148
+	.sdata2     start:0x804BA0B0 end:0x804BA0D0
+
 game/world/CSimpleGround.cpp:
 	extab       start:0x80028F5C end:0x800290E8
 	extabindex  start:0x8004BCFC end:0x8004BD44
@@ -437,6 +446,13 @@ game/ui/CUIMenuSoundCallback.cpp:
 	.text       start:0x8011D090 end:0x8011D7E0
 	.data       start:0x803AEF50 end:0x803AF390
 	.sdata      start:0x804B7578 end:0x804B7580
+
+game/ui/CUIPiiSpec.cpp:
+	extab       start:0x8002A9E0 end:0x8002B1F8
+	extabindex  start:0x8004C554 end:0x8004C608
+	.text       start:0x8011DCF0 end:0x8011F800
+	.data       start:0x803AF3F8 end:0x803AF7E0
+	.sdata      start:0x804B75B8 end:0x804B7660
 
 game/ui/CUIStar.cpp:
 	extab       start:0x8002B228 end:0x8002B260

@@ -301,6 +301,10 @@ template <typename T, typename Y> inline bool operator==(const shared_ptr<T>& a,
     return a.get() == b.get();
 }
 
+template <typename T, typename Y> inline bool operator!=(const shared_ptr<T>& a, const shared_ptr<Y>& b) {
+    return a.get() != b.get();
+}
+
 template <typename T>
 template <typename Y>
 shared_ptr<T>::shared_ptr(Y* object) : ptr_(object) {

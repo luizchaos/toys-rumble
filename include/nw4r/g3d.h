@@ -935,6 +935,7 @@ public:
 
     explicit Camera(CameraData* data);
 
+    void Init();
     void SetViewport(float x, float y, float width, float height);
     void SetPosition(const math::VEC3& position);
     void GetPosition(math::VEC3* position) const;
@@ -1202,7 +1203,20 @@ public:
     virtual ScnObj* Remove(u32 index);
     virtual bool Remove(ScnObj* object);
 
+    bool IsEmpty() const { return childCount_ == 0; }
+    u32 GetChildCount() const { return childCount_; }
     bool PushBack(ScnObj* object) { return Insert(childCount_, object); }
+    ScnObj* PopBack() {
+        if (!IsEmpty()) {
+            return Remove(GetChildCount() - 1);
+        }
+        return NULL;
+    }
+    void Clear() {
+        while (!IsEmpty()) {
+            PopBack();
+        }
+    }
 
 private:
     ScnObj** children_;
@@ -1225,7 +1239,22 @@ struct FogData {
 // Incomplete. The whole scene.
 class ScnRoot : public ScnGroup {
 public:
+    static ScnRoot* Construct(MEMAllocator* allocator, u32* size, u32 maxChildren, u32 maxObjects, u32 lightCount,
+                              u32 lightSetCount);
+
     Camera GetCamera(int index);
+    void SetCurrentCamera(int index);
+
+    // For each picture, in this order
+    void CalcWorld();
+    void CalcVtx();
+    void CalcMaterial();
+    void CalcView();
+    void GatherDrawScnObj();
+    void ZSort();
+    void DrawOpa();
+    void DrawXlu();
+
     LightSetting& GetLightSetting() { return lightSetting_; }
 
 private:
