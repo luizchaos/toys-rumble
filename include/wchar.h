@@ -13,6 +13,7 @@ typedef unsigned short wchar_t;
 size_t wcslen(const wchar_t* str);
 wchar_t* wmemcpy(wchar_t* to, const wchar_t* from, size_t count);
 wchar_t* wmemmove(wchar_t* to, const wchar_t* from, size_t count);
+int wmemcmp(const wchar_t* lhs, const wchar_t* rhs, size_t count);
 wchar_t* wmemset(wchar_t* to, wchar_t value, size_t count);
 int wcscmp(const wchar_t* lhs, const wchar_t* rhs);
 int swprintf(wchar_t* str, size_t size, const wchar_t* format, ...);

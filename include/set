@@ -26,15 +26,22 @@ public:
         const T& operator*() const { return node_->value_; }
         const T* operator->() const { return &node_->value_; }
 
+        bool operator==(const iterator& other) const { return node_ == other.node_; }
+        bool operator!=(const iterator& other) const { return node_ != other.node_; }
+
     private:
         typename base::node* node_;
     };
 
     set() {}
 
+    using base::clear;
     using base::size;
 
     pair<iterator, bool> insert(const T& value) { return base::insert_pair(value); }
+    iterator find(const T& value) { return base::find(value); }
+    iterator end() { return base::end(); }
+    void swap(set& other) { base::swap(other); }
     bool empty() const { return size() == 0; }
 };
 

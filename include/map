@@ -237,8 +237,17 @@ public:
         }
     }
 
+    void clear() {
+        if (this->root_.value != NULL) {
+            destroy(static_cast<node*>(this->root_.value));
+            this->size_.value = 0;
+            this->root_.value = NULL;
+            this->begin_.value = this->end_node();
+        }
+    }
+
     template <typename Key> iterator find(const Key& key) {
-        node_base* found = lower_bound(key, this->end_node(), this->root_.value);
+        node_base* found = lower_bound(key, this->root_.value, this->end_node());
         if (found == this->end_node() || this->begin_(key, static_cast<node*>(found)->value_)) {
             return this->end();
         }
@@ -292,7 +301,7 @@ private:
         }
     }
 
-    template <typename Key> node_base* lower_bound(const Key& key, node_base* found, node_base* top) {
+    template <typename Key> node_base* lower_bound(const Key& key, node_base* top, node_base* found) {
         while (top != NULL) {
             if (!this->begin_(static_cast<node*>(top)->value_, key)) {
                 found = top;
@@ -454,7 +463,10 @@ public:
     __tree_base() {}
     __tree_base(const __tree_base& other) { this->copy(other); }
 
+    void swap(__tree_base& other) { base::swap(other); }
+
     using base::begin;
+    using base::clear;
     using base::end;
     using base::erase;
     using base::find;
@@ -472,10 +484,14 @@ public:
     typedef typename base::node node;
     typedef typename base::iterator iterator;
 
+    // With one step less, the compiler writes other code
+    template <typename Key> iterator find(const Key& key) { return base::find(key); }
+    void swap(__tree& other) { base::swap(other); }
+
     using base::begin;
+    using base::clear;
     using base::end;
     using base::erase;
-    using base::find;
     using base::find_or_insert;
     using base::insert;
     using base::insert_pair;

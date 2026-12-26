@@ -61,6 +61,13 @@ game/input/CControllerWiiRemote.cpp:
 	.sdata      start:0x804B5DA8 end:0x804B5DD0
 	.sdata2     start:0x804B9D98 end:0x804B9DA0
 
+game/script/CValueTable.cpp:
+	extab       start:0x800290E8 end:0x800292DC
+	extabindex  start:0x8004BD44 end:0x8004BE28
+	.text       start:0x8010DDE0 end:0x801119A4
+	.data       start:0x803ADD58 end:0x803ADDC0
+	.sdata      start:0x804B7368 end:0x804B7370
+
 game/io/CStatistic.cpp:
 	extab       start:0x800295E8 end:0x80029AA4
 	extabindex  start:0x8004BF0C end:0x8004BFE4
