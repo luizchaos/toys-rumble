@@ -5,8 +5,6 @@
 extern const PiiSpeciesData gSpeciesData[560];
 extern const u16 gFirstForms[508]; // The place of the first form of each species in the other table
 
-int GetTypeEffect(int attackType, int defenseType);
-
 namespace {
 
 // The effect of an attack on a toy with two types. The values are 0 and from 2 to 5, and 3 is the usual one.

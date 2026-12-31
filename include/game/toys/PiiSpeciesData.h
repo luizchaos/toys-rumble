@@ -64,6 +64,8 @@ private:
 bool IsValidSpecies(u16 species);
 bool IsValidForm(u16 species, int form);
 const PiiSpeciesData* GetSpeciesData(u16 species, int form);
+// From 0 to 4. The value 3 is the normal one.
+int GetTypeEffect(int attackType, int defenseType);
 int GetVoiceID(u16 species, u16 form);
 
 #endif

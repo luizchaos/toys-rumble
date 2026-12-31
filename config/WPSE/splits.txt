@@ -789,6 +789,14 @@ game/script/ScriptPiiMotion.cpp:
 	.text       start:0x80155FE0 end:0x80157DD4
 	.sdata2     start:0x804BA2D0 end:0x804BA2E0
 
+game/script/ScriptPiiPropData.cpp:
+	extab       start:0x80031B28 end:0x80031C68
+	extabindex  start:0x8004F41C end:0x8004F578
+	.text       start:0x80157DE0 end:0x80159770
+	.rodata     start:0x8035BC88 end:0x8035DF48
+	.data       start:0x803B72F8 end:0x803B7348
+	.sdata2     start:0x804BA2E0 end:0x804BA2E8
+
 game/script/ScriptPiiManagement.cpp:
 	extab       start:0x80031C68 end:0x80031E68
 	extabindex  start:0x8004F578 end:0x8004F620

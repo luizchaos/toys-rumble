@@ -457,6 +457,10 @@ protected:
     }
 
     void construct(size_t count) { construct(count, is_plain()); }
+    void construct(size_t count, __true_type) {
+        memset(this->data_ + this->size_, 0, count * sizeof(T));
+        this->size_ += count;
+    }
     void construct(size_t count, __false_type) {
         for (T* element = this->data_ + this->size_; count > 0; --count, ++element) {
             this->capacity_.allocator().construct(element, T());
@@ -782,6 +786,7 @@ private:
         typedef __vector_iterator<const T> const_iterator;                                                             \
                                                                                                                        \
         vector() {}                                                                                                    \
+        explicit vector(size_t count) : base(count) {}                                                                 \
         vector(const vector& other) : base(other) {}                                                                   \
         template <typename Iterator> vector(Iterator first, Iterator last) {                                           \
             size_t count = 0;                                                                                          \
