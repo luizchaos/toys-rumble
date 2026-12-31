@@ -62,7 +62,7 @@ typedef struct HBMMIXChannel {
     u16 vCS1;
 } HBMMIXChannel;
 
-// From SILENCE to VOLUME_MAX. 32768 is the original volume.
+// From SILENCE to VOLUME_MAX. 32767 is the original volume.
 static u16 __HBMMIXVolumeTable[965] = {
     0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,

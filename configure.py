@@ -825,6 +825,12 @@ config.libs = [
         ],
     },
     RevolutionLib(
+        "cnt",
+        [
+            Object(Matching, "revolution/cnt/cnt.c"),
+        ],
+    ),
+    RevolutionLib(
         "net",
         [
             Object(Matching, "revolution/net/NETVersion.c", mw_version="GC/3.0a5.2", cflags=cflags_revoex),

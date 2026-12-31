@@ -199,6 +199,7 @@ BOOL DVDCancelAllAsync(DVDCBCallback callback);
 DVDDiskID* DVDGetCurrentDiskID(void);
 BOOL DVDCompareDiskID(const DVDDiskID* lhs, const DVDDiskID* rhs);
 
+s32 DVDConvertPathToEntrynum(const char* path);
 BOOL DVDFastOpen(s32 entryNum, DVDFileInfo* info);
 BOOL DVDClose(DVDFileInfo* info);
 s32 DVDReadPrio(DVDFileInfo* info, void* addr, s32 length, s32 offset, s32 prio);
