@@ -439,7 +439,7 @@ config.libs = [
             Object(Matching, "game/ui/CHPBar.cpp"),
             Object(Matching, "game/ui/CIconCollection.cpp"),
             Object(Matching, "game/world/CItem.cpp"),
-            Object(NonMatching, "game/ui/CLayoutManager.cpp"),
+            Object(Matching, "game/ui/CLayoutManager.cpp"),
             Object(NonMatching, "game/ui/CMiniMap.cpp"),
             Object(Matching, "game/ui/CMiniMapMarker.cpp"),
             Object(Matching, "game/ui/CMoneyLifeDisplay.cpp"),

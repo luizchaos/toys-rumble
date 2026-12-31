@@ -698,6 +698,20 @@ private:
     const Compare& compare() const { return *this; }
 };
 
+template <typename K> struct __is_int {
+    enum { value = false };
+};
+template <> struct __is_int<int> {
+    enum { value = true };
+};
+
+template <bool CONDITION, typename T, typename U> struct __select_type {
+    typedef T type;
+};
+template <typename T, typename U> struct __select_type<false, T, U> {
+    typedef U type;
+};
+
 template <typename K, typename V, typename Compare, typename Allocator> class __map_base {
     typedef __map_compare<K, V, Compare, __uses_small_compare<K, V, Compare>::value> compare;
     typedef __tree<pair<const K, V>, compare, Allocator> tree;
@@ -706,7 +720,7 @@ public:
     typedef pair<const K, V> value_type;
     typedef typename tree::iterator iterator;
 
-    V& operator[](const K& key) { return find_or_insert(key).second; }
+    V& operator[](const K& key) { return find_or_insert(tree_, key).second; }
     pair<const K, V>& find_or_insert(const K& key) { return tree_.find_or_insert(key); }
     pair<iterator, bool> insert(const pair<const K, V>& value) { return tree_.insert(value); }
     void clear() { tree_.clear(); }
@@ -721,8 +735,20 @@ public:
     bool empty() const { return tree_.size() == 0; }
 
 private:
+    // The second function does the same, but the compiler writes the functions that it uses in another place
+    template <typename Tree> static pair<const K, V>& find_or_insert(Tree& tree, const K& key) {
+        return tree.find_or_insert(key);
+    }
+    typedef typename __select_type<__is_int<K>::value && !__is_word<V>::value, tree, __map_base>::type late_tree;
+    static pair<const K, V>& find_or_insert(late_tree& tree, const K& key);
+
     tree tree_;
 };
+
+template <typename K, typename V, typename Compare, typename Allocator>
+pair<const K, V>& __map_base<K, V, Compare, Allocator>::find_or_insert(late_tree& tree, const K& key) {
+    return tree.find_or_insert(key);
+}
 
 template <typename K, typename V, typename Compare = less<K>, typename Allocator = allocator<pair<const K, V> > >
 class map : public __map_base<K, V, Compare, Allocator> {
