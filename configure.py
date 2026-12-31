@@ -237,6 +237,18 @@ elif args.warn == "off":
 elif args.warn == "error":
     cflags_base.append("-W error")
 
+# The HOME menu is C++, even in its C files
+cflags_hbm = [
+    *(flag for flag in cflags_base if flag not in ("-RTTI off", "-fp_contract on")),
+    "-lang=c++",
+    "-ipa file",
+    "-fp_contract off",
+    "-func_align 16",
+    "-sdata 0",
+    "-sdata2 0",
+    "-RTTI on",
+]
+
 # The network library reads each file to the end before the inlining
 cflags_revoex = [*(flag for flag in cflags_base if flag != "-inline auto"), "-inline auto,deferred"]
 
@@ -795,6 +807,22 @@ config.libs = [
             Object(Matching, "revolution/wenc/wenc.c", mw_version="GC/3.0a5.2", extra_cflags=["-func_align 4"]),
         ],
     ),
+    {
+        "lib": "hbm",
+        "mw_version": "Wii/1.0a",
+        "cflags": cflags_hbm,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "revolution/hbm/syn.c"),
+            Object(Matching, "revolution/hbm/synctrl.c"),
+            Object(Matching, "revolution/hbm/synenv.c"),
+            Object(Matching, "revolution/hbm/synmix.c"),
+            Object(Matching, "revolution/hbm/synpitch.c"),
+            Object(Matching, "revolution/hbm/synsample.c"),
+            Object(Matching, "revolution/hbm/synvoice.c"),
+            Object(Matching, "revolution/hbm/seq.c"),
+        ],
+    },
     RevolutionLib(
         "net",
         [

@@ -6,7 +6,6 @@
 
 #define OS_DBINTERFACE_ADDR 0x00000040
 #define OS_CURRENT_CONTEXT_ADDR 0x000000C0
-#define OSCachedToPhysical(caddr) ((u32)(caddr) - 0x80000000)
 
 DBInterface* __DBInterface = NULL;
 BOOL DBVerbose;
