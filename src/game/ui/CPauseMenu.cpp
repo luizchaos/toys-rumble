@@ -323,7 +323,7 @@ void CPauseMenu::Run() {
         isOpen_ = false;
         while (true) {
             if ((Controllers::GetActive()->GetPressed() & BUTTON_PLUS) &&
-                IGameSession::GetInstance()->IsMapChangeFinished() &&
+                IGameSession::GetInstance()->IsSaveOver() &&
                 (GetGameMap()->GetOpenDialog() == NULL || GetGameMap()->GetOpenDialog()->CanClose()) &&
                 IsGameFlagSet(2)) {
                 break;

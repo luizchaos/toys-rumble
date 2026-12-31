@@ -65,7 +65,7 @@ void PiiPropData::SetProperty(u16 species, u8 form, int range, int column, const
 }
 
 const NPpu::CValue& PiiPropData::GetProperty(u16 species, u8 form, int column) const {
-    return *properties_.Get(GetRow(species, form), column);
+    return *const_cast<CValueTable&>(properties_).Get(GetRow(species, form), column);
 }
 
 bool PiiPropData::IsBefore(const LevelMove& a, const LevelMove& b) {

@@ -549,6 +549,23 @@ protected:
         this->size_ = count;
     }
 
+    // With iterators of another container
+    template <typename Iterator> static size_t count_each(const Iterator& first, const Iterator& last) {
+        return distance(first, last);
+    }
+    template <typename Iterator> static size_t distance(Iterator first, Iterator last) {
+        size_t count = 0;
+        for (; first != last; ++first) {
+            ++count;
+        }
+        return count;
+    }
+    template <typename Iterator> static void copy_each(Iterator first, Iterator last, T* result) {
+        for (; first != last; ++first, ++result) {
+            *result = *first;
+        }
+    }
+
 private:
     static void copy(const T* const& first, const T* const& last, T* result) {
         memmove(result, first, (last - first) * sizeof(T));
@@ -667,6 +684,33 @@ public:
     bool empty() const { return this->size_ == 0; }
 };
 
+template <typename T, typename Allocator> inline void swap(vector<T, Allocator>& a, vector<T, Allocator>& b) {
+    a.swap(b);
+}
+
+// Gives the pointers of another container as void*
+template <typename Iterator> class __raw_iterator {
+public:
+    __raw_iterator() {}
+    explicit __raw_iterator(const Iterator& iterator) : iterator_(iterator) {}
+    __raw_iterator& operator=(const Iterator& iterator) {
+        iterator_ = iterator;
+        return *this;
+    }
+
+    void* operator*() const { return *iterator_; }
+    __raw_iterator& operator++() {
+        ++iterator_;
+        return *this;
+    }
+    bool operator==(const __raw_iterator& other) const { return iterator_ == other.iterator_; }
+    bool operator!=(const __raw_iterator& other) const { return iterator_ != other.iterator_; }
+
+private:
+    Iterator iterator_;
+    void* element_; // Not used
+};
+
 // All the vectors of pointers share the functions of one type
 template <typename T, typename Allocator>
 class vector<T*, Allocator> : private __vector_plain<void*, allocator<void*> > {
@@ -690,6 +734,19 @@ public:
             base::assign(other.first(), other.last(), __true_type());
         }
         return *this;
+    }
+
+    template <typename Iterator> void assign(Iterator first, Iterator last) {
+        __raw_iterator<Iterator> rawFirst;
+        __raw_iterator<Iterator> rawLast(last);
+        rawFirst = first;
+        size_t count = base::count_each(rawFirst, rawLast);
+        if (count > this->capacity_.count) {
+            size_t capacity = this->grow(count - this->capacity_.count);
+            this->restart(count, capacity);
+        }
+        base::copy_each(rawFirst, rawLast, this->data_);
+        this->size_ = count;
     }
 
     void resize(size_t count) { base::resize(count); }

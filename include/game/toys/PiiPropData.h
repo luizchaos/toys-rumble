@@ -52,7 +52,7 @@ private:
     static bool IsBefore(const LevelMove& a, const LevelMove& b);
 
     std::vector<Moves> moves_;
-    mutable CValueTable properties_;
+    CValueTable properties_;
 };
 
 #endif

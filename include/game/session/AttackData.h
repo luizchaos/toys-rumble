@@ -4,9 +4,10 @@
 #include "game/script/CValueTable.h"
 
 // The attacks of the game, one in each row
-class AttackData : public CValueTable {
-public:
-    enum Column {
+typedef CValueTable AttackData;
+
+struct AttackColumn {
+    enum Type {
         COLUMN_EFFECT = 1,
         COLUMN_TYPE = 2,
         COLUMN_FRAMES = 3,

@@ -60,8 +60,8 @@ void CPiiBox::ShowAbilities() {
     }
 }
 
-void CPiiBox::Save(std::vector<SavedToy>& result) {
-    std::vector<SavedToy> savedToys;
+void CPiiBox::Save(SavedToys& result) {
+    SavedToys savedToys;
     savedToys.reserve(toys_.size());
     for (ToyList::iterator it = toys_.begin(); it != toys_.end(); ++it) {
         SavedToy saved;
@@ -71,10 +71,10 @@ void CPiiBox::Save(std::vector<SavedToy>& result) {
     std::swap(result, savedToys);
 }
 
-std::tr1::shared_ptr<CPiiBox> CPiiBox::Load(const std::vector<SavedToy>& saved, int type, int capacity,
+std::tr1::shared_ptr<CPiiBox> CPiiBox::Load(const SavedToys& saved, int type, int capacity,
                                             const COyaInfo* owner) {
     std::tr1::shared_ptr<CPiiBox> box(new CPiiBox(type, capacity));
-    for (std::vector<SavedToy>::const_reverse_iterator it = saved.rbegin(); it != saved.rend(); ++it) {
+    for (SavedToys::const_reverse_iterator it = saved.rbegin(); it != saved.rend(); ++it) {
         std::tr1::shared_ptr<CPiiPersonalData> toy = CreateToy(owner, *it);
         if (!toy) {
             return std::tr1::shared_ptr<CPiiBox>();

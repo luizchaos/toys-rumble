@@ -43,7 +43,7 @@ bool CWaza::GetStartPosition(nw4r::math::VEC3& position) {
     if (session == NULL) {
         return false;
     }
-    int effect = session->GetAttackData()->Get(attack_, AttackData::COLUMN_EFFECT)->ToInt();
+    int effect = session->GetAttackData()->Get(attack_, AttackColumn::COLUMN_EFFECT)->ToInt();
     if (!(0 <= effect && effect < EFFECT_COUNT)) {
         return false;
     }

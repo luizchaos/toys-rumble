@@ -16,6 +16,8 @@ struct SavedBattleRoyal {
     float bestTime;
 };
 
+class SavedBattleRoyals : public std::vector<SavedBattleRoyal> {};
+
 // What the player did with one species
 struct SavedSpecies {
     u32 state : 3;
@@ -45,6 +47,8 @@ struct SavedToy {
     u32 timeLow;
     u32 ownerID;
 };
+
+class SavedToys : public std::vector<SavedToy> {};
 
 // One map of one difficulty
 class SavedMap {
@@ -84,7 +88,8 @@ struct SavedGame : CopiedByMember {
         MAP_COUNT = 10,
     };
 
-    u32 flags[3]; // See IsGameFlagSet
+    u32 flags[2]; // See IsGameFlagSet
+    u32 money;
     s8 rank;
     s8 collectionLevel;
     s8 area;
@@ -93,7 +98,7 @@ struct SavedGame : CopiedByMember {
     u32 firstCounter; // The statistics have IDs for these two
     u32 secondCounter;
     s64 time;
-    u32 toyCount;
+    u32 ownerID;
     u32 playSeconds;
     u16 ticketSpecies;
     u8 ticketForm;

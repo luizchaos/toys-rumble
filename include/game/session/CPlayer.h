@@ -45,6 +45,7 @@ public:
     bool WantsToyChange() const { return TestFlags(FLAG_WANTS_TOY_CHANGE); }
     void AddDefeat() { defeatCount_++; }
     int GetDefeatCount() const { return defeatCount_; }
+    void ResetDefeatCount() { defeatCount_ = 0; }
 
     // While the player collects, the scripts see a button until the end of the collection
     void StartCollectingButtons();

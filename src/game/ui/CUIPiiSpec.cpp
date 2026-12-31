@@ -175,13 +175,13 @@ void CUIPiiSpec::SetToy(std::tr1::shared_ptr<CPiiPersonalData> toy, int player) 
         if (hasAttack) {
             GetLayout()->SetText(FormatString("WAZA%d_NAME", i).c_str(),
                                  IGameSession::GetInstance()->GetAttackName(attack).c_str());
-            int type = attackData->Get(attack, AttackData::COLUMN_TYPE)->ToInt();
+            int type = attackData->Get(attack, AttackColumn::COLUMN_TYPE)->ToInt();
             attackTypes_[i]->SetType(type);
-            int stars = attackData->Get(attack, AttackData::COLUMN_STARS)->ToInt();
+            int stars = attackData->Get(attack, AttackColumn::COLUMN_STARS)->ToInt();
             attackStars_[i]->SetStars(stars, type == firstType || type == secondType);
             GetLayout()->SetText(
                 FormatString("WAZA%d_DESC", i).c_str(),
-                GetMessageOrEmpty(attackData->Get(attack, AttackData::COLUMN_DESCRIPTION)->ToInt()));
+                GetMessageOrEmpty(attackData->Get(attack, AttackColumn::COLUMN_DESCRIPTION)->ToInt()));
             if (controller) {
                 GetLayout()->SetTexture(FormatString("WAZA%d_BUTTON", i).c_str(),
                                         GetIconCollection()->GetButtonIcon(controller, i == 0 ? 0x20 : 0x10), -1);

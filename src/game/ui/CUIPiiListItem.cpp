@@ -17,7 +17,7 @@ CUIPiiListItem::CUIPiiListItem(std::tr1::shared_ptr<CPiiPersonalData> toy, int p
     for (int i = 0; i < 2; ++i) {
         int attack = toy->GetAttack(i);
         if (attack != 0) {
-            int type = attackData->Get(attack, AttackData::COLUMN_TYPE)->ToInt();
+            int type = attackData->Get(attack, AttackColumn::COLUMN_TYPE)->ToInt();
             attackTypes_ |= 1 << type;
         }
     }

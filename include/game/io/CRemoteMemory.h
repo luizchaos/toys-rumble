@@ -1,17 +1,24 @@
 #ifndef GAME_IO_CREMOTEMEMORY_H
 #define GAME_IO_CREMOTEMEMORY_H
 
+#include <list>
 #include <memory>
+
+#include "game/toys/CPiiBox.h"
 #include "types.h"
 
-class CPiiBox;
+class COyaInfo;
 class CPiiPersonalData;
 
-// Incomplete. The toys in the memory of a Wii Remote.
+// The toys in the memory of a Wii Remote.
 class CRemoteMemory {
 public:
     enum Flags {
         FLAG_BUSY = 1 << 0,
+        FLAG_HAS_DATA = 1 << 1,
+        FLAG_BOX_READY = 1 << 2,
+        FLAG_NO_DATA = 1 << 3,
+        FLAG_WRITTEN = 1 << 4,
         FLAG_OF_OTHER_GAME = 1 << 5, // The data belongs to another save data
         FLAG_CONNECTION_CHANGED = 1 << 6,
         FLAG_FATAL_ERROR = 1 << 7,
@@ -19,6 +26,9 @@ public:
         FLAG_ABORTED = 1 << 9,
         FLAG_LOCKED = 1 << 10,
     };
+
+    CRemoteMemory(int channel, COyaInfo* owner);
+    ~CRemoteMemory();
 
     void Update();
     CPiiBox* GetBox();
@@ -28,6 +38,8 @@ public:
     void Write(int mode);
     void Wait(bool yields); // Until the end of the reading or writing
 
+    // False before the end of the first reading
+    bool IsReady() const { return (flags_ & (FLAG_HAS_DATA | FLAG_NO_DATA | FLAG_WRITTEN)) != 0; }
     bool IsBusy() const { return (flags_ & FLAG_BUSY) != 0; }
     bool IsAborted() const { return (flags_ & FLAG_ABORTED) != 0; }
     bool HasFailed() const { return (flags_ & (FLAG_FATAL_ERROR | FLAG_NO_CONTROLLER)) != 0; }
@@ -43,6 +55,17 @@ public:
 
 private:
     u32 flags_;
+    COyaInfo* owner_;
+    int channel_;
+    CPiiBox::ToyList toys_; // For the next write
+    CPiiBox box_;
+    int badDataCount_;
+    int errorCount_;
+    u16 transferSize_;
+    u16 transferOffset_;
+    u16 blockOffset_;
+    u8 currentBlock_;
+    int writeMode_;
 };
 
 #endif

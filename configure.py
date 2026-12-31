@@ -433,6 +433,7 @@ config.libs = [
             Object(Matching, "game/session/CGameEnding.cpp"),
             Object(Matching, "game/world/CGameMap.cpp"),
             Object(Matching, "game/session/CGameResult.cpp"),
+            Object(Matching, "game/session/CGameSession.cpp"),
             Object(Matching, "game/world/CGameStage.cpp"),
             Object(Matching, "game/graphics/CGloballyReusableTexBuf.cpp"),
             Object(Matching, "game/ui/CHPBar.cpp"),

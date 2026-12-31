@@ -11,4 +11,6 @@ public:
     virtual ~CPpuEnv();
 };
 
+std::tr1::shared_ptr<CPpuEnv> CreateScriptEnvironment();
+
 #endif

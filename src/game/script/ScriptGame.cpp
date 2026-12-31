@@ -1238,13 +1238,13 @@ int IsScriptFlagSet(NPpu::CEngine* engine) {
 }
 
 int StartScriptFadeOut(NPpu::CEngine* engine) {
-    IGameSession::GetInstance()->StartFadeOut();
+    IGameSession::GetInstance()->StartSave();
     engine->PushNull();
     return 0;
 }
 
 int IsScriptMapChangeFinished(NPpu::CEngine* engine) {
-    engine->PushInt(IGameSession::GetInstance()->IsMapChangeFinished());
+    engine->PushInt(IGameSession::GetInstance()->IsSaveOver());
     return 0;
 }
 

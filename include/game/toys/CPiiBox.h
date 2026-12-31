@@ -10,7 +10,7 @@
 class COyaInfo;
 class CPiiPersonalData;
 class CPpuEnv;
-struct SavedToy;
+class SavedToys;
 
 // Toys that are in the same place. The first one is the last that came.
 class CPiiBox {
@@ -32,14 +32,16 @@ public:
     void FillHealth();
     void ShowAbilities();
 
-    void Save(std::vector<SavedToy>& result);
+    void Save(SavedToys& result);
     // Empty when one of the toys is not valid
-    static std::tr1::shared_ptr<CPiiBox> Load(const std::vector<SavedToy>& saved, int type, int capacity,
+    static std::tr1::shared_ptr<CPiiBox> Load(const SavedToys& saved, int type, int capacity,
                                               const COyaInfo* owner);
     void RunInitScripts(bool mode, const std::tr1::shared_ptr<CPpuEnv>& environment);
 
     u32 GetCount() const { return toys_.size(); }
+    int GetCapacity() const { return capacity_; }
     ToyList& GetToys() { return toys_; }
+    const ToyList& GetToys() const { return toys_; }
 
 private:
     bool Remove(std::tr1::shared_ptr<CPiiPersonalData> toy);

@@ -16,13 +16,13 @@ const int EFFECT_ATTACK_CIRCLE = 686;
 // Makes the effect of an attack as big and as long as the attack. False when the effect has only one size.
 bool GetAttackEffect(int attack, CEffect::Param& param) {
     AttackData* data = IGameSession::GetInstance()->GetAttackData();
-    param.info = &gEffectInfos[data->Get(attack, AttackData::COLUMN_EFFECT)->ToInt()];
-    float frames = data->Get(attack, AttackData::COLUMN_FRAMES)->ToFloat();
-    int kind = data->Get(attack, AttackData::COLUMN_KIND)->ToInt();
-    float range = data->Get(attack, AttackData::COLUMN_RANGE)->ToFloat();
-    float length = data->Get(attack, AttackData::COLUMN_LENGTH)->ToFloat();
-    float size = data->Get(attack, AttackData::COLUMN_SIZE)->ToFloat();
-    float speed = data->Get(attack, AttackData::COLUMN_SPEED)->ToFloat();
+    param.info = &gEffectInfos[data->Get(attack, AttackColumn::COLUMN_EFFECT)->ToInt()];
+    float frames = data->Get(attack, AttackColumn::COLUMN_FRAMES)->ToFloat();
+    int kind = data->Get(attack, AttackColumn::COLUMN_KIND)->ToInt();
+    float range = data->Get(attack, AttackColumn::COLUMN_RANGE)->ToFloat();
+    float length = data->Get(attack, AttackColumn::COLUMN_LENGTH)->ToFloat();
+    float size = data->Get(attack, AttackColumn::COLUMN_SIZE)->ToFloat();
+    float speed = data->Get(attack, AttackColumn::COLUMN_SPEED)->ToFloat();
     switch (kind) {
         case 16:
         case 17:
@@ -220,11 +220,11 @@ static inline int CeilFrames(float frames) {
 // Only the attacks that hit in a circle have this effect
 static inline bool GetAttackAreaEffect(int attack, CEffect::Param& param) {
     AttackData* data = IGameSession::GetInstance()->GetAttackData();
-    param.info = &gEffectInfos[data->Get(attack, AttackData::COLUMN_EFFECT)->ToInt()];
+    param.info = &gEffectInfos[data->Get(attack, AttackColumn::COLUMN_EFFECT)->ToInt()];
     if (param.info->shape == CEffect::SHAPE_CIRCLE) {
         param.info = &gEffectInfos[EFFECT_ATTACK_CIRCLE];
-        float frames = data->Get(attack, AttackData::COLUMN_FRAMES)->ToFloat();
-        float size = data->Get(attack, AttackData::COLUMN_SIZE)->ToFloat();
+        float frames = data->Get(attack, AttackColumn::COLUMN_FRAMES)->ToFloat();
+        float size = data->Get(attack, AttackColumn::COLUMN_SIZE)->ToFloat();
         param.isCustom = true;
         param.emitter.emitFrames = CeilFrames(frames);
         param.emitter.size = size;

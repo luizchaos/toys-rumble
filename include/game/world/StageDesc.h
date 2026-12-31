@@ -10,6 +10,8 @@
 
 // What the scripts say about a stage
 struct StageDesc {
+    void Init(MapIndex newIndex);
+
     MapIndex index; // Without the map
     CPpuRegister params;
     std::vector<std::tr1::shared_ptr<MapDesc> > maps;

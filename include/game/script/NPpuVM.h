@@ -69,6 +69,9 @@ private:
 
 public:
     virtual ~CEnvironment();
+
+    // Deletes the objects that no variable uses
+    void CollectGarbage();
 };
 
 // Incomplete

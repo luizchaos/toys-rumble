@@ -7,7 +7,6 @@
 #include <memory>
 #include <string>
 
-class AttackData;
 class CBattleRoyalBox;
 class COyaInfo;
 class CPiiBox;
@@ -17,12 +16,14 @@ class CPlayer;
 class CPpuEnv;
 class CRemoteMemory;
 class CStatistic;
+class CValueTable;
 class IController;
 class IDisconMsg;
 class IGameStage;
 class PiiPropData;
 struct MapDesc;
 struct StageDesc;
+typedef CValueTable AttackData;
 
 // What the program is doing, until it returns to the title
 class ISession : public ICalcDraw, public std::tr1::enable_shared_from_this<ISession> {
@@ -34,8 +35,6 @@ public:
 // A game that the player started or loaded
 class IGameSession : public ISession {
 public:
-    virtual ~IGameSession() {}
-
     virtual AttackData* GetAttackData() = 0;
     virtual PiiPropData* GetPropData() = 0;
     virtual CPiiCollectionBox* GetCollectionBox() = 0;
@@ -69,14 +68,17 @@ public:
     virtual int GetFadeFrames() = 0;
     virtual void RequestMapChange(MapIndex index, int type, int frames) = 0;
     virtual void RequestSceneChange(int type, int frames) = 0;
-    virtual void StartFadeOut() = 0;
-    virtual void StartFadeIn() = 0;
-    virtual void UpdateFade() = 0;
-    virtual bool IsMapChangeFinished() = 0;
+
+    // These only start to save the game. IsSaveOver tells when it is over.
+    virtual void StartSave() = 0;
+    virtual void StartSaveWithoutBackup() = 0;
+    virtual void StartSaveCommit() = 0;
+    virtual bool IsSaveOver() = 0;
 
     virtual IDisconMsg* GetDisconMsg() = 0;
     virtual bool IsControllerInUse(const IController* controller) = 0;
 
+    static std::tr1::shared_ptr<IGameSession> Create(IDisconMsg* disconMsg);
     static IGameSession* GetInstance();
 };
 

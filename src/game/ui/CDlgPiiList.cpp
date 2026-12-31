@@ -255,9 +255,9 @@ inline void CDlgPiiListImpl::WriteRemote() {
     for (Toys::iterator it = toRemote.begin(); it != toRemote.end(); ++it) {
         IGameSession::GetInstance()->GetTeamBox()->RemoveToy(*it);
     }
-    IGameSession::GetInstance()->StartFadeIn();
+    IGameSession::GetInstance()->StartSaveWithoutBackup();
     remote->Write(1);
-    while (!IGameSession::GetInstance()->IsMapChangeFinished()) {
+    while (!IGameSession::GetInstance()->IsSaveOver()) {
         CFiber::Yield();
     }
     remote->Wait(true);
@@ -275,14 +275,14 @@ inline void CDlgPiiListImpl::WriteRemote() {
             remote->Wait(true);
             hasFailed = remote->HasFailed();
             if (!hasFailed) {
-                IGameSession::GetInstance()->UpdateFade();
-                while (!IGameSession::GetInstance()->IsMapChangeFinished()) {
+                IGameSession::GetInstance()->StartSaveCommit();
+                while (!IGameSession::GetInstance()->IsSaveOver()) {
                     CFiber::Yield();
                 }
             }
         } else {
-            IGameSession::GetInstance()->UpdateFade();
-            while (!IGameSession::GetInstance()->IsMapChangeFinished()) {
+            IGameSession::GetInstance()->StartSaveCommit();
+            while (!IGameSession::GetInstance()->IsSaveOver()) {
                 CFiber::Yield();
             }
             remote->Write(2);
@@ -309,8 +309,8 @@ inline void CDlgPiiListImpl::WriteRemote() {
             IGameSession::GetInstance()->GetTeamBox()->AddToy(*it);
         }
         if (isSaved) {
-            IGameSession::GetInstance()->StartFadeOut();
-            while (!IGameSession::GetInstance()->IsMapChangeFinished()) {
+            IGameSession::GetInstance()->StartSave();
+            while (!IGameSession::GetInstance()->IsSaveOver()) {
                 CFiber::Yield();
             }
         }
