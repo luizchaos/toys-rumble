@@ -24,6 +24,16 @@ enum DebugWarningFlag {
     DEBUG_WARNING_NOT_ENOUGH_INSTANCE,
 };
 
+// The three places where the voices can have effects
+enum AuxBus {
+    AUX_A,
+    AUX_B,
+    AUX_C,
+    AUX_BUS_NUM,
+};
+
+class FxBase;
+
 void Debug_SetWarningFlag(DebugWarningFlag flag, bool enable);
 
 namespace detail {
@@ -36,6 +46,8 @@ public:
     void PrepareReset();
     OutputMode GetOutputMode();
     void SetOutputMode(OutputMode mode);
+    bool AppendEffect(AuxBus bus, FxBase* effect);
+    void ClearEffect(AuxBus bus, int fadeFrames);
 };
 
 // A sound that is playing
@@ -171,6 +183,7 @@ public:
     virtual ~SoundArchive();
 
     u32 ConvertLabelStringToSoundId(const char* label) const;
+    u32 GetSoundUserParam(u32 id) const; // A number of the game
 
 private:
     u8 unknown04_[0x104];
@@ -186,6 +199,12 @@ public:
 
 private:
     u8 unknown108_[0x48];
+};
+
+// Sounds that share a volume. The archive says which ones.
+class SoundPlayer {
+public:
+    void PauseAllSound(bool pause, int fadeFrames);
 };
 
 class SoundArchivePlayer : public detail::DisposeCallback, public SoundStartable {
@@ -205,10 +224,14 @@ public:
     void Update();
 
     const SoundArchive& GetSoundArchive() const;
+    u32 GetSoundPlayerCount() const { return playerCount_; }
+    SoundPlayer& GetSoundPlayer(u32 id);
 
 private:
     const SoundArchive* archive_;
-    u8 unknown14_[0xD8];
+    u8 unknown14_[0x28];
+    u32 playerCount_;
+    u8 unknown40_[0xAC];
 };
 
 // A group of sounds, like all the sounds of a character
@@ -317,6 +340,40 @@ private:
     ut::LinkListNode node_;
 };
 
+// The times of the effects are in seconds, except those of the delay, in milliseconds
+namespace detail {
+
+struct FxReverbStdParam {
+    float preDelayTime;
+    float fusedTime;
+    float coloration;
+    float damping;
+    float outGain;
+    u32 earlyMode;
+    float preDelayTimeMax;
+    u32 fusedMode;
+    float earlyGain;
+    float fusedGain;
+};
+
+struct FxDelayParam {
+    float delay;
+    float feedback;
+    float outGain;
+    float maxDelay;
+    float lpf;
+};
+
+struct FxChorusParam {
+    float delayTime;
+    float depth;
+    float rate;
+    float feedback;
+    float outGain;
+};
+
+} // namespace detail
+
 class FxReverbStd : public FxBase {
 public:
     FxReverbStd();
@@ -331,6 +388,7 @@ public:
     virtual bool AssignWorkBuffer(void* buffer, u32 size);
     virtual void ReleaseWorkBuffer();
 
+    bool SetParam(const detail::FxReverbStdParam& param);
     u32 GetRequiredMemSize();
 
 private:
@@ -351,6 +409,7 @@ public:
     virtual bool AssignWorkBuffer(void* buffer, u32 size);
     virtual void ReleaseWorkBuffer();
 
+    bool SetParam(const detail::FxChorusParam& param);
     u32 GetRequiredMemSize();
 
 private:
@@ -371,6 +430,7 @@ public:
     virtual bool AssignWorkBuffer(void* buffer, u32 size);
     virtual void ReleaseWorkBuffer();
 
+    bool SetParam(const detail::FxDelayParam& param);
     u32 GetRequiredMemSize();
 
 private:

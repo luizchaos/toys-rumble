@@ -23,6 +23,10 @@ void StopBGM(float fadeTime);
 void SetBGMVolume(float volume, float fadeTime);
 u32 GetBGMId();
 
+// Each music has its effects, like a reverb
+void ClearSoundEffects();
+void RestoreSoundEffects();
+
 // Sound effects. Without `handle`, the sound uses one that all share. `source` is an actor, for the 3D sounds.
 void PlaySE(u32 id, nw4r::snd::SoundHandle* handle = NULL, nw4r::snd::SoundStartable* source = NULL);
 void StopSE(nw4r::snd::SoundHandle* handle, nw4r::snd::SoundActor* actor, float fadeTime);
