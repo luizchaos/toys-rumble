@@ -26,6 +26,7 @@
 #include "game/ui/BUILayout.h"
 #include "game/ui/CUIManager.h"
 #include "game/ui/CUIMenu.h"
+#include "game/ui/Callbacks.h"
 #include "game/ui/IBattleRoyalDisplay.h"
 #include "game/ui/IDlgMsgWin.h"
 #include "game/ui/IDlgPiiSelector.h"

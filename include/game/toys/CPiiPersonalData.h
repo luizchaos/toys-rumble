@@ -92,6 +92,7 @@ public:
     CPpuRegister* GetRegister() { return &register_; }
 
     bool HasFlag(u32 flag) const { return (flags_ & flag) != 0; }
+    bool HasFlag(u32 flag) { return (flags_ & flag) != 0; }
     void SetFlag(u32 flag, bool isSet) {
         if (isSet) {
             flags_ |= flag;
@@ -105,7 +106,9 @@ public:
     bool IsFavorite() const { return HasFlag(FLAG_FAVORITE); }
     bool IsSelling() const { return HasFlag(FLAG_SELLING); }
     bool IsNewlyShown() const { return HasFlag(FLAG_NEWLY_SHOWN); }
+    void SetNewlyShown(bool isNew) { SetFlag(FLAG_NEWLY_SHOWN, isNew); }
     bool IsAbilityHidden() const { return HasFlag(FLAG_ABILITY_HIDDEN); }
+    bool IsAbilityHidden() { return HasFlag(FLAG_ABILITY_HIDDEN); }
     void SetAbilityHidden(bool isHidden) { SetFlag(FLAG_ABILITY_HIDDEN, isHidden); }
     void SetInTeam(bool isInTeam) { SetFlag(FLAG_IN_TEAM, isInTeam); }
     void SetInRemote(bool isInRemote) { SetFlag(FLAG_IN_REMOTE, isInRemote); }

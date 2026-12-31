@@ -37,6 +37,12 @@ public:
         }
         return GetAnswer();
     }
+    void ShowMessage(const wchar_t* text) {
+        OpenMessage(text);
+        while (!IsMessageClosed()) {
+            CFiber::Yield();
+        }
+    }
     void WaitClosed() {
         while (!IsClosed()) {
             CFiber::Yield();

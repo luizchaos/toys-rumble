@@ -425,6 +425,7 @@ config.libs = [
             Object(NonMatching, "game/ui/CDlgCollection.cpp"),
             Object(NonMatching, "game/ui/CDlgInfo.cpp"),
             Object(NonMatching, "game/ui/CDlgMsgWin.cpp"),
+            Object(Matching, "game/ui/CDlgPiiList.cpp"),
             Object(Matching, "game/toys/CDropPii.cpp"),
             Object(Matching, "game/ui/CEnemyInfo.cpp"),
             Object(Matching, "game/toys/CEnemyPii.cpp"),

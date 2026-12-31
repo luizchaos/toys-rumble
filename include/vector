@@ -570,6 +570,8 @@ public:
 
     __vector_iterator() {}
     explicit __vector_iterator(T* element) : element_(element) {}
+    // To the iterator of constant elements
+    template <typename U> __vector_iterator(const __vector_iterator<U>& other, void* = NULL) : element_(other.base()) {}
 
     T& operator*() const { return *element_; }
     T* operator->() const { return element_; }
@@ -604,6 +606,11 @@ public:
 private:
     T* element_;
 };
+
+template <typename T>
+inline bool operator!=(const __vector_iterator<const T>& a, const __vector_iterator<T>& b) {
+    return a.base() != b.base();
+}
 
 template <typename T> inline bool operator!=(const __vector_iterator<T>& a, const __vector_iterator<T>& b) {
     return !(a == b);

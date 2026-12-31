@@ -29,9 +29,9 @@ public:
     void RestoreState();
     void SetController(IController* controller);
 
-    std::tr1::shared_ptr<CPiiPersonalData> GetToyData() const __attribute__((nothrow));
+    std::tr1::shared_ptr<CPiiPersonalData> GetToyData() const;
     // While the player changes the toy
-    std::tr1::shared_ptr<CPiiPersonalData> GetNextToyData() const __attribute__((nothrow));
+    std::tr1::shared_ptr<CPiiPersonalData> GetNextToyData() const;
     void SetNextToyData(const std::tr1::shared_ptr<CPiiPersonalData>& data);
     void ClearNextToyData();
     void SetToy(CPlayerPii* toy);
@@ -78,5 +78,15 @@ private:
     u32 collectedButtons_;
     u32 lastButtons_;
 };
+
+#pragma scheduling off
+inline std::tr1::shared_ptr<CPiiPersonalData> CPlayer::GetToyData() const {
+    return state_.toy;
+}
+
+inline std::tr1::shared_ptr<CPiiPersonalData> CPlayer::GetNextToyData() const {
+    return state_.nextToy;
+}
+#pragma scheduling reset
 
 #endif

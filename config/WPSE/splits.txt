@@ -193,6 +193,15 @@ game/ui/CDlgMsgWin.cpp:
 	.sdata      start:0x804B61A8 end:0x804B6358
 	.sdata2     start:0x804B9DD0 end:0x804B9DE0
 
+game/ui/CDlgPiiList.cpp:
+	extab       start:0x80010218 end:0x80012CD8
+	extabindex  start:0x80046368 end:0x800467E8
+	.text       start:0x80088C20 end:0x80091354
+	.data       start:0x8039DED8 end:0x8039F4D0
+	.sdata      start:0x804B6358 end:0x804B64A8
+	.sbss       start:0x804B8FD8 end:0x804B8FE0
+	.sdata2     start:0x804B9DE0 end:0x804B9DF0
+
 game/toys/CDropPii.cpp:
 	extab       start:0x80014E20 end:0x80015000
 	extabindex  start:0x8004794C end:0x80047970

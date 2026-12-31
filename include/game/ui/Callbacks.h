@@ -17,6 +17,10 @@ inline std::tr1::shared_ptr<BUI::Callback> BUI::CallbackList::Add(const Callback
     return std::tr1::shared_ptr<Callback>();
 }
 
+inline BUI::CallbackList::~CallbackList() {
+    delete callbacks_;
+}
+
 inline void BUI::CallAll(const CallbackList& callbacks, BUI* argument) {
     callbacks.Call(argument);
 }

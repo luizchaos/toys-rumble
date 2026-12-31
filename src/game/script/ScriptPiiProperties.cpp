@@ -208,7 +208,7 @@ int SetToyAbilityHidden(NPpu::CEngine* engine) {
 int IsToyAbilityHidden(NPpu::CEngine* engine) {
     CPpuEngine* game = static_cast<CPpuEngine*>(engine);
     std::tr1::shared_ptr<CPiiPersonalData> toy = game->PopToy();
-    game->PushInt(toy ? toy->IsAbilityHidden() : false);
+    game->PushInt(toy ? static_cast<const CPiiPersonalData&>(*toy).IsAbilityHidden() : false);
     return 0;
 }
 

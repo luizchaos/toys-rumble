@@ -29,7 +29,7 @@ public:
     class CallbackList {
     public:
         CallbackList() : callbacks_(NULL) {}
-        ~CallbackList() { delete callbacks_; }
+        ~CallbackList();
 
         std::tr1::shared_ptr<Callback> Add(const Callback& callback);
 
