@@ -249,6 +249,12 @@ cflags_hbm = [
     "-RTTI on",
 ]
 
+cflags_nw4r = [
+    *(flag for flag in cflags_base if flag != "-fp_contract on"),
+    "-fp_contract off",
+    "-ipa file",
+]
+
 # The network library reads each file to the end before the inlining
 cflags_revoex = [*(flag for flag in cflags_base if flag != "-inline auto"), "-inline auto,deferred"]
 
@@ -830,6 +836,20 @@ config.libs = [
             Object(Matching, "revolution/cnt/cnt.c"),
         ],
     ),
+    {
+        "lib": "nw4r",
+        "mw_version": "Wii/1.1",
+        "cflags": cflags_nw4r,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "nw4r/ut/IOStream.cpp"),
+            Object(Matching, "nw4r/ut/FileStream.cpp"),
+            Object(Matching, "nw4r/ut/DvdFileStream.cpp"),
+            Object(Matching, "nw4r/ut/NandFileStream.cpp"),
+            # With the options of the game
+            Object(Matching, "nw4r/ut/CntFileStream.cpp", cflags=cflags_game),
+        ],
+    },
     RevolutionLib(
         "net",
         [

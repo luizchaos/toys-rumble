@@ -975,6 +975,15 @@ game/io/CPath.cpp:
 	.data       start:0x803BF000 end:0x803BF2E0
 	.sdata      start:0x804B81A0 end:0x804B81D8
 
+nw4r/ut/CntFileStream.cpp:
+	extab       start:0x80037BEC end:0x80037C80
+	extabindex  start:0x80050640 end:0x800506AC
+	.text       start:0x801AF780 end:0x801AFC7C
+	.ctors      start:0x80352A14 end:0x80352A18
+	.data       start:0x803BF2E0 end:0x803BF3A8
+	.sdata      start:0x804B81D8 end:0x804B81F0
+	.sbss       start:0x804B9130 end:0x804B9138
+
 game/core/VideoClock.cpp:
 	extab       start:0x80037C80 end:0x80037C88
 	extabindex  start:0x800506AC end:0x800506B8
@@ -1408,6 +1417,27 @@ revolution/fa/pf_w_fsexec.c:
 
 revolution/fa/pf_w_fsnext.c:
 	.text       start:0x8021BEF0 end:0x8021BF14
+
+nw4r/ut/IOStream.cpp:
+	.text       start:0x80293BF0 end:0x80293C3C
+	.ctors      start:0x80352A6C end:0x80352A70
+	.sbss       start:0x804B93B8 end:0x804B93C0
+
+nw4r/ut/FileStream.cpp:
+	.text       start:0x80293C40 end:0x80293DBC
+	.ctors      start:0x80352A70 end:0x80352A74
+	.sbss       start:0x804B93C0 end:0x804B93C8
+
+nw4r/ut/DvdFileStream.cpp:
+	.text       start:0x80293DC0 end:0x80293DCC
+	.ctors      start:0x80352A74 end:0x80352A78
+	.sbss       start:0x804B93C8 end:0x804B93D0
+
+nw4r/ut/NandFileStream.cpp:
+	.text       start:0x80293DD0 end:0x802942AC
+	.ctors      start:0x80352A78 end:0x80352A7C
+	.data       start:0x803C6988 end:0x803C69E8
+	.sbss       start:0x804B93D0 end:0x804B93D8
 
 revolution/base/PPCArch.c:
 	.text       start:0x802B1800 end:0x802B1A10

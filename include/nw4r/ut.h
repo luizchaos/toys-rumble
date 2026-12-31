@@ -162,6 +162,8 @@ namespace detail {
 
 // What the library uses in the place of the RTTI of the compiler
 struct RuntimeTypeInfo {
+    explicit RuntimeTypeInfo(const RuntimeTypeInfo* parent) : base(parent) {}
+
     bool IsDerivedFrom(const RuntimeTypeInfo* other) const {
         for (const RuntimeTypeInfo* type = this; type != NULL; type = type->base) {
             if (type == other) {
