@@ -902,6 +902,11 @@ revolution/net/ncdsystem.c:
 	.sdata      start:0x804B80E8 end:0x804B80F0
 	.sbss       start:0x804B90F8 end:0x804B9100
 
+revolution/hbm/mix.c:
+	.text       start:0x8019A2D0 end:0x8019BC3C
+	.data       start:0x803BCE78 end:0x803BDA08
+	.bss        start:0x803E9C60 end:0x803EA320
+
 revolution/hbm/syn.c:
 	.text       start:0x8019BC40 end:0x8019C0DC
 	.bss        start:0x803EA320 end:0x803EA7F0

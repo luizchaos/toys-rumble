@@ -9,6 +9,12 @@ extern "C" {
 
 // The mixer of the HOME menu. Volumes are in tenths of a decibel, and a pan goes from 0 (left) to 127 (right).
 
+enum {
+    HBMMIX_SOUND_MODE_MONO,
+    HBMMIX_SOUND_MODE_STEREO,
+    HBMMIX_SOUND_MODE_DPL2,
+};
+
 void HBMMIXInit(void);
 void HBMMIXQuit(void);
 void HBMMIXSetSoundMode(u32 mode);
@@ -23,10 +29,10 @@ void HBMMIXSetFader(AXVPB* axvpb, int volume);
 
 // The menu has only 16 voices. These give one of them to a voice of AX, and `key` is the index of that one.
 // The result is negative when there is none.
-int HBMAllocIndex(int key);
-int HBMGetIndex(int key);
+int HBMAllocIndex(u32 key);
+int HBMGetIndex(u32 key);
 void HBMFreeIndex(int index);
-void HBMFreeIndexByKey(int key);
+void HBMFreeIndexByKey(u32 key);
 
 #ifdef __cplusplus
 }
