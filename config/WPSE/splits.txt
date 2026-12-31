@@ -827,6 +827,13 @@ game/io/SaveData.cpp:
 	.sdata      start:0x804B7AC8 end:0x804B7B10
 	.sbss       start:0x804B90B8 end:0x804B90D8
 
+game/script/NPpuLibrary.cpp:
+	extab       start:0x80034EBC end:0x8003500C
+	extabindex  start:0x8004FF14 end:0x80050034
+	.text       start:0x80174D70 end:0x801768D4
+	.data       start:0x803B8440 end:0x803B8730
+	.sdata      start:0x804B7B68 end:0x804B7B78
+
 game/core/luckyhelper.cpp:
 	extab       start:0x8003500C end:0x8003501C
 	extabindex  start:0x80050034 end:0x8005004C

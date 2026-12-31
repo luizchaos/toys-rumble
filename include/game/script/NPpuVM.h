@@ -131,6 +131,14 @@ public:
         STATE_FAILED = 4,
     };
 
+    // What a function of the game returns
+    enum NativeResult {
+        NATIVE_CONTINUE = 0,
+        NATIVE_YIELD = 1, // The script waits until the next frame
+        NATIVE_WAIT = 2,
+        NATIVE_STOP = 3,
+    };
+
     CEngine();
     ~CEngine();
 
@@ -210,11 +218,20 @@ public:
 
     const char* ToString(const CValue& value) const;
     const wchar_t* ToWString(const CValue& value) const;
+    std::string ToStdString(const CValue& value) const;
+    std::wstring ToStdWString(const CValue& value) const;
+    int ParseInt(const CValue& text) const;
+    int ParseWInt(const CValue& text) const;
     // Copies of the texts, which live until no value uses them
     const char* AllocString(const std::string& text);
     const wchar_t* AllocWString(const std::wstring& text);
 
+    // Deletes the ones without a use when there are more than `limit`
+    static void CollectGarbage(int limit, int);
+
     void SetThis(const CValue& value);
+    void GetThrown(CValue& value) const;
+    void Interrupt(const CValue& value); // Throws a value
 
 private:
     int id_;

@@ -507,6 +507,7 @@ config.libs = [
             Object(Matching, "game/script/ScriptAudio.cpp"),
             Object(Matching, "game/script/ScriptWorld.cpp"),
             Object(NonMatching, "game/io/SaveData.cpp"),
+            Object(Matching, "game/script/NPpuLibrary.cpp"),
             Object(Matching, "game/core/luckyhelper.cpp"),
             Object(Matching, "game/core/MainLoop.cpp"),
             Object(Matching, "game/core/Random.cpp"),

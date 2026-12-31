@@ -18,6 +18,8 @@ wchar_t* wmemset(wchar_t* to, wchar_t value, size_t count);
 int wcscmp(const wchar_t* lhs, const wchar_t* rhs);
 int swprintf(wchar_t* str, size_t size, const wchar_t* format, ...);
 int wtoi(const wchar_t* str);
+wchar_t* wcschr(const wchar_t* str, wchar_t c);
+float wcstof(const wchar_t* str, wchar_t** end);
 long wcstol(const wchar_t* str, wchar_t** end, int base);
 int vswprintf(wchar_t* str, size_t size, const wchar_t* format, va_list args);
 int __count_wprintf(const wchar_t* format, va_list args);
