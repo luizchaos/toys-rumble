@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="998" height="304" viewBox="0 0 998 304" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
 <rect width="998" height="304" rx="10" fill="#ffffff" stroke="#e2e2e2"/>
 <text x="20" y="32" font-size="18" font-weight="600" fill="#191919">Code progress</text>
-<text x="20" y="54" font-size="13" fill="#666666">52.5% decompiled · 1,614,580 of 3,077,932 bytes · 6,784 of 14,413 functions</text>
+<text x="20" y="54" font-size="13" fill="#666666">52.6% decompiled · 1,617,684 of 3,077,892 bytes · 6,835 of 14,408 functions</text>
 <rect x="20" y="66" width="11" height="11" rx="2" fill="#257de0"/>
 <text x="36" y="76" font-size="12" fill="#666666">Game code</text>
 <rect x="114" y="66" width="11" height="11" rx="2" fill="#f47230"/>
@@ -1116,7 +1116,7 @@
 <rect x="180" y="152" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
 <rect x="180" y="152.00" width="8" height="8.00" rx="1.5" fill="#f47230"/>
 <rect x="190" y="152" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
-<rect x="190" y="155.76" width="8" height="4.24" rx="1.5" fill="#f47230"/>
+<rect x="190" y="154.11" width="8" height="5.89" rx="1.5" fill="#f47230"/>
 <rect x="200" y="152" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
 <rect x="210" y="152" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
 <rect x="220" y="152" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
@@ -1240,9 +1240,9 @@
 <rect x="330" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
 <rect x="330" y="162.00" width="8" height="8.00" rx="1.5" fill="#257de0"/>
 <rect x="340" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
-<rect x="340" y="166.72" width="8" height="3.28" rx="1.5" fill="#257de0"/>
+<rect x="340" y="162.05" width="8" height="7.95" rx="1.5" fill="#257de0"/>
 <rect x="350" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
-<rect x="350" y="162.16" width="8" height="7.84" rx="1.5" fill="#257de0"/>
+<rect x="350" y="162.05" width="8" height="7.95" rx="1.5" fill="#257de0"/>
 <rect x="360" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
 <rect x="360" y="162.03" width="8" height="7.97" rx="1.5" fill="#257de0"/>
 <rect x="370" y="162" width="8" height="8" rx="1.5" fill="#257de0" fill-opacity="0.22"/>
@@ -1835,7 +1835,9 @@
 <rect x="110" y="212" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
 <rect x="120" y="212" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
 <rect x="130" y="212" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
+<rect x="130" y="217.86" width="8" height="2.14" rx="1.5" fill="#f47230"/>
 <rect x="140" y="212" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
+<rect x="140" y="214.34" width="8" height="5.66" rx="1.5" fill="#f47230"/>
 <rect x="150" y="212" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
 <rect x="160" y="212" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
 <rect x="170" y="212" width="8" height="8" rx="1.5" fill="#f47230" fill-opacity="0.22"/>
