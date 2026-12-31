@@ -819,6 +819,7 @@ config.libs = [
         "cflags": cflags_hbm,
         "progress_category": "sdk",
         "objects": [
+            Object(Matching, "revolution/hbm/HBMFrameController.cpp"),
             Object(Matching, "revolution/hbm/mix.c"),
             Object(Matching, "revolution/hbm/syn.c"),
             Object(Matching, "revolution/hbm/synctrl.c"),

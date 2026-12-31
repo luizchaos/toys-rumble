@@ -909,6 +909,11 @@ revolution/cnt/cnt.c:
 	.sdata      start:0x804B80F0 end:0x804B80F8
 	.sbss       start:0x804B9100 end:0x804B9108
 
+revolution/hbm/HBMFrameController.cpp:
+	.text       start:0x80178530 end:0x801786DC
+	.rodata     start:0x80366A40 end:0x80366A48
+	.data       start:0x803B9FF0 end:0x803BA018
+
 revolution/hbm/mix.c:
 	.text       start:0x8019A2D0 end:0x8019BC3C
 	.data       start:0x803BCE78 end:0x803BDA08
