@@ -9,6 +9,7 @@ class IDlgMsgWin;
 // These ask the player and show the progress, so only a fiber can call them. `layout` has the picture of the Wii
 // Remotes.
 void SavePhoto(IDlgMsgWin* msgWin, BUILayout* layout, const void* jpeg, u32 size); // In the SD card
-void ShowRemoteMemory(IDlgMsgWin* msgWin, BUILayout* layout);
+// All the photos of the game in the SD card
+void DeletePhotos(IDlgMsgWin* msgWin, BUILayout* layout);
 
 #endif

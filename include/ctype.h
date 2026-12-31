@@ -9,24 +9,29 @@ extern "C" {
 
 #define CTYPE_ALPHANUMERIC 0x0009
 #define CTYPE_DIGIT 0x0008
+#define CTYPE_UPPER 0x0200
 #define CTYPE_HEX_DIGIT 0x0400
 
 inline int isalnum(int c) {
-    return (c < 0 || c > 0xFF) ? 0 : (int)(_current_locale.ctype->classMap[c] & CTYPE_ALPHANUMERIC);
+    return (c < 0 || c >= 0x100) ? 0 : (int)(_current_locale.ctype->classMap[c] & CTYPE_ALPHANUMERIC);
 }
 
 inline int isdigit(int c) {
-    return (c < 0 || c > 0xFF) ? 0 : (int)(_current_locale.ctype->classMap[c] & CTYPE_DIGIT);
+    return (c < 0 || c >= 0x100) ? 0 : (int)(_current_locale.ctype->classMap[c] & CTYPE_DIGIT);
+}
+
+inline int isupper(int c) {
+    return (c < 0 || c >= 0x100) ? 0 : (int)(_current_locale.ctype->classMap[c] & CTYPE_UPPER);
 }
 
 inline int isxdigit(int c) {
-    return (c < 0 || c > 0xFF) ? 0 : (int)(_current_locale.ctype->classMap[c] & CTYPE_HEX_DIGIT);
+    return (c < 0 || c >= 0x100) ? 0 : (int)(_current_locale.ctype->classMap[c] & CTYPE_HEX_DIGIT);
 }
 
 int toupper(int c);
 
 inline int tolower(int c) {
-    return (c < 0 || c > 0xFF) ? c : (int)_current_locale.ctype->lowerMap[c];
+    return (c < 0 || c >= 0x100) ? c : (int)_current_locale.ctype->lowerMap[c];
 }
 
 #ifdef __cplusplus

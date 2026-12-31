@@ -48,7 +48,7 @@ enum Option {
     OPTION_LEAVE = 0,
     OPTION_CONTROLLERS = 1,
     OPTION_PHOTO = 2,
-    OPTION_REMOTE_MEMORY = 3,
+    OPTION_DELETE_PHOTOS = 3,
     OPTION_RESUME = 0x20000000,
 };
 
@@ -158,9 +158,9 @@ public:
     void Leave();
     bool RunRemoteMemory();
 
-    void ShowRemoteMemoryWindow() {
+    void ShowPhotoDeletion() {
         msgWin_ = IDlgMsgWin::Create(false, true);
-        ShowRemoteMemory(msgWin_.get(), remoteMemory_.get());
+        DeletePhotos(msgWin_.get(), remoteMemory_.get());
         msgWin_->WaitClosed();
         msgWin_.reset();
     }
@@ -242,7 +242,7 @@ private:
             options.push_back(option);
         }
         if (!isSimple) {
-            MenuOption option = {NULL, OPTION_REMOTE_MEMORY};
+            MenuOption option = {NULL, OPTION_DELETE_PHOTOS};
             option.title = GetMessageOrEmpty(0x60084);
             options.push_back(option);
         }
@@ -277,7 +277,7 @@ private:
                 case OPTION_PHOTO:
                     TakeScreenshot();
                     return;
-                case OPTION_REMOTE_MEMORY:
+                case OPTION_DELETE_PHOTOS:
                     if (RunRemoteMemory()) {
                         return;
                     }
@@ -532,7 +532,7 @@ bool CPauseMenu::RunRemoteMemory() {
     if (choice != 0) {
         return false;
     }
-    ShowRemoteMemoryWindow();
+    ShowPhotoDeletion();
     return true;
 }
 

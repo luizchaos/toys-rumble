@@ -70,7 +70,35 @@ int PFVOL_unregctx(void);
 // Files of the SD card. The functions return 0 or an error of the library.
 
 typedef PF_FILE FAFile;
-typedef struct PF_DRV_TBL FADrvTbl;
+
+#define FA_SECTOR_SIZE 512
+
+struct PF_DEV_INF {
+    u32 clusters;
+    u32 freeClusters;
+    u32 sectorSize;
+    u32 clusterSectors;
+};
+
+typedef struct PF_CACHE_PAGE {
+    u32 work[10];
+} PF_CACHE_PAGE;
+
+typedef struct PF_CACHE_SETTING {
+    PF_CACHE_PAGE* pages;
+    u8 (*buffers)[FA_SECTOR_SIZE];
+    u16 fatPages;
+    u16 dataPages;
+    u32 fatBufferSize;
+    u32 dataBufferSize;
+} PF_CACHE_SETTING;
+
+typedef struct PF_DRV_TBL {
+    void* partition;
+    PF_CACHE_SETTING* cache;
+    s8 drive;
+    u8 status;
+} FADrvTbl;
 
 typedef struct FACommandBlock {
     void* userData;
@@ -93,6 +121,15 @@ typedef struct FADta {
 typedef void (*FACallback)(s32 result, FACommandBlock* block);
 
 s32 FAChdir(const char* path);
+s32 FASetupFSI(s8 drive, s16 flags);
+s32 FAGetdev(s8 drive, PF_DEV_INF* info);
+s32 FARegistCB(u8 device, void (*inserted)(s8), void (*removed)(s8));
+s32 FADetach(s8 drive);
+s32 FAUnmount(s8 drive, u32 mode);
+s32 FAIsWriteProtected(s8 drive); // -1 for an error
+s32 FABuffering(s8 drive, s32 mode);
+s32 FAFclose(FAFile* file);
+s32 FARemove(const char* path);
 s32 FAErrnum(void); // The error of the last function
 
 s32 FAAttachAsync(u8 device, s8* nandPath, u32 nandSize, FADrvTbl* drivers, FACallback callback,

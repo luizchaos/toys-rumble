@@ -860,6 +860,15 @@ game/io/SaveData.cpp:
 	.sdata      start:0x804B7AC8 end:0x804B7B10
 	.sbss       start:0x804B90B8 end:0x804B90D8
 
+game/io/PhotoSave.cpp:
+	extab       start:0x80033D8C end:0x80034D94
+	extabindex  start:0x8004FD94 end:0x8004FDC4
+	.text       start:0x8016CB20 end:0x8016FC08
+	.rodata     start:0x8035DF48 end:0x8035DF88
+	.data       start:0x803B7D90 end:0x803B8298
+	.sdata      start:0x804B7B10 end:0x804B7B40
+	.sbss       start:0x804B90D8 end:0x804B90E0
+
 game/script/NPpuLibrary.cpp:
 	extab       start:0x80034EBC end:0x8003500C
 	extabindex  start:0x8004FF14 end:0x80050034
