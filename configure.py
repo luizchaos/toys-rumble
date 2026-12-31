@@ -555,6 +555,7 @@ config.libs = [
             Object(Matching, "game/text/EncodingConverter.cpp"),
             Object(Matching, "game/toys/PiiSpeciesData.cpp"),
             Object(Matching, "game/core/GameUtil.cpp"),
+            Object(Matching, "game/io/DCIM.cpp"),
             Object(Matching, "game/text/Font.cpp"),
         ],
     },

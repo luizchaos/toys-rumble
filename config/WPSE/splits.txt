@@ -666,6 +666,13 @@ game/core/GameUtil.cpp:
 	.sbss       start:0x804B9080 end:0x804B9090
 	.sdata2     start:0x804BA158 end:0x804BA1B0
 
+game/io/DCIM.cpp:
+	extab       start:0x8002C2A8 end:0x8002C2C0
+	extabindex  start:0x8004C8E4 end:0x8004C908
+	.text       start:0x80125B10 end:0x8012623C
+	.data       start:0x803B45A8 end:0x803B45B8
+	.sdata      start:0x804B7828 end:0x804B7840
+
 game/text/Font.cpp:
 	extab       start:0x8002C2C0 end:0x8002C2F0
 	extabindex  start:0x8004C908 end:0x8004C920

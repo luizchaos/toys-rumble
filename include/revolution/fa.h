@@ -81,7 +81,7 @@ typedef struct FACommandBlock {
 
 typedef struct FADta {
     FAFile* file;
-    u8 search[552];
+    u8 search[544];
     u16 time;
     u16 date;
     u32 fileSize;
@@ -91,6 +91,9 @@ typedef struct FADta {
 } FADta;
 
 typedef void (*FACallback)(s32 result, FACommandBlock* block);
+
+s32 FAChdir(const char* path);
+s32 FAErrnum(void); // The error of the last function
 
 s32 FAAttachAsync(u8 device, s8* nandPath, u32 nandSize, FADrvTbl* drivers, FACallback callback,
                   FACommandBlock* block);

@@ -17,6 +17,7 @@ char* strcpy(char* dst, const char* src) __attribute__((nothrow));
 char* strncpy(char* dst, const char* src, size_t n) __attribute__((nothrow));
 char* strcat(char* dst, const char* src) __attribute__((nothrow));
 int strcmp(const char* lhs, const char* rhs) __attribute__((nothrow));
+int strncasecmp(const char* lhs, const char* rhs, size_t n);
 int strncmp(const char* lhs, const char* rhs, size_t n) __attribute__((nothrow));
 
 #ifdef __cplusplus
