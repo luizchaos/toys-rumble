@@ -882,6 +882,26 @@ game/core/luckyhelper.cpp:
 	.text       start:0x801768E0 end:0x801770F4
 	.rodata     start:0x80366760 end:0x803667C8
 
+revolution/net/NETVersion.c:
+	.text       start:0x801770F4 end:0x801770FC
+	.data       start:0x803B9D88 end:0x803B9DC0
+	.sdata      start:0x804B80E0 end:0x804B80E8
+
+revolution/net/wireless_macaddr.c:
+	.text       start:0x801770FC end:0x80177100
+
+revolution/net/sha1.c:
+	.text       start:0x80177100 end:0x801776CC
+	.sdata2     start:0x804BA320 end:0x804BA328
+	.sbss2      start:0x804BBC00 end:0x804BBC08
+
+revolution/net/ncdsystem.c:
+	.text       start:0x801776CC end:0x801778E4
+	.data       start:0x803B9DC0 end:0x803B9E60
+	.bss        start:0x803E9980 end:0x803E99E0
+	.sdata      start:0x804B80E8 end:0x804B80F0
+	.sbss       start:0x804B90F8 end:0x804B9100
+
 game/core/MainLoop.cpp:
 	extab       start:0x8003501C end:0x80035024
 	extabindex  start:0x8005004C end:0x80050058

@@ -237,6 +237,9 @@ elif args.warn == "off":
 elif args.warn == "error":
     cflags_base.append("-W error")
 
+# The network library reads each file to the end before the inlining
+cflags_revoex = [*(flag for flag in cflags_base if flag != "-inline auto"), "-inline auto,deferred"]
+
 # Metrowerks library flags
 cflags_runtime = [
     *cflags_base,
@@ -790,6 +793,15 @@ config.libs = [
         "wenc",
         [
             Object(Matching, "revolution/wenc/wenc.c", mw_version="GC/3.0a5.2", extra_cflags=["-func_align 4"]),
+        ],
+    ),
+    RevolutionLib(
+        "net",
+        [
+            Object(Matching, "revolution/net/NETVersion.c", mw_version="GC/3.0a5.2", cflags=cflags_revoex),
+            Object(Matching, "revolution/net/wireless_macaddr.c", mw_version="GC/3.0a5.2", cflags=cflags_revoex),
+            Object(Matching, "revolution/net/sha1.c", mw_version="GC/3.0a5.2", cflags=cflags_revoex),
+            Object(Matching, "revolution/net/ncdsystem.c", mw_version="GC/3.0a5.2", cflags=cflags_revoex),
         ],
     ),
     RevolutionLib(
