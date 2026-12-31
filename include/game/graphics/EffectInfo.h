@@ -15,6 +15,21 @@ struct EffectInfo {
     bool usesCapture;           // It distorts what is behind it
 };
 
+// An effect, and what changes in it
+struct EffectParam {
+    const EffectInfo* info;
+    bool isCustom; // False for the size in the file
+    union {
+        struct {
+            u16 emitFrames;
+            u16 lifeFrames;
+            float size; // Or the speed of the particles
+            float spread;
+        } emitter;
+        float scale;
+    };
+};
+
 extern const EffectInfo gEffectInfos[EFFECT_COUNT];
 
 #endif

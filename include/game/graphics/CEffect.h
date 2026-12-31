@@ -4,12 +4,15 @@
 #include <memory>
 
 #include "game/core/ICalcDraw.h"
+#include "game/graphics/EffectInfo.h"
+#include "nw4r/ef.h"
+#include "nw4r/math.h"
 #include "types.h"
 
 class BWorld;
-struct EffectInfo;
+class BWorldObj;
 
-// Incomplete. Particles in a world.
+// Particles in a world
 class CEffect : public ICalc, public std::tr1::enable_shared_from_this<CEffect> {
 public:
     // How the parameters change the effect
@@ -23,32 +26,46 @@ public:
         SHAPE_SCALED,
     };
 
-    struct Param {
-        const EffectInfo* info;
-        bool isCustom; // False for the size in the file
-        union {
-            struct {
-                u16 emitFrames;
-                u16 lifeFrames;
-                float size; // Or the speed of the particles
-                float spread;
-            } emitter;
-            float scale;
-        };
-    };
-
+    CEffect();
     virtual ~CEffect();
     virtual void Calc();
     virtual void CalcMtx();
 
+    bool Create(BWorld* world, const EffectParam& param);
+    bool Create(BWorld* world, const EffectParam& param, const nw4r::math::VEC3& position, float angle);
+    // The effect follows the object. With `target`, it goes from one to the other.
+    bool Create(BWorld* world, const EffectParam& param, BWorldObj* object);
+    bool Create(BWorld* world, const EffectParam& param, BWorldObj* object, float angle);
+    bool CreateWithObjectAngle(BWorld* world, const EffectParam& param, BWorldObj* object, float angle);
+    bool Create(BWorld* world, const EffectParam& param, BWorldObj* object, BWorldObj* target);
+
     // Without new particles. The old ones also go away when `now` is true.
     void Finish(BOOL now);
     u32 GetID() const { return id_; }
+    void SetID(u32 id) { id_ = id; }
+    bool IsFinished() const { return (flags_ & FLAG_FINISHED) || param_.info == NULL; }
+    bool IsEndless() const { return flags_ & FLAG_ENDLESS; }
 
 private:
+    enum Flags {
+        FLAG_FINISHED = 1 << 0,
+        FLAG_HAS_MTX = 1 << 1,
+        FLAG_USES_OBJECT_ANGLE = 1 << 2,
+        FLAG_HAS_OBJECT = 1 << 3,
+        FLAG_HAS_TARGET = 1 << 4,
+        FLAG_ENDLESS = 1 << 5,
+    };
+
     u32 flags_;
     BWorld* world_;
-    u32 id_;
+    u32 id_; // In the world
+    EffectParam param_;
+    nw4r::ef::Handle<nw4r::ef::Effect> effect_;
+    nw4r::math::MTX34 mtx_;
+    nw4r::math::VEC3 position_;
+    std::tr1::weak_ptr<BWorldObj> object_;
+    nw4r::math::VEC3 targetPosition_;
+    std::tr1::weak_ptr<BWorldObj> target_;
 };
 
 #endif

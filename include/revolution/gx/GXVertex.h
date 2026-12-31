@@ -20,6 +20,16 @@ static inline void GXPosition2s16(s16 x, s16 y) {
     GX_PUTS16(y);
 }
 
+static inline void GXTexCoord2u8(u8 s, u8 t) {
+    GX_PUT8(s);
+    GX_PUT8(t);
+}
+
+static inline void GXTexCoord2f32(f32 s, f32 t) {
+    GX_PUTF(s);
+    GX_PUTF(t);
+}
+
 static inline void GXTexCoord2s16(s16 s, s16 t) {
     GX_PUTS16(s);
     GX_PUTS16(t);

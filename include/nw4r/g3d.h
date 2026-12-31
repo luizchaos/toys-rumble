@@ -451,6 +451,7 @@ public:
 
     int GetNumFrame() const { return ref().frameCount; }
     AnmPolicy GetAnmPolicy() const { return ref().policy; }
+    u32 GetNumLightSet() const { return ref().lightSetCount; }
 };
 
 struct ResBlockHeaderData {
@@ -1045,6 +1046,12 @@ public:
     void GetCameraMtx(math::MTX34* mtx) const;
     void GetProjectionMtx(math::MTX44* mtx) const;
     float GetAspect() const { return ref().aspect; }
+
+    // To draw without the library
+    void GXSetViewport() const;
+    void GXSetProjection() const;
+    void GXSetScissor() const;
+    void GXSetScissorBoxOffset() const;
 };
 
 // The other animations of the files. Incomplete: only what the game code uses so far.
@@ -1166,9 +1173,14 @@ public:
 };
 
 // Incomplete. An animation from a file.
-class AnmScnRes : public AnmScn {
+class AnmScnRes : public AnmScn, protected FrameCtrl {
 public:
     static AnmScnRes* Construct(MEMAllocator* allocator, u32* size, ResAnmScn animation, bool cache);
+
+    virtual u32 GetLightSetMaxRefNumber() const { return animation_.GetNumLightSet(); }
+
+private:
+    ResAnmScn animation_;
 };
 
 class IScnObjCallback;
@@ -1355,15 +1367,27 @@ struct FogData {
     GXFogAdjTable table;
 };
 
+enum ResMdlDrawMode {
+    RESMDL_DRAWMODE_SORT_OPA_Z = 1 << 0,
+    RESMDL_DRAWMODE_SORT_XLU_Z = 1 << 1,
+    RESMDL_DRAWMODE_IGNORE_MATERIAL = 1 << 2,
+    RESMDL_DRAWMODE_DEFAULT = RESMDL_DRAWMODE_SORT_XLU_Z,
+};
+
 // Incomplete. The whole scene.
 class ScnRoot : public ScnGroup {
 public:
     static ScnRoot* Construct(MEMAllocator* allocator, u32* size, u32 maxChildren, u32 maxObjects, u32 lightCount,
                               u32 lightSetCount);
+    static ScnRoot* Construct(MEMAllocator* allocator, u32* size, u32 maxChildren, u32 maxObjects) {
+        return Construct(allocator, size, maxChildren, maxObjects, 128, 128);
+    }
 
     Camera GetCamera(int index);
     LightSet GetLightSet(int index);
     void SetCurrentCamera(int index);
+    // Changes how all the models are drawn
+    void ForceDrawMode(bool isForced, ResMdlDrawMode mode);
 
     // For each picture, in this order
     void CalcWorld();
@@ -1376,6 +1400,7 @@ public:
     void DrawXlu();
 
     LightSetting& GetLightSetting() { return lightSetting_; }
+    AnmScn* GetAnmScn() const { return animation_; }
 
 private:
     void* gatherer_;

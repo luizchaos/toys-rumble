@@ -405,6 +405,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/input/BController.cpp"),
             Object(NonMatching, "game/world/BModelObj.cpp"),
+            Object(Matching, "game/world/BWorld.cpp"),
             Object(Matching, "game/world/BWorldCamera.cpp"),
             Object(Matching, "game/world/BWorldLightSet.cpp"),
             Object(Matching, "game/world/BWorldObj.cpp"),

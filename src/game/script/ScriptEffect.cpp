@@ -14,7 +14,7 @@
 const int EFFECT_ATTACK_CIRCLE = 686;
 
 // Makes the effect of an attack as big and as long as the attack. False when the effect has only one size.
-bool GetAttackEffect(int attack, CEffect::Param& param) {
+bool GetAttackEffect(int attack, EffectParam& param) {
     AttackData* data = IGameSession::GetInstance()->GetAttackData();
     param.info = &gEffectInfos[data->Get(attack, AttackColumn::COLUMN_EFFECT)->ToInt()];
     float frames = data->Get(attack, AttackColumn::COLUMN_FRAMES)->ToFloat();
@@ -95,8 +95,8 @@ int GetLiveEffect(NPpu::CEngine* engine) {
     return 0;
 }
 
-static inline CEffect::Param GetEffect(int id) {
-    CEffect::Param param;
+static inline EffectParam GetEffect(int id) {
+    EffectParam param;
     param.info = &gEffectInfos[id];
     param.isCustom = false;
     return param;
@@ -156,7 +156,7 @@ int NewEffectAtPosition(NPpu::CEngine* engine) {
 int NewAttackEffect(NPpu::CEngine* engine) {
     int id = engine->PopInt();
     BWorldObj* object = static_cast<CPpuEngine*>(engine)->PopWorldObj();
-    CEffect::Param param;
+    EffectParam param;
     GetAttackEffect(id, param);
     CEffect* effect = static_cast<CPpuEngine*>(engine)->GetWorld()->AddEffect(param, object);
     engine->PushInt(effect ? effect->GetID() : 0);
@@ -168,7 +168,7 @@ int NewAttackEffectWithAngle(NPpu::CEngine* engine) {
     float angle = game->PopFloat();
     int id = game->PopInt();
     BWorldObj* object = game->PopWorldObj();
-    CEffect::Param param;
+    EffectParam param;
     GetAttackEffect(id, param);
     CEffect* effect = game->GetWorld()->AddEffect(param, object, angle);
     game->PushInt(effect ? effect->GetID() : 0);
@@ -180,7 +180,7 @@ int NewAttackEffectWithObjectAngle(NPpu::CEngine* engine) {
     float angle = game->PopFloat();
     int id = game->PopInt();
     BWorldObj* object = game->PopWorldObj();
-    CEffect::Param param;
+    EffectParam param;
     GetAttackEffect(id, param);
     CEffect* effect = game->GetWorld()->AddEffectWithObjectAngle(param, object, angle);
     game->PushInt(effect ? effect->GetID() : 0);
@@ -192,7 +192,7 @@ int NewAttackEffectToTarget(NPpu::CEngine* engine) {
     CPpuEngine* game = static_cast<CPpuEngine*>(engine);
     int id = game->PopInt();
     BWorldObj* object = game->PopWorldObj();
-    CEffect::Param param;
+    EffectParam param;
     GetAttackEffect(id, param);
     CEffect* effect = game->GetWorld()->AddEffect(param, object, target);
     game->PushInt(effect ? effect->GetID() : 0);
@@ -206,7 +206,7 @@ int NewAttackEffectAtPosition(NPpu::CEngine* engine) {
     float y = game->PopFloat();
     float x = game->PopFloat();
     int id = game->PopInt();
-    CEffect::Param param;
+    EffectParam param;
     GetAttackEffect(id, param);
     CEffect* effect = game->GetWorld()->AddEffect(param, nw4r::math::VEC3(x, y, z), angle);
     game->PushInt(effect ? effect->GetID() : 0);
@@ -218,7 +218,7 @@ static inline int CeilFrames(float frames) {
 }
 
 // Only the attacks that hit in a circle have this effect
-static inline bool GetAttackAreaEffect(int attack, CEffect::Param& param) {
+static inline bool GetAttackAreaEffect(int attack, EffectParam& param) {
     AttackData* data = IGameSession::GetInstance()->GetAttackData();
     param.info = &gEffectInfos[data->Get(attack, AttackColumn::COLUMN_EFFECT)->ToInt()];
     if (param.info->shape == CEffect::SHAPE_CIRCLE) {
@@ -238,7 +238,7 @@ int NewAttackAreaEffect(NPpu::CEngine* engine) {
     CPpuEngine* game = static_cast<CPpuEngine*>(engine);
     int id = game->PopInt();
     BWorldObj* object = game->PopWorldObj();
-    CEffect::Param param;
+    EffectParam param;
     bool hasEffect = GetAttackAreaEffect(id, param);
     if (hasEffect) {
         CEffect* effect = game->GetWorld()->AddEffect(param, object);
@@ -254,7 +254,7 @@ int NewAttackAreaEffectWithAngle(NPpu::CEngine* engine) {
     float angle = game->PopFloat();
     int id = game->PopInt();
     BWorldObj* object = game->PopWorldObj();
-    CEffect::Param param;
+    EffectParam param;
     bool hasEffect = GetAttackAreaEffect(id, param);
     if (hasEffect) {
         CEffect* effect = game->GetWorld()->AddEffect(param, object, angle);
@@ -270,7 +270,7 @@ int NewAttackAreaEffectWithObjectAngle(NPpu::CEngine* engine) {
     float angle = game->PopFloat();
     int id = game->PopInt();
     BWorldObj* object = game->PopWorldObj();
-    CEffect::Param param;
+    EffectParam param;
     bool hasEffect = GetAttackAreaEffect(id, param);
     if (hasEffect) {
         CEffect* effect = game->GetWorld()->AddEffectWithObjectAngle(param, object, angle);
@@ -286,7 +286,7 @@ int NewAttackAreaEffectToTarget(NPpu::CEngine* engine) {
     CPpuEngine* game = static_cast<CPpuEngine*>(engine);
     int id = game->PopInt();
     BWorldObj* object = game->PopWorldObj();
-    CEffect::Param param;
+    EffectParam param;
     bool hasEffect = GetAttackAreaEffect(id, param);
     if (hasEffect) {
         CEffect* effect = game->GetWorld()->AddEffect(param, object, target);
@@ -304,7 +304,7 @@ int NewAttackAreaEffectAtPosition(NPpu::CEngine* engine) {
     float y = game->PopFloat();
     float x = game->PopFloat();
     int id = game->PopInt();
-    CEffect::Param param;
+    EffectParam param;
     bool hasEffect = GetAttackAreaEffect(id, param);
     if (hasEffect) {
         CEffect* effect = game->GetWorld()->AddEffect(param, nw4r::math::VEC3(x, y, z), angle);

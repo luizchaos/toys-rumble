@@ -394,7 +394,7 @@ public:
     pair<iterator, bool> insert(const T& value);
 
 
-    // The same, with one more step, which gives other code. The maps use it.
+    // The same, with one more step, which gives other code. The sets and the maps to pointers use it.
     pair<iterator, bool> insert_pair(const T& value) { return insert(value); }
 
     template <typename Key> T& find_or_insert(const Key& key);
@@ -723,6 +723,7 @@ public:
     V& operator[](const K& key) { return find_or_insert(tree_, key).second; }
     pair<const K, V>& find_or_insert(const K& key) { return tree_.find_or_insert(key); }
     pair<iterator, bool> insert(const pair<const K, V>& value) { return tree_.insert(value); }
+    pair<iterator, bool> insert_pair(const pair<const K, V>& value) { return tree_.insert_pair(value); }
     void clear() { tree_.clear(); }
     iterator find(const K& key) { return tree_.find(key); }
     iterator erase(iterator position) { return tree_.erase(position); }
@@ -803,11 +804,11 @@ private:
     static const void* const& shared(K* const& key) { return reinterpret_cast<const void* const&>(key); }
 };
 
-// The same for values
+// The same for values, which share the functions with the maps of numbers
 template <typename K, typename V>
 class map<K, V*, less<K>, allocator<pair<const K, V*> > >
-    : private __map_base<K, void*, less<K>, allocator<pair<const K, void*> > > {
-    typedef __map_base<K, void*, less<K>, allocator<pair<const K, void*> > > base;
+    : private __map_base<K, unsigned long, less<K>, allocator<pair<const K, unsigned long> > > {
+    typedef __map_base<K, unsigned long, less<K>, allocator<pair<const K, unsigned long> > > base;
 
 public:
     typedef pair<const K, V*> value_type;
@@ -817,7 +818,7 @@ public:
 
     pair<iterator, bool> insert(const value_type& value) {
         pair<typename base::iterator, bool> result =
-            base::insert(reinterpret_cast<const typename base::value_type&>(value));
+            base::insert_pair(reinterpret_cast<const typename base::value_type&>(value));
         return pair<iterator, bool>(iterator(result.first), result.second);
     }
     iterator find(const K& key) { return iterator(base::find(key)); }

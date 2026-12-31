@@ -19,6 +19,8 @@ typedef std::set<std::tr1::shared_ptr<IWorldObjStat> > ObjectStatList;
 
 // Something that a world has.
 class BWorldObj : public ICalc, public std::tr1::enable_shared_from_this<BWorldObj> {
+    friend class BWorld;
+
 public:
     // Each class has a bit, and TYPE is the one of the class
     enum Type {

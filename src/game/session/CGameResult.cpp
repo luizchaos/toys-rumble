@@ -532,7 +532,7 @@ inline void CGameResult::RunAction() {
         effect.reset();
         if (data->GetBattlePoints() == bestBattlePoints_) {
             PlaySE(SOUND_STRONGEST);
-            CEffect::Param param;
+            EffectParam param;
             param.info = &gEffectInfos[EFFECT_STRONGEST];
             param.isCustom = false;
             CEffect* newEffect = worlds_[WORLD_REAL]->AddEffect(param, toy.objects[WORLD_REAL].get());

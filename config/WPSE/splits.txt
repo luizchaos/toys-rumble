@@ -29,6 +29,14 @@ game/world/BModelObj.cpp:
 	.sdata      start:0x804B5A40 end:0x804B5AF0
 	.sdata2     start:0x804B9C88 end:0x804B9CA8
 
+game/world/BWorld.cpp:
+	extab       start:0x800078BC end:0x80009DDC
+	extabindex  start:0x80044514 end:0x80044AB4
+	.text       start:0x8005AAA0 end:0x80066454
+	.data       start:0x803999B8 end:0x80399F28
+	.sdata      start:0x804B5AF0 end:0x804B5B70
+	.sdata2     start:0x804B9CA8 end:0x804B9CE8
+
 game/world/BWorldCamera.cpp:
 	extab       start:0x80009DDC end:0x8000A26C
 	extabindex  start:0x80044AB4 end:0x80044C04

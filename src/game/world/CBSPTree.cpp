@@ -29,12 +29,12 @@ bool CBSPTree::FindHit(const Node* node, Trace& trace, float first, float last) 
         return false;
     }
 
-    const float speed = nw4r::math::VEC3Dot(&node->normal, &trace.direction);
+    const float speed = node->normal.Dot(trace.direction);
     if (node->leaf.mark == LEAF_MARK) {
         if (0.0f <= speed) {
             return false; // The line comes from behind the polygon
         }
-        const float position = (-node->distance - nw4r::math::VEC3Dot(&node->normal, &trace.start)) / speed;
+        const float position = (-node->distance - node->normal.Dot(trace.start)) / speed;
         const bool isHit = first - TOLERANCE <= position && position <= last + TOLERANCE;
         if (isHit) {
             trace.position = position;
@@ -44,7 +44,7 @@ bool CBSPTree::FindHit(const Node* node, Trace& trace, float first, float last) 
         return isHit;
     }
 
-    const float distance = -node->distance - nw4r::math::VEC3Dot(&node->normal, &trace.start);
+    const float distance = -node->distance - node->normal.Dot(trace.start);
     int side = distance < 0.0f ? CHILD_BEHIND : CHILD_IN_FRONT;
     if (distance == 0.0f) {
         side = 0.0f < speed ? CHILD_BEHIND : CHILD_IN_FRONT;

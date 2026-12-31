@@ -238,6 +238,7 @@ class Sound3DListener : private ut::NonCopyable {
 public:
     Sound3DListener();
 
+    void SetMatrix(const math::MTX34& mtx);
     void SetInteriorSize(float size);
     void SetMaxVolumeDistance(float distance); // The volume is the highest until here
     void SetUnitDistance(float distance);

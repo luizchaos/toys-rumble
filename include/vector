@@ -713,8 +713,9 @@ private:
 
 // All the vectors of pointers share the functions of one type
 template <typename T, typename Allocator>
-class vector<T*, Allocator> : private __vector_plain<void*, allocator<void*> > {
-    typedef __vector_plain<void*, allocator<void*> > base;
+class vector<T*, Allocator>
+    : private __vector_plain<void*, typename Allocator::template rebind<void*>::other> {
+    typedef __vector_plain<void*, typename Allocator::template rebind<void*>::other> base;
 
 public:
     typedef __vector_iterator<T*> iterator;
@@ -772,8 +773,9 @@ private:
 // The vector of these numbers shares the functions of the vector of another type with the same size
 #define VECTOR_OF_NUMBERS(T, U)                                                                                        \
     template <typename Allocator>                                                                                      \
-    class vector<T, Allocator> : private __vector_plain<U, allocator<U> > {                                            \
-        typedef __vector_plain<U, allocator<U> > base;                                                                 \
+    class vector<T, Allocator>                                                                                         \
+        : private __vector_plain<U, typename Allocator::template rebind<U>::other> {                                   \
+        typedef __vector_plain<U, typename Allocator::template rebind<U>::other> base;                                 \
                                                                                                                        \
     public:                                                                                                            \
         typedef __vector_iterator<T> iterator;                                                                         \

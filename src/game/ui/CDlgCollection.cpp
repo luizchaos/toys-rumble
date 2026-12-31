@@ -7,6 +7,9 @@
 #include <set>
 #include <vector>
 
+// The compiler writes the functions of the templates in the opposite order of their first use
+enum { FIRST_TEMPLATE = sizeof(std::vector<u16>) };
+
 #include "game/audio/Sound.h"
 #include "game/core/CFiber.h"
 #include "game/core/Math.h"

@@ -106,6 +106,7 @@ struct VEC3 : _VEC3 {
         z = other.z;
     }
 
+    VEC3 operator-() const { return VEC3(-x, -y, -z); }
     VEC3 operator+(const VEC3& other) const {
         VEC3 result;
         VEC3Add(&result, this, &other);
@@ -278,19 +279,20 @@ inline VEC3* VEC3Normalize(VEC3* result, const VEC3* v) {
 }
 
 inline float VEC3Dot(register const VEC3* a, register const VEC3* b) {
-    register float ax;
-    register float other;
-    register float yz;
     register float result;
+    register float yz;
+    register float sum;
+    register float bx;
+    register float ax;
     // clang-format off
     asm {
         psq_l yz, VEC3.y(a), 0, 0
-        psq_l other, VEC3.y(b), 0, 0
-        ps_mul yz, yz, other
+        psq_l sum, VEC3.y(b), 0, 0
+        ps_mul yz, yz, sum
         psq_l ax, VEC3.x(a), 1, 0
-        psq_l other, VEC3.x(b), 1, 0
-        ps_madd other, ax, other, yz
-        ps_sum0 result, other, yz, yz
+        psq_l bx, VEC3.x(b), 1, 0
+        ps_madd sum, ax, bx, yz
+        ps_sum0 result, sum, yz, yz
     }
     // clang-format on
     return result;

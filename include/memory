@@ -103,6 +103,10 @@ namespace std {
 
 template <typename T> class allocator {
 public:
+    template <typename U> struct rebind {
+        typedef allocator<U> other;
+    };
+
     T* allocate(size_t count) { return static_cast<T*>(operator new(count * sizeof(T))); }
     void deallocate(T* memory, size_t) { operator delete(memory); }
 

@@ -18,7 +18,10 @@ public:
     void Setup(u16 width, u16 height, int textureCount, bool usesAlpha);
 
     int GetTextureCount() const { return textureCount_; }
+    COffScreenTexture& GetTexture(int index) { return textures_[index]; }
     const COffScreenTexture& GetTexture(int index) const { return textures_[index]; }
+    bool UsesAlpha() const { return usesAlpha_; }
+    u8 GetAlpha() const { return alpha_; }
 
     bool FollowsLight() const { return followsLight_; }
     void ChooseLight();
