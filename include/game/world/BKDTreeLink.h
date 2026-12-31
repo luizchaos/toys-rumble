@@ -5,7 +5,7 @@
 #include <types.h>
 
 // A node of a kd-tree
-class IKDTreeNode {
+class IKDTreeLinkRemoved {
 public:
     virtual void OnLinkRemoved() = 0;
 };
@@ -20,7 +20,7 @@ public:
     BKDTreeLink* GetNext() const { return next_; }
     BKDTreeLink* GetPrevious() const { return previous_; }
 
-    void LinkTo(BKDTreeLink* head, IKDTreeNode* node) {
+    void LinkTo(BKDTreeLink* head, IKDTreeLinkRemoved* node) {
         next_ = head->next_;
         previous_ = head;
         node_ = node;
@@ -38,7 +38,7 @@ public:
 
     void Unlink() {
         if (next_ != this) {
-            IKDTreeNode* node = node_;
+            IKDTreeLinkRemoved* node = node_;
             next_->previous_ = previous_;
             previous_->next_ = next_;
             next_ = this;
@@ -50,7 +50,7 @@ public:
 private:
     BKDTreeLink* next_;
     BKDTreeLink* previous_;
-    IKDTreeNode* node_;
+    IKDTreeLinkRemoved* node_;
 };
 
 #endif

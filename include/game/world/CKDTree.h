@@ -9,12 +9,12 @@
 #include "nw4r/math.h"
 
 // Divides a space in two, by the coordinate `Axis`: 0 for x and 2 for z. The children use the other one.
-template <int Axis, int Depth> class CKDTreeNode : public IKDTreeNode {
+template <int Axis, int Depth> class KDTreeZXNode : public IKDTreeLinkRemoved {
 public:
-    typedef CKDTreeNode<(Axis == 2 ? 0 : 2), Depth> Other;
+    typedef KDTreeZXNode<(Axis == 2 ? 0 : 2), Depth> Other;
 
-    explicit CKDTreeNode(Other* parent) : parent_(parent) {}
-    ~CKDTreeNode() {
+    explicit KDTreeZXNode(Other* parent) : parent_(parent) {}
+    ~KDTreeZXNode() {
         while (objects_.GetNext() != &objects_) {
             objects_.GetPrevious()->Detach();
         }
@@ -29,13 +29,13 @@ public:
     BKDTreeLink objects_; // The ones that are in both sides
 };
 
-template <int Axis, int Depth> void CKDTreeNode<Axis, Depth>::OnLinkRemoved() {
+template <int Axis, int Depth> void KDTreeZXNode<Axis, Depth>::OnLinkRemoved() {
     if (HasNoObjects() && !children_[0] && !children_[1] && parent_ != NULL) {
         parent_->RemoveChild(this);
     }
 }
 
-template <int Axis, int Depth> void CKDTreeNode<Axis, Depth>::RemoveChild(Other* child) {
+template <int Axis, int Depth> void KDTreeZXNode<Axis, Depth>::RemoveChild(Other* child) {
     if (child == children_[0].get()) {
         if (HasNoObjects() && !children_[1] && parent_ != NULL) {
             parent_->RemoveChild(this);
@@ -73,8 +73,8 @@ public:
         DEPTH = 9,
         CELL_COUNT = 1 << DEPTH,
     };
-    typedef CKDTreeNode<0, DEPTH> NodeX;
-    typedef CKDTreeNode<2, DEPTH> NodeZ;
+    typedef KDTreeZXNode<0, DEPTH> NodeX;
+    typedef KDTreeZXNode<2, DEPTH> NodeZ;
 
     void Insert(T* object) {
         if (!root_.node) {
