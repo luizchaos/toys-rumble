@@ -99,7 +99,7 @@ struct SavedGame : CopiedByMember {
     u32 secondCounter;
     s64 time;
     u32 ownerID;
-    u32 playSeconds;
+    u32 saveSeconds; // The date of the last save
     u16 ticketSpecies;
     u8 ticketForm;
     u8 reserved;

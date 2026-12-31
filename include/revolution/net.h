@@ -22,6 +22,11 @@ void NETSHA1Init(NETSHA1Context* context);
 void NETSHA1Update(NETSHA1Context* context, const void* input, u32 length);
 void NETSHA1GetDigest(NETSHA1Context* context, void* digest);
 
+#define NET_ERROR_NOT_READY -4
+#define NET_ERROR_BUSY -8
+
+s32 NETGetWirelessMacAddress(u8* address); // 6 bytes
+
 #ifdef __cplusplus
 }
 #endif

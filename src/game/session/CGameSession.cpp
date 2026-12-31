@@ -271,7 +271,7 @@ void CGameSession::WriteSaveData() {
     GetSaveSlot(SLOT_IN_USE)->data_.time = data.time;
     GetSaveSlot(SLOT_IN_USE)->data_.ownerID = data.ownerID;
     GetSaveSlot(SLOT_IN_USE)->data_.money = data.money;
-    GetSaveSlot(SLOT_IN_USE)->data_.playSeconds = OSTicksToSeconds(OSGetTime());
+    GetSaveSlot(SLOT_IN_USE)->data_.saveSeconds = OSTicksToSeconds(OSGetTime());
 
     std::vector<SD_PiiCollectionData> species;
     species.reserve(data.species.size());

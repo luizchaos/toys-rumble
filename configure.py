@@ -471,6 +471,7 @@ config.libs = [
             Object(Matching, "game/io/CStatistic.cpp"),
             Object(Matching, "game/ui/CStrapReminder.cpp"),
             Object(Matching, "game/ui/CTextWorldObjStat.cpp"),
+            Object(Matching, "game/session/CTitleSession.cpp"),
             Object(NonMatching, "game/ui/CTutorialMsg.cpp"),
             Object(Matching, "game/ui/CUIMenuSoundCallback.cpp"),
             Object(Matching, "game/ui/CUIPiiListItem.cpp"),
