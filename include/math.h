@@ -7,7 +7,7 @@ extern "C" {
 
 double asin(double x);
 double atan(double x);
-double ceil(double x);
+double ceil(double x) __attribute__((nothrow));
 double cos(double x);
 double floor(double x);
 double fmod(double x, double y);

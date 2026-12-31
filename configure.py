@@ -443,6 +443,7 @@ config.libs = [
             Object(Matching, "game/ui/CMoneyLifeDisplay.cpp"),
             Object(NonMatching, "game/ui/CMsgBalloon.cpp"),
             Object(Matching, "game/ui/CMultiRanking.cpp"),
+            Object(Matching, "game/ui/CNoticeDisplay.cpp"),
             Object(Matching, "game/world/CNullObj.cpp"),
             Object(Matching, "game/ui/CNumericInput.cpp"),
             Object(Matching, "game/ui/CPauseMenu.cpp"),

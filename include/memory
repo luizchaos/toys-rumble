@@ -271,10 +271,7 @@ public:
     ~shared_ptr() throw();
 
     shared_ptr& operator=(const shared_ptr& other);
-    template <typename Y> shared_ptr& operator=(const shared_ptr<Y>& other) {
-        shared_ptr(other).swap(*this);
-        return *this;
-    }
+    template <typename Y> shared_ptr& operator=(const shared_ptr<Y>& other);
 
     void swap(shared_ptr& other);
     void reset();
@@ -283,7 +280,7 @@ public:
 
     T* get() const { return ptr_; }
     T& operator*() const { return *ptr_; }
-    T* operator->() const { return ptr_; }
+    T* operator->() const;
     long use_count() const { return counts_ != NULL ? counts_->use_count() : 0; }
     // By the counters, so the pointers to the same object are equal
     template <typename Y> bool operator<(const shared_ptr<Y>& other) const { return counts_ < other.counts_; }
@@ -351,6 +348,15 @@ template <typename T> shared_ptr<T>::~shared_ptr() throw() {
 }
 
 template <typename T> shared_ptr<T>& shared_ptr<T>::operator=(const shared_ptr& other) {
+    shared_ptr(other).swap(*this);
+    return *this;
+}
+
+template <typename T> inline T* shared_ptr<T>::operator->() const {
+    return ptr_;
+}
+
+template <typename T> template <typename Y> shared_ptr<T>& shared_ptr<T>::operator=(const shared_ptr<Y>& other) {
     shared_ptr(other).swap(*this);
     return *this;
 }

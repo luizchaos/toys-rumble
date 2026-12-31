@@ -341,6 +341,14 @@ game/ui/CMultiRanking.cpp:
 	.sdata      start:0x804B6C70 end:0x804B6CD8
 	.sdata2     start:0x804B9F98 end:0x804B9FB0
 
+game/ui/CNoticeDisplay.cpp:
+	extab       start:0x8001F948 end:0x80020CC0
+	extabindex  start:0x800497E8 end:0x80049B60
+	.text       start:0x800CF8A0 end:0x800D4B50
+	.data       start:0x803A5840 end:0x803A6BD0
+	.sdata      start:0x804B6CD8 end:0x804B6E80
+	.sdata2     start:0x804B9FB0 end:0x804B9FC0
+
 game/world/CNullObj.cpp:
 	extab       start:0x80020CC0 end:0x800211E8
 	extabindex  start:0x80049B60 end:0x80049C74

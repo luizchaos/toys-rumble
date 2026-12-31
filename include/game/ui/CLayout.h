@@ -61,6 +61,7 @@ public:
         void Wait();      // Yields the fiber until the end of the motion
         void WaitStart(); // The same until it leaves the queue
 
+        bool HasStarted() const { return state_ != STATE_WAITING; }
         bool IsFinished() const { return state_ == STATE_FINISHED; }
         // A motion with a loop never finishes, but it can count from its second time on
         bool IsFinished(bool isLoopEnough) const {
