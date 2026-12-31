@@ -95,6 +95,24 @@ private:
     T2 third_;
 };
 
+template <typename T0, typename T1, typename T2, typename T3>
+class tuple<T0, T1, T2, T3, nat, nat, nat, nat, nat, nat> {
+public:
+    tuple(const T0& first, const T1& second, const T2& third, const T3& fourth)
+        : first_(first), second_(second), third_(third), fourth_(fourth) {}
+
+    T0& first() { return first_; }
+    T1& second() { return second_; }
+    T2& third() { return third_; }
+    T3& fourth() { return fourth_; }
+
+private:
+    T0 first_;
+    T1 second_;
+    T2 third_;
+    T3 fourth_;
+};
+
 } // namespace tr1
 } // namespace std
 

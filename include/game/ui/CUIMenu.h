@@ -67,6 +67,8 @@ private:
 struct MenuOption {
     const wchar_t* title;
     int value; // Negative for an option that the player cannot select
+
+    operator const wchar_t* const&() const { return title; } // To sort them
 };
 
 struct MenuParams {

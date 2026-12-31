@@ -16,7 +16,8 @@ void SetMessageFile(int group, std::tr1::shared_ptr<CMsgRes> file);
 
 // `other` when there is no such message
 const wchar_t* GetMessageText(int id, const wchar_t* other);
-inline const wchar_t* GetMessageOrEmpty(int id) {
+// The second parameter has no use
+inline const wchar_t* GetMessageOrEmpty(int id, const wchar_t* = NULL) {
     return GetMessageText(id, L"");
 }
 

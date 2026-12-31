@@ -21,8 +21,8 @@ public:
 
     const std::tr1::shared_ptr<CPiiPersonalData>& GetToy() const { return toy_; }
     int GetPlayer() const { return player_; }
-    u32 GetTypes() const { return types_; }
     u32 GetAttackTypes() const { return attackTypes_; }
+    u32 GetTypes() const { return types_; }
     bool IsMarkedToSell() const { return (flags_ & FLAG_MARKED_TO_SELL) != 0; }
     bool IsInRemote() const { return (flags_ & FLAG_IN_REMOTE) != 0; }
 
