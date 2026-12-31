@@ -401,15 +401,15 @@ template <typename T> class weak_ptr {
 public:
     weak_ptr() : ptr_(NULL), counts_(NULL) {}
     weak_ptr(const weak_ptr& other);
-    weak_ptr(const shared_ptr<T>& other);
+    template <typename Y> weak_ptr(const shared_ptr<Y>& other);
     ~weak_ptr(); // Not after the assignments, for the order of the functions
 
     weak_ptr& operator=(const weak_ptr& other);
 
-    weak_ptr& operator=(const shared_ptr<T>& other);
+    template <typename Y> weak_ptr& operator=(const shared_ptr<Y>& other);
 
     void swap(weak_ptr& other);
-    void reset() { weak_ptr().swap(*this); }
+    void reset();
 
     bool expired() const { return counts_ == NULL || counts_->use_count() == 0; }
     shared_ptr<T> lock() const; // Empty when the object no longer exists
@@ -432,7 +432,8 @@ template <typename T> inline weak_ptr<T>::weak_ptr(const weak_ptr& other) : ptr_
 }
 
 template <typename T>
-inline weak_ptr<T>::weak_ptr(const shared_ptr<T>& other) : ptr_(other.ptr_), counts_(other.counts_) {
+template <typename Y>
+inline weak_ptr<T>::weak_ptr(const shared_ptr<Y>& other) : ptr_(other.ptr_), counts_(other.counts_) {
     if (counts_ != NULL) {
         counts_->retain_weak();
     }
@@ -449,9 +450,13 @@ template <typename T> weak_ptr<T>& weak_ptr<T>::operator=(const weak_ptr& other)
     return *this;
 }
 
-template <typename T> weak_ptr<T>& weak_ptr<T>::operator=(const shared_ptr<T>& other) {
+template <typename T> template <typename Y> weak_ptr<T>& weak_ptr<T>::operator=(const shared_ptr<Y>& other) {
     weak_ptr(other).swap(*this);
     return *this;
+}
+
+template <typename T> void weak_ptr<T>::reset() {
+    weak_ptr().swap(*this);
 }
 
 template <typename T> inline void weak_ptr<T>::swap(weak_ptr& other) {

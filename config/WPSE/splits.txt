@@ -247,6 +247,15 @@ game/world/CGameMap.cpp:
 	.sdata      start:0x804B6790 end:0x804B67D0
 	.sdata2     start:0x804B9E70 end:0x804B9E78
 
+game/session/CGameResult.cpp:
+	extab       start:0x80018500 end:0x80019A1C
+	extabindex  start:0x80048060 end:0x800482A0
+	.text       start:0x800ABD30 end:0x800B2034
+	.rodata     start:0x80352B90 end:0x80352BA8
+	.data       start:0x803A2938 end:0x803A3678
+	.sdata      start:0x804B67D0 end:0x804B6880
+	.sdata2     start:0x804B9E78 end:0x804B9EC8
+
 game/world/CGameStage.cpp:
 	extab       start:0x8001B840 end:0x8001BC8C
 	extabindex  start:0x800487D4 end:0x800488A0

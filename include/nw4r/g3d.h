@@ -1040,6 +1040,7 @@ public:
     void SetPosture(const PostureInfo& posture);
     void GetPosture(PostureInfo* posture) const;
     void SetPerspective(float fovY, float aspect, float near, float far);
+    void SetFrustum(float top, float bottom, float left, float right, float near, float far);
     void SetOrtho(float top, float bottom, float left, float right, float near, float far);
     void GetCameraMtx(math::MTX34* mtx) const;
     void GetProjectionMtx(math::MTX44* mtx) const;

@@ -395,16 +395,7 @@ public:
     // The same, with one more step, which gives other code. The maps use it.
     pair<iterator, bool> insert_pair(const T& value) { return insert(value); }
 
-    template <typename Key> T& find_or_insert(const Key& key) {
-        node* previous;
-        bool isLeft;
-        bool isFirst;
-        node_base* parent = find_leaf(key, previous, isLeft, isFirst);
-        if (previous == NULL || this->begin_(previous->value_, key)) {
-            return insert_at(parent, isLeft, isFirst, T(key, typename T::second_type()))->value_;
-        }
-        return previous->value_;
-    }
+    template <typename Key> T& find_or_insert(const Key& key);
 
     iterator erase(iterator position) {
         node* erased = position.get();
@@ -617,6 +608,18 @@ public:
     using base::insert_pair;
     using base::size;
 };
+
+template <typename T, typename Compare, typename Allocator>
+template <typename Key> T& __tree_imp<T, Compare, Allocator>::find_or_insert(const Key& key) {
+    node* previous;
+    bool isLeft;
+    bool isFirst;
+    node_base* parent = find_leaf(key, previous, isLeft, isFirst);
+    if (previous == NULL || this->begin_(previous->value_, key)) {
+        return insert_at(parent, isLeft, isFirst, T(key, typename T::second_type()))->value_;
+    }
+    return previous->value_;
+}
 
 template <typename T, typename Compare, typename Allocator>
 class __tree : private __tree_base<T, Compare, Allocator> {
