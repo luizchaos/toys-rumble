@@ -18,22 +18,6 @@ template <typename T> struct default_delete<T[]> {
 
 } // namespace detail
 
-template <typename T> class allocator {
-public:
-    T* allocate(size_t count) { return static_cast<T*>(operator new(count * sizeof(T))); }
-    void deallocate(T* memory, size_t) { operator delete(memory); }
-
-    void construct(T* place, const T& value) { new (place) T(value); }
-    void destroy(T* object);
-};
-
-// They have no data, so all of them are equal
-template <typename T, typename U> inline bool operator!=(const allocator<T>&, const allocator<U>&) { return false; }
-
-template <typename T> void allocator<T>::destroy(T* object) {
-    object->~T();
-}
-
 } // namespace std
 
 namespace Metrowerks {
@@ -112,6 +96,30 @@ public:
 private:
     compressed_pair<Allocator, compressed_pair<Count, T*> > ptr_;
 };
+
+} // namespace Metrowerks
+
+namespace std {
+
+template <typename T> class allocator {
+public:
+    T* allocate(size_t count) { return static_cast<T*>(operator new(count * sizeof(T))); }
+    void deallocate(T* memory, size_t) { operator delete(memory); }
+
+    void construct(T* place, const T& value) { new (place) T(value); }
+    void destroy(T* object);
+};
+
+// They have no data, so all of them are equal
+template <typename T, typename U> inline bool operator!=(const allocator<T>&, const allocator<U>&) { return false; }
+
+template <typename T> void allocator<T>::destroy(T* object) {
+    object->~T();
+}
+
+} // namespace std
+
+namespace Metrowerks {
 
 // The only owner of an object
 // A pointer and its deleter, which uses no memory when it is an empty class

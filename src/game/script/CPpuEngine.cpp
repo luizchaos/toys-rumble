@@ -16,7 +16,7 @@
 #include "game/world/IGameMap.h"
 #include "nw4r/g3d.h"
 
-std::tr1::shared_ptr<NPpu::Code> LoadScriptCode(NPpu::CEnvironment* environment, const char* name, int background);
+std::tr1::shared_ptr<NPpu::CCode> LoadScriptCode(NPpu::CEnvironment* environment, const char* name, int background);
 
 std::tr1::weak_ptr<CPpuEnv> CPpuEngine::sDefaultEnvironment;
 MapIndex CPpuEngine::sDefaultDescIndex;
@@ -128,7 +128,7 @@ bool CPpuEngine::Load(const char* name, int mode, const std::tr1::shared_ptr<CPp
     if (!used) {
         return false;
     }
-    std::tr1::shared_ptr<NPpu::Code> code = LoadScriptCode(used.get(), name, mode);
+    std::tr1::shared_ptr<NPpu::CCode> code = LoadScriptCode(used.get(), name, mode);
     if (!code) {
         return false;
     }

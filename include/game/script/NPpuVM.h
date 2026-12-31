@@ -53,24 +53,70 @@ public:
 
 typedef Slice CValue;
 
-// Incomplete. A compiled script.
-struct Code {
-    u8 unk0[0x14];
-    const u32* code;
-};
+class CEngine;
 
-// Incomplete
-class CEnvironment {
+// A compiled script
+class CCode {
 private:
-    int globalCount_;
-    CValue* globals_;
-    u32 nativeCount_;
-    const void* natives_;
+    friend class CEngine;
+
+    const char* name_;
+    int stackSize_;
+    int codeSize_;
+    int stringCount_;
+    int wideCount_;
+    const u32* code_;
+    const char** strings_;
+    const wchar_t** wideStrings_;
 
 public:
-    virtual ~CEnvironment();
+    struct Header {
+        u32 magic;
+        int stackSize;
+        int codeSize;
+        int wideDataSize;
+        int wideCount;
+        int stringDataSize;
+        int stringCount;
+        u32 reserved;
+    };
 
-    // Deletes the objects that no variable uses
+    CCode();
+    virtual ~CCode();
+    virtual void AddReference() {}
+    virtual void RemoveReference() {}
+
+    // The two last parameters are not used
+    bool Load(const char* name, const Header* header, u32 size, int, int);
+
+private:
+    void Clear();
+};
+
+// A function of the game that the scripts can call. It returns what the engine does next.
+struct NativeFunction {
+    int (*function)(CEngine* engine);
+    const char* name;
+    int argumentCount;
+};
+
+// What the scripts share
+class CEnvironment {
+private:
+    friend class CEngine;
+
+    int globalCount_;
+    CValue* globals_;
+    u32 functionCount_;
+    const NativeFunction* functions_;
+
+public:
+    CEnvironment(int globalCount, const NativeFunction* functions, u32 functionCount);
+    virtual ~CEnvironment();
+    virtual void AddReference() {}
+    virtual void RemoveReference() {}
+
+    // Forgets the code of the scripts. The ones that run keep theirs.
     void CollectGarbage();
 };
 
@@ -141,7 +187,7 @@ public:
         Pop(value);
         return value.ToReference();
     }
-    void Init(Code* code, CEnvironment* environment, int frameCapacity, int baseCount, int handlerCapacity);
+    void Init(CCode* code, CEnvironment* environment, int frameCapacity, int baseCount, int handlerCapacity);
     int Run(); // Until the script waits or ends. Returns the state.
     bool Call(CValue* result, int function, int argumentCount, const CValue* arguments);
     bool Reset(); // Stops the script
@@ -157,7 +203,7 @@ public:
     void Drop(int count) { stackSize_ -= count; }
 
     // The number of arguments is in the code, after the call
-    u32 Fetch() { return code_->code[pc_++]; }
+    u32 Fetch() { return code_->code_[pc_++]; }
     int FetchArgumentCount() { return Fetch(); }
     void GetArgument(int index, CValue& value) const; // 0 is the last one
     int GetIntArgument(int index) const;
@@ -172,7 +218,7 @@ public:
 
 private:
     int id_;
-    Code* code_;
+    CCode* code_;
     CEnvironment* environment_;
     u8 unkC[0x10];
     int state_;

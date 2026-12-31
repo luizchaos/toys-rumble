@@ -320,6 +320,7 @@ protected:
     const Compare& compare() const { return begin_; }
     node_allocator& node_alloc() { return root_; }
     node_base* end_node() { return reinterpret_cast<node_base*>(&root_.value); }
+    node_base* end_node() const { return reinterpret_cast<node_base*>(const_cast<node_base**>(&root_.value)); }
 
     // The allocators are empty base classes, which use no memory
     struct size_place : Allocator {
@@ -376,7 +377,8 @@ public:
             destroy(static_cast<node*>(this->root_.value));
             this->size_.value = 0;
             this->root_.value = NULL;
-            this->begin_.value = this->end_node();
+            // The other end_node() keeps the address of the root in a register
+            this->begin_.value = static_cast<const __tree_imp*>(this)->end_node();
         }
     }
 
@@ -707,6 +709,7 @@ public:
     V& operator[](const K& key) { return find_or_insert(key).second; }
     pair<const K, V>& find_or_insert(const K& key) { return tree_.find_or_insert(key); }
     pair<iterator, bool> insert(const pair<const K, V>& value) { return tree_.insert(value); }
+    void clear() { tree_.clear(); }
     iterator find(const K& key) { return tree_.find(key); }
     iterator erase(iterator position) { return tree_.erase(position); }
     void swap(__map_base& other) { tree_.swap(other.tree_); }

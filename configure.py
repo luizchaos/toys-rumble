@@ -461,6 +461,7 @@ config.libs = [
             Object(NonMatching, "game/session/CPlayer.cpp"),
             Object(Matching, "game/graphics/CPostEffect.cpp"),
             Object(NonMatching, "game/script/CPpuEngine.cpp"),
+            Object(Matching, "game/script/CPpuEnv.cpp"),
             Object(Matching, "game/world/CShadowCamera.cpp"),
             Object(Matching, "game/world/CSimpleGround.cpp"),
             Object(NonMatching, "game/script/CValueTable.cpp"),

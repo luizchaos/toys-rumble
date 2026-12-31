@@ -490,6 +490,14 @@ game/script/CPpuEngine.cpp:
 	.sbss       start:0x804B9048 end:0x804B9068
 	.sdata2     start:0x804BA0D0 end:0x804BA0D8
 
+game/script/CPpuEnv.cpp:
+	extab       start:0x80027C60 end:0x800284E0
+	extabindex  start:0x8004B39C end:0x8004B510
+	.text       start:0x801035D0 end:0x8010623C
+	.rodata     start:0x80352EB8 end:0x80354E20
+	.data       start:0x803A97D8 end:0x803AD120
+	.sdata      start:0x804B7168 end:0x804B7310
+
 game/world/CShadowCamera.cpp:
 	extab       start:0x80028E54 end:0x80028F5C
 	extabindex  start:0x8004BC9C end:0x8004BCFC
