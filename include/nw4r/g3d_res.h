@@ -9,6 +9,10 @@
 
 // The parts of the resource files that only the library uses
 
+// A field of a command, with the "shift, width" names of GXRegs.h. The shift comes first, unlike in GX.
+#define RES_GET_BITS(reg, shift, width) ((reg) >> (shift) & ((1 << (width)) - 1))
+#define RES_GET(reg, field) RES_GET_BITS(reg, field)
+
 namespace nw4r {
 namespace g3d {
 
@@ -68,6 +72,9 @@ inline void ResWrite_u32(u8* data, u32 value) {
 
 inline void ResReadBPCmd(const u8* command, u32* value) {
     *value = ResRead_u32(command + 1);
+}
+inline void ResReadXFCmd(const u8* command, u32* value) {
+    *value = ResRead_u32(command + 5);
 }
 void ResWriteBPCmd(u8* command, u32 value);
 void ResWriteBPCmd(u8* command, u32 value, u32 mask);

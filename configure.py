@@ -948,6 +948,8 @@ config.libs = [
             Object(Matching, "nw4r/g3d/resshp.cpp"),
             Object(Matching, "nw4r/g3d/resvtx.cpp"),
             Object(Matching, "nw4r/g3d/obj.cpp"),
+            Object(Matching, "nw4r/g3d/restev.cpp"),
+            Object(Matching, "nw4r/g3d/resmat.cpp"),
             Object(Matching, "nw4r/g3d/restex.cpp"),
             Object(Matching, "nw4r/g3d/resnode.cpp"),
             Object(Matching, "nw4r/g3d/resanm.cpp"),

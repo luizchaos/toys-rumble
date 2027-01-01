@@ -38,6 +38,7 @@ public:
         CAMERA_COUNT = 32,
         FOG_COUNT = 32,
         LIGHT_COUNT = 128,
+        TEXTURE_MATRIX_FUNCTION_COUNT = 256,
         LIGHT_SET_COUNT = 128,
     };
 
@@ -1115,6 +1116,12 @@ public:
         return data.colorsOffset != 0 ? reinterpret_cast<u16*>(reinterpret_cast<u8*>(&data) + data.colorsOffset)
                                       : NULL;
     }
+    const u16* GetPlttData() const {
+        const ResPlttData& data = ref();
+        return data.colorsOffset != 0
+                   ? reinterpret_cast<const u16*>(reinterpret_cast<const u8*>(&data) + data.colorsOffset)
+                   : NULL;
+    }
     GXTlutFmt GetFmt() const { return ref().format; }
     u32 GetNumEntries() const { return ref().colorCount; }
 };
@@ -1136,10 +1143,16 @@ struct ResTexPlttInfoData {
     bool hasEdgeLod;
 };
 
+class ResTexObj;
+class ResTlutObj;
+
 // How a material uses a texture
 class ResTexPlttInfo : public ResCommon<ResTexPlttInfoData> {
 public:
     explicit ResTexPlttInfo(void* data) : ResCommon<ResTexPlttInfoData>(data) {}
+
+    bool Bind(const ResFile file, ResTexObj textures, ResTlutObj palettes);
+    void Release(ResTexObj textures, ResTlutObj palettes);
 
     bool HasPalette() const { return ref().paletteNameOffset != 0; }
     // The offsets are the ones of the texts, after the lengths
@@ -1157,6 +1170,10 @@ public:
         }
         return ResName(NULL);
     }
+
+private:
+    void BindTex_(const ResTex texture, ResTexObj textures);
+    void BindPltt_(const ResPltt palette, ResTlutObj palettes);
 };
 
 struct ResTexObjData {
@@ -1168,8 +1185,13 @@ class ResTexObj : public ResCommon<ResTexObjData> {
 public:
     explicit ResTexObj(void* data) : ResCommon<ResTexObjData>(data) {}
 
+    ResTexObj CopyTo(void* target) const;
+    const GXTexObj* GetTexObj(GXTexMapID map) const;
     GXTexObj* GetTexObj(GXTexMapID map);
+    bool IsValidTexObj(GXTexMapID map) const;
     void Validate(GXTexMapID map);
+    void Invalidate(GXTexMapID map);
+    void EndEdit() {}
 };
 
 struct ResTlutObjData {
@@ -1181,8 +1203,13 @@ class ResTlutObj : public ResCommon<ResTlutObjData> {
 public:
     explicit ResTlutObj(void* data) : ResCommon<ResTlutObjData>(data) {}
 
+    ResTlutObj CopyTo(void* target) const;
+    const GXTlutObj* GetTlut(GXTlut tlut) const;
     GXTlutObj* GetTlut(GXTlut tlut);
+    bool IsValidTlut(GXTlut tlut) const;
     void Validate(GXTlut tlut);
+    void Invalidate(GXTlut tlut);
+    void EndEdit() {}
 };
 
 struct TexSrt : TexSrtTypedef {
@@ -1192,6 +1219,8 @@ struct TexSrt : TexSrtTypedef {
         FLAG_ROTATION_ZERO = 1 << 2,
         FLAG_TRANSLATION_ZERO = 1 << 3,
         FLAG_COUNT = 4,
+
+        FLAGS_IDENTITY = FLAG_EXISTS | FLAG_SCALE_ONE | FLAG_ROTATION_ZERO | FLAG_TRANSLATION_ZERO,
     };
 
     float scaleS;
@@ -1202,18 +1231,26 @@ struct TexSrt : TexSrtTypedef {
 };
 
 struct TexMtxEffect {
+    enum {
+        FLAG_IDENTITY = 1 << 0,
+    };
+
     s8 camera;
     s8 light;
     u8 mapMode;
     u8 flags;
-    float transform[3][4];
+    math::_MTX34 transform;
 };
 
 struct ResTexSrtData {
+    enum {
+        TEXTURE_COUNT = 8,
+    };
+
     u32 flags; // The ones of each TexSrt
-    u32 matrixMode;
-    TexSrt transforms[8];
-    TexMtxEffect effects[8];
+    TexSrtTypedef::TexMatrixMode matrixMode;
+    TexSrt transforms[TEXTURE_COUNT];
+    TexMtxEffect effects[TEXTURE_COUNT];
 };
 
 struct ResGenModeData {
@@ -1228,23 +1265,77 @@ class ResGenMode : public ResCommon<ResGenModeData> {
 public:
     explicit ResGenMode(void* data) : ResCommon<ResGenModeData>(data) {}
 
+    ResGenMode CopyTo(void* target) const;
     void GXSetNumTexGens(u8 count);
     void GXSetNumTevStages(u8 count);
     u8 GXGetNumTexGens() const { return IsValid() ? data_->texGenCount : 0; }
+    u8 GXGetNumChans() const { return IsValid() ? data_->channelCount : 0; }
     u8 GXGetNumTevStages() const { return IsValid() ? data_->tevStageCount : 0; }
+    u8 GXGetNumIndStages() const { return IsValid() ? data_->indirectStageCount : 0; }
+    GXCullMode GXGetCullMode() const { return IsValid() ? data_->cullMode : GX_CULL_ALL; }
+    void EndEdit() {}
 };
 
-// The next ones are commands of the graphics processor
+struct ResMatMiscData {
+    // How the matrix of an indirect texture is made
+    enum IndirectMethod {
+        INDIRECT_WARP,
+        INDIRECT_NORMAL_MAP,
+        INDIRECT_NORMAL_MAP_SPECULAR,
+        INDIRECT_FUR,
+        INDIRECT_RESERVED_0,
+        INDIRECT_RESERVED_1,
+        INDIRECT_USER_0,
+        INDIRECT_USER_1,
+        INDIRECT_METHOD_COUNT,
+    };
+
+    GXBool isDepthFirst; // The depth is compared before the texture
+    s8 lightSet;
+    s8 fog;
+    u8 padding;
+    u8 indirectMethods[4];
+    s8 normalMapLights[4];
+};
+
+class ResMatMisc : public ResCommon<ResMatMiscData> {
+public:
+    explicit ResMatMisc(void* data) : ResCommon<ResMatMiscData>(data) {}
+
+    ResMatMisc CopyTo(void* target) const;
+    GXBool GXGetZCompLoc() const;
+    int GetLightSetIdx() const;
+    int GetFogIdx() const;
+    void GetIndirectTexMtxCalcMethod(GXIndTexMtxID id, ResMatMiscData::IndirectMethod* method, s8* light);
+    void EndEdit() {}
+};
+
+// The sizes of the commands of the graphics processor that the materials keep
+enum {
+    RES_BP_COMMAND_SIZE = 5,
+    RES_XF_COMMAND_SIZE = 9,
+};
+
 struct ResIndMtxAndScaleDL {
-    u8 commands[64];
+    u8 scales[2][RES_BP_COMMAND_SIZE];
+    u8 matrix0[3][RES_BP_COMMAND_SIZE];
+    u8 padding[7];
+    u8 matrix1[3][RES_BP_COMMAND_SIZE];
+    u8 matrix2[3][RES_BP_COMMAND_SIZE];
+    u8 paddingToo[2];
 };
 
 class ResMatIndMtxAndScale : public ResCommon<ResIndMtxAndScaleDL> {
 public:
     explicit ResMatIndMtxAndScale(void* data) : ResCommon<ResIndMtxAndScaleDL>(data) {}
 
+    ResMatIndMtxAndScale CopyTo(void* target) const;
+    void CallDisplayList(u8 stageCount, bool isSync) const;
+    bool GXGetIndTexMtx(GXIndTexMtxID id, math::MTX34* matrix) const;
+    bool GXGetIndTexMtx(GXIndTexMtxID id, math::MTX34* matrix, s8* exponent) const;
     void GXSetIndTexMtx(GXIndTexMtxID id, const math::MTX34& matrix, s8 exponent);
     void DCStore(bool isSync);
+    void EndEdit() { DCStore(false); }
 };
 
 struct ResChanData {
@@ -1263,34 +1354,71 @@ struct ResChanData {
 class ResMatChan : public ResCommon<ResChanData> {
 public:
     explicit ResMatChan(void* data) : ResCommon<ResChanData>(data) {}
+
+    ResMatChan CopyTo(void* target) const;
+    bool GXGetChanMatColor(GXChannelID id, GXColor* color) const;
+    bool GXGetChanCtrl(GXChannelID id, GXBool* isEnabled, GXColorSrc* ambientSource, GXColorSrc* materialSource,
+                       GXLightID* lights, GXDiffuseFn* diffuse, GXAttnFn* attenuation) const;
+    void EndEdit() {}
 };
 
 struct ResTevColorDL {
-    u8 commands[0x80];
+    u8 colors[3][4][RES_BP_COMMAND_SIZE];
+    u8 padding[4];
+    u8 constants[4][2][RES_BP_COMMAND_SIZE];
+    u8 paddingToo[24];
 };
 
 class ResMatTevColor : public ResCommon<ResTevColorDL> {
 public:
     explicit ResMatTevColor(void* data) : ResCommon<ResTevColorDL>(data) {}
 
+    ResMatTevColor CopyTo(void* target) const;
+    void CallDisplayList(bool isSync) const;
     bool GXGetTevColor(GXTevRegID id, GXColor* color) const;
     void GXSetTevColor(GXTevRegID id, GXColor color);
     bool GXGetTevKColor(GXTevKColorID id, GXColor* color) const;
     void GXSetTevKColor(GXTevKColorID id, GXColor color);
     void DCStore(bool sync);
+    void EndEdit() { DCStore(false); }
 };
 
 struct ResTexCoordGenDL {
-    u8 commands[0xA0];
+    u8 generators[8][2][RES_XF_COMMAND_SIZE];
+    u8 padding[16];
 };
 
 class ResMatTexCoordGen : public ResCommon<ResTexCoordGenDL> {
 public:
     explicit ResMatTexCoordGen(void* data) : ResCommon<ResTexCoordGenDL>(data) {}
 
+    ResMatTexCoordGen CopyTo(void* target) const;
+    void CallDisplayList(u8 count, bool isSync) const;
     void GXSetTexCoordGen2(GXTexCoordID id, GXTexGenType type, GXTexGenSrc source, GXBool isNormalized,
                            u32 postMatrix);
     void DCStore(bool sync);
+    void EndEdit() { DCStore(false); }
+};
+
+// The commands of the stages that mix the colors, where a part has two stages
+struct ResTevCommonDL {
+    u8 swapTables[4][4][RES_BP_COMMAND_SIZE];
+    u8 indirectOrder[RES_BP_COMMAND_SIZE];
+    u8 padding[11];
+};
+
+struct ResTevVariableDL {
+    u8 constantColors[2][RES_BP_COMMAND_SIZE];
+    u8 order[RES_BP_COMMAND_SIZE];
+    u8 colorCombiners[2][RES_BP_COMMAND_SIZE];
+    u8 alphaCombiners[2][RES_BP_COMMAND_SIZE];
+    u8 indirects[2][RES_BP_COMMAND_SIZE];
+    u8 padding[3];
+};
+
+struct ResTevDL {
+    ResTevCommonDL common;
+    ResTevVariableDL stages[8];
 };
 
 struct ResTevData {
@@ -1301,43 +1429,104 @@ struct ResTevData {
     u8 unused[3];
     u8 maps[8]; // By texture coordinate
     u8 unusedToo[8]; // The game keeps values in the last two
-    u8 commands[0x1E0];
+    ResTevDL list;
 };
 
 class ResTev : public ResCommon<ResTevData> {
 public:
     explicit ResTev(void* data) : ResCommon<ResTevData>(data) {}
 
+    ResTev CopyTo(void* target);
+    void CallDisplayList(bool isSync) const;
+    bool GXGetTevOrder(GXTevStageID stage, GXTexCoordID* coordinate, GXTexMapID* map, GXChannelID* channel) const;
+    u8 GetNumTevStages() const { return ref().stageCount; }
     void SetNumTevStages(u8 count);
     void GXSetTevKColorSel(GXTevStageID stage, GXTevKColorSel color);
     void GXSetTevOrder(GXTevStageID stage, GXTexCoordID coordinate, GXTexMapID map, GXChannelID channel);
     void GXSetTevColorIn(GXTevStageID stage, GXTevColorArg a, GXTevColorArg b, GXTevColorArg c, GXTevColorArg d);
     void GXSetTevColorOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale scale, GXBool clamp,
                          GXTevRegID result);
+    void GXSetTevSwapMode(GXTevStageID stage, GXTevSwapSel rasterTable, GXTevSwapSel textureTable);
     void GXSetTevAlphaIn(GXTevStageID stage, GXTevAlphaArg a, GXTevAlphaArg b, GXTevAlphaArg c, GXTevAlphaArg d);
     void GXSetTevAlphaOp(GXTevStageID stage, GXTevOp op, GXTevBias bias, GXTevScale scale, GXBool clamp,
                          GXTevRegID result);
     void DCStore(bool sync);
+    void EndEdit() { DCStore(false); }
 };
 
 // What a material does with the pixels, as commands of the graphics processor
 struct ResPixDL {
-    u8 commands[32];
+    u8 alphaCompare[RES_BP_COMMAND_SIZE];
+    u8 depthMode[RES_BP_COMMAND_SIZE];
+    u8 blendMode[2][RES_BP_COMMAND_SIZE];
+    u8 constantAlpha[RES_BP_COMMAND_SIZE];
+    u8 padding[7];
 };
 
 class ResMatPix : public ResCommon<ResPixDL> {
 public:
     explicit ResMatPix(void* data) : ResCommon<ResPixDL>(data) {}
 
+    ResMatPix CopyTo(void* target) const;
+    void CallDisplayList(bool isSync) const;
     void GXSetDstAlpha(GXBool isEnabled, u8 alpha);
+    void DCStore(bool isSync);
+    void EndEdit() { DCStore(false); }
 };
 
 class ResTexSrt : public ResCommon<ResTexSrtData> {
 public:
     explicit ResTexSrt(void* data) : ResCommon<ResTexSrtData>(data) {}
 
+    ResTexSrt CopyTo(void* target) const;
     bool SetEffectMtx(u32 index, const math::MTX34* mtx);
     bool SetMapMode(u32 index, u32 mode, int camera, int light);
+
+    TexSrt::Flags GetTexSrtFlag(u32 index) const {
+        return static_cast<TexSrt::Flags>((ref().flags >> index * TexSrt::FLAG_COUNT) & TexSrt::FLAGS_IDENTITY);
+    }
+    bool IsExist(u32 index) const {
+        if (IsValid()) {
+            return data_->flags & (1 << index * TexSrt::FLAG_COUNT);
+        } else {
+            return false;
+        }
+    }
+    bool IsIdentity(u32 index) const {
+        return ((ref().flags >> index * TexSrt::FLAG_COUNT) & TexSrt::FLAGS_IDENTITY) == TexSrt::FLAGS_IDENTITY &&
+               (ref().effects[index].flags & TexMtxEffect::FLAG_IDENTITY);
+    }
+    TexSrtTypedef::TexMatrixMode GetTexMtxMode() const { return ref().matrixMode; }
+    void EndEdit() {}
+};
+
+struct ResMatFurData {
+    enum LayerInterval {
+        INTERVAL_UNIFORM,
+        INTERVAL_TIP,
+    };
+
+    float length;
+    u32 layerCount;
+    LayerInterval interval;
+    float alphaCurve;
+    float specularCurve;
+};
+
+// The fur of a material, drawn in layers
+class ResMatFur : public ResCommon<ResMatFurData> {
+public:
+    explicit ResMatFur(void* data) : ResCommon<ResMatFurData>(data) {}
+
+    float GetLyrRate(u32 layer) const;
+};
+
+// The display lists of a material
+struct ResMatDLData {
+    ResPixDL pixels;
+    ResTevColorDL colors;
+    ResIndMtxAndScaleDL indirectMatrices;
+    ResTexCoordGenDL coordinates;
 };
 
 struct ResMatData {
@@ -1346,11 +1535,18 @@ struct ResMatData {
     s32 nameOffset;
     u32 id;
     u32 flags;
-    u8 generationMode[8];
-    u8 misc[12];
+    ResGenModeData generationMode;
+    ResMatMiscData misc;
     s32 tevOffset;
     u32 textureCount;
     s32 texturesOffset;
+    s32 furOffset;
+    s32 userDataOffset;
+    s32 listsOffset;
+    ResTexObjData textures;
+    ResTlutObjData palettes;
+    ResTexSrtData textureMatrices;
+    ResChanData channels;
 };
 
 class ResMat : public ResCommon<ResMatData> {
@@ -1361,6 +1557,9 @@ public:
     bool Bind(const ResFile file);
     void Release();
 
+    ResMdl GetParent();
+    ResTev GetResTev();
+    ResMatFur GetResMatFur();
     u32 GetID() const { return ref().id; }
     const char* GetName() const { return ResCommon<ResMatData>::FromOffset<char>(ref().nameOffset); }
     ResUserData GetResUserData();
@@ -1369,6 +1568,21 @@ public:
         ResTexPlttInfoData* textures = FromOffset<ResTexPlttInfoData>(ref().texturesOffset);
         return ResTexPlttInfo(&textures[index]);
     }
+
+    ResMatDLData* GetResMatDLData() { return FromOffset<ResMatDLData>(ref().listsOffset); }
+
+    ResGenMode GetResGenMode() { return ResGenMode(&ref().generationMode); }
+    ResMatMisc GetResMatMisc() { return ResMatMisc(&ref().misc); }
+    ResMatPix GetResMatPix() { return ResMatPix(&GetResMatDLData()->pixels); }
+    ResMatTevColor GetResMatTevColor() { return ResMatTevColor(&GetResMatDLData()->colors); }
+    ResMatIndMtxAndScale GetResMatIndMtxAndScale() {
+        return ResMatIndMtxAndScale(&GetResMatDLData()->indirectMatrices);
+    }
+    ResMatTexCoordGen GetResMatTexCoordGen() { return ResMatTexCoordGen(&GetResMatDLData()->coordinates); }
+    ResTlutObj GetResTlutObj() { return ResTlutObj(&ref().palettes); }
+    ResTexObj GetResTexObj() { return ResTexObj(&ref().textures); }
+    ResTexSrt GetResTexSrt() { return ResTexSrt(&ref().textureMatrices); }
+    ResMatChan GetResMatChan() { return ResMatChan(&ref().channels); }
 
 private:
     template <typename T> T* FromOffset(s32 offset) {

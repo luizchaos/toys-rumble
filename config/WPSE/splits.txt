@@ -1757,6 +1757,16 @@ nw4r/g3d/resmdl.cpp:
 nw4r/g3d/resshp.cpp:
 	.text       start:0x8024E100 end:0x8024E9C4
 
+nw4r/g3d/restev.cpp:
+	.text       start:0x8024E9D0 end:0x8024F0A8
+	.rodata     start:0x8036C690 end:0x8036C6F0
+	.data       start:0x803C58C0 end:0x803C58D0
+
+nw4r/g3d/resmat.cpp:
+	.text       start:0x8024F0B0 end:0x80250AFC
+	.data       start:0x803C58D0 end:0x803C5924
+	.sdata2     start:0x804BAA98 end:0x804BAACC
+
 nw4r/g3d/resvtx.cpp:
 	.text       start:0x80250B00 end:0x80250F18
 
