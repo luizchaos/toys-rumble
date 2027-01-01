@@ -882,7 +882,7 @@ config.libs = [
             Object(Matching, "nw4r/lyt/TextBox.cpp"),
             Object(Matching, "nw4r/lyt/Window.cpp"),
             Object(Matching, "nw4r/lyt/Bounding.cpp"),
-            Object(NonMatching, "nw4r/lyt/Material.cpp"),
+            Object(Matching, "nw4r/lyt/Material.cpp"),
             Object(Matching, "nw4r/lyt/Animation.cpp"),
             Object(Matching, "nw4r/lyt/Common.cpp"),
             Object(Matching, "nw4r/lyt/Util.cpp"),
