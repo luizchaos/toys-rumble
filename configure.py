@@ -975,6 +975,12 @@ config.libs = [
             Object(Matching, "nw4r/g3d/camera.cpp"),
             Object(Matching, "nw4r/g3d/anmscn.cpp"),
             Object(Matching, "nw4r/g3d/dcc.cpp"),
+            Object(Matching, "nw4r/g3d/scnobj.cpp"),
+            Object(Matching, "nw4r/g3d/transform.cpp"),
+            Object(Matching, "nw4r/g3d/workmem.cpp"),
+            Object(Matching, "nw4r/g3d/basic.cpp"),
+            Object(Matching, "nw4r/g3d/init.cpp"),
+            Object(Matching, "nw4r/ut/LockedCache.cpp"),
             # With the options of the game
             Object(Matching, "nw4r/ut/CntFileStream.cpp", cflags=cflags_game),
         ],

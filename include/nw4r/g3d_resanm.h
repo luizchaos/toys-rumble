@@ -73,10 +73,6 @@ inline ResName GetName(const s32* names, int index) {
     return ResName((char*)names + offset - sizeof(u32));
 }
 
-inline u32 GetAligned4(u32 size) {
-    return (size + 3) & ~3;
-}
-
 } // namespace detail
 
 struct ClrAnmResult {

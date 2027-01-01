@@ -3,7 +3,9 @@
 
 #include "nw4r/math.h"
 #include "revolution/gx.h"
+#include "revolution/os/OSCache.h"
 #include "revolution/os/OSFont.h"
+#include "revolution/os/OSThread.h"
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -48,6 +50,30 @@ template <typename T> inline T BitExtract(T value, int position, int length) {
     const T mask = (1 << length) - 1;
     return (value >> position) & mask;
 }
+
+// The part of the cache of the processor that a program can use as memory
+namespace LC {
+
+void Enable();
+void Disable();
+bool Lock(); // False when it is not enabled
+void Unlock();
+void LoadBlocks(void* target, void* source, u32 blockCount);
+void StoreBlocks(void* target, void* source, u32 blockCount);
+void StoreData(void* target, void* source, u32 size);
+
+inline void* GetBase() {
+    return reinterpret_cast<void*>(0xE0000000);
+}
+
+// Lets the other threads work until only `length` copies are left
+inline void QueueWaitEx(u32 length) {
+    while (LCQueueLength() != length) {
+        OSYieldThread();
+    }
+}
+
+} // namespace LC
 
 struct Color : GXColor {
     Color() { *this = 0xFFFFFFFF; }

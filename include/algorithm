@@ -26,6 +26,13 @@ template <typename Iterator, typename Result> inline Result copy(Iterator first,
     return result;
 }
 
+template <typename Iterator, typename T> inline Iterator find(Iterator first, Iterator last, const T& value) {
+    while (first != last && !(*first == value)) {
+        ++first;
+    }
+    return first;
+}
+
 template <typename T> inline void fill_n(T* place, unsigned long count, const T& value) {
     for (; count != 0; --count, ++place) {
         *place = value;

@@ -1812,6 +1812,10 @@ nw4r/g3d/resanmshp.cpp:
 	.text       start:0x802552B0 end:0x80255418
 	.sdata2     start:0x804BAB70 end:0x804BAB78
 
+nw4r/g3d/transform.cpp:
+	.text       start:0x80255420 end:0x80255724
+	.sdata2     start:0x804BAB78 end:0x804BAB7C
+
 nw4r/g3d/anmvis.cpp:
 	.text       start:0x80255730 end:0x80255EBC
 	.rodata     start:0x8036C710 end:0x8036C738
@@ -1873,9 +1877,29 @@ nw4r/g3d/cpu.cpp:
 nw4r/g3d/dcc.cpp:
 	.text       start:0x80261C80 end:0x80261D64
 
+nw4r/g3d/workmem.cpp:
+	.text       start:0x80261D70 end:0x80261DBC
+	.bss        start:0x80434F80 end:0x8044CF80
+
 nw4r/g3d/camera.cpp:
 	.text       start:0x80264720 end:0x8026561C
 	.sdata2     start:0x804BACA8 end:0x804BACD8
+
+nw4r/g3d/basic.cpp:
+	.text       start:0x80265620 end:0x802658E8
+	.sdata2     start:0x804BACD8 end:0x804BACE4
+
+nw4r/g3d/scnobj.cpp:
+	.text       start:0x80267D40 end:0x802695CC
+	.rodata     start:0x8036C960 end:0x8036C990
+	.data       start:0x803C5ED0 end:0x803C5F94
+	.sbss       start:0x804B9318 end:0x804B931C
+	.sdata2     start:0x804BAD28 end:0x804BAD30
+
+nw4r/g3d/init.cpp:
+	.text       start:0x80270990 end:0x80270A88
+	.data       start:0x803C6150 end:0x803C6198
+	.sdata      start:0x804B89C8 end:0x804B89CC
 
 nw4r/g3d/fog.cpp:
 	.text       start:0x80270A90 end:0x80270C00
@@ -1922,6 +1946,11 @@ nw4r/ut/NandFileStream.cpp:
 	.ctors      start:0x80352A78 end:0x80352A7C
 	.data       start:0x803C6988 end:0x803C69E8
 	.sbss       start:0x804B93D0 end:0x804B93D8
+
+nw4r/ut/LockedCache.cpp:
+	.text       start:0x802942B0 end:0x80294488
+	.ctors      start:0x80352A7C end:0x80352A80
+	.bss        start:0x804524A8 end:0x804524C4
 
 nw4r/ut/Font.cpp:
 	.text       start:0x80294490 end:0x80294534

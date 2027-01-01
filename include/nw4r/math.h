@@ -522,6 +522,12 @@ struct QUAT {
     operator const Quaternion*() const { return reinterpret_cast<const Quaternion*>(this); }
 };
 
+// The scale goes after `matrix`
+inline MTX34* MTX34Scale(MTX34* result, const VEC3* scale, const MTX34* matrix) {
+    PSMTXScaleApply(*matrix, *result, scale->x, scale->y, scale->z);
+    return result;
+}
+
 inline QUAT* MTX34ToQUAT(QUAT* result, const MTX34* matrix) {
     C_QUATMtx(*result, *matrix);
     return result;

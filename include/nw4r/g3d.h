@@ -228,6 +228,17 @@ public:
 };
 
 struct ResNodeData {
+    // Nodes that turn to the camera
+    enum Billboard {
+        BILLBOARD_OFF,
+        BILLBOARD_STD,
+        BILLBOARD_PERSP_STD,
+        BILLBOARD_ROT,
+        BILLBOARD_PERSP_ROT,
+        BILLBOARD_Y,
+        BILLBOARD_PERSP_Y,
+    };
+
     enum {
         FLAG_TRANSLATION_ZERO = 1 << 1,
         FLAG_ROTATION_ZERO = 1 << 2,
@@ -1395,10 +1406,21 @@ public:
     };
 
     enum {
-        G3DPROC_UPDATEFRAME = 1 << 3,
+        // The ones that an object can disable, in the order of its flags
+        G3DPROC_CALC_WORLD = 1,
+        G3DPROC_CALC_MAT,
+        G3DPROC_CALC_VTX,
+        G3DPROC_CALC_VIEW,
+        G3DPROC_GATHER_SCNOBJ,
+        G3DPROC_DRAW_OPA,
+        G3DPROC_DRAW_XLU,
+        G3DPROC_UPDATEFRAME,
+        G3DPROC_OPTIONAL_END,
+
         G3DPROC_CHILD_DETACHED = 0x10001,
         G3DPROC_ATTACH_PARENT = 0x10002,
         G3DPROC_DETACH_PARENT = 0x10003,
+        G3DPROC_ZSORT = 0x10004,
     };
 
     G3dObj(MEMAllocator* allocator, G3dObj* parent) : parent_(parent), allocator_(allocator) {}
@@ -2466,6 +2488,14 @@ public:
     bool IsFogRangeAdjEnable() const { return IsValid() && ref().isAdjusted == TRUE; }
 };
 
+namespace detail {
+
+inline u32 GetAligned4(u32 size) {
+    return (size + 3) & ~3;
+}
+
+} // namespace detail
+
 class AnmScnRes;
 struct LightAnmResult;
 struct FogAnmResult;
@@ -2571,6 +2601,18 @@ private:
     NW4R_G3D_TYPE_DECL(AnmScnRes, AnmScn);
 };
 
+enum ResMdlDrawMode {
+    RESMDL_DRAWMODE_SORT_OPA_Z = 1 << 0,
+    RESMDL_DRAWMODE_SORT_XLU_Z = 1 << 1,
+    RESMDL_DRAWMODE_IGNORE_MATERIAL = 1 << 2,
+    RESMDL_DRAWMODE_FORCE_LIGHTOFF = 1 << 3,
+    RESMDL_DRAWMODE_NOPPCSYNC = 1 << 4,
+    RESMDL_DRAWMODE_DEFAULT = RESMDL_DRAWMODE_SORT_XLU_Z,
+};
+
+// What the camera sees. Without it, the library draws every object.
+extern const math::FRUSTUM* gpCullingFrustum;
+
 class IScnObjCallback;
 
 // An object of the scene
@@ -2627,16 +2669,9 @@ public:
 
     typedef ForEachResult (*ForEachFunc)(ScnObj* object, void* info);
 
+    explicit ScnObj(MEMAllocator* allocator);
     virtual void G3dProc(u32 task, u32 param, void* info) = 0;
     virtual ~ScnObj();
-
-    void SetCallback(IScnObjCallback* callback) { callback_ = callback; }
-    void SetPriorityDrawXlu(int priority);
-    int GetPriorityDrawXlu() const { return priorityTranslucent_; }
-    bool SetMtx(ScnObjMtxType type, const math::MTX34& mtx);
-    bool SetBoundingVolume(ScnObjBoundingVolumeType type, const math::AABB* volume); // NULL for none
-    void EnableScnObjCallbackTiming(Timing timing);
-    void EnableScnObjCallbackExecOp(ExecOp operation);
 
     virtual ForEachResult ForEach(ForEachFunc function, void* info, bool postOrder) = 0;
     virtual bool SetScnObjOption(u32 option, u32 value);
@@ -2645,16 +2680,106 @@ public:
     virtual float GetValueForSortXlu() const;
     virtual void CalcWorldMtx(const math::MTX34* parent, u32* param);
 
-private:
+    void CalcViewMtx(const math::MTX34* camera);
+    bool SetMtx(ScnObjMtxType type, const math::MTX34* mtx); // NULL for the identity
+    bool SetMtx(ScnObjMtxType type, const math::MTX34& mtx);
+    bool GetMtx(ScnObjMtxType type, math::MTX34* mtx) const;
+    const math::MTX34* GetMtxPtr(ScnObjMtxType type) const { return &transforms_[type]; }
+
+    // From 0 to 255. The lowest goes first.
+    void SetPriorityDrawOpa(int priority);
+    void SetPriorityDrawXlu(int priority);
+    int GetPriorityDrawOpa() const { return priorityOpaque_; }
+    int GetPriorityDrawXlu() const { return priorityTranslucent_; }
+
+    void SetCallback(IScnObjCallback* callback) { callback_ = callback; }
+    void EnableScnObjCallbackTiming(Timing timing);
+    void DisableScnObjCallbackTiming(Timing timing);
+    void EnableScnObjCallbackExecOp(ExecOp operation);
+    bool SetBoundingVolume(ScnObjBoundingVolumeType type, const math::AABB* volume); // NULL for none
+    bool GetBoundingVolume(ScnObjBoundingVolumeType type, math::AABB* volume) const;
+
+protected:
+    enum ScnObjFlag {
+        SCNOBJFLAG_DISABLE_CALC_WORLD = 1 << 0,
+        SCNOBJFLAG_DISABLE_CALC_MAT = 1 << 1,
+        SCNOBJFLAG_DISABLE_CALC_VTX = 1 << 2,
+        SCNOBJFLAG_DISABLE_CALC_VIEW = 1 << 3,
+        SCNOBJFLAG_DISABLE_GATHER_SCNOBJ = 1 << 4,
+        SCNOBJFLAG_DISABLE_DRAW_OPA = 1 << 5,
+        SCNOBJFLAG_DISABLE_DRAW_XLU = 1 << 6,
+        SCNOBJFLAG_DISABLE_UPDATEFRAME = 1 << 7,
+        SCNOBJFLAG_IGNORE_TRANSLATION = 1 << 8, // Of the animations of the nodes
+        SCNOBJFLAG_ENABLE_CULLING = 1 << 28,
+        SCNOBJFLAG_NOT_GATHER_DRAW_OPA = 1 << 29,
+        SCNOBJFLAG_NOT_GATHER_DRAW_XLU = 1 << 30,
+        SCNOBJFLAG_MTX_LOCAL_IDENTITY = 1 << 31,
+        SCNOBJFLAG_DISABLE_DRAW = SCNOBJFLAG_DISABLE_DRAW_OPA | SCNOBJFLAG_DISABLE_DRAW_XLU,
+    };
+
+    void SetScnObjFlag(ScnObjFlag flag, u32 isSet) {
+        if (isSet) {
+            flags_ |= flag;
+        } else {
+            flags_ &= ~flag;
+        }
+    }
+    u32 TestScnObjFlag(ScnObjFlag flag) const { return (flags_ & flag) != 0; }
+    bool IsG3dProcDisabled(u32 task) const {
+        if (task < G3DPROC_OPTIONAL_END && ((1 << (task - 1)) & flags_)) {
+            return true;
+        }
+        return false;
+    }
+
+    inline void CheckCallback_CALC_VIEW(Timing timing, u32 param, void* info);
+    inline void CheckCallback_CALC_MAT(Timing timing, u32 param, void* info);
+    inline void CheckCallback_CALC_WORLD(Timing timing, u32 param, void* info);
+    inline void CheckCallback_DRAW_OPA(Timing timing, u32 param, void* info);
+    inline void CheckCallback_DRAW_XLU(Timing timing, u32 param, void* info);
+
     math::MTX34 transforms_[MTX_TYPE_MAX];
-    math::VEC3 volumes_[2][2]; // The minimum and the maximum, for the object and for the world
+    math::AABB volumes_[BOUNDINGVOLUME_MAX];
+
+private:
     u32 flags_;
     u8 priorityOpaque_;
     u8 priorityTranslucent_;
+    u8 unused_;
+    u8 unusedToo_;
     IScnObjCallback* callback_;
     u8 callbackTiming_;
     u8 callbackDeleteOption_;
     u16 callbackOperations_;
+
+    NW4R_G3D_TYPE_DECL(ScnObj, G3dObj);
+};
+
+// A list of the objects to draw
+class IScnObjGather {
+public:
+    typedef bool (*LessThanFunc)(const ScnObj* a, const ScnObj* b);
+
+    enum CullingStatus {
+        CULLINGSTATUS_INTERSECT,
+        CULLINGSTATUS_INSIDE,
+        CULLINGSTATUS_OUTSIDE,
+        CULLINGSTATUS_NOTEST,
+    };
+
+    enum CheckStatus {
+        CHECKSTATUS_GATHER_SCNOBJ,
+        CHECKSTATUS_IGNORE_SCNOBJ,
+    };
+
+    virtual ~IScnObjGather() {}
+    virtual CullingStatus Add(ScnObj* object, bool isOpaque, bool isTranslucent) = 0;
+    virtual void Clear() = 0;
+    virtual void ZSort() = 0;
+    virtual void Sort() = 0;
+    virtual void Sort(LessThanFunc opaque, LessThanFunc translucent) = 0;
+    virtual void DrawOpa(ResMdlDrawMode* mode) = 0;
+    virtual void DrawXlu(ResMdlDrawMode* mode) = 0;
 };
 
 // Receives the work of an object of the scene
@@ -2667,6 +2792,36 @@ public:
     virtual void ExecCallback_DRAW_OPA(ScnObj::Timing timing, ScnObj* object, u32 param, void* info) {}
     virtual void ExecCallback_DRAW_XLU(ScnObj::Timing timing, ScnObj* object, u32 param, void* info) {}
 };
+
+void ScnObj::CheckCallback_CALC_VIEW(Timing timing, u32 param, void* info) {
+    if (callback_ != NULL && (callbackOperations_ & EXECOP_CALC_VIEW) && (callbackTiming_ & timing)) {
+        callback_->ExecCallback_CALC_VIEW(timing, this, param, info);
+    }
+}
+
+void ScnObj::CheckCallback_CALC_MAT(Timing timing, u32 param, void* info) {
+    if (callback_ != NULL && (callbackOperations_ & EXECOP_CALC_MAT) && (callbackTiming_ & timing)) {
+        callback_->ExecCallback_CALC_MAT(timing, this, param, info);
+    }
+}
+
+void ScnObj::CheckCallback_CALC_WORLD(Timing timing, u32 param, void* info) {
+    if (callback_ != NULL && (callbackOperations_ & EXECOP_CALC_WORLD) && (callbackTiming_ & timing)) {
+        callback_->ExecCallback_CALC_WORLD(timing, this, param, info);
+    }
+}
+
+void ScnObj::CheckCallback_DRAW_OPA(Timing timing, u32 param, void* info) {
+    if (callback_ != NULL && (callbackOperations_ & EXECOP_DRAW_OPA) && (callbackTiming_ & timing)) {
+        callback_->ExecCallback_DRAW_OPA(timing, this, param, info);
+    }
+}
+
+void ScnObj::CheckCallback_DRAW_XLU(Timing timing, u32 param, void* info) {
+    if (callback_ != NULL && (callbackOperations_ & EXECOP_DRAW_XLU) && (callbackTiming_ & timing)) {
+        callback_->ExecCallback_DRAW_XLU(timing, this, param, info);
+    }
+}
 
 class FuncObjCalcWorld;
 class WorldMtxManip;
@@ -2683,16 +2838,34 @@ public:
 // An object without others inside
 class ScnLeaf : public ScnObj {
 public:
+    enum ScaleProperty {
+        NOT_SCALED,
+        UNIFORM_SCALED,
+        NONUNIFORM_SCALED,
+    };
+
+    enum ScnLeafOption {
+        OPTION_DISABLE_DRAW_ALL = 0x10001,
+    };
+
+    explicit ScnLeaf(MEMAllocator* allocator) : ScnObj(allocator), scale_(1.0f, 1.0f, 1.0f) {}
     virtual void G3dProc(u32 task, u32 param, void* info) = 0;
-    virtual ~ScnLeaf();
+    virtual ~ScnLeaf() {}
 
     virtual ForEachResult ForEach(ForEachFunc function, void* info, bool postOrder);
     virtual bool SetScnObjOption(u32 option, u32 value);
     virtual bool GetScnObjOption(u32 option, u32* value) const;
     virtual void CalcWorldMtx(const math::MTX34* parent, u32* param);
 
+    ScaleProperty GetScaleProperty() const;
+
+protected:
+    void DefG3dProcScnLeaf(u32 task, u32 param, void* info);
+
 private:
     math::VEC3 scale_;
+
+    NW4R_G3D_TYPE_DECL(ScnLeaf, ScnObj);
 };
 
 // Objects that go together
@@ -2700,8 +2873,10 @@ class ScnGroup : public ScnObj {
 public:
     static ScnGroup* Construct(MEMAllocator* allocator, u32* size, u32 childCapacity);
 
+    ScnGroup(MEMAllocator* allocator, ScnObj** children, u32 childCapacity);
     virtual void G3dProc(u32 task, u32 param, void* info);
     virtual ~ScnGroup();
+
     virtual ForEachResult ForEach(ForEachFunc function, void* info, bool postOrder);
     virtual bool Insert(u32 index, ScnObj* object);
     virtual ScnObj* Remove(u32 index);
@@ -2709,6 +2884,7 @@ public:
 
     bool IsEmpty() const { return childCount_ == 0; }
     u32 GetChildCount() const { return childCount_; }
+    ScnObj* operator[](u32 index) { return children_[index]; }
     bool PushBack(ScnObj* object) { return Insert(childCount_, object); }
     ScnObj* PopBack() {
         if (!IsEmpty()) {
@@ -2722,10 +2898,20 @@ public:
         }
     }
 
+protected:
+    void DefG3dProcScnGroup(u32 task, u32 param, void* info);
+
 private:
+    void ScnGroup_G3DPROC_GATHER_SCNOBJ(u32 param, IScnObjGather* gather);
+    void ScnGroup_G3DPROC_CALC_WORLD(u32 param, const math::MTX34* parent);
+    void ScnGroup_G3DPROC_CALC_MAT(u32 param, void* info);
+    void ScnGroup_G3DPROC_CALC_VIEW(u32 param, const math::MTX34* camera);
+
     ScnObj** children_;
     u32 childCapacity_;
     u32 childCount_;
+
+    NW4R_G3D_TYPE_DECL(ScnGroup, ScnObj);
 };
 
 class ModelDrawGather;
@@ -2741,13 +2927,6 @@ public:
 
 private:
     ModelDrawGather* gather_;
-};
-
-enum ResMdlDrawMode {
-    RESMDL_DRAWMODE_SORT_OPA_Z = 1 << 0,
-    RESMDL_DRAWMODE_SORT_XLU_Z = 1 << 1,
-    RESMDL_DRAWMODE_IGNORE_MATERIAL = 1 << 2,
-    RESMDL_DRAWMODE_DEFAULT = RESMDL_DRAWMODE_SORT_XLU_Z,
 };
 
 // Incomplete. The whole scene.
