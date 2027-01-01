@@ -99,6 +99,7 @@ struct ChrAnmResult {
         // The node does not take the scale of its parent, or it has children like that
         FLAG_SSC_APPLY = 1 << 10,
         FLAG_SSC_PARENT = 1 << 11,
+        FLAG_XSI_SCALING = 1 << 12,
         FLAG_ROT_RAW_FMT = 1 << 31, // `rotation` has the angles
     };
 
@@ -107,9 +108,16 @@ struct ChrAnmResult {
     math::VEC3 rotation;
     math::MTX34 transform;
 
-    void GetMtx(math::MTX34* transform) const; // With the scale
+    void GetScale(math::VEC3* scale) const;
+    bool GetRotateDeg(math::VEC3* rotation) const; // False when it has to find the angles
+    void GetTranslate(math::VEC3* translation) const;
     void GetRotTrans(math::MTX34* transform) const;
+    void GetMtx(math::MTX34* transform) const; // With the scale
+    void SetScale(const math::VEC3* scale);
+    void SetRotateDeg(const math::VEC3* rotation);
+    void SetTranslate(const math::VEC3* translation);
     void SetRotTrans(const math::MTX34* transform);
+    void SetMtx(const math::MTX34* transform); // With the scale
 };
 
 // A pointer to a part of a resource file
@@ -554,9 +562,62 @@ struct ResBoolAnmFramesData {
     u32 bits[1];
 };
 
+// How the movement of a node is stored
 struct ResAnmChrNodeData {
+    enum {
+        // The lowest bits are the ones of ChrAnmResult
+        FLAG_SCALE_UNIFORM = 1 << 4,
+
+        // These parts have only one value
+        FLAG_SCALE_X_CONST = 1 << 13,
+        FLAG_SCALE_Y_CONST = 1 << 14,
+        FLAG_SCALE_Z_CONST = 1 << 15,
+        FLAG_ROT_X_CONST = 1 << 16,
+        FLAG_ROT_Y_CONST = 1 << 17,
+        FLAG_ROT_Z_CONST = 1 << 18,
+        FLAG_TRANS_X_CONST = 1 << 19,
+        FLAG_TRANS_Y_CONST = 1 << 20,
+        FLAG_TRANS_Z_CONST = 1 << 21,
+
+        FLAG_HAS_SCALE = 1 << 22,
+        FLAG_HAS_ROT = 1 << 23,
+        FLAG_HAS_TRANS = 1 << 24,
+        FLAG_HAS_SHIFT = 22,
+        FLAG_HAS_MASK = FLAG_HAS_SCALE | FLAG_HAS_ROT | FLAG_HAS_TRANS,
+
+        // Key frames of 32, 48 or 96 bits, or one value of 8, 16 or 32 bits for each frame
+        SCALE_FORMAT_KEY32 = 1 << 25,
+        SCALE_FORMAT_KEY48 = 2 << 25,
+        SCALE_FORMAT_KEY96 = 3 << 25,
+        SCALE_FORMAT_MASK = 3 << 25,
+        ROT_FORMAT_KEY32 = 1 << 27,
+        ROT_FORMAT_KEY48 = 2 << 27,
+        ROT_FORMAT_KEY96 = 3 << 27,
+        ROT_FORMAT_FRAME8 = 4 << 27,
+        ROT_FORMAT_FRAME16 = 5 << 27,
+        ROT_FORMAT_FRAME32 = 6 << 27,
+        ROT_FORMAT_MASK = 7 << 27,
+        TRANS_FORMAT_KEY32 = 1 << 30,
+        TRANS_FORMAT_KEY48 = 2 << 30,
+        TRANS_FORMAT_KEY96 = 3 << 30,
+        TRANS_FORMAT_MASK = 3 << 30,
+    };
+
+    union Value {
+        s32 curveOffset;
+        float constant;
+    };
+
     s32 nameOffset;
     u32 flags;
+    Value values[1]; // Only the parts that the node has
+};
+
+struct ResAnmChrInfoData {
+    u16 frameCount;
+    u16 nodeCount;
+    AnmPolicy policy;
+    u32 scalingRule;
 };
 
 struct ResAnmChrData {
@@ -568,10 +629,7 @@ struct ResAnmChrData {
     s32 userDataOffset;
     s32 nameOffset;
     s32 pathOffset;
-    u16 frameCount;
-    u16 nodeCount;
-    AnmPolicy policy;
-    u32 scalingRule;
+    ResAnmChrInfoData info;
 };
 
 // The animations of a resource file. This one moves the nodes.
@@ -594,9 +652,9 @@ public:
         return static_cast<const ResAnmChrNodeData*>(GetObject<ResDic>(ref().nodesOffset)[index]);
     }
     s32 GetNodeAnmIndex(const ResName name) const { return GetObject<ResDic>(ref().nodesOffset).GetIndex(name); }
-    int GetNumNode() const { return ref().nodeCount; }
-    int GetNumFrame() const { return ref().frameCount; }
-    AnmPolicy GetAnmPolicy() const { return ref().policy; }
+    int GetNumNode() const { return ref().info.nodeCount; }
+    int GetNumFrame() const { return ref().info.frameCount; }
+    AnmPolicy GetAnmPolicy() const { return ref().info.policy; }
 };
 
 struct ResAnmVisNodeData {

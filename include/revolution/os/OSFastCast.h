@@ -42,6 +42,12 @@ static inline void OSSetGQR7(register u32 type, register u32 scale) {
     asm { mtspr GQR7, value }
 }
 
+static inline void OSu8tof32(register u8* in, volatile register f32* out) {
+    register f32 result;
+    asm { psq_l result, 0(in), 1, 2 }
+    *out = result;
+}
+
 static inline void OSu16tof32(register u16* in, volatile register f32* out) {
     register f32 result;
     asm { psq_l result, 0(in), 1, 3 }

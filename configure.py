@@ -957,6 +957,7 @@ config.libs = [
             Object(Matching, "nw4r/g3d/resanmclr.cpp"),
             Object(Matching, "nw4r/g3d/resanmtexpat.cpp"),
             Object(Matching, "nw4r/g3d/resanmtexsrt.cpp"),
+            Object(Matching, "nw4r/g3d/resanmchr.cpp"),
             Object(Matching, "nw4r/g3d/reslightset.cpp"),
             Object(Matching, "nw4r/g3d/resanmamblight.cpp"),
             Object(Matching, "nw4r/g3d/resanmlight.cpp"),
