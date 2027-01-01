@@ -3696,6 +3696,41 @@ revolution/bte/ptim.c:
 revolution/bte/utl.c:
 	.text       start:0x80314A00 end:0x80314A44
 
+revolution/bte/btm_acl.c:
+	.text       start:0x8031A180 end:0x8031BEC4
+	.data       start:0x803E1340 end:0x803E1760
+
+revolution/bte/btm_dev.c:
+	.text       start:0x8031BEC4 end:0x8031C590
+
+revolution/bte/btm_devctl.c:
+	.text       start:0x8031C590 end:0x8031DF18
+	.data       start:0x803E1760 end:0x803E19C0
+	.sdata      start:0x804B8F00 end:0x804B8F18
+
+revolution/bte/btm_discovery.c:
+	.text       start:0x8031DF18 end:0x8031E04C
+
+revolution/bte/btm_inq.c:
+	.text       start:0x8031E04C end:0x8031FAE4
+	.data       start:0x803E19C0 end:0x803E1BD0
+	.sdata2     start:0x804BB618 end:0x804BB620
+
+revolution/bte/btm_main.c:
+	.text       start:0x8031FAE4 end:0x8031FB40
+	.bss        start:0x804AAD78 end:0x804AD540
+
+revolution/bte/btm_pm.c:
+	.text       start:0x8031FB40 end:0x803207D4
+	.rodata     start:0x80398140 end:0x80398150
+	.data       start:0x803E1BD0 end:0x803E1C10
+	.sdata2     start:0x804BB620 end:0x804BB628
+
+revolution/bte/btm_sco.c:
+	.text       start:0x803207D4 end:0x8032160C
+	.rodata     start:0x80398150 end:0x80398160
+	.data       start:0x803E1C10 end:0x803E1F10
+
 revolution/bte/btu_hcif.c:
 	.text       start:0x803245D0 end:0x8032582C
 	.data       start:0x803E2920 end:0x803E29B0

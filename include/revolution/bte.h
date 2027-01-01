@@ -247,7 +247,7 @@ typedef struct {
 typedef struct {
     u16 opcode;
     u16 param_len;
-    u8* p_param_buf;
+    u8 param_buf[255];
 } tBTM_VSC_CMPL;
 
 typedef u8 tBTM_DEV_STATUS;

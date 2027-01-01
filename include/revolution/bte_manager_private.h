@@ -28,8 +28,122 @@ extern "C" {
 #define BTM_ATTRIBUTE_FILTERS 12
 #define BTM_CALLBACKS 2
 
+// States of the controller
+#define BTM_CONTROLLER_WAIT_RESET 0
+#define BTM_CONTROLLER_AFTER_RESET 1
+#define BTM_CONTROLLER_WAIT_BUFFERS 2
+#define BTM_CONTROLLER_WAIT_VERSION 3
+#define BTM_CONTROLLER_WAIT_FEATURES 4
+#define BTM_CONTROLLER_READY 5
+
+#define BTM_NO_CHANNEL 255
+
+// States of the change of who leads the link
+#define BTM_SWITCH_NONE 0
+#define BTM_SWITCH_WAIT_MODE 1
+#define BTM_SWITCH_ENCRYPTION_OFF 2
+#define BTM_SWITCH_STARTED 3
+#define BTM_SWITCH_ENCRYPTION_ON 4
+#define BTM_SWITCH_IN_PROGRESS 5
+
+// Flags of a device
+#define BTM_DEVICE_AUTHORIZED 1
+#define BTM_DEVICE_AUTHENTICATED 2
+#define BTM_DEVICE_ENCRYPTED 4
+#define BTM_DEVICE_HAS_NAME 8
+#define BTM_DEVICE_HAS_KEY 0x10
+#define BTM_DEVICE_IN_USE 0x80
+
+// Modes and states of the power
+#define BTM_POWER_ACTIVE 0
+#define BTM_POWER_HOLD 1
+#define BTM_POWER_SNIFF 2
+#define BTM_POWER_PARK 3
+#define BTM_POWER_PENDING 4
+#define BTM_POWER_ERROR 5
+#define BTM_POWER_FORCE 0x10
+
+#define BTM_POWER_USER_SETS 1
+#define BTM_POWER_USER_LISTENS 2
+#define BTM_POWER_USER_LEAVES 4
+
+// What the links accept, and for the faster ones, what they do not
+#define BTM_PACKET_NO_2_DH1 0x0002
+#define BTM_PACKET_NO_3_DH1 0x0004
+#define BTM_PACKET_DM1 0x0008
+#define BTM_PACKET_DH1 0x0010
+#define BTM_PACKET_NO_2_DH3 0x0100
+#define BTM_PACKET_NO_3_DH3 0x0200
+#define BTM_PACKET_DM3 0x0400
+#define BTM_PACKET_DH3 0x0800
+#define BTM_PACKET_NO_2_DH5 0x1000
+#define BTM_PACKET_NO_3_DH5 0x2000
+#define BTM_PACKET_DM5 0x4000
+#define BTM_PACKET_DH5 0x8000
+
+#define BTM_VOICE_HV1 0x001
+#define BTM_VOICE_HV2 0x002
+#define BTM_VOICE_HV3 0x004
+#define BTM_VOICE_EV3 0x008
+#define BTM_VOICE_EV4 0x010
+#define BTM_VOICE_EV5 0x020
+#define BTM_VOICE_NO_2_EV3 0x040
+#define BTM_VOICE_NO_3_EV3 0x080
+#define BTM_VOICE_NO_2_EV5 0x100
+#define BTM_VOICE_NO_3_EV5 0x200
+#define BTM_VOICE_EXTENDED (BTM_VOICE_EV3 | BTM_VOICE_EV4 | BTM_VOICE_EV5)
+
+#define BTM_POLICY_SWITCH 1
+#define BTM_POLICY_HOLD 2
+#define BTM_POLICY_SNIFF 4
+#define BTM_POLICY_PARK 8
+
+// A bit of the features of a controller
+#define BTM_HAS(features, byte, bit) ((features)[byte] & (1 << (bit)))
+#define BTM_HAS_3_SLOTS(f) BTM_HAS(f, 0, 0)
+#define BTM_HAS_5_SLOTS(f) BTM_HAS(f, 0, 1)
+#define BTM_HAS_SWITCH(f) BTM_HAS(f, 0, 5)
+#define BTM_HAS_HOLD(f) BTM_HAS(f, 0, 6)
+#define BTM_HAS_SNIFF(f) BTM_HAS(f, 0, 7)
+#define BTM_HAS_PARK(f) BTM_HAS(f, 1, 0)
+#define BTM_HAS_VOICE(f) BTM_HAS(f, 1, 3)
+#define BTM_HAS_HV2(f) BTM_HAS(f, 1, 4)
+#define BTM_HAS_HV3(f) BTM_HAS(f, 1, 5)
+#define BTM_HAS_2_MBPS(f) BTM_HAS(f, 3, 1)
+#define BTM_HAS_3_MBPS(f) BTM_HAS(f, 3, 2)
+#define BTM_HAS_INTERLACED_INQUIRY_SCAN(f) BTM_HAS(f, 3, 4)
+#define BTM_HAS_INTERLACED_PAGE_SCAN(f) BTM_HAS(f, 3, 5)
+#define BTM_HAS_INQUIRY_SIGNAL(f) BTM_HAS(f, 3, 6)
+#define BTM_HAS_EV3(f) BTM_HAS(f, 3, 7)
+#define BTM_HAS_EV4(f) BTM_HAS(f, 4, 0)
+#define BTM_HAS_EV5(f) BTM_HAS(f, 4, 1)
+#define BTM_HAS_HOPPING_SLAVE(f) BTM_HAS(f, 4, 4)
+#define BTM_HAS_FAST_3_SLOTS(f) BTM_HAS(f, 4, 7)
+#define BTM_HAS_FAST_5_SLOTS(f) BTM_HAS(f, 5, 0)
+#define BTM_HAS_HOPPING(f) BTM_HAS(f, 5, 3)
+#define BTM_HAS_HOPPING_MASTER(f) BTM_HAS(f, 5, 4)
+#define BTM_HAS_VOICE_2_MBPS(f) BTM_HAS(f, 5, 5)
+#define BTM_HAS_VOICE_3_MBPS(f) BTM_HAS(f, 5, 6)
+#define BTM_HAS_FAST_VOICE_3_SLOTS(f) BTM_HAS(f, 5, 7)
+
+// Who waits for the name of a device
+#define BTM_NAME_FOR_USER 1
+#define BTM_NAME_FOR_SECURITY 2
+#define BTM_NAME_FOR_INQUIRY 4
+
+#define BTM_CLOCK_IS_VALID 0x8000
+
 typedef u8 BD_FEATURES[8];
 typedef u8 PIN_CODE[16];
+
+// The services that a device uses without asking
+#define BTM_COPY_TRUST(dst, src)                                                                                       \
+    do {                                                                                                               \
+        int word;                                                                                                      \
+        for (word = 0; word < BTM_TRUST_WORDS; word++) {                                                               \
+            (dst)[word] = (src)[word];                                                                                 \
+        }                                                                                                              \
+    } while (0)
 
 typedef u8 (*BtmFilter)(BD_ADDR address, DEV_CLASS deviceClass);
 typedef void (*BtmVoiceCallback)(u16 link);
@@ -362,13 +476,18 @@ typedef struct BtmStoredKeys {
 // bte_manager.h has what the other layers use, and here is what only the events of the controller call
 
 u8 BTM_IsDeviceUp(void);
-void BTM_DeviceReset(BtmCallback callback);
 u8* BTM_ReadLocalFeatures(void);
 u8 BTM_ReadPowerMode(BD_ADDR address, u8* mode);
 u8 BTM_SwitchRole(BD_ADDR address, u8 role, BtmCallback callback);
 BtmInquiryInfo* BTM_InqDbRead(BD_ADDR address);
 
+u8 BTM_StartInquiry(BtmInquiryParams* params, BtmCallback onResult, BtmCallback onEnd);
+u8 BTM_AclRegisterForChanges(BtmLinksCallback callback);
+u8 BTM_SetQoS(BD_ADDR address, L2cFlow* flow, BtmCallback callback);
+
 // btm_acl.c
+BtmLink* btm_bda_to_acl(BD_ADDR address);
+u8 btm_set_packet_types(BtmLink* link, u16 types);
 void btm_acl_init(void);
 void btm_acl_created(BD_ADDR address, DEV_CLASS deviceClass, BD_NAME name, u16 handle, u8 role);
 void btm_acl_removed(BD_ADDR address);
@@ -393,7 +512,6 @@ BtmDevice* btm_find_dev(BD_ADDR address);
 BtmDevice* btm_find_dev_by_handle(u16 handle);
 BtmDevice* btm_sec_alloc_dev(BD_ADDR address);
 void btm_sec_free_dev(BtmDevice* device);
-u8 BTM_SecDeleteDevice(BD_ADDR address);
 
 // btm_devctl.c
 void btm_dev_init(void);
@@ -438,7 +556,22 @@ void btm_pm_sm_alloc(u8 link);
 void btm_pm_proc_cmd_status(u8 status);
 void btm_pm_proc_mode_change(u8 status, u16 handle, u8 mode, u16 interval);
 
+typedef struct BtmVoiceSettings {
+    u16 latency;
+    u16 packetTypes;
+    u8 effort;
+} BtmVoiceSettings;
+
 // btm_sco.c
+u8 BTM_CreateSco(BD_ADDR address, u8 isOut, u16 types, u16* result, BtmVoiceCallback onConnected,
+                 BtmVoiceCallback onDisconnected);
+u8 BTM_RemoveSco(u16 index);
+u8 BTM_SetEScoMode(u8 type, BtmVoiceParams* params);
+u8 BTM_ReadEScoLinkParms(u16 index, BtmVoiceData* data);
+u8 BTM_ChangeEScoLinkParms(u16 index, BtmVoiceSettings* settings);
+void btm_accept_sco_link(u16 index, BtmVoiceParams* params, BtmVoiceCallback onConnected,
+                         BtmVoiceCallback onDisconnected);
+void btm_route_sco_data(BT_HDR* message);
 void btm_sco_init(void);
 void btm_sco_chk_pend_unpark(u8 status, u16 handle, u8 mode);
 void btm_sco_conn_req(BD_ADDR address, DEV_CLASS deviceClass, u8 type);

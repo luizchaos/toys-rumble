@@ -421,6 +421,26 @@ u8 btsnd_hcic_exit_park_mode(void* message, u16 handle) {
     return TRUE;
 }
 
+u8 btsnd_hcic_qos_setup(u16 handle, u8 flags, u8 type, u32 tokenRate, u32 peakBandwidth, u32 latency,
+                        u32 delayVariation) {
+    BT_HDR* command;
+    u8* data;
+
+    if ((command = NEW_COMMAND()) == NULL) {
+        return FALSE;
+    }
+    START_COMMAND(command, data, HCI_COMMAND_SETUP_QOS, 20);
+    BT_PUT16(data, handle);
+    BT_PUT8(data, flags);
+    BT_PUT8(data, type);
+    BT_PUT32(data, tokenRate);
+    BT_PUT32(data, peakBandwidth);
+    BT_PUT32(data, latency);
+    BT_PUT32(data, delayVariation);
+    btu_hcif_send_cmd(command);
+    return TRUE;
+}
+
 u8 btsnd_hcic_switch_role(BD_ADDR address, u8 role) {
     BT_HDR* command;
     u8* data;
@@ -431,6 +451,19 @@ u8 btsnd_hcic_switch_role(BD_ADDR address, u8 role) {
     START_COMMAND(command, data, HCI_COMMAND_SWITCH_ROLE, 7);
     BT_PUT_ADDRESS(data, address);
     BT_PUT8(data, role);
+    btu_hcif_send_cmd(command);
+    return TRUE;
+}
+
+u8 btsnd_hcic_read_policy_set(u16 handle) {
+    BT_HDR* command;
+    u8* data;
+
+    if ((command = NEW_COMMAND()) == NULL) {
+        return FALSE;
+    }
+    START_COMMAND(command, data, HCI_COMMAND_GET_LINK_POLICY, 2);
+    BT_PUT16(data, handle);
     btu_hcif_send_cmd(command);
     return TRUE;
 }
@@ -637,6 +670,15 @@ void btsnd_hcic_write_dev_class(void* message, DEV_CLASS deviceClass) {
     btu_hcif_send_cmd(command);
 }
 
+void btsnd_hcic_write_voice_settings(void* message, u16 settings) {
+    BT_HDR* command = (BT_HDR*)message;
+    u8* data;
+
+    START_COMMAND(command, data, HCI_COMMAND_SET_VOICE_SETTINGS, 2);
+    BT_PUT16(data, settings);
+    btu_hcif_send_cmd(command);
+}
+
 void btsnd_hcic_write_auto_flush_tout(void* message, u16 handle, u16 timeout) {
     BT_HDR* command = (BT_HDR*)message;
     u8* data;
@@ -748,6 +790,14 @@ u8 btsnd_hcic_get_link_quality(u16 handle) {
     BT_PUT16(data, handle);
     btu_hcif_send_cmd(command);
     return TRUE;
+}
+
+void btsnd_hcic_enable_test_mode(void* message) {
+    BT_HDR* command = (BT_HDR*)message;
+    u8* data;
+
+    START_COMMAND(command, data, HCI_COMMAND_START_TEST_MODE, 0);
+    btu_hcif_send_cmd(command);
 }
 
 u8 btsnd_hcic_read_rssi(u16 handle) {

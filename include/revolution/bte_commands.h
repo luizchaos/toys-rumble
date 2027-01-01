@@ -48,6 +48,7 @@ typedef u8 ACCESS_CODE[3];
 #define HCI_COMMAND_EXIT_SNIFF 0x804
 #define HCI_COMMAND_PARK 0x805
 #define HCI_COMMAND_EXIT_PARK 0x806
+#define HCI_COMMAND_SETUP_QOS 0x807
 #define HCI_COMMAND_SWITCH_ROLE 0x80B
 #define HCI_COMMAND_GET_LINK_POLICY 0x80C
 #define HCI_COMMAND_SET_LINK_POLICY 0x80D
@@ -66,6 +67,7 @@ typedef u8 ACCESS_CODE[3];
 #define HCI_COMMAND_SET_AUTHENTICATION 0xC20
 #define HCI_COMMAND_SET_ENCRYPTION_MODE 0xC22
 #define HCI_COMMAND_SET_CLASS 0xC24
+#define HCI_COMMAND_SET_VOICE_SETTINGS 0xC26
 #define HCI_COMMAND_SET_FLUSH_TIMEOUT 0xC28
 #define HCI_COMMAND_SET_HOST_BUFFERS 0xC33
 #define HCI_COMMAND_HOST_PACKETS_DONE 0xC35
@@ -81,6 +83,7 @@ typedef u8 ACCESS_CODE[3];
 #define HCI_COMMAND_GET_ADDRESS 0x1009
 #define HCI_COMMAND_GET_LINK_QUALITY 0x1403
 #define HCI_COMMAND_GET_SIGNAL 0x1405
+#define HCI_COMMAND_START_TEST_MODE 0x1803
 #define HCI_COMMAND_VENDOR 0xFC00
 
 #define HCI_VENDOR_WRITE_MEMORY (HCI_COMMAND_VENDOR | 0x4C)
@@ -164,7 +167,10 @@ u8 btsnd_hcic_sniff_mode(void* message, u16 handle, u16 maxTime, u16 minTime, u1
 u8 btsnd_hcic_exit_sniff_mode(void* message, u16 handle);
 u8 btsnd_hcic_park_mode(void* message, u16 handle, u16 maxTime, u16 minTime);
 u8 btsnd_hcic_exit_park_mode(void* message, u16 handle);
+u8 btsnd_hcic_qos_setup(u16 handle, u8 flags, u8 type, u32 tokenRate, u32 peakBandwidth, u32 latency,
+                        u32 delayVariation);
 u8 btsnd_hcic_switch_role(BD_ADDR address, u8 role);
+u8 btsnd_hcic_read_policy_set(u16 handle);
 u8 btsnd_hcic_write_policy_set(u16 handle, u16 policy);
 u8 btsnd_hcic_reset(void);
 void btsnd_hcic_set_event_filter(void* message, u8 filter, u8 condition, u8* values, u8 size);
@@ -180,6 +186,7 @@ void btsnd_hcic_write_inqscan_cfg(void* message, u16 period, u16 window);
 u8 btsnd_hcic_write_auth_enable(u8 isOn);
 u8 btsnd_hcic_write_encr_mode(u8 mode);
 void btsnd_hcic_write_dev_class(void* message, DEV_CLASS deviceClass);
+void btsnd_hcic_write_voice_settings(void* message, u16 settings);
 void btsnd_hcic_write_auto_flush_tout(void* message, u16 handle, u16 timeout);
 u8 btsnd_hcic_set_host_buf_size(u16 dataSize, u8 voiceSize, u16 dataCount, u16 voiceCount);
 u8 btsnd_hcic_write_link_super_tout(u16 handle, u16 timeout);
@@ -189,6 +196,7 @@ u8 btsnd_hcic_read_local_features(void);
 void btsnd_hcic_read_buffer_size(void* message);
 u8 btsnd_hcic_read_bd_addr(void);
 u8 btsnd_hcic_get_link_quality(u16 handle);
+void btsnd_hcic_enable_test_mode(void* message);
 u8 btsnd_hcic_read_rssi(u16 handle);
 u8 btsnd_hcic_set_afh_channels(u8 first, u8 last);
 void btsnd_hcic_write_inqscan_type(void* message, u8 type);

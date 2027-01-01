@@ -131,6 +131,8 @@ void l2c_rcv_acl_data(BT_HDR* message);
 void l2c_process_timeout(BtTimer* timer);
 void l2c_process_held_packets(u8 isTimeout);
 
+void l2cu_device_reset(void);
+void l2c_link_processs_num_bufs(u16 count);
 void l2c_link_hci_conn_req(BD_ADDR address);
 u8 l2c_link_hci_conn_comp(u8 status, u16 handle, BD_ADDR address);
 u8 l2c_link_hci_qos_violation(u16 handle);

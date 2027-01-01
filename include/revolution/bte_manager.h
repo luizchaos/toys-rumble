@@ -96,6 +96,33 @@ void btm_sec_mx_access_request(BD_ADDR address, u16 service, u8 isOut, u32 proto
 
 u8 BTM_SetSecurityLevel(u8 isOut, char* name, u8 id, u8 level, u16 service, u32 protocol, u32 channel);
 u8 BTM_ReadRemoteDeviceName(BD_ADDR address, BtmCallback callback);
+u8 BTM_SecAddDevice(BD_ADDR address, DEV_CLASS deviceClass, BD_NAME name, u8* features, u32* trusted, LINK_KEY key);
+u8 BTM_SecDeleteDevice(BD_ADDR address);
+char* BTM_SecReadDevName(BD_ADDR address);
+u16 BTM_GetHCIConnHandle(BD_ADDR address);
+u16 BTM_IsInquiryActive(void);
+u8 BTM_SetDiscoverability(u16 mode, u16 window, u16 period);
+u8 BTM_SetConnectability(u16 mode, u16 window, u16 period);
+u8 BTM_CancelInquiry(void);
+u8 BTM_CancelRemoteDeviceName(void);
+u8 BTM_ClearInqDb(BD_ADDR address);
+u8 BTM_SetLinkPolicy(BD_ADDR address, u16* policy);
+u8 BTM_SetLinkSuperTout(BD_ADDR address, u16 timeout);
+u8 BTM_IsAclConnectionUp(BD_ADDR address);
+u16 BTM_GetNumAclLinks(void);
+u8 BTM_ReadLinkPolicy(BD_ADDR address, BtmCallback callback);
+u8 BTM_ReadRSSI(BD_ADDR address, BtmCallback callback);
+u8 BTM_ReadLinkQuality(BD_ADDR address, BtmCallback callback);
+void BTM_SendHciReset(BtmCallback callback);
+u8 BTM_SetLocalDeviceName(char* name);
+u8 BTM_ReadLocalDeviceAddr(BtmCallback callback);
+u8 BTM_WriteVoiceSettings(u16 settings);
+u8 BTM_EnableTestMode(void);
+u8* BTM_ReadDeviceClass(void);
+void BTM_SetPinType(u8 type, u8* pin, u8 size);
+u8 BTM_SetInquiryMode(u8 mode);
+u8 BTM_SetPageScanType(u16 type);
+u8 BTM_SetInquiryScanType(u16 type);
 BtmInquiryInfo* BTM_InqDbFirst(void);
 BtmInquiryInfo* BTM_InqDbNext(BtmInquiryInfo* info);
 
