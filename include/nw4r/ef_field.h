@@ -78,6 +78,34 @@ struct PostFieldTransform {
 
 // A shape that stops the particles, or changes them in another way
 struct PostFieldInfo {
+    enum Flag {
+        FOLLOW_EMITTER = 1 << 0,
+        REFLECT = 1 << 1,
+        CHANGE_SPEED = 1 << 3,
+        CREATE_PARTICLE = 1 << 4,
+        CREATE_EMITTER = 1 << 5,
+        KILL = 1 << 6,
+    };
+
+    enum Shape {
+        SHAPE_PLANE,
+        SHAPE_RECTANGLE,
+        SHAPE_CIRCLE,
+        SHAPE_CUBE,
+        SHAPE_SPHERE,
+        SHAPE_CYLINDER,
+    };
+
+    enum SpeedMode {
+        SPEED_LIMIT = 1,
+        SPEED_KILL,
+    };
+
+    enum CollisionMode {
+        COLLISION_INSIDE = 1,
+        COLLISION_OUTSIDE,
+    };
+
     enum WrapFlag {
         WRAP = 1 << 0,
         WRAP_FOLLOW_EMITTER = 1 << 1,

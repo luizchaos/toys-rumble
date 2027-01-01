@@ -192,6 +192,10 @@ struct VEC3 : _VEC3 {
         float scale = 1 / divisor;
         return *this * scale;
     }
+    VEC3& operator-=(const VEC3& other) {
+        VEC3Sub(this, this, &other);
+        return *this;
+    }
     VEC3& operator*=(float scale) {
         VEC3Scale(this, this, scale);
         return *this;
@@ -320,6 +324,27 @@ inline VEC3* VEC3Sub(register VEC3* result, register const VEC3* a, register con
 inline VEC2* VEC2Sub(VEC2* result, const VEC2* a, const VEC2* b) {
     result->x = a->x - b->x;
     result->y = a->y - b->y;
+    return result;
+}
+
+inline VEC3* VEC3Lerp(register VEC3* result, register const VEC3* a, register const VEC3* b, register float t) {
+    register float start;
+    register float end;
+    register float value;
+    // clang-format off
+    asm {
+        psq_l start, VEC3.x(a), 0, 0
+        psq_l end, VEC3.x(b), 0, 0
+        ps_sub value, end, start
+        ps_madds0 value, value, t, start
+        psq_st value, VEC3.x(result), 0, 0
+        psq_l start, VEC3.z(a), 1, 0
+        psq_l end, VEC3.z(b), 1, 0
+        ps_sub value, end, start
+        ps_madds0 value, value, t, start
+        psq_st value, VEC3.z(result), 1, 0
+    }
+    // clang-format on
     return result;
 }
 

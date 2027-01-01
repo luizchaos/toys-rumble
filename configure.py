@@ -939,6 +939,8 @@ config.libs = [
             Object(Matching, "nw4r/ef/drawstripestrategy.cpp"),
             Object(Matching, "nw4r/ef/drawsmoothstripestrategy.cpp"),
             Object(Matching, "nw4r/ef/drawstrategybuilder.cpp"),
+            Object(Matching, "nw4r/ef/postfield.cpp"),
+            Object(Matching, "nw4r/ef/animcurve.cpp"),
             # With the options of the game
             Object(Matching, "nw4r/ut/CntFileStream.cpp", cflags=cflags_game),
         ],
