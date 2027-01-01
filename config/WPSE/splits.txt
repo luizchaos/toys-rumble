@@ -3696,6 +3696,10 @@ revolution/bte/ptim.c:
 revolution/bte/utl.c:
 	.text       start:0x80314A00 end:0x80314A44
 
+revolution/bte/btu_hcif.c:
+	.text       start:0x803245D0 end:0x8032582C
+	.data       start:0x803E2920 end:0x803E29B0
+
 revolution/bte/btu_init.c:
 	.text       start:0x8032582C end:0x803258A4
 	.sdata2     start:0x804BB630 end:0x804BB638
@@ -3715,6 +3719,10 @@ revolution/bte/gap_utils.c:
 	.text       start:0x80326520 end:0x80326B3C
 	.data       start:0x803E2A80 end:0x803E2D70
 	.bss        start:0x804AD540 end:0x804AD8F0
+
+revolution/bte/hcicmds.c:
+	.text       start:0x80326B3C end:0x80329258
+	.rodata     start:0x80398160 end:0x80398170
 
 revolution/bte/hidd_api.c:
 	.text       start:0x80329258 end:0x803292C0
@@ -3762,6 +3770,43 @@ revolution/bte/l2c_utils.c:
 	.text       start:0x803307E8 end:0x803326AC
 	.data       start:0x803E47F8 end:0x803E48E0
 	.sdata      start:0x804B8F20 end:0x804B8F30
+
+revolution/bte/port_api.c:
+	.text       start:0x803326AC end:0x803326FC
+
+revolution/bte/port_rfc.c:
+	.text       start:0x803326FC end:0x80333AF8
+	.data       start:0x803E48E0 end:0x803E4C10
+
+revolution/bte/port_utils.c:
+	.text       start:0x80333AF8 end:0x803340D0
+	.data       start:0x803E4C10 end:0x803E4D58
+
+revolution/bte/rfc_l2cap_if.c:
+	.text       start:0x803340D0 end:0x80334A04
+	.data       start:0x803E4D58 end:0x803E4E98
+
+revolution/bte/rfc_mx_fsm.c:
+	.text       start:0x80334A04 end:0x80335648
+	.data       start:0x803E4E98 end:0x803E5150
+
+revolution/bte/rfc_port_fsm.c:
+	.text       start:0x80335648 end:0x803367E8
+	.data       start:0x803E5150 end:0x803E5478
+
+revolution/bte/rfc_port_if.c:
+	.text       start:0x803367E8 end:0x80336D14
+	.bss        start:0x804AE628 end:0x804AEA40
+
+revolution/bte/rfc_ts_frames.c:
+	.text       start:0x80336D14 end:0x8033835C
+	.data       start:0x803E5478 end:0x803E5550
+	.sdata      start:0x804B8F30 end:0x804B8F40
+
+revolution/bte/rfc_utils.c:
+	.text       start:0x8033835C end:0x80338B3C
+	.rodata     start:0x80398198 end:0x80398298
+	.data       start:0x803E5550 end:0x803E55E0
 
 revolution/bte/sdp_api.c:
 	.text       start:0x80338B3C end:0x803399A4

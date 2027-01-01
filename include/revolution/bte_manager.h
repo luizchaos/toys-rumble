@@ -11,6 +11,7 @@ extern "C" {
 
 // Errors of the controller
 #define HCI_OK 0
+#define HCI_ERROR_PAGE_TIMEOUT 4
 #define HCI_ERROR_AUTHENTICATION 5
 #define HCI_ERROR_NO_KEY 6
 #define HCI_ERROR_TOO_MANY_LINKS 9
@@ -21,6 +22,7 @@ extern "C" {
 #define HCI_ERROR_POWER_OFF 0x15
 #define HCI_ERROR_REPEATED_ATTEMPTS 0x17
 #define HCI_ERROR_NO_PAIRING 0x18
+#define HCI_ERROR_UNKNOWN 0x1F
 #define HCI_ERROR_ENCRYPTION_MODE 0x25
 #define HCI_ERROR_UNIT_KEY_USED 0x26
 #define HCI_ERROR_NO_UNIT_KEY 0x29

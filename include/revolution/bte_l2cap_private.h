@@ -131,6 +131,13 @@ void l2c_rcv_acl_data(BT_HDR* message);
 void l2c_process_timeout(BtTimer* timer);
 void l2c_process_held_packets(u8 isTimeout);
 
+void l2c_link_hci_conn_req(BD_ADDR address);
+u8 l2c_link_hci_conn_comp(u8 status, u16 handle, BD_ADDR address);
+u8 l2c_link_hci_qos_violation(u16 handle);
+void l2c_link_process_num_completed_pkts(u8* data);
+void l2c_link_role_changed(BD_ADDR address, u8 role);
+void l2c_link_role_change_failed(void);
+void l2c_pin_code_request(BD_ADDR address);
 void l2c_link_timeout(L2cLink* link);
 void l2c_link_adjust_allocation(void);
 void l2c_link_check_send_pkts(L2cLink* link, L2cChannel* channel, BT_HDR* message);
@@ -168,28 +175,6 @@ void l2cu_send_peer_disc_rsp(L2cLink* link, u8 request, u16 localId, u16 remoteI
 void l2cu_send_peer_echo_req(L2cLink* link, u8* data, u16 size);
 void l2cu_send_peer_echo_rsp(L2cLink* link, u8 request, u8* data, u16 size);
 void l2cu_send_peer_info_rsp(L2cLink* link, u8 request, u16 type);
-
-u8 BTM_IsDeviceUp(void);
-u8* BTM_ReadLocalFeatures(void);
-u8 BTM_ReadPowerMode(BD_ADDR address, u8* mode);
-u8 BTM_SwitchRole(BD_ADDR address, u8 role, BtmCallback callback);
-BtmInquiryInfo* BTM_InqDbRead(BD_ADDR address);
-u8 btm_sec_is_bonding(u16 handle);
-u8 btm_sec_l2cap_access_req(BD_ADDR address, u16 service, u16 handle, u8 isOut, BtmSecurityCallback callback);
-void btm_sec_abort_access_req(BD_ADDR address);
-u8 btm_sec_disconnect(u16 handle, u8 reason);
-BtmDevice* btm_find_dev(BD_ADDR address);
-void btm_acl_created(BD_ADDR address, DEV_CLASS deviceClass, BD_NAME name, u16 handle, u8 role);
-void btm_acl_removed(BD_ADDR address);
-void btm_sco_acl_removed(BD_ADDR address);
-void btm_remove_sco_links(BD_ADDR address);
-u8 btm_is_sco_active_by_bdaddr(BD_ADDR address);
-
-u8 btsnd_hcic_create_conn(BD_ADDR address, u16 packetTypes, u8 repetitionMode, u8 scanMode, u16 clockOffset,
-                          u8 canSwitch);
-void btsnd_hcic_accept_conn(void* message, BD_ADDR address, u8 role);
-void btsnd_hcic_reject_conn(void* message, BD_ADDR address, u8 reason);
-void btsnd_hcic_write_auto_flush_tout(void* message, u16 handle, u16 timeout);
 
 #ifdef __cplusplus
 }

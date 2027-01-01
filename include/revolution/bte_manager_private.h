@@ -1,6 +1,7 @@
 #ifndef REVOLUTION_BTE_MANAGER_PRIVATE_H
 #define REVOLUTION_BTE_MANAGER_PRIVATE_H
 
+#include "revolution/bte_commands.h"
 #include "revolution/bte_l2cap.h"
 #include "revolution/bte_manager.h"
 #include "revolution/bte_sdp.h"
@@ -351,6 +352,126 @@ typedef struct Btm {
 } Btm;
 
 extern Btm gBtm;
+
+// The event of the keys that the controller holds, over its data
+typedef struct BtmStoredKeys {
+    u8 event;
+    u8 count;
+} BtmStoredKeys;
+
+// bte_manager.h has what the other layers use, and here is what only the events of the controller call
+
+u8 BTM_IsDeviceUp(void);
+void BTM_DeviceReset(BtmCallback callback);
+u8* BTM_ReadLocalFeatures(void);
+u8 BTM_ReadPowerMode(BD_ADDR address, u8* mode);
+u8 BTM_SwitchRole(BD_ADDR address, u8 role, BtmCallback callback);
+BtmInquiryInfo* BTM_InqDbRead(BD_ADDR address);
+
+// btm_acl.c
+void btm_acl_init(void);
+void btm_acl_created(BD_ADDR address, DEV_CLASS deviceClass, BD_NAME name, u16 handle, u8 role);
+void btm_acl_removed(BD_ADDR address);
+void btm_acl_device_down(void);
+void btm_acl_encrypt_change(u16 handle, u8 status, u8 isOn);
+void btm_acl_role_changed(u8 status, BD_ADDR address, u8 role);
+void btm_acl_timeout(BtTimer* timer);
+void btm_read_remote_version_complete(u8* data);
+void btm_read_remote_features_complete(u8* data);
+void btm_read_link_policy_complete(u8* data);
+void btm_process_clk_off_comp_evt(u16 handle, u16 clockOffset);
+void btm_qos_setup_complete(u8 status, u16 handle, L2cFlow* flow);
+void btm_read_rssi_complete(u8* data);
+void btm_read_link_quality_complete(u8* data);
+u8 btm_remove_acl(BD_ADDR address);
+u8 btm_handle_to_acl_index(u16 handle);
+void btm_chg_all_acl_pkt_types(u8 isVoiceStarting);
+u16 btm_get_max_packet_size(BD_ADDR address);
+
+// btm_dev.c
+BtmDevice* btm_find_dev(BD_ADDR address);
+BtmDevice* btm_find_dev_by_handle(u16 handle);
+BtmDevice* btm_sec_alloc_dev(BD_ADDR address);
+void btm_sec_free_dev(BtmDevice* device);
+u8 BTM_SecDeleteDevice(BD_ADDR address);
+
+// btm_devctl.c
+void btm_dev_init(void);
+void btm_dev_absent(void);
+void btm_dev_timeout(BtTimer* timer);
+void btm_reset_complete(void);
+void btm_get_hci_buf_size(void);
+void btm_get_local_version(void);
+void btm_get_local_features(void);
+u8 btm_get_voice_coding_support(void);
+u8 btm_get_hci_version(void);
+void btm_read_hci_buf_size_complete(u8* data, u16 size);
+void btm_read_local_version_complete(u8* data, u16 size);
+void btm_read_local_features_complete(u8* data, u16 size);
+void btm_read_local_name_complete(u8* data, u16 size);
+void btm_read_local_addr_complete(u8* data, u16 size);
+void btm_vsc_complete(u8* data, u16 command, u16 size);
+void btm_vendor_specific_evt(u8* data, u8 size);
+void btm_read_stored_link_key_complete(u8* data);
+void btm_write_stored_link_key_complete(u8* data);
+void btm_delete_stored_link_key_complete(u8* data);
+void btm_return_link_keys_evt(BtmStoredKeys* keys);
+void btm_report_device_status(u8 status);
+
+// btm_discovery.c and btm_inq.c
+void btm_discovery_db_reset(void);
+void btm_discovery_timeout(void);
+void btm_inq_db_init(void);
+void btm_inq_db_reset(void);
+void btm_clr_inq_db(BD_ADDR address);
+void btm_inq_check_ageing(void);
+void btm_inq_rmt_name_failed(void);
+void btm_event_filter_complete(u8* data);
+void btm_process_inq_results(u8* data, u8 hasSignal);
+void btm_process_inq_complete(u8 status);
+void btm_process_remote_name(BD_ADDR address, u8* name, u16 size, u8 status);
+u8 btm_initiate_rem_name(BD_ADDR address, BtmInquiryInfo* info, u8 user, u32 timeout, BtmCallback callback);
+
+// btm_pm.c
+void btm_pm_reset(void);
+void btm_pm_sm_alloc(u8 link);
+void btm_pm_proc_cmd_status(u8 status);
+void btm_pm_proc_mode_change(u8 status, u16 handle, u8 mode, u16 interval);
+
+// btm_sco.c
+void btm_sco_init(void);
+void btm_sco_chk_pend_unpark(u8 status, u16 handle, u8 mode);
+void btm_sco_conn_req(BD_ADDR address, DEV_CLASS deviceClass, u8 type);
+void btm_sco_connected(u8 status, BD_ADDR address, u16 handle, BtmVoiceData* voice);
+void btm_sco_removed(u16 handle, u8 reason);
+void btm_sco_acl_removed(BD_ADDR address);
+void btm_remove_sco_links(BD_ADDR address);
+void btm_esco_proc_conn_chg(u8 status, u16 handle, u8 interval, u8 window, u16 receiveSize, u16 sendSize);
+u8 btm_is_sco_active(u16 handle);
+u8 btm_is_sco_active_by_bdaddr(BD_ADDR address);
+u8 btm_is_any_sco_active(void);
+u8 btm_num_sco_links_active(void);
+
+// btm_sec.c
+void btm_sec_init(u8 mode);
+void btm_sec_dev_reset(void);
+u8 btm_sec_is_bonding(u16 handle);
+u8 btm_sec_l2cap_access_req(BD_ADDR address, u16 service, u16 handle, u8 isOut, BtmSecurityCallback callback);
+void btm_sec_abort_access_req(BD_ADDR address);
+u8 btm_sec_disconnect(u16 handle, u8 reason);
+void btm_sec_conn_req(BD_ADDR address, DEV_CLASS deviceClass);
+void btm_sec_connected(BD_ADDR address, u16 handle, u8 status, u8 isEncrypted);
+void btm_sec_disconnected(u16 handle, u8 reason);
+void btm_sec_auth_complete(u16 handle, u8 status);
+void btm_sec_encrypt_change(u16 handle, u8 status, u8 isOn);
+void btm_sec_mkey_comp_event(u16 handle, u8 status, u8 flag);
+void btm_sec_rmt_name_request_complete(u8* address, u8* name, u8 status);
+void btm_sec_link_key_notification(u8* address, u8* key, u8 type);
+void btm_sec_link_key_request(u8* address);
+void btm_sec_pin_code_request(u8* address);
+void btm_sec_pin_code_request_timeout(void);
+void btm_sec_update_clock_offset(u16 handle, u16 clockOffset);
+void btm_sec_change_link_key(u16 handle);
 
 #ifdef __cplusplus
 }
