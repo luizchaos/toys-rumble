@@ -81,7 +81,17 @@ struct PF_DEV_INF {
 };
 
 typedef struct PF_CACHE_PAGE {
-    u32 work[10];
+    u16 flags;
+    u16 options;
+    u8* buffer;
+    u8* data;
+    u8* changedStart;
+    u8* changedEnd;
+    u32 size;
+    u32 sector;
+    void* owner; // The file whose data it has
+    struct PF_CACHE_PAGE* next;
+    struct PF_CACHE_PAGE* previous;
 } PF_CACHE_PAGE;
 
 typedef struct PF_CACHE_SETTING {

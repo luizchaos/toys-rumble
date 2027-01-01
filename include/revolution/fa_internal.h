@@ -1,0 +1,548 @@
+#ifndef REVOLUTION_FA_INTERNAL_H
+#define REVOLUTION_FA_INTERNAL_H
+
+#include "revolution/fa.h"
+#include "revolution/os/OSMessage.h"
+#include "revolution/os/OSSemaphore.h"
+#include "revolution/os/OSThread.h"
+
+// The inside of the FAT file system. From the lowest level to the highest one:
+// disks, with a driver for each device; partitions of the disks; volumes, one for each partition, with a cache of
+// sectors; the allocation table; the entries of the directories; files and directories.
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// Functions of the C library
+
+s32 FaToUpper(s32 c);
+void* FaCopy(void* dst, const void* src, u32 size);
+void* FaFill(void* dst, s32 value, u32 size);
+s32 FaCompare(const void* a, const void* b, u32 size);
+u32 FaStrLen(const s8* text);
+s8* FaStrCopy(s8* dst, const s8* src);
+s32 FaStrCompare(const s8* a, const s8* b);
+s32 FaStrCompareN(const s8* a, const s8* b, u32 length);
+u32 FaWideLen(const u16* text);
+u16* FaWideCopy(u16* dst, const u16* src);
+s32 FaWideCompare(const u16* a, const u16* b);
+s32 FaWideCompareN(const u16* a, const u16* b, u32 length);
+
+u16 FaReadLittle16(const u8* data);
+void FaSwapWide(u8* text, u32 size);
+
+// Text
+
+// How many bytes a character has in each encoding, in one number
+s32 FaPackWidths(s16 narrow, s16 wide);
+void FaUnpackWidths(s32 widths, s16* narrow, s16* wide);
+
+// For each character from the space: 1 if a long name can have it, and 2 if a short name can
+extern const u8 kFaNameChars[96];
+
+struct PF_CHARCODE {
+    s32 (*toUnicode)(const s8* text, u16* unicode); // These give how many bytes they read and wrote
+    s32 (*fromUnicode)(const u16* unicode, s8* text);
+    s32 (*getWidth)(const s8* text);
+    u32 (*isWide)(s8 c, u32 position);
+    s32 (*getUnicodeWidth)(const u16* unicode);
+    u32 (*isUnicodeWide)(u16 c, u32 position);
+};
+
+typedef enum FaEncoding {
+    FA_ENCODING_NARROW = 1, // Of the volume set: Shift-JIS
+    FA_ENCODING_UNICODE = 2,
+} FaEncoding;
+
+typedef enum FaPosition {
+    FA_POSITION_START = 1,
+    FA_POSITION_END = 2,
+    FA_POSITION_MARK = 3,
+} FaPosition;
+
+typedef struct FaString {
+    const s8* start;
+    const s8* end;
+    const s8* mark;
+    u32 encoding;
+} FaString;
+
+void FaStringSetEncoding(FaString* string, u32 encoding);
+u32 FaStringGetEncoding(FaString* string);
+void FaStringSetMark(FaString* string, const s8* mark);
+const s8* FaStringGetPosition(FaString* string, u32 position);
+void FaStringSkip(FaString* string, s16 count);
+s32 FaStringInit(FaString* string, const s8* text, u32 encoding);
+u16 FaStringGetSize(FaString* string);
+u16 FaStringGetLength(FaString* string, u32 position);
+s32 FaStringCompare(const FaString* string, const s8* text);
+s32 FaStringCompareAt(FaString* string, const s8* text, u32 position, s32 offset, u16 length);
+void FaStringToUpper(FaString* string, u16 length, s8* dst);
+
+// Disks and partitions
+
+typedef enum FaDiskError {
+    FA_DISK_OK = 0,
+    FA_DISK_NOT_BOOT_SECTOR = 2,
+    FA_DISK_NO_LAYOUT = 3,
+    FA_DISK_BAD_LAYOUT = 4,
+    FA_DISK_NO_PARTITION = 7,
+    FA_DISK_TOO_MANY_DISKS = 8,
+    FA_DISK_TOO_MANY_PARTITIONS = 10,
+    FA_DISK_ALREADY_INITIALIZED = 11,
+    FA_DISK_ALREADY_MOUNTED = 12,
+    FA_DISK_NOT_INITIALIZED = 13,
+    FA_DISK_NOT_MOUNTED = 14,
+    FA_DISK_NO_ACCESS = 15,
+    FA_DISK_IN_USE = 16,
+    FA_DISK_IN_MOUNT = 17,
+    FA_DISK_OUT_OF_RANGE = 18,
+    FA_DISK_DRIVER = 21, // The partition has the error of the driver
+} FaDiskError;
+
+#define FA_MAX_DISKS 26
+
+#define FA_SWAP16(x) ((u16)((((x) >> 8) & 0xFF) | (((x) & 0xFF) << 8)))
+#define FA_SWAP32(x) ((((x) << 24) | (((x) << 8) & 0xFF0000)) | (((x) >> 24) | (((x) >> 8) & 0xFF00)))
+#define FA_LOAD16(data, offset)                                                                                        \
+    (((u32)((data) + (offset)) & 1) ? (u16)((data)[offset] | ((data)[(offset) + 1] << 8))                              \
+                                    : FA_SWAP16(*(u16*)((data) + (((offset) + 1) & ~1))))
+#define FA_LOAD32(data) FA_SWAP32(*(u32*)(data))
+
+typedef enum FatType {
+    FAT12,
+    FAT16,
+    FAT32,
+} FatType;
+
+// What the first sector of a partition says, and what results from it
+typedef struct FatLayout {
+    u16 sectorSize;
+    u16 reservedSectors;
+    u16 rootEntries; // Not in FAT32, whose root is a directory like the others
+    u8 clusterSectors;
+    u8 tables;
+    u32 sectors;
+    u32 tableSectors;
+    u32 rootCluster;
+    u16 infoSector;
+    u16 backupSector;
+    u16 tableFlags;
+    u8 media;
+    FatType type;
+    u8 sectorShift;
+    u8 clusterShift;
+    u8 activeTables;
+    u16 rootSectors;
+    u32 firstTableSector;
+    u32 firstRootSector;
+    u32 firstDataSector;
+    u32 clusters;
+} FatLayout;
+
+#define FA_MEDIA_PROTECTED 1
+#define FA_MEDIA_FORMAT_PARAM 2
+#define FA_MEDIA_FLAG_8 8
+
+typedef struct FaDiskInfo {
+    u32 sectors;
+    u16 cylinders;
+    u8 heads;
+    u8 trackSectors;
+    u16 sectorSize;
+    u32 flags;
+    void* formatParam;
+} FaDiskInfo;
+
+typedef struct FaDisk FaDisk;
+typedef struct FaPartition FaPartition;
+
+typedef struct FaDriver {
+    s32 (*init)(FaDisk* disk);
+    s32 (*finalize)(FaDisk* disk);
+    s32 (*mount)(FaDisk* disk);
+    s32 (*unmount)(FaDisk* disk);
+    s32 (*format)(FaDisk* disk, const u8* param);
+    s32 (*read)(FaDisk* disk, u8* data, u32 block, u32 count, u32* done);
+    s32 (*write)(FaDisk* disk, const u8* data, u32 block, u32 count, u32* done);
+    s32 (*getInfo)(FaDisk* disk, FaDiskInfo* info);
+} FaDriver;
+
+typedef struct FaDiskDriver {
+    FaDriver* funcs;
+    u32 param;
+} FaDiskDriver;
+
+typedef struct FaDiskSetup {
+    s32 (*getDriver)(FaDiskDriver* driver, u32 param);
+    u32 param;
+} FaDiskSetup;
+
+#define FA_DISK_USED 1
+#define FA_DISK_PROTECTED 2
+#define FA_DISK_INSERTED 4
+
+struct FaDisk {
+    u32 flags;
+    FaDiskDriver driver;
+    s16 initCount; // How many partitions did it
+    s16 mountCount;
+    u32 _10[2];
+    FaDiskInfo info;
+    FaPartition* partition; // The last one that used the disk
+};
+
+typedef void (*FaMediaCallback)(FaPartition* partition);
+
+typedef struct FaMediaCallbacks {
+    FaMediaCallback insert;
+    FaMediaCallback eject;
+} FaMediaCallbacks;
+
+#define FA_PARTITION_USED 1
+#define FA_PARTITION_MEDIA_CHANGED 2
+#define FA_PARTITION_INITIALIZED 4
+#define FA_PARTITION_MOUNTED 8
+
+struct FaPartition {
+    u32 flags;
+    FaDisk* disk;
+    u32 index;
+    u32 start;
+    u32 sectors;
+    s32 driverError;
+    u32 _18[2];
+    FaMediaCallbacks callbacks;
+};
+
+typedef struct FaDiskSet {
+    u16 partitionCount;
+    u16 diskCount;
+    FaDisk disks[FA_MAX_DISKS];
+    FaPartition partitions[FA_MAX_DISKS];
+} FaDiskSet;
+
+extern FaDiskSet gFaDiskSet;
+
+s32 FaManagerInit(u32 config, void* param);
+s32 FaManagerOpenDisk(FaDiskSetup* setup, FaDisk** disk);
+s32 FaManagerCloseDisk(FaDisk* disk);
+s32 FaManagerOpenPartition(FaDisk* disk, s32 index, FaPartition** partition);
+s32 FaManagerClosePartition(FaPartition* partition);
+
+void FatLayoutCalculate(FatLayout* layout);
+s32 FatLayoutRead(FatLayout* layout, u8* sector);
+s32 FatLayoutReadInfo(FatLayout* layout, u8* sector, u32* freeClusters, u32* nextCluster);
+BOOL FatIsBootSector(u8* sector);
+
+// If the sector has the table of the partitions
+s32 FatCheckPartitionTable(u8* sector, u32 sectors, u32* isTable);
+
+s32 FaDiskInitSet(void);
+s32 FaDiskOpen(FaDiskSetup* setup, FaDisk** disk);
+s32 FaDiskClose(FaDisk* disk);
+s32 FaDiskSetPartition(FaDisk* disk, FaPartition* partition);
+s32 FaDiskGetInfo(FaDisk* disk, FaDiskInfo* info);
+s32 FaDiskGetSectorSize(FaDisk* disk, u16* size);
+s32 FaDiskInit(FaDisk* disk);
+s32 FaDiskMount(FaDisk* disk);
+s32 FaDiskFormat(FaDisk* disk, const u8* param);
+s32 FaDiskRead(FaDisk* disk, u8* data, u32 sector, u32 count, u16 sectorSize, u32* done);
+s32 FaDiskWrite(FaDisk* disk, const u8* data, u32 sector, u32 count, u16 sectorSize, u32* done);
+s32 FaDiskUnmount(FaDisk* disk, u32 isForced);
+s32 FaDiskFinalize(FaDisk* disk);
+void FaDiskOnEject(FaDisk* disk);
+void FaDiskOnInsert(FaDisk* disk);
+
+s32 FaPartitionFind(FaPartition* partition);
+u32 FaPartitionToDisk(FaPartition* partition, u32 sector, u16 sectorSize);
+s32 FaPartitionOpen(FaDisk* disk, u32 index, FaPartition** partition);
+s32 FaPartitionClose(FaPartition* partition);
+u32 FaPartitionIsInitialized(FaPartition* partition);
+void FaPartitionSetDriverError(FaPartition* partition, s32 error);
+s32 FaPartitionGetDriverError(FaPartition* partition);
+s32 FaPartitionGetInfo(FaPartition* partition, FaDiskInfo* info);
+s32 FaPartitionInit(FaPartition* partition);
+s32 FaPartitionMount(FaPartition* partition);
+s32 FaPartitionFormat(FaPartition* partition, const u8* param);
+s32 FaPartitionRead(FaPartition* partition, u8* data, u32 sector, u32 count, u16 sectorSize, u32* done);
+s32 FaPartitionWrite(FaPartition* partition, const u8* data, u32 sector, u32 count, u16 sectorSize, u32* done);
+s32 FaPartitionUnmount(FaPartition* partition, u32 isForced);
+s32 FaPartitionFinalize(FaPartition* partition);
+s32 FaPartitionSetCallbacks(FaPartition* partition, FaMediaCallbacks* callbacks);
+s32 FaPartitionClearCallbacks(FaPartition* partition);
+void FaPartitionOnMediaChange(FaDisk* disk, u32 isInserted);
+
+// Volumes
+
+typedef struct FaVolume FaVolume;
+
+// Until where a file was read, to not follow the chain of its clusters from the start
+typedef struct FaHint {
+    u32 index;
+    u32 cluster;
+    u32 stamp;
+} FaHint;
+
+typedef struct FaChainPosition {
+    u32 index;
+    u32 cluster;
+} FaChainPosition;
+
+typedef struct FaLastCluster {
+    u32 cluster;
+    u32 maxIndex;
+} FaLastCluster;
+
+// A table of the user with one of each `interval` clusters of a file, to seek faster
+typedef struct FaClusterTable {
+    u32* clusters;
+    u16 interval;
+    u16 offset;
+    u32 position;
+    u32 maxCount;
+    u32 savedIndex;
+} FaClusterTable;
+
+// The chain of the clusters of a file or directory
+typedef struct FaChain {
+    u32 stamp;
+    u32 start;
+    u32* startAddress;
+    FaLastCluster last;
+    FaChainPosition lastAccess;
+    FaClusterTable table;
+    FaHint* hint;
+    FaVolume* volume;
+} FaChain;
+
+#define FA_ATTRIBUTE_READ_ONLY 0x01
+#define FA_ATTRIBUTE_HIDDEN 0x02
+#define FA_ATTRIBUTE_SYSTEM 0x04
+#define FA_ATTRIBUTE_VOLUME 0x08
+#define FA_ATTRIBUTE_DIRECTORY 0x10
+#define FA_ATTRIBUTE_ARCHIVE 0x20
+#define FA_ATTRIBUTE_LONG_NAME 0x0F
+
+#define FA_ENTRY_SIZE 32
+#define FA_ENTRY_END 0x00
+#define FA_ENTRY_DELETED 0xE5
+
+#define FA_MAX_NAME 261
+
+typedef struct FaEntry {
+    u16 longName[FA_MAX_NAME];
+    u8 longNameEntries; // The entries before the main one, which have the long name
+    u8 ordinal;
+    u8 checksum;
+    u8 _20D[1];
+    s8 shortName[13];
+    u8 lowerCaseFlags;
+    u8 attributes;
+    u8 createTimeMs;
+    u16 createTime;
+    u16 createDate;
+    u16 accessDate;
+    u16 writeTime;
+    u16 writeDate;
+    u32 fileSize;
+    FaVolume* volume;
+    u32 pathLength;
+    u32 startCluster;
+    u32 sector;
+    u16 offset;
+} FaEntry;
+
+#define FA_FILE_USED 1
+#define FA_FILE_OPEN 2
+
+typedef struct FaLock {
+    u16 mode;
+    u16 count;
+    u32 waitCount;
+    PF_FILE* owner;
+    OSSemaphore* semaphore;
+    OSSemaphore semaphoreData;
+} FaLock;
+
+// A file that is open. Each time that it opens it has a PF_FILE more.
+typedef struct FaFile {
+    u32 flags;
+    FaChain chain;
+    FaEntry entry;
+    FaLock lock;
+    u16 handles;
+} FaFile;
+
+typedef struct FaCursor {
+    u32 position;
+    u32 sector;
+    u32 sectorIndex;
+    u16 sectorOffset;
+} FaCursor;
+
+struct PF_FILE {
+    u32 flags;
+    s32 mode;
+    FaFile* file;
+    FaHint hint;
+    s32 lastError;
+    FaCursor cursor;
+    u16 lockCount;
+};
+
+typedef struct FaDirectory {
+    u32 flags;
+    u16 handles;
+    FaChain chain;
+    FaEntry entry;
+} FaDirectory;
+
+typedef struct FaDirCursor {
+    u32 physicalIndex; // With the long names and the deleted entries
+    u32 logicalIndex;
+    u32 seekIndex;
+} FaDirCursor;
+
+struct PF_DIR {
+    u32 flags;
+    FaDirectory* directory;
+    FaHint hint;
+    FaDirCursor cursor;
+};
+
+// Each thread can have its own current directory and its own current volume
+
+typedef struct FaCurrentDir {
+    u32 isUsed;
+    s32 context;
+    FaEntry entry;
+} FaCurrentDir;
+
+typedef struct FaVolumeClusterTable {
+    u16 flags;
+    u16 interval;
+    u32* clusters;
+    u32 maxCount;
+} FaVolumeClusterTable;
+
+typedef struct FaTailBits {
+    u32 size;
+    u32 ownBits[1];
+    u32* bits;
+} FaTailBits;
+
+typedef struct FaCache {
+    u32 mode;
+    u16 tablePages;
+    u16 dataPages;
+    PF_CACHE_PAGE* pages;
+    PF_CACHE_PAGE* table; // The last used ones, which are the first ones of the lists
+    PF_CACHE_PAGE* data;
+    u8 (*buffers)[FA_SECTOR_SIZE];
+    u32 tableBufferSize;
+    u32 dataBufferSize;
+    void* owner;
+} FaCache;
+
+#define FA_MAX_OPEN_FILES 5
+#define FA_MAX_OPEN_DIRS 3
+#define FA_MAX_CONTEXTS 4
+
+#define FA_VOLUME_PROTECTED 0x02
+#define FA_VOLUME_INSERTED 0x04
+#define FA_VOLUME_MOUNTED 0x08
+#define FA_VOLUME_WANTS_MOUNT 0x10
+#define FA_VOLUME_WANTS_UNMOUNT 0x20
+#define FA_VOLUME_FORMAT_PARAM 0x40
+#define FA_VOLUME_FLAG_80 0x80
+
+struct FaVolume {
+    FatLayout layout;
+    u32 freeClusters;
+    u32 lastFreeCluster;
+    FaFile files[FA_MAX_OPEN_FILES];
+    PF_FILE fileHandles[FA_MAX_OPEN_FILES];
+    FaDirectory dirs[FA_MAX_OPEN_DIRS];
+    PF_DIR dirHandles[FA_MAX_OPEN_DIRS];
+    s32 openFiles;
+    s32 openDirs;
+    FaCache cache;
+    s8 label[12];
+    FaCurrentDir currentDirs[FA_MAX_CONTEXTS];
+    FaTailBits tailBits;
+    s32 lastError;
+    s32 driverError;
+    u32 fileConfig;
+    u16 flags;
+    s8 letter;
+    u16 infoFlags;
+    FaVolumeClusterTable clusterTable;
+    FaPartition* partition;
+    s32 (*callback)(s32 error);
+    const u8* formatParam;
+};
+
+typedef struct FaCurrentVolume {
+    u32 isUsed;
+    s32 context;
+    FaVolume* volume;
+} FaCurrentVolume;
+
+typedef struct FaContext {
+    u32 isUsed;
+    s32 id;
+} FaContext;
+
+typedef struct FaVolumeSet {
+    FaCurrentVolume currentVolumes[FA_MAX_CONTEXTS];
+    s32 attachedDrives;
+    s32 mountedVolumes;
+    u32 config;
+    void* param;
+    s32 lastError;
+    s32 driverError;
+    PF_CHARCODE charCode;
+    u32 setting;
+    s32 currentContext;
+    FaContext contexts[FA_MAX_CONTEXTS];
+    FaVolume volumes[FA_MAX_DISKS];
+} FaVolumeSet;
+
+extern FaVolumeSet gFaVolumeSet;
+
+#define FA_UNKNOWN 0xFFFFFFFF
+
+#define FA_ERROR_FORMAT 7
+#define FA_ERROR_IO 17
+#define FA_ERROR_DRIVER 0x1000 // The volume has the error of the driver
+
+void FaVolumeSetLabel(FaVolume* volume, const u8* label);
+void FaVolumeGetLabel(u8* label, FaVolume* volume);
+s32 FaVolumeWriteLabel(FaVolume* volume, const s8* label);
+void FaVolumeOnEject(FaPartition* partition);
+void FaVolumeOnInsert(FaPartition* partition);
+u32 FaVolumeIsInserted(FaVolume* volume);
+u32 FaVolumeWantsMount(FaVolume* volume);
+void FaVolumeClearWantsMount(FaVolume* volume);
+u32 FaVolumeWantsUnmount(FaVolume* volume);
+void FaVolumeClearWantsUnmount(FaVolume* volume);
+s32 FaVolumeInitDriver(FaVolume* volume);
+s32 FaVolumeFinalizeDriver(FaVolume* volume);
+s32 FaVolumeMountDriver(FaVolume* volume);
+s32 FaVolumeUnmountDriver(FaVolume* volume, u32 isForced);
+s32 FaVolumeFormatDriver(FaVolume* volume, const u8* param);
+s32 FaVolumeRead(FaVolume* volume, u8* data, u32 sector, u32 count, u32* done);
+s32 FaVolumeWrite(FaVolume* volume, const u8* data, u32 sector, u32 count, u32* done);
+
+// Cache
+
+s32 FaCacheGetDataPage(FaVolume* volume, u32 sector, PF_CACHE_PAGE** page, u32* isCached);
+void FaCacheFreeDataPage(FaVolume* volume, PF_CACHE_PAGE* page);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

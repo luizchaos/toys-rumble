@@ -1337,6 +1337,16 @@ config.libs = [
     RevolutionLib(
         "fa",
         [
+            Object(Matching, "revolution/fa/pf_clib.c"),
+            Object(Matching, "revolution/fa/pf_code.c"),
+            Object(Matching, "revolution/fa/pf_service.c"),
+            Object(Matching, "revolution/fa/pf_str.c"),
+            Object(Matching, "revolution/fa/pf_driver.c"),
+            Object(Matching, "revolution/fa/pdm_dskmng.c"),
+            Object(Matching, "revolution/fa/pdm_bpb.c"),
+            Object(Matching, "revolution/fa/pdm_disk.c"),
+            Object(Matching, "revolution/fa/pdm_mbr.c"),
+            Object(Matching, "revolution/fa/pdm_partition.c"),
             Object(Matching, "revolution/fa/pf_buffering.c"),
             Object(Matching, "revolution/fa/pf_closedir.c"),
             Object(Matching, "revolution/fa/pf_derrnum.c"),

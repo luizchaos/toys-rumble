@@ -1498,6 +1498,39 @@ revolution/tmcjpeg/JpegReadRGBA8.c:
 revolution/tmcjpeg/JpegReadRGB565.c:
 	.text       start:0x801FA424 end:0x801FB030
 
+revolution/fa/pf_clib.c:
+	.text       start:0x801FB030 end:0x801FB4C0
+
+revolution/fa/pf_code.c:
+	.text       start:0x801FB4C0 end:0x801FB4E0
+	.rodata     start:0x80368128 end:0x80368188
+
+revolution/fa/pf_service.c:
+	.text       start:0x801FB4E0 end:0x801FB618
+
+revolution/fa/pf_str.c:
+	.text       start:0x801FB620 end:0x801FBBDC
+
+revolution/fa/pf_driver.c:
+	.text       start:0x801FBBE0 end:0x801FC544
+
+revolution/fa/pdm_dskmng.c:
+	.text       start:0x801FC550 end:0x801FC620
+	.bss        start:0x803EAFA8 end:0x803EB89C
+
+revolution/fa/pdm_bpb.c:
+	.text       start:0x801FC620 end:0x801FCB18
+
+revolution/fa/pdm_disk.c:
+	.text       start:0x801FCB20 end:0x801FD354
+	.bss        start:0x803EB8A0 end:0x803EB970
+
+revolution/fa/pdm_mbr.c:
+	.text       start:0x801FD360 end:0x801FD5C4
+
+revolution/fa/pdm_partition.c:
+	.text       start:0x801FD5D0 end:0x801FE250
+
 revolution/fa/pf_buffering.c:
 	.text       start:0x8021A520 end:0x8021A54C
 
