@@ -40,6 +40,14 @@ inline void LoadXFCmdHdr(u16 address, u8 count) {
     GX_PUT16(address);
 }
 
+// Only the part of the rasterizer
+inline void GDSetGenMode2Ex_BP(u8 texGenCount, u8 channelCount, u8 tevCount, u8 indirectCount, GXCullMode cullMode) {
+    LoadBPCmd(BP_WRITE_MASK << 24 | GX_BITS(GENMODE_NUM_TEX_GENS, 0xF) | GX_BITS(GENMODE_NUM_CHANS, 3) |
+              GX_BITS(GENMODE_NUM_TEV_STAGES, 0xF) | GX_BITS(GENMODE_CULL, 3) | GX_BITS(GENMODE_NUM_IND_STAGES, 7));
+    LoadBPCmd(texGenCount << 0 | channelCount << 4 | (tevCount - 1) << 10 | HARDWARE_CULL_MODES[cullMode] << 14 |
+              indirectCount << 16 | BP_GEN_MODE << 24);
+}
+
 void GDSetGenMode2(u8 texGenCount, u8 channelCount, u8 tevCount, u8 indirectCount, GXCullMode cullMode);
 void GDSetCullMode(GXCullMode cullMode);
 void GDSetTexCoordScale2(GXTexCoordID coord, u16 scaleS, GXBool biasS, GXBool wrapS, u16 scaleT, GXBool biasT,
@@ -48,6 +56,27 @@ void GDSetIndTexMtx(u32 id, const math::MTX34& matrix);
 void GDResetCurrentMtx();
 void GDSetCurrentMtx(const u32* ids); // For the eight texture coordinates
 void GDLoadTexMtxImm3x3(const math::MTX33& matrix, u32 id);
+
+// The lights of a channel are in two parts of its register
+inline void GDSetChanCtrl(GXChannelID channel, u32 control, u32 lights) {
+    control &= ~(GX_BITS(CHAN_LIGHTS_LO, 0xF) | GX_BITS(CHAN_LIGHTS_HI, 0xF));
+    control |= (lights & 0xF) << 2 | ((lights >> 4) & 0xF) << 11;
+    LoadXFCmd(XF_REG_CHAN_CTRL + (channel & 3), control);
+}
+
+inline void GDSetChanCtrlLightOff(GXChannelID channel, u32 control, u32 lights) {
+    control &= ~(GX_BITS(CHAN_LIGHTS_LO, 0xF) | GX_BITS(CHAN_LIGHTS_HI, 0xF) | GX_BITS(CHAN_ENABLE, 1));
+    control |= (lights & 0xF) << 2 | ((lights >> 4) & 0xF) << 11;
+    LoadXFCmd(XF_REG_CHAN_CTRL + (channel & 3), control);
+}
+
+inline void GDSetChanAmbColor(GXChannelID channel, GXColor color) {
+    LoadXFCmd(XF_REG_AMB_COLOR0 + (channel & 1), *reinterpret_cast<u32*>(&color));
+}
+
+inline void GDSetChanMatColor(GXChannelID channel, GXColor color) {
+    LoadXFCmd(XF_REG_MAT_COLOR0 + (channel & 1), *reinterpret_cast<u32*>(&color));
+}
 
 } // namespace fifo
 } // namespace g3d

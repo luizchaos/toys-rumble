@@ -66,6 +66,10 @@ inline void* GetBase() {
     return reinterpret_cast<void*>(0xE0000000);
 }
 
+inline void QueueWait(u32 length) {
+    LCQueueWait(length);
+}
+
 // Lets the other threads work until only `length` copies are left
 inline void QueueWaitEx(u32 length) {
     while (LCQueueLength() != length) {

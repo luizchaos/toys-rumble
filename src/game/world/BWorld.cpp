@@ -25,7 +25,7 @@ using nw4r::g3d::AnmScn;
 using nw4r::g3d::AnmScnRes;
 using nw4r::g3d::Camera;
 using nw4r::g3d::CameraData;
-using nw4r::g3d::G3DState;
+namespace G3DState = nw4r::g3d::G3DState;
 using nw4r::g3d::ResAnmScn;
 using nw4r::g3d::ResFile;
 using nw4r::g3d::ScnGroup;

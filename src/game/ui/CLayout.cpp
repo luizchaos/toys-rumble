@@ -7,7 +7,7 @@
 #include "revolution/sc.h"
 #include "revolution/vi.h"
 
-using nw4r::g3d::G3DState;
+namespace G3DState = nw4r::g3d::G3DState;
 
 namespace {
 

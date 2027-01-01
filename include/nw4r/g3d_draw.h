@@ -1,7 +1,7 @@
 #ifndef NW4R_G3D_DRAW_H
 #define NW4R_G3D_DRAW_H
 
-#include "nw4r/g3d_resanm.h"
+#include "nw4r/g3d_state.h"
 
 // How the library calculates the matrices of a model and draws it
 
@@ -217,7 +217,25 @@ G3DState::IndMtxOp* GetIndMtxOp(ResMat material, ResNode node, ResShp shape);
 
 } // namespace detail
 
-struct Draw1Mat1ShpSwap;
+// What to use in place of the parts of a material or a shape
+struct Draw1Mat1ShpSwap {
+    ResTexObj textures;
+    ResTlutObj palettes;
+    ResGenMode generationMode;
+    ResTev tev;
+    ResMatPix pixels;
+    ResMatTevColor colors;
+    ResMatIndMtxAndScale indirectMatrices;
+    ResMatChan channels;
+    ResMatTexCoordGen coordinates;
+    ResMatMisc misc;
+    ResTexSrt textureMatrices;
+    ResVtxPosData** positions;
+    ResVtxNrmData** normals;
+    ResVtxClrData** vertexColors;
+
+    Draw1Mat1ShpSwap() : positions(NULL), normals(NULL), vertexColors(NULL) {}
+};
 
 enum Draw1Mat1ShpControl {
     DRAW1MAT1SHP_CTRL_NOPPCSYNC = 1 << 0,
@@ -230,6 +248,10 @@ enum Draw1Mat1ShpControl {
 // Draws a part of a model. Without a material, the last one stays.
 void Draw1Mat1ShpDirectly(ResMat material, ResShp shape, const math::MTX34* positions, const math::MTX34* normals,
                           u32 control, Draw1Mat1ShpSwap* swap, G3DState::IndMtxOp* indirect);
+
+// Puts the animations in the materials of the model, which it changes
+void CalcMaterialDirectly(ResMdl model, AnmObjTexPat* patterns, AnmObjTexSrt* transforms, AnmObjMatClr* colors);
+
 } // namespace g3d
 } // namespace nw4r
 

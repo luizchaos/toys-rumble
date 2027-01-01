@@ -7,6 +7,10 @@ namespace std {
 struct __true_type {};
 struct __false_type {};
 
+template <typename T> inline long distance(T* first, T* last) {
+    return last - first;
+}
+
 // Goes from the end to the beginning
 template <typename Iterator> class reverse_iterator {
 public:

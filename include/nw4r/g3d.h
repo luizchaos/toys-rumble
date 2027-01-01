@@ -30,45 +30,57 @@ class Camera;
 class Fog;
 class LightSetting;
 
-class G3DState {
-public:
-    class IndMtxOp; // The matrices of the indirect textures
+namespace G3DState {
 
-    enum {
-        CAMERA_COUNT = 32,
-        FOG_COUNT = 32,
-        LIGHT_COUNT = 128,
-        TEXTURE_MATRIX_FUNCTION_COUNT = 256,
-        LIGHT_SET_COUNT = 128,
-    };
+class IndMtxOp; // The matrices of the indirect textures
 
-    enum {
-        INVALIDATE_TEX = 1 << 0,
-        INVALIDATE_TLUT = 1 << 1,
-        INVALIDATE_TEV = 1 << 2,
-        INVALIDATE_GENMODE = 1 << 3,
-        INVALIDATE_SHP = 1 << 4,
-        INVALIDATE_CURRMTX = 1 << 5,
-        INVALIDATE_TEXMTX = 1 << 6,
-        INVALIDATE_MISC = 1 << 7,
-        INVALIDATE_FOG = 1 << 8,
-        INVALIDATE_LIGHT = 1 << 9,
-        INVALIDATE_POSMTX = 1 << 10,
-        INVALIDATE_ALL = 0x7FF,
-    };
-
-    static void SetCameraProjMtx(const Camera& camera, int index, bool isCurrent);
-    static void SetFog(const Fog fog, int index);
-    static void SetViewPosNrmMtxArray(const math::MTX34* positions, const math::MTX33* normals,
-                                      const math::MTX34* textures);
-    static void SetLightSetting(const LightSetting& setting);
-
-    static GXRenderModeObj* GetRenderModeObj();
-    static void SetRenderModeObj(const GXRenderModeObj& mode);
-
-    // The library skips commands that would not change anything. Call this after using GX without the library.
-    static void Invalidate(u32 what = INVALIDATE_ALL);
+enum {
+    CAMERA_COUNT = 32,
+    FOG_COUNT = 32,
+    LIGHT_COUNT = 128,
+    TEXTURE_MATRIX_FUNCTION_COUNT = 256,
+    LIGHT_SET_COUNT = 128,
 };
+
+enum {
+    INVALIDATE_TEX = 1 << 0,
+    INVALIDATE_TLUT = 1 << 1,
+    INVALIDATE_TEV = 1 << 2,
+    INVALIDATE_GENMODE = 1 << 3,
+    INVALIDATE_SHP = 1 << 4,
+    INVALIDATE_CURRMTX = 1 << 5,
+    INVALIDATE_TEXMTX = 1 << 6,
+    INVALIDATE_MISC = 1 << 7,
+    INVALIDATE_FOG = 1 << 8,
+    INVALIDATE_LIGHT = 1 << 9,
+    INVALIDATE_POSMTX = 1 << 10,
+    INVALIDATE_ALL = 0x7FF,
+};
+
+// How a texture that depends on the scene takes its coordinates
+enum ScnDependentTexMtxFuncType {
+    SCNDEPENDENT_TEXMTX_FUNCTYPE_SRC_TEXCOORD,
+    SCNDEPENDENT_TEXMTX_FUNCTYPE_SRC_NRM,
+    SCNDEPENDENT_TEXMTX_FUNCTYPE_SRC_POS,
+    SCNDEPENDENT_TEXMTX_FUNCTYPE_SRC_COLOR,
+
+    SCNDEPENDENT_TEXMTX_FUNCTYPE_COUNT,
+    SCNDEPENDENT_TEXMTX_FUNCTYPE_TEXMTX_NOT_EXIST = SCNDEPENDENT_TEXMTX_FUNCTYPE_SRC_TEXCOORD,
+};
+
+void SetCameraProjMtx(const Camera& camera, int index, bool isCurrent);
+void SetFog(const Fog fog, int index);
+void SetViewPosNrmMtxArray(const math::MTX34* positions, const math::MTX33* normals,
+                           const math::MTX34* textures);
+void SetLightSetting(const LightSetting& setting);
+
+const GXRenderModeObj* GetRenderModeObj();
+void SetRenderModeObj(const GXRenderModeObj& mode);
+
+// The library skips commands that would not change anything. Call this after using GX without the library.
+void Invalidate(u32 what = INVALIDATE_ALL);
+
+} // namespace G3DState
 
 // The position of a node of a model at a point of an animation
 struct ChrAnmResult {
@@ -1183,7 +1195,7 @@ struct ResTexObjData {
 
 class ResTexObj : public ResCommon<ResTexObjData> {
 public:
-    explicit ResTexObj(void* data) : ResCommon<ResTexObjData>(data) {}
+    explicit ResTexObj(void* data = NULL) : ResCommon<ResTexObjData>(data) {}
 
     ResTexObj CopyTo(void* target) const;
     const GXTexObj* GetTexObj(GXTexMapID map) const;
@@ -1201,7 +1213,7 @@ struct ResTlutObjData {
 
 class ResTlutObj : public ResCommon<ResTlutObjData> {
 public:
-    explicit ResTlutObj(void* data) : ResCommon<ResTlutObjData>(data) {}
+    explicit ResTlutObj(void* data = NULL) : ResCommon<ResTlutObjData>(data) {}
 
     ResTlutObj CopyTo(void* target) const;
     const GXTlutObj* GetTlut(GXTlut tlut) const;
@@ -1263,7 +1275,7 @@ struct ResGenModeData {
 
 class ResGenMode : public ResCommon<ResGenModeData> {
 public:
-    explicit ResGenMode(void* data) : ResCommon<ResGenModeData>(data) {}
+    explicit ResGenMode(void* data = NULL) : ResCommon<ResGenModeData>(data) {}
 
     ResGenMode CopyTo(void* target) const;
     void GXSetNumTexGens(u8 count);
@@ -1300,7 +1312,7 @@ struct ResMatMiscData {
 
 class ResMatMisc : public ResCommon<ResMatMiscData> {
 public:
-    explicit ResMatMisc(void* data) : ResCommon<ResMatMiscData>(data) {}
+    explicit ResMatMisc(void* data = NULL) : ResCommon<ResMatMiscData>(data) {}
 
     ResMatMisc CopyTo(void* target) const;
     GXBool GXGetZCompLoc() const;
@@ -1327,7 +1339,7 @@ struct ResIndMtxAndScaleDL {
 
 class ResMatIndMtxAndScale : public ResCommon<ResIndMtxAndScaleDL> {
 public:
-    explicit ResMatIndMtxAndScale(void* data) : ResCommon<ResIndMtxAndScaleDL>(data) {}
+    explicit ResMatIndMtxAndScale(void* data = NULL) : ResCommon<ResIndMtxAndScaleDL>(data) {}
 
     ResMatIndMtxAndScale CopyTo(void* target) const;
     void CallDisplayList(u8 stageCount, bool isSync) const;
@@ -1339,6 +1351,16 @@ public:
 };
 
 struct ResChanData {
+    // Which parts the material has
+    enum {
+        FLAG_MATERIAL_COLOR = 1 << 0,
+        FLAG_MATERIAL_ALPHA = 1 << 1,
+        FLAG_AMBIENT_COLOR = 1 << 2,
+        FLAG_AMBIENT_ALPHA = 1 << 3,
+        FLAG_CONTROL_COLOR = 1 << 4,
+        FLAG_CONTROL_ALPHA = 1 << 5,
+    };
+
     struct Channel {
         u32 flags;
         GXColor materialColor;
@@ -1353,7 +1375,7 @@ struct ResChanData {
 // How the light changes the colors of a material
 class ResMatChan : public ResCommon<ResChanData> {
 public:
-    explicit ResMatChan(void* data) : ResCommon<ResChanData>(data) {}
+    explicit ResMatChan(void* data = NULL) : ResCommon<ResChanData>(data) {}
 
     ResMatChan CopyTo(void* target) const;
     bool GXGetChanMatColor(GXChannelID id, GXColor* color) const;
@@ -1371,7 +1393,7 @@ struct ResTevColorDL {
 
 class ResMatTevColor : public ResCommon<ResTevColorDL> {
 public:
-    explicit ResMatTevColor(void* data) : ResCommon<ResTevColorDL>(data) {}
+    explicit ResMatTevColor(void* data = NULL) : ResCommon<ResTevColorDL>(data) {}
 
     ResMatTevColor CopyTo(void* target) const;
     void CallDisplayList(bool isSync) const;
@@ -1390,7 +1412,7 @@ struct ResTexCoordGenDL {
 
 class ResMatTexCoordGen : public ResCommon<ResTexCoordGenDL> {
 public:
-    explicit ResMatTexCoordGen(void* data) : ResCommon<ResTexCoordGenDL>(data) {}
+    explicit ResMatTexCoordGen(void* data = NULL) : ResCommon<ResTexCoordGenDL>(data) {}
 
     ResMatTexCoordGen CopyTo(void* target) const;
     void CallDisplayList(u8 count, bool isSync) const;
@@ -1434,7 +1456,7 @@ struct ResTevData {
 
 class ResTev : public ResCommon<ResTevData> {
 public:
-    explicit ResTev(void* data) : ResCommon<ResTevData>(data) {}
+    explicit ResTev(void* data = NULL) : ResCommon<ResTevData>(data) {}
 
     ResTev CopyTo(void* target);
     void CallDisplayList(bool isSync) const;
@@ -1465,7 +1487,7 @@ struct ResPixDL {
 
 class ResMatPix : public ResCommon<ResPixDL> {
 public:
-    explicit ResMatPix(void* data) : ResCommon<ResPixDL>(data) {}
+    explicit ResMatPix(void* data = NULL) : ResCommon<ResPixDL>(data) {}
 
     ResMatPix CopyTo(void* target) const;
     void CallDisplayList(bool isSync) const;
@@ -1476,7 +1498,7 @@ public:
 
 class ResTexSrt : public ResCommon<ResTexSrtData> {
 public:
-    explicit ResTexSrt(void* data) : ResCommon<ResTexSrtData>(data) {}
+    explicit ResTexSrt(void* data = NULL) : ResCommon<ResTexSrtData>(data) {}
 
     ResTexSrt CopyTo(void* target) const;
     bool SetEffectMtx(u32 index, const math::MTX34* mtx);
@@ -1487,7 +1509,7 @@ public:
     }
     bool IsExist(u32 index) const {
         if (IsValid()) {
-            return data_->flags & (1 << index * TexSrt::FLAG_COUNT);
+            return ptr()->flags & (1 << index * TexSrt::FLAG_COUNT);
         } else {
             return false;
         }
@@ -1516,7 +1538,7 @@ struct ResMatFurData {
 // The fur of a material, drawn in layers
 class ResMatFur : public ResCommon<ResMatFurData> {
 public:
-    explicit ResMatFur(void* data) : ResCommon<ResMatFurData>(data) {}
+    explicit ResMatFur(void* data = NULL) : ResCommon<ResMatFurData>(data) {}
 
     float GetLyrRate(u32 layer) const;
 };
@@ -1551,7 +1573,7 @@ struct ResMatData {
 
 class ResMat : public ResCommon<ResMatData> {
 public:
-    explicit ResMat(void* data) : ResCommon<ResMatData>(data) {}
+    explicit ResMat(void* data = NULL) : ResCommon<ResMatData>(data) {}
 
     void Init();
     bool Bind(const ResFile file);

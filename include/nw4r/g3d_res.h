@@ -363,11 +363,30 @@ public:
     void DCStore(bool isSync);
 };
 
+// The vertex format of a shape, to load it only when it changes
+struct ResCacheVtxDescv {
+    u32 registers[3];
+
+    void Clear() { registers[0] = registers[1] = registers[2] = 0; }
+    bool operator==(const ResCacheVtxDescv& other) const {
+        return registers[0] == other.registers[0] && registers[1] == other.registers[1] &&
+               registers[2] == other.registers[2];
+    }
+};
+
 struct ResShpData {
+    enum {
+        MATRIX_INDEX_ENVELOPE = 1 << 31, // The vertices follow several nodes
+    };
+    enum {
+        FLAG_ENVELOPE = 1 << 0,
+        FLAG_INVISIBLE = 1 << 1,
+    };
+
     u32 size;
     s32 modelOffset;
     s32 matrixIndex;
-    u32 descriptorCache[3];
+    ResCacheVtxDescv descriptorCache;
     ResTagDLData prePrimitives;
     ResTagDLData primitives;
     u32 attributes;
@@ -400,6 +419,8 @@ public:
     ResVtxTexCoord GetResVtxTexCoord(u32 index) const;
     ResVtxFurPos GetResVtxFurPos() const;
 
+    bool IsVisible() const { return !(ref().flags & ResShpData::FLAG_INVISIBLE); }
+    bool ExistVtxDesc(GXAttr attribute) const { return ref().attributes & (1 << attribute); }
     void GXSetArray(GXAttr attribute, const void* base, u8 stride);
     void DisableSetArray(GXAttr attribute);
     void CallPrePrimitiveDisplayList(bool isSync, bool isSameCache) const;

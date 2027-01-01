@@ -1888,6 +1888,21 @@ nw4r/g3d/cpu.cpp:
 	.text       start:0x8025B460 end:0x8025B694
 	.sdata2     start:0x804BAC30 end:0x804BAC34
 
+nw4r/g3d/state.cpp:
+	.text       start:0x8025B6A0 end:0x8025ECB0
+	.ctors      start:0x80352A4C end:0x80352A50
+	.rodata     start:0x8036C858 end:0x8036C888
+	.data       start:0x803C5EA8 end:0x803C5EC0
+	.bss        start:0x8042F9C0 end:0x80434F64
+	.sdata      start:0x804B8968 end:0x804B8970
+	.sbss       start:0x804B92F8 end:0x804B9318
+	.sdata2     start:0x804BAC38 end:0x804BAC60
+
+nw4r/g3d/draw1mat1shp.cpp:
+	.text       start:0x8025ECB0 end:0x8025F9F4
+	.rodata     start:0x8036C888 end:0x8036C898
+	.sdata2     start:0x804BAC60 end:0x804BAC80
+
 nw4r/g3d/dcc.cpp:
 	.text       start:0x80261C80 end:0x80261D64
 
@@ -1943,6 +1958,9 @@ nw4r/g3d/scngroupex.cpp:
 	.rodata     start:0x8036C9C8 end:0x8036C9D8
 	.data       start:0x803C60A8 end:0x803C6150
 	.sdata      start:0x804B89A8 end:0x804B89C8
+
+nw4r/g3d/calcmaterial.cpp:
+	.text       start:0x80270750 end:0x80270984
 
 nw4r/g3d/init.cpp:
 	.text       start:0x80270990 end:0x80270A88
