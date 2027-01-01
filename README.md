@@ -15,13 +15,13 @@ This repository contains **no game code, data or assets**. To build it you need 
 ![Code progress map](docs/progress-map.svg)
 
 <!-- progress:start -->
-**68.4% of the code is decompiled** (2,106,224 of 3,078,532 bytes, 8,716 of 14,487 functions).
+**76.7% of the code is decompiled** (2,360,144 of 3,078,948 bytes, 9,810 of 14,536 functions).
 
 | Part | Code | Functions done | Done |
 |---|---:|---:|---:|
 | Game code | 1,519,620 B | 5,220 / 8,092 | 79.8% |
-| Nintendo libraries | 1,479,292 B | 3,484 / 6,070 | 60.3% |
-| Metrowerks runtime and C library | 58,776 B | 12 / 182 | 1.8% |
+| Nintendo libraries | 1,479,708 B | 4,456 / 6,119 | 74.3% |
+| Metrowerks runtime and C library | 58,776 B | 134 / 182 | 80.8% |
 | Debugger (MetroTRK) | 20,844 B | 0 / 143 | 0% |
 
 <details>
@@ -36,9 +36,9 @@ This repository contains **no game code, data or assets**. To build it you need 
 | Game: engine | `8019DC50`–`801F6060` | 355,456 B | 925 / 1,234 | 73.3% |
 | JPEG (RVL_MWM) and FA (SD card FAT) | `801F6060`–`80226DD0` | 196,568 B | 74 / 757 | 3.5% |
 | NW4R EF (effects) (approx.) | `80226DD0`–`8023CDF8` | 89,512 B | 136 / 149 | 99.9% |
-| NW4R G3D (3D) (approx.) | `8023CDF8`–`80273650` | 218,612 B | 650 / 913 | 65.3% |
-| NW4R SND (sound) (approx.) | `80273650`–`80294488` | 130,032 B | 61 / 790 | 4.3% |
-| NW4R LYT, UT and math (approx.) | `80294488`–`802B1800` | 116,356 B | 521 / 576 | 93.3% |
+| NW4R G3D (3D) (approx.) | `8023CDF8`–`80273650` | 218,668 B | 875 / 922 | 99.9% |
+| NW4R SND (sound) (approx.) | `80273650`–`80294488` | 130,384 B | 775 / 829 | 99.7% |
+| NW4R LYT, UT and math (approx.) | `80294488`–`802B1800` | 116,364 B | 554 / 577 | 99.9% |
 | SDK base (PPCArch) | `802B1800`–`802B1A10` | 356 B | 23 / 23 | 100.0% |
 | SDK OS | `802B1A10`–`802C0AC0` | 60,040 B | 273 / 284 | 99.9% |
 | SDK EXI (approx.) | `802C0AC0`–`802C2BF0` | 8,332 B | 25 / 26 | 99.90% |
@@ -66,7 +66,7 @@ This repository contains **no game code, data or assets**. To build it you need 
 | SDK WUD | `80309FA0`–`803109E0` | 26,636 B | 92 / 94 | 99.92% |
 | SDK BTE (Bluetooth) (approx.) | `803109E0`–`8033E1B0` | 185,792 B | 0 / 731 | 0% |
 | SDK TPL and remaining (approx.) | `8033E1B0`–`8033F974` | 6,032 B | 12 / 28 | 54.2% |
-| Runtime and MSL (approx.) | `8033F974`–`8034D84C` | 57,048 B | 4 / 170 | 0.4% |
+| Runtime and MSL (approx.) | `8033F974`–`8034D84C` | 57,048 B | 126 / 170 | 81.8% |
 | MetroTRK | `8034D84C`–`803529C0` | 20,844 B | 0 / 143 | 0% |
 
 "approx." means the start or end of the range is estimated from the library's version string and decomp-toolkit's object split, not confirmed by a symbol.
