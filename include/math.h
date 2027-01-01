@@ -12,6 +12,7 @@ double cos(double x);
 double atan2(double y, double x);
 double floor(double x);
 double fmod(double x, double y);
+double ldexp(double x, int exponent);
 double modf(double x, double* whole);
 double pow(double x, double y);
 double sin(double x);

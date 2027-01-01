@@ -2,6 +2,7 @@
 #define NW4R_G3D_H
 
 #include "nw4r/math.h"
+#include "nw4r/ut.h"
 #include "revolution/gx.h"
 #include "revolution/mem.h"
 #include "revolution/os/OSFastCast.h"
@@ -169,11 +170,11 @@ public:
     }
     s32 GetIndex(const ResName name) const;
 
-private:
     enum {
         NOT_FOUND = -1,
     };
 
+private:
     ResDicNodeData* Get(const ResName name) const;
     ResDicNodeData* Get(const char* text, u32 length) const;
 };
@@ -234,6 +235,7 @@ struct ResNodeData {
         FLAG_SCALE_UNIFORM = 1 << 4,
         FLAG_SSC_APPLY = 1 << 5,
         FLAG_SSC_PARENT = 1 << 6,
+        FLAG_VISIBLE = 1 << 8,
     };
 
     u32 size;
@@ -263,6 +265,24 @@ class ResNode : public ResCommon<const ResNodeData> {
 public:
     explicit ResNode(const void* data) : ResCommon<const ResNodeData>(data) {}
 
+    ResName GetResName() const {
+        const ResNodeData& data = ref();
+        if (data.nameOffset != 0) {
+            return ResName((char*)(&data) + data.nameOffset - sizeof(u32));
+        }
+        return ResName(NULL);
+    }
+    void SetVisibility(bool isVisible) {
+        if (!IsValid()) {
+            return;
+        }
+        if (isVisible) {
+            const_cast<ResNodeData*>(ptr())->flags |= ResNodeData::FLAG_VISIBLE;
+        } else {
+            const_cast<ResNodeData*>(ptr())->flags &= ~ResNodeData::FLAG_VISIBLE;
+        }
+    }
+    ResNode GetNextSibling() const { return GetObject<ResNode>(ref().nextOffset); }
     ResNode GetParentNode() const { return FromOffset(ref().parentOffset); }
     u32 GetID() const { return IsValid() ? data_->id : 0; }
     u32 GetMtxID() const { return IsValid() ? data_->matrixId : 0; }
@@ -470,6 +490,11 @@ public:
         return ResName(reinterpret_cast<const u8*>(node) + (node->nameOffset - 4));
     }
     void GetAnmResult(ChrAnmResult* result, u32 index, float frame) const;
+    const ResAnmChrNodeData* GetNodeAnm(u32 index) const {
+        return static_cast<const ResAnmChrNodeData*>(GetObject<ResDic>(ref().nodesOffset)[index]);
+    }
+    s32 GetNodeAnmIndex(const ResName name) const { return GetObject<ResDic>(ref().nodesOffset).GetIndex(name); }
+    int GetNumNode() const { return ref().nodeCount; }
     int GetNumFrame() const { return ref().frameCount; }
     AnmPolicy GetAnmPolicy() const { return ref().policy; }
 };
@@ -1127,6 +1152,36 @@ public:
 };
 
 // The next ones are commands of the graphics processor
+struct ResIndMtxAndScaleDL {
+    u8 commands[64];
+};
+
+class ResMatIndMtxAndScale : public ResCommon<ResIndMtxAndScaleDL> {
+public:
+    explicit ResMatIndMtxAndScale(void* data) : ResCommon<ResIndMtxAndScaleDL>(data) {}
+
+    void GXSetIndTexMtx(GXIndTexMtxID id, const math::MTX34& matrix, s8 exponent);
+    void DCStore(bool isSync);
+};
+
+struct ResChanData {
+    struct Channel {
+        u32 flags;
+        GXColor materialColor;
+        GXColor ambientColor;
+        u32 colorControl;
+        u32 alphaControl;
+    };
+
+    Channel channels[2];
+};
+
+// How the light changes the colors of a material
+class ResMatChan : public ResCommon<ResChanData> {
+public:
+    explicit ResMatChan(void* data) : ResCommon<ResChanData>(data) {}
+};
+
 struct ResTevColorDL {
     u8 commands[0x80];
 };
@@ -1135,6 +1190,9 @@ class ResMatTevColor : public ResCommon<ResTevColorDL> {
 public:
     explicit ResMatTevColor(void* data) : ResCommon<ResTevColorDL>(data) {}
 
+    bool GXGetTevColor(GXTevRegID id, GXColor* color) const;
+    void GXSetTevColor(GXTevRegID id, GXColor color);
+    bool GXGetTevKColor(GXTevKColorID id, GXColor* color) const;
     void GXSetTevKColor(GXTevKColorID id, GXColor color);
     void DCStore(bool sync);
 };
@@ -1337,6 +1395,7 @@ public:
     };
 
     enum {
+        G3DPROC_UPDATEFRAME = 1 << 3,
         G3DPROC_CHILD_DETACHED = 0x10001,
         G3DPROC_ATTACH_PARENT = 0x10002,
         G3DPROC_DETACH_PARENT = 0x10003,
@@ -1398,7 +1457,10 @@ private:                                                                        
 class AnmObj : public G3dObj {
 public:
     enum AnmFlag {
+        FLAG_CACHE_OBSOLETE = 1 << 1,
         FLAG_ANM_BOUND = 1 << 2,
+        FLAG_QUATERNION_BLEND = 1 << 3, // For AnmObjChrBlend
+        FLAG_ACCURATE_SCALE_BLEND = 1 << 4,
     };
 
     AnmObj(MEMAllocator* allocator, G3dObj* parent) : G3dObj(allocator, parent), flags_(0) {}
@@ -1414,6 +1476,7 @@ public:
     virtual void Release();
 
     void SetAnmFlag(AnmFlag flag, bool value);
+    bool TestAnmFlag(AnmFlag flag) const;
 
 private:
     u32 flags_;
@@ -1421,10 +1484,28 @@ private:
     NW4R_G3D_TYPE_DECL(AnmObj, G3dObj);
 };
 
+typedef float (*PlayPolicyFunc)(float start, float end, float frame);
+
+float PlayPolicy_Onetime(float start, float end, float frame);
+float PlayPolicy_Loop(float start, float end, float frame);
+
+inline PlayPolicyFunc GetAnmPlayPolicy(AnmPolicy policy) {
+    static PlayPolicyFunc policies[ANM_POLICY_MAX] = {PlayPolicy_Onetime, PlayPolicy_Loop};
+    return policies[policy];
+}
+
 // The point of an animation, and how it goes to the next one
 class FrameCtrl {
 public:
-    typedef float (*PlayPolicyFunc)(float start, float end, float frame);
+    FrameCtrl(float start, float end, PlayPolicyFunc policy)
+        : frame_(0.0f), updateRate_(1.0f), startFrame_(start), endFrame_(end), playPolicy_(policy) {}
+
+    float GetFrm() const { return frame_; }
+    void SetFrm(float frame) { frame_ = playPolicy_(startFrame_, endFrame_, frame); }
+    void UpdateFrm() { SetFrm(updateRate_ * smBaseUpdateRate + frame_); }
+    float GetRate() const { return updateRate_; }
+    void SetRate(float rate) { updateRate_ = rate; }
+    void SetPlayPolicy(PlayPolicyFunc policy) { playPolicy_ = policy; }
 
     // How many frames all the animations advance in an update
     static void SetBaseUpdateRate(float rate) { smBaseUpdateRate = rate; }
@@ -1462,7 +1543,7 @@ public:
     virtual void Release();
 
     // Returns `result` or a result kept by the animation
-    virtual const ChrAnmResult* GetResult(ChrAnmResult* result, u32 node) = 0;
+    virtual const ChrAnmResult* GetResult(ChrAnmResult* result, u32 index) = 0;
 
     virtual AnmObjChrRes* Attach(int index, AnmObjChrRes* animation);
     virtual AnmObjChrRes* Detach(int index);
@@ -1474,25 +1555,75 @@ public:
     virtual bool Bind(const ResMdl model, u32 node, BindOption option) = 0;
     virtual void Release(const ResMdl model, u32 node, BindOption option) = 0;
 
-    bool TestDefined(u32 node) const;
+    bool TestExistence(u32 index) const;
+    bool TestDefined(u32 index) const;
 
 protected:
     enum {
+        BINDING_ID_MASK = (1 << 14) - 1,
+        BINDING_INVALID = 1 << 14,
         BINDING_UNDEFINED = 1 << 15,
     };
 
     int bindingCount_;
-    u16* const binding_; // The node of the animation for each node of the model
+    u16* const binding_; // The part of the animation for each part of the model
 
     NW4R_G3D_TYPE_DECL(AnmObjChr, AnmObj);
+};
+
+// A group of animations. The binding of a part only says if some animation has it: 0 or BINDING_UNDEFINED.
+class AnmObjChrNode : public AnmObjChr {
+public:
+    AnmObjChrNode(MEMAllocator* allocator, u16* binding, int bindingCount, AnmObjChrRes** children, int childCount);
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~AnmObjChrNode();
+
+    virtual void SetFrame(float frame);
+    virtual float GetFrame() const;
+    virtual void UpdateFrame();
+    virtual void SetUpdateRate(float rate);
+    virtual float GetUpdateRate() const;
+    virtual bool Bind(const ResMdl model);
+    virtual void Release();
+    virtual AnmObjChrRes* Attach(int index, AnmObjChrRes* animation);
+    virtual AnmObjChrRes* Detach(int index);
+    virtual void DetachAll();
+    virtual bool Bind(const ResMdl model, u32 node, BindOption option);
+    virtual void Release(const ResMdl model, u32 node, BindOption option);
+
+protected:
+    int childCount_;
+    AnmObjChrRes** children_;
+
+    NW4R_G3D_TYPE_DECL(AnmObjChrNode, AnmObjChr);
+};
+
+// A mix of the animations. Each one has a weight.
+class AnmObjChrBlend : public AnmObjChrNode {
+public:
+    static AnmObjChrBlend* Construct(MEMAllocator* allocator, u32* size, ResMdl model, int childCount);
+
+    AnmObjChrBlend(MEMAllocator* allocator, u16* binding, int bindingCount, AnmObjChrRes** children, int childCount,
+                   float* weights);
+    virtual ~AnmObjChrBlend() {}
+
+    virtual const ChrAnmResult* GetResult(ChrAnmResult* result, u32 index);
+    virtual void SetWeight(int index, float weight);
+    virtual float GetWeight(int index) const;
+
+private:
+    float* weights_;
+
+    NW4R_G3D_TYPE_DECL(AnmObjChrBlend, AnmObjChrNode);
 };
 
 // An animation from a file
 class AnmObjChrRes : public AnmObjChr, protected FrameCtrl {
 public:
-    // With `size`, only calculates how much memory the animation needs. With `cache`, keeps the result of every node.
+    // With `size`, returns how much memory the animation needs. With `cache`, keeps the result of every part.
     static AnmObjChrRes* Construct(MEMAllocator* allocator, u32* size, ResAnmChr animation, ResMdl model, bool cache);
 
+    AnmObjChrRes(MEMAllocator* allocator, ResAnmChr animation, u16* binding, int bindingCount, ChrAnmResult* cache);
     virtual void G3dProc(u32 task, u32 param, void* info);
     virtual ~AnmObjChrRes() {}
 
@@ -1502,11 +1633,15 @@ public:
     virtual void SetUpdateRate(float rate);
     virtual float GetUpdateRate() const;
     virtual bool Bind(const ResMdl model);
-    virtual const ChrAnmResult* GetResult(ChrAnmResult* result, u32 node);
+    using AnmObjChr::Release;
+    virtual const ChrAnmResult* GetResult(ChrAnmResult* result, u32 index);
     virtual bool Bind(const ResMdl model, u32 node, BindOption option);
     virtual void Release(const ResMdl model, u32 node, BindOption option);
 
+    void UpdateCache();
+
     ResAnmChr GetResAnm() { return animation_; }
+    void SetPlayPolicy(PlayPolicyFunc policy) { FrameCtrl::SetPlayPolicy(policy); }
 
 private:
     ResAnmChr animation_;
@@ -1515,11 +1650,560 @@ private:
     NW4R_G3D_TYPE_DECL(AnmObjChrRes, AnmObjChr);
 };
 
+class AnmObjVisRes;
+
+// Shows and hides the nodes of a model
+class AnmObjVis : public AnmObj {
+public:
+    AnmObjVis(MEMAllocator* allocator, u16* binding, int bindingCount);
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~AnmObjVis() {}
+
+    virtual void SetFrame(float frame) = 0;
+    virtual float GetFrame() const = 0;
+    virtual void UpdateFrame() = 0;
+    virtual void SetUpdateRate(float rate) = 0;
+    virtual float GetUpdateRate() const = 0;
+    virtual bool Bind(const ResMdl model) = 0;
+    virtual void Release();
+
+    virtual bool GetResult(u32 index) = 0;
+
+    virtual AnmObjVisRes* Attach(int index, AnmObjVisRes* animation);
+    virtual AnmObjVisRes* Detach(int index);
+    void DetachAll();
+
+    bool TestExistence(u32 index) const;
+    bool TestDefined(u32 index) const;
+
+protected:
+    enum {
+        BINDING_ID_MASK = (1 << 14) - 1,
+        BINDING_INVALID = 1 << 14,
+        BINDING_UNDEFINED = 1 << 15,
+    };
+    enum {
+        MAX_CHILDREN = 4,
+    };
+
+    int bindingCount_;
+    u16* const binding_; // The part of the animation for each part of the model
+
+    NW4R_G3D_TYPE_DECL(AnmObjVis, AnmObj);
+};
+
+// A group of animations. The binding of a part only says if some animation has it: 0 or BINDING_UNDEFINED.
+class AnmObjVisNode : public AnmObjVis {
+public:
+    AnmObjVisNode(MEMAllocator* allocator, u16* binding, int bindingCount);
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~AnmObjVisNode();
+
+    virtual void SetFrame(float frame);
+    virtual float GetFrame() const;
+    virtual void UpdateFrame();
+    virtual void SetUpdateRate(float rate);
+    virtual float GetUpdateRate() const;
+    virtual bool Bind(const ResMdl model);
+    virtual void Release();
+    virtual bool GetResult(u32 index) = 0;
+    virtual AnmObjVisRes* Attach(int index, AnmObjVisRes* animation);
+    virtual AnmObjVisRes* Detach(int index);
+
+protected:
+    AnmObjVisRes* children_[MAX_CHILDREN];
+
+    NW4R_G3D_TYPE_DECL(AnmObjVisNode, AnmObjVis);
+};
+
+// A node is visible when all the animations show it
+class AnmObjVisOR : public AnmObjVisNode {
+public:
+    static AnmObjVisOR* Construct(MEMAllocator* allocator, u32* size, ResMdl model);
+
+    AnmObjVisOR(MEMAllocator* allocator, u16* binding, int bindingCount)
+        : AnmObjVisNode(allocator, binding, bindingCount) {}
+    virtual ~AnmObjVisOR() {}
+
+    virtual bool GetResult(u32 index);
+
+    NW4R_G3D_TYPE_DECL(AnmObjVisOR, AnmObjVisNode);
+};
+
+// An animation from a file
+class AnmObjVisRes : public AnmObjVis, protected FrameCtrl {
+public:
+    // With `size`, returns how much memory the animation needs.
+    static AnmObjVisRes* Construct(MEMAllocator* allocator, u32* size, ResAnmVis animation, ResMdl model);
+
+    AnmObjVisRes(MEMAllocator* allocator, ResAnmVis animation, u16* binding, int bindingCount);
+    virtual ~AnmObjVisRes() {}
+
+    virtual void SetFrame(float frame);
+    virtual float GetFrame() const;
+    virtual void UpdateFrame();
+    virtual void SetUpdateRate(float rate);
+    virtual float GetUpdateRate() const;
+    virtual bool Bind(const ResMdl model);
+    virtual bool GetResult(u32 index);
+
+    ResAnmVis GetResAnm() { return animation_; }
+    void SetPlayPolicy(PlayPolicyFunc policy) { FrameCtrl::SetPlayPolicy(policy); }
+
+private:
+    ResAnmVis animation_;
+
+    NW4R_G3D_TYPE_DECL(AnmObjVisRes, AnmObjVis);
+};
+
+class AnmObjMatClrRes;
+
+// Changes the colors of the materials of a model
+class AnmObjMatClr : public AnmObj {
+public:
+    AnmObjMatClr(MEMAllocator* allocator, u16* binding, int bindingCount);
+    virtual void G3dProc(u32 task, u32 param, void* info) = 0;
+    virtual ~AnmObjMatClr() {}
+
+    virtual void SetFrame(float frame) = 0;
+    virtual float GetFrame() const = 0;
+    virtual void UpdateFrame() = 0;
+    virtual void SetUpdateRate(float rate) = 0;
+    virtual float GetUpdateRate() const = 0;
+    virtual bool Bind(const ResMdl model) = 0;
+    virtual void Release();
+
+    // Returns `result` or a result kept by the animation
+    virtual const ClrAnmResult* GetResult(ClrAnmResult* result, u32 index) = 0;
+
+    virtual AnmObjMatClrRes* Attach(int index, AnmObjMatClrRes* animation);
+    virtual AnmObjMatClrRes* Detach(int index);
+    virtual void DetachAll();
+
+    bool TestExistence(u32 index) const;
+    bool TestDefined(u32 index) const;
+
+protected:
+    enum {
+        BINDING_ID_MASK = (1 << 14) - 1,
+        BINDING_INVALID = 1 << 14,
+        BINDING_UNDEFINED = 1 << 15,
+    };
+
+    int bindingCount_;
+    u16* const binding_; // The part of the animation for each part of the model
+
+    NW4R_G3D_TYPE_DECL(AnmObjMatClr, AnmObj);
+};
+
+// A group of animations. The binding of a part only says if some animation has it: 0 or BINDING_UNDEFINED.
+class AnmObjMatClrNode : public AnmObjMatClr {
+public:
+    AnmObjMatClrNode(MEMAllocator* allocator, u16* binding, int bindingCount, AnmObjMatClrRes** children,
+                     int childCount);
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~AnmObjMatClrNode();
+
+    virtual void SetFrame(float frame);
+    virtual float GetFrame() const;
+    virtual void UpdateFrame();
+    virtual void SetUpdateRate(float rate);
+    virtual float GetUpdateRate() const;
+    virtual bool Bind(const ResMdl model);
+    virtual void Release();
+    virtual AnmObjMatClrRes* Attach(int index, AnmObjMatClrRes* animation);
+    virtual AnmObjMatClrRes* Detach(int index);
+    virtual void DetachAll();
+
+protected:
+    int childCount_;
+    AnmObjMatClrRes** children_;
+
+    NW4R_G3D_TYPE_DECL(AnmObjMatClrNode, AnmObjMatClr);
+};
+
+// The last animation with the material wins
+class AnmObjMatClrOverride : public AnmObjMatClrNode {
+public:
+    static AnmObjMatClrOverride* Construct(MEMAllocator* allocator, u32* size, ResMdl model, int childCount);
+
+    AnmObjMatClrOverride(MEMAllocator* allocator, u16* binding, int bindingCount, AnmObjMatClrRes** children,
+                         int childCount)
+        : AnmObjMatClrNode(allocator, binding, bindingCount, children, childCount) {}
+    virtual ~AnmObjMatClrOverride() {}
+
+    virtual const ClrAnmResult* GetResult(ClrAnmResult* result, u32 index);
+
+    NW4R_G3D_TYPE_DECL(AnmObjMatClrOverride, AnmObjMatClrNode);
+};
+
+// An animation from a file
+class AnmObjMatClrRes : public AnmObjMatClr, protected FrameCtrl {
+public:
+    // With `size`, returns how much memory the animation needs. With `cache`, keeps the result of every part.
+    static AnmObjMatClrRes* Construct(MEMAllocator* allocator, u32* size, ResAnmClr animation, ResMdl model,
+                                       bool cache);
+
+    AnmObjMatClrRes(MEMAllocator* allocator, ResAnmClr animation, u16* binding, int bindingCount, ClrAnmResult* cache);
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~AnmObjMatClrRes() {}
+
+    virtual void SetFrame(float frame);
+    virtual float GetFrame() const;
+    virtual void UpdateFrame();
+    virtual void SetUpdateRate(float rate);
+    virtual float GetUpdateRate() const;
+    virtual bool Bind(const ResMdl model);
+    virtual const ClrAnmResult* GetResult(ClrAnmResult* result, u32 index);
+
+    void UpdateCache();
+
+    ResAnmClr GetResAnm() { return animation_; }
+    void SetPlayPolicy(PlayPolicyFunc policy) { FrameCtrl::SetPlayPolicy(policy); }
+
+private:
+    ResAnmClr animation_;
+    ClrAnmResult* const cache_;
+
+    NW4R_G3D_TYPE_DECL(AnmObjMatClrRes, AnmObjMatClr);
+};
+
+class AnmObjTexPatRes;
+
+// Changes the textures of the materials of a model
+class AnmObjTexPat : public AnmObj {
+public:
+    AnmObjTexPat(MEMAllocator* allocator, u16* binding, int bindingCount);
+    virtual void G3dProc(u32 task, u32 param, void* info) = 0;
+    virtual ~AnmObjTexPat() {}
+
+    virtual void SetFrame(float frame) = 0;
+    virtual float GetFrame() const = 0;
+    virtual void UpdateFrame() = 0;
+    virtual void SetUpdateRate(float rate) = 0;
+    virtual float GetUpdateRate() const = 0;
+    virtual bool Bind(const ResMdl model) = 0;
+    virtual void Release();
+
+    // Returns `result` or a result kept by the animation
+    virtual const TexPatAnmResult* GetResult(TexPatAnmResult* result, u32 index) = 0;
+
+    virtual AnmObjTexPatRes* Attach(int index, AnmObjTexPatRes* animation);
+    virtual AnmObjTexPatRes* Detach(int index);
+    virtual void DetachAll();
+
+    bool TestExistence(u32 index) const;
+    bool TestDefined(u32 index) const;
+
+protected:
+    enum {
+        BINDING_ID_MASK = (1 << 14) - 1,
+        BINDING_INVALID = 1 << 14,
+        BINDING_UNDEFINED = 1 << 15,
+    };
+
+    int bindingCount_;
+    u16* const binding_; // The part of the animation for each part of the model
+
+    NW4R_G3D_TYPE_DECL(AnmObjTexPat, AnmObj);
+};
+
+// A group of animations. The binding of a part only says if some animation has it: 0 or BINDING_UNDEFINED.
+class AnmObjTexPatNode : public AnmObjTexPat {
+public:
+    AnmObjTexPatNode(MEMAllocator* allocator, u16* binding, int bindingCount, AnmObjTexPatRes** children,
+                     int childCount);
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~AnmObjTexPatNode();
+
+    virtual void SetFrame(float frame);
+    virtual float GetFrame() const;
+    virtual void UpdateFrame();
+    virtual void SetUpdateRate(float rate);
+    virtual float GetUpdateRate() const;
+    virtual bool Bind(const ResMdl model);
+    virtual void Release();
+    virtual AnmObjTexPatRes* Attach(int index, AnmObjTexPatRes* animation);
+    virtual AnmObjTexPatRes* Detach(int index);
+    virtual void DetachAll();
+
+protected:
+    int childCount_;
+    AnmObjTexPatRes** children_;
+
+    NW4R_G3D_TYPE_DECL(AnmObjTexPatNode, AnmObjTexPat);
+};
+
+// The last animation with the material wins
+class AnmObjTexPatOverride : public AnmObjTexPatNode {
+public:
+    static AnmObjTexPatOverride* Construct(MEMAllocator* allocator, u32* size, ResMdl model, int childCount);
+
+    AnmObjTexPatOverride(MEMAllocator* allocator, u16* binding, int bindingCount, AnmObjTexPatRes** children,
+                         int childCount)
+        : AnmObjTexPatNode(allocator, binding, bindingCount, children, childCount) {}
+    virtual ~AnmObjTexPatOverride() {}
+
+    virtual const TexPatAnmResult* GetResult(TexPatAnmResult* result, u32 index);
+
+    NW4R_G3D_TYPE_DECL(AnmObjTexPatOverride, AnmObjTexPatNode);
+};
+
+// An animation from a file
+class AnmObjTexPatRes : public AnmObjTexPat, protected FrameCtrl {
+public:
+    // With `size`, returns how much memory the animation needs. With `cache`, keeps the result of every part.
+    static AnmObjTexPatRes* Construct(MEMAllocator* allocator, u32* size, ResAnmTexPat animation, ResMdl model,
+                                       bool cache);
+
+    AnmObjTexPatRes(MEMAllocator* allocator, ResAnmTexPat animation, u16* binding, int bindingCount,
+                    TexPatAnmResult* cache);
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~AnmObjTexPatRes() {}
+
+    virtual void SetFrame(float frame);
+    virtual float GetFrame() const;
+    virtual void UpdateFrame();
+    virtual void SetUpdateRate(float rate);
+    virtual float GetUpdateRate() const;
+    virtual bool Bind(const ResMdl model);
+    virtual const TexPatAnmResult* GetResult(TexPatAnmResult* result, u32 index);
+
+    void UpdateCache();
+
+    ResAnmTexPat GetResAnm() { return animation_; }
+    void SetPlayPolicy(PlayPolicyFunc policy) { FrameCtrl::SetPlayPolicy(policy); }
+
+private:
+    ResAnmTexPat animation_;
+    TexPatAnmResult* const cache_;
+
+    NW4R_G3D_TYPE_DECL(AnmObjTexPatRes, AnmObjTexPat);
+};
+
+class AnmObjTexSrtRes;
+
+// Moves the textures of a model
+class AnmObjTexSrt : public AnmObj {
+public:
+    AnmObjTexSrt(MEMAllocator* allocator, u16* binding, int bindingCount);
+    virtual void G3dProc(u32 task, u32 param, void* info) = 0;
+    virtual ~AnmObjTexSrt() {}
+
+    virtual void SetFrame(float frame) = 0;
+    virtual float GetFrame() const = 0;
+    virtual void UpdateFrame() = 0;
+    virtual void SetUpdateRate(float rate) = 0;
+    virtual float GetUpdateRate() const = 0;
+    virtual bool Bind(const ResMdl model) = 0;
+    virtual void Release();
+
+    // Returns `result` or a result kept by the animation
+    virtual const TexSrtAnmResult* GetResult(TexSrtAnmResult* result, u32 index) = 0;
+
+    virtual AnmObjTexSrtRes* Attach(int index, AnmObjTexSrtRes* animation);
+    virtual AnmObjTexSrtRes* Detach(int index);
+    virtual void DetachAll();
+
+    bool TestExistence(u32 index) const;
+    bool TestDefined(u32 index) const;
+
+protected:
+    enum {
+        BINDING_ID_MASK = (1 << 14) - 1,
+        BINDING_INVALID = 1 << 14,
+        BINDING_UNDEFINED = 1 << 15,
+    };
+
+    int bindingCount_;
+    u16* const binding_; // The part of the animation for each part of the model
+
+    NW4R_G3D_TYPE_DECL(AnmObjTexSrt, AnmObj);
+};
+
+// A group of animations. The binding of a part only says if some animation has it: 0 or BINDING_UNDEFINED.
+class AnmObjTexSrtNode : public AnmObjTexSrt {
+public:
+    AnmObjTexSrtNode(MEMAllocator* allocator, u16* binding, int bindingCount, AnmObjTexSrtRes** children,
+                     int childCount);
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~AnmObjTexSrtNode();
+
+    virtual void SetFrame(float frame);
+    virtual float GetFrame() const;
+    virtual void UpdateFrame();
+    virtual void SetUpdateRate(float rate);
+    virtual float GetUpdateRate() const;
+    virtual bool Bind(const ResMdl model);
+    virtual void Release();
+    virtual AnmObjTexSrtRes* Attach(int index, AnmObjTexSrtRes* animation);
+    virtual AnmObjTexSrtRes* Detach(int index);
+    virtual void DetachAll();
+
+protected:
+    int childCount_;
+    AnmObjTexSrtRes** children_;
+
+    NW4R_G3D_TYPE_DECL(AnmObjTexSrtNode, AnmObjTexSrt);
+};
+
+// The last animation with the material wins
+class AnmObjTexSrtOverride : public AnmObjTexSrtNode {
+public:
+    static AnmObjTexSrtOverride* Construct(MEMAllocator* allocator, u32* size, ResMdl model, int childCount);
+
+    AnmObjTexSrtOverride(MEMAllocator* allocator, u16* binding, int bindingCount, AnmObjTexSrtRes** children,
+                         int childCount)
+        : AnmObjTexSrtNode(allocator, binding, bindingCount, children, childCount) {}
+    virtual ~AnmObjTexSrtOverride() {}
+
+    virtual const TexSrtAnmResult* GetResult(TexSrtAnmResult* result, u32 index);
+
+    NW4R_G3D_TYPE_DECL(AnmObjTexSrtOverride, AnmObjTexSrtNode);
+};
+
+// An animation from a file
+class AnmObjTexSrtRes : public AnmObjTexSrt, protected FrameCtrl {
+public:
+    // With `size`, returns how much memory the animation needs. With `cache`, keeps the result of every part.
+    static AnmObjTexSrtRes* Construct(MEMAllocator* allocator, u32* size, ResAnmTexSrt animation, ResMdl model,
+                                       bool cache);
+
+    AnmObjTexSrtRes(MEMAllocator* allocator, ResAnmTexSrt animation, u16* binding, int bindingCount,
+                    TexSrtAnmResult* cache);
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~AnmObjTexSrtRes() {}
+
+    virtual void SetFrame(float frame);
+    virtual float GetFrame() const;
+    virtual void UpdateFrame();
+    virtual void SetUpdateRate(float rate);
+    virtual float GetUpdateRate() const;
+    virtual bool Bind(const ResMdl model);
+    virtual const TexSrtAnmResult* GetResult(TexSrtAnmResult* result, u32 index);
+
+    void UpdateCache();
+
+    ResAnmTexSrt GetResAnm() { return animation_; }
+    void SetPlayPolicy(PlayPolicyFunc policy) { FrameCtrl::SetPlayPolicy(policy); }
+
+private:
+    ResAnmTexSrt animation_;
+    TexSrtAnmResult* const cache_;
+
+    NW4R_G3D_TYPE_DECL(AnmObjTexSrtRes, AnmObjTexSrt);
+};
+
+class AnmObjShpRes;
+
+// Changes the shapes of a model
+class AnmObjShp : public AnmObj {
+public:
+    AnmObjShp(MEMAllocator* allocator, u16* binding, int bindingCount);
+    virtual void G3dProc(u32 task, u32 param, void* info) = 0;
+    virtual ~AnmObjShp() {}
+
+    virtual void SetFrame(float frame) = 0;
+    virtual float GetFrame() const = 0;
+    virtual void UpdateFrame() = 0;
+    virtual void SetUpdateRate(float rate) = 0;
+    virtual float GetUpdateRate() const = 0;
+    virtual bool Bind(const ResMdl model) = 0;
+    virtual void Release();
+
+    // Returns `result` or a result kept by the animation
+    virtual const ShpAnmResult* GetResult(ShpAnmResult* result, u32 index) = 0;
+
+    virtual AnmObjShpRes* Attach(int index, AnmObjShpRes* animation);
+    virtual AnmObjShpRes* Detach(int index);
+    virtual void DetachAll();
+    virtual void SetWeight(int index, float weight);
+    virtual float GetWeight(int index) const;
+
+    bool TestExistence(u32 index) const;
+    bool TestDefined(u32 index) const;
+
+protected:
+    enum {
+        BINDING_ID_MASK = (1 << 14) - 1,
+        BINDING_INVALID = 1 << 14,
+        BINDING_UNDEFINED = 1 << 15,
+    };
+
+    int bindingCount_;
+    u16* const binding_; // The part of the animation for each part of the model
+
+    NW4R_G3D_TYPE_DECL(AnmObjShp, AnmObj);
+};
+
+// A group of animations. The binding of a part only says if some animation has it: 0 or BINDING_UNDEFINED.
+class AnmObjShpNode : public AnmObjShp {
+public:
+    AnmObjShpNode(MEMAllocator* allocator, u16* binding, int bindingCount, AnmObjShpRes** children, int childCount);
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~AnmObjShpNode();
+
+    virtual void SetFrame(float frame);
+    virtual float GetFrame() const;
+    virtual void UpdateFrame();
+    virtual void SetUpdateRate(float rate);
+    virtual float GetUpdateRate() const;
+    virtual bool Bind(const ResMdl model);
+    virtual void Release();
+    virtual AnmObjShpRes* Attach(int index, AnmObjShpRes* animation);
+    virtual AnmObjShpRes* Detach(int index);
+    virtual void DetachAll();
+
+protected:
+    int childCount_;
+    AnmObjShpRes** children_;
+
+    NW4R_G3D_TYPE_DECL(AnmObjShpNode, AnmObjShp);
+};
+
+// An animation from a file
+class AnmObjShpRes : public AnmObjShp, protected FrameCtrl {
+public:
+    // With `size`, returns how much memory the animation needs. With `cache`, keeps the result of every part.
+    static AnmObjShpRes* Construct(MEMAllocator* allocator, u32* size, ResAnmShp animation, ResMdl model, bool cache);
+
+    AnmObjShpRes(MEMAllocator* allocator, ResAnmShp animation, u16* binding, ShpAnmVtxSet* vertices, int bindingCount,
+                 ShpAnmResult* cache);
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~AnmObjShpRes() {}
+
+    virtual void SetFrame(float frame);
+    virtual float GetFrame() const;
+    virtual void UpdateFrame();
+    virtual void SetUpdateRate(float rate);
+    virtual float GetUpdateRate() const;
+    virtual bool Bind(const ResMdl model);
+    virtual const ShpAnmResult* GetResult(ShpAnmResult* result, u32 index);
+
+    void UpdateCache();
+
+    ResAnmShp GetResAnm() { return animation_; }
+    void SetPlayPolicy(PlayPolicyFunc policy) { FrameCtrl::SetPlayPolicy(policy); }
+
+private:
+    ResAnmShp animation_;
+    ShpAnmVtxSet* const vertices_;
+    ShpAnmResult* const cache_;
+
+    NW4R_G3D_TYPE_DECL(AnmObjShpRes, AnmObjShp);
+};
+
 struct CameraData {
     enum Flags {
+        FLAG_LOOKAT = 1 << 0,
+        FLAG_ROTATE = 1 << 1,
+        FLAG_AIM = 1 << 2,
+        FLAG_CAMERA_READY = 1 << 3, // The matrix is up to date
         FLAG_FRUSTUM = 1 << 4,
         FLAG_PERSPECTIVE = 1 << 5,
         FLAG_ORTHO = 1 << 6,
+        FLAG_PROJECTION_READY = 1 << 7,
+        FLAG_ODD_FIELD = 1 << 8,
     };
 
     math::MTX34 cameraMtx;
@@ -1574,16 +2258,31 @@ public:
     explicit Camera(CameraData* data);
 
     void Init();
-    void SetViewport(float x, float y, float width, float height);
+    void Init(u16 efbWidth, u16 efbHeight, u16 xfbWidth, u16 xfbHeight, u16 viWidth, u16 viHeight);
+    void SetPosition(float x, float y, float z);
     void SetPosition(const math::VEC3& position);
     void GetPosition(math::VEC3* position) const;
     void SetPosture(const PostureInfo& posture);
     void GetPosture(PostureInfo* posture) const;
+    void SetCameraMtxDirectly(const math::MTX34& mtx);
     void SetPerspective(float fovY, float aspect, float near, float far);
     void SetFrustum(float top, float bottom, float left, float right, float near, float far);
     void SetOrtho(float top, float bottom, float left, float right, float near, float far);
+    void SetProjectionMtxDirectly(const math::MTX44* mtx);
+    void SetTexMtxParam(float scaleS, float scaleT, float transS, float transT);
+    void SetScissor(u32 x, u32 y, u32 width, u32 height);
+    void SetScissorBoxOffset(s32 x, s32 y);
+    void SetViewport(float x, float y, float width, float height);
+    void SetViewportZRange(float near, float far);
+    void GetViewport(float* x, float* y, float* width, float* height, float* near, float* far) const;
+    // The point of the picture where a point of the world is
+    void Project(math::VEC3* result, const math::VEC3& position) const;
     void GetCameraMtx(math::MTX34* mtx) const;
     void GetProjectionMtx(math::MTX44* mtx) const;
+    void GetProjectionTexMtx(math::MTX34* mtx) const;
+    void GetEnvironmentTexMtx(math::MTX34* mtx) const;
+
+    GXProjectionType GetProjectionType() const { return ref().projection; }
     float GetAspect() const { return ref().aspect; }
 
     // To draw without the library
@@ -1591,44 +2290,45 @@ public:
     void GXSetProjection() const;
     void GXSetScissor() const;
     void GXSetScissorBoxOffset() const;
+
+private:
+    void UpdateCameraMtx() const;
+    void UpdateProjectionMtx() const;
 };
 
 // The other animations of the files. Incomplete: only what the game code uses so far.
-class AnmObjVisRes : public AnmObj {
-public:
-    static AnmObjVisRes* Construct(MEMAllocator* allocator, u32* size, ResAnmVis animation, ResMdl model);
-};
-
-class AnmObjMatClrRes : public AnmObj {
-public:
-    static AnmObjMatClrRes* Construct(MEMAllocator* allocator, u32* size, ResAnmClr animation, ResMdl model,
-                                      bool cache);
-};
-
-class AnmObjTexPatRes : public AnmObj {
-public:
-    static AnmObjTexPatRes* Construct(MEMAllocator* allocator, u32* size, ResAnmTexPat animation, ResMdl model,
-                                      bool cache);
-};
-
-class AnmObjTexSrtRes : public AnmObj {
-public:
-    static AnmObjTexSrtRes* Construct(MEMAllocator* allocator, u32* size, ResAnmTexSrt animation, ResMdl model,
-                                      bool cache);
-};
-
-class AnmObjShpRes : public AnmObj {
-public:
-    static AnmObjShpRes* Construct(MEMAllocator* allocator, u32* size, ResAnmShp animation, ResMdl model, bool cache);
-};
-
 // The lights of a scene, in groups
 class LightObj {
 public:
-    void InitLightPos(float x, float y, float z);
-    void GetLightPos(math::VEC3* position) const;
+    LightObj() : flags_(0) {}
+    ~LightObj() {}
+    LightObj& operator=(const LightObj& other);
+    operator GXLightObj*() { return &light_; }
+    operator const GXLightObj*() const { return &light_; }
 
+    void Clear();
+    void InitLightColor(GXColor color);
+    void InitLightPos(float x, float y, float z);
+    void InitLightDir(float x, float y, float z);
+    void InitSpecularDir(float x, float y, float z);
+    void InitLightSpot(float cutoff, GXSpotFn function);
+    void InitLightAttnA(float a0, float a1, float a2);
+    void InitLightDistAttn(float distance, float brightness, GXDistAttnFn function);
+    void InitLightAttnK(float k0, float k1, float k2);
+    void InitLightShininess(float shininess);
+    void GetLightPos(math::VEC3* position) const;
+    void GetLightDir(math::VEC3* direction) const;
+    void ApplyViewMtx(const math::MTX34& camera);
+
+    void Enable() { flags_ |= FLAG_ENABLED; }
+    void Disable() { flags_ &= ~FLAG_ENABLED; }
+    void DisableColor() { flags_ |= FLAG_NO_COLOR; }
+    void DisableAlpha() { flags_ |= FLAG_NO_ALPHA; }
+    bool IsEnable() const { return (flags_ & FLAG_ENABLED) ? true : false; }
+    bool IsColorEnable() const { return !(flags_ & FLAG_NO_COLOR); }
+    bool IsAlphaEnable() const { return !(flags_ & FLAG_NO_ALPHA); }
     bool IsSpecularLight() const { return (flags_ & FLAG_SPECULAR) ? true : false; }
+    bool IsSpecularDir() const { return (flags_ & FLAG_SPECULAR_DIRECTION) ? true : false; }
     bool IsDiffuseLight() const { return !IsSpotLight() && !IsSpecularLight(); }
     bool IsSpotLight() const { return (flags_ & FLAG_SPOT) ? true : false; }
 
@@ -1647,7 +2347,11 @@ private:
 };
 
 struct LightSetData {
-    s8 lights[8]; // -1 for none
+    enum {
+        MAX_LIGHTS = 8,
+    };
+
+    s8 lights[MAX_LIGHTS]; // -1 for none
     s8 ambientLight;
     u8 unused[3];
 };
@@ -1662,15 +2366,37 @@ public:
 
     bool IsValid() const { return setting_ != NULL && data_ != NULL; }
     LightObj* GetLightObj(u32 index); // NULL when the set has no such light
+    // A negative light leaves the place empty
+    bool SelectLightObj(u32 index, int light);
+    bool SelectAmbLightObj(int light);
 
 private:
     LightSetting* setting_;
     LightSetData* data_;
 };
 
+// The light that reaches every side of a model
+struct AmbLightObj {
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+};
+
+// All the lights of a scene
 class LightSetting {
 public:
+    LightSetting(LightObj* lights, AmbLightObj* ambientLights, u32 lightCount, LightSetData* lightSets,
+                 u32 lightSetCount);
+    ~LightSetting() {}
+
+    bool Import(const LightSetting& other);
+    void ApplyViewMtx(const math::MTX34& camera, u32 lightCount);
+
+    u32 GetNumLightObj() const { return lightCount_; }
     u32 GetNumLightSet() const { return lightSetCount_; }
+    LightObj* GetLightObjArray() const { return lights_; }
+    AmbLightObj* GetAmbLightObjArray() const { return ambientLights_; }
     LightSet GetLightSet(int index) {
         if (index < lightSetCount_ && index >= 0) {
             return LightSet(this, &lightSets_[index]);
@@ -1682,15 +2408,73 @@ private:
     u16 lightCount_;
     u16 lightSetCount_;
     LightObj* lights_;
-    void* ambientLights_;
+    AmbLightObj* ambientLights_;
     LightSetData* lightSets_;
 };
 
+struct FogData {
+    GXFogType type;
+    float start;
+    float end;
+    float near;
+    float far;
+    GXColor color;
+    GXBool isAdjusted;
+    u8 unused;
+    u16 center;
+    GXFogAdjTable table;
+};
+
+class Fog : public ResCommon<FogData> {
+public:
+    explicit Fog(FogData* data);
+
+    void Init();
+    Fog CopyTo(void* target) const;
+    // For a picture of `width`, whose sides are farther than the center
+    void SetFogRangeAdjParam(u16 width, u16 center, const math::MTX44& projection);
+    void SetGP() const;
+
+    void SetFogType(GXFogType type) {
+        if (!IsValid()) {
+            return;
+        }
+        ref().type = type;
+    }
+    void SetZ(float start, float end) {
+        if (!IsValid()) {
+            return;
+        }
+        FogData& data = ref();
+        data.start = start;
+        data.end = end;
+    }
+    void SetNearFar(float near, float far) {
+        if (!IsValid()) {
+            return;
+        }
+        FogData& data = ref();
+        data.near = near;
+        data.far = far;
+    }
+    void SetFogColor(GXColor color) {
+        if (!IsValid()) {
+            return;
+        }
+        ref().color = color;
+    }
+    bool IsFogRangeAdjEnable() const { return IsValid() && ref().isAdjusted == TRUE; }
+};
+
 class AnmScnRes;
+struct LightAnmResult;
+struct FogAnmResult;
+struct AmbLightAnmResult;
 
 // An animation for a whole scene
 class AnmScn : public G3dObj {
 public:
+    explicit AnmScn(MEMAllocator* allocator);
     virtual ~AnmScn();
 
     virtual void SetFrame(float frame) = 0;
@@ -1707,19 +2491,84 @@ public:
     virtual u32 GetNumFog() const = 0;
     virtual u32 GetNumCamera() const = 0;
     virtual u32 GetLightSetMaxRefNumber() const = 0;
+    virtual u32 GetAmbLightMaxRefNumber() const = 0;
+    virtual u32 GetDiffuseLightMaxRefNumber() const = 0;
+    virtual u32 GetFogMaxRefNumber() const = 0;
+    virtual u32 GetCameraMaxRefNumber() const = 0;
+    virtual bool GetLightSet(LightSet set, u32 refNumber) = 0;
+    virtual ut::Color GetAmbLightColor(u32 refNumber) = 0;
+    virtual void GetLight(LightObj* diffuse, LightObj* specular, u32 refNumber) = 0;
+    virtual void GetFog(Fog fog, u32 refNumber) = 0;
+    virtual bool GetCamera(Camera camera, u32 refNumber) = 0;
+    virtual u32 GetSpecularLightID(u32 refNumber) const = 0;
+    virtual bool HasSpecularLight(u32 refNumber) const = 0;
+    // These return `result` or a result kept by the animation
+    virtual AmbLightAnmResult* GetAmbLightResult(AmbLightAnmResult* result, u32 refNumber) = 0;
+    virtual LightAnmResult* GetLightResult(LightAnmResult* result, u32 refNumber) = 0;
+    virtual FogAnmResult* GetFogResult(FogAnmResult* result, u32 refNumber) = 0;
+    virtual CameraAnmResult* GetCameraResult(CameraAnmResult* result, u32 refNumber) = 0;
 
+    // Puts all the lights in `setting`
     void GetLightSetting(LightSetting* setting);
-};
-
-// Incomplete. An animation from a file.
-class AnmScnRes : public AnmScn, protected FrameCtrl {
-public:
-    static AnmScnRes* Construct(MEMAllocator* allocator, u32* size, ResAnmScn animation, bool cache);
-
-    virtual u32 GetLightSetMaxRefNumber() const { return animation_.GetNumLightSet(); }
 
 private:
+    NW4R_G3D_TYPE_DECL(AnmScn, G3dObj);
+};
+
+// An animation from a file
+class AnmScnRes : public AnmScn, protected FrameCtrl {
+public:
+    // With `size`, returns how much memory the animation needs. With `cache`, keeps the result of every part.
+    static AnmScnRes* Construct(MEMAllocator* allocator, u32* size, ResAnmScn animation, bool cache);
+
+    AnmScnRes(MEMAllocator* allocator, ResAnmScn animation, AmbLightAnmResult* ambientLights, LightAnmResult* lights,
+              FogAnmResult* fogs, CameraAnmResult* cameras);
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~AnmScnRes();
+
+    virtual void SetFrame(float frame);
+    virtual float GetFrame() const;
+    virtual void SetUpdateRate(float rate);
+    virtual float GetUpdateRate() const;
+    virtual void UpdateFrame();
+    virtual u32 GetNumLightSet() const;
+    virtual u32 GetNumAmbLight() const;
+    virtual u32 GetNumDiffuseLight() const;
+    virtual u32 GetNumSpecularLight() const;
+    virtual u32 GetNumFog() const;
+    virtual u32 GetNumCamera() const;
+    virtual u32 GetLightSetMaxRefNumber() const { return animation_.GetNumLightSet(); }
+    virtual u32 GetAmbLightMaxRefNumber() const;
+    virtual u32 GetDiffuseLightMaxRefNumber() const;
+    virtual u32 GetFogMaxRefNumber() const;
+    virtual u32 GetCameraMaxRefNumber() const;
+    virtual bool GetLightSet(LightSet set, u32 refNumber);
+    virtual ut::Color GetAmbLightColor(u32 refNumber);
+    virtual void GetLight(LightObj* diffuse, LightObj* specular, u32 refNumber);
+    virtual void GetFog(Fog fog, u32 refNumber);
+    virtual bool GetCamera(Camera camera, u32 refNumber);
+    virtual u32 GetSpecularLightID(u32 refNumber) const;
+    virtual bool HasSpecularLight(u32 refNumber) const;
+    virtual AmbLightAnmResult* GetAmbLightResult(AmbLightAnmResult* result, u32 refNumber);
+    virtual LightAnmResult* GetLightResult(LightAnmResult* result, u32 refNumber);
+    virtual FogAnmResult* GetFogResult(FogAnmResult* result, u32 refNumber);
+    virtual CameraAnmResult* GetCameraResult(CameraAnmResult* result, u32 refNumber);
+
+    void UpdateCache();
+
+private:
+    enum {
+        FLAG_CACHE = 1 << 0,
+    };
+
     ResAnmScn animation_;
+    u32 flags_;
+    AmbLightAnmResult* ambientLightCache_;
+    LightAnmResult* lightCache_;
+    FogAnmResult* fogCache_;
+    CameraAnmResult* cameraCache_;
+
+    NW4R_G3D_TYPE_DECL(AnmScnRes, AnmScn);
 };
 
 class IScnObjCallback;
@@ -1892,18 +2741,6 @@ public:
 
 private:
     ModelDrawGather* gather_;
-};
-
-struct FogData {
-    GXFogType type;
-    float start;
-    float end;
-    float near;
-    float far;
-    GXColor color;
-    GXBool isAdjusted;
-    u16 center;
-    GXFogAdjTable table;
 };
 
 enum ResMdlDrawMode {

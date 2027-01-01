@@ -7,6 +7,13 @@
 extern "C" {
 #endif
 
+typedef struct Quaternion {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+} Quaternion;
+
 typedef struct Vec {
     f32 x;
     f32 y;
@@ -22,6 +29,9 @@ typedef f32 Mtx44[4][4];
 // PS: written with paired singles, the two-float registers of the processor. C: plain C.
 
 void PSMTXIdentity(Mtx m);
+void PSMTXQuat(Mtx m, const Quaternion* q);
+void C_QUATMtx(Quaternion* q, const Mtx m);
+void C_QUATSlerp(const Quaternion* a, const Quaternion* b, Quaternion* out, f32 t);
 void PSMTXCopy(const Mtx src, Mtx dst);
 void PSMTXConcat(const Mtx a, const Mtx b, Mtx dst);
 void PSMTXConcatArray(const Mtx a, const Mtx* src, Mtx* dst, u32 count);

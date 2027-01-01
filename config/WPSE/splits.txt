@@ -1812,14 +1812,78 @@ nw4r/g3d/resanmshp.cpp:
 	.text       start:0x802552B0 end:0x80255418
 	.sdata2     start:0x804BAB70 end:0x804BAB78
 
+nw4r/g3d/anmvis.cpp:
+	.text       start:0x80255730 end:0x80255EBC
+	.rodata     start:0x8036C710 end:0x8036C738
+	.data       start:0x803C59E0 end:0x803C5A68
+	.sdata      start:0x804B8958 end:0x804B8960
+	.sdata2     start:0x804BAB80 end:0x804BAB90
+
+nw4r/g3d/anmclr.cpp:
+	.text       start:0x80255EC0 end:0x80256B3C
+	.rodata     start:0x8036C738 end:0x8036C768
+	.data       start:0x803C5A68 end:0x803C5AF8
+	.sdata2     start:0x804BAB90 end:0x804BABA0
+
+nw4r/g3d/anmtexpat.cpp:
+	.text       start:0x80256B40 end:0x802575DC
+	.rodata     start:0x8036C768 end:0x8036C798
+	.data       start:0x803C5AF8 end:0x803C5B88
+	.sdata2     start:0x804BABA0 end:0x804BABB0
+
+nw4r/g3d/anmtexsrt.cpp:
+	.text       start:0x802575E0 end:0x802580CC
+	.rodata     start:0x8036C798 end:0x8036C7C8
+	.data       start:0x803C5B88 end:0x803C5C18
+	.sdata2     start:0x804BABB0 end:0x804BABD0
+
+nw4r/g3d/anmchr.cpp:
+	.text       start:0x802580D0 end:0x80258D8C
+	.rodata     start:0x8036C7C8 end:0x8036C7F0
+	.data       start:0x803C5C18 end:0x803C5CC8
+	.sdata2     start:0x804BABD0 end:0x804BABE0
+
+nw4r/g3d/anmshp.cpp:
+	.text       start:0x80258D90 end:0x8025977C
+	.rodata     start:0x8036C7F0 end:0x8036C814
+	.data       start:0x803C5CC8 end:0x803C5D68
+	.sdata2     start:0x804BABE0 end:0x804BABF0
+
+nw4r/g3d/anmscn.cpp:
+	.text       start:0x80259780 end:0x8025ACFC
+	.rodata     start:0x8036C818 end:0x8036C838
+	.data       start:0x803C5D68 end:0x803C5E88
+	.sdata2     start:0x804BABF0 end:0x804BAC0C
+
 nw4r/g3d/obj.cpp:
 	.text       start:0x8025AD00 end:0x8025AE6C
 	.rodata     start:0x8036C838 end:0x8036C848
 	.data       start:0x803C5E88 end:0x803C5EA4
 
+nw4r/g3d/anmobj.cpp:
+	.text       start:0x8025AE70 end:0x8025AF38
+	.rodata     start:0x8036C848 end:0x8036C858
+	.sdata      start:0x804B8960 end:0x804B8964
+	.sdata2     start:0x804BAC10 end:0x804BAC14
+
 nw4r/g3d/cpu.cpp:
 	.text       start:0x8025B460 end:0x8025B694
 	.sdata2     start:0x804BAC30 end:0x804BAC34
+
+nw4r/g3d/dcc.cpp:
+	.text       start:0x80261C80 end:0x80261D64
+
+nw4r/g3d/camera.cpp:
+	.text       start:0x80264720 end:0x8026561C
+	.sdata2     start:0x804BACA8 end:0x804BACD8
+
+nw4r/g3d/fog.cpp:
+	.text       start:0x80270A90 end:0x80270C00
+	.sdata2     start:0x804BAD40 end:0x804BAD44
+
+nw4r/g3d/light.cpp:
+	.text       start:0x80270C00 end:0x80271668
+	.sdata2     start:0x804BAD48 end:0x804BAD74
 
 nw4r/ut/List.cpp:
 	.text       start:0x80292D00 end:0x80292F5C

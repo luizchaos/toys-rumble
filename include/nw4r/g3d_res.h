@@ -129,6 +129,7 @@ public:
     void CopyTo(void* target) const;
     void DCStore(bool isSync);
 
+    u32 GetID() const { return ref().id; }
     u32 GetSize() const { return ref().size; }
     void* GetData() {
         ResVtxPosData& data = ref();

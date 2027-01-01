@@ -195,6 +195,8 @@ void GXLoadNrmMtxImm(const f32 mtx[3][4], u32 id);
 void GXLoadNrmMtxIndx3x3(u16 index, u32 id);
 void GXSetCurrentMtx(u32 id);
 void GXLoadTexMtxImm(const f32 mtx[3][4], u32 id, GXTexMtxType type);
+void GXProject(f32 x, f32 y, f32 z, const f32 view[3][4], const f32* projection, const f32* viewport, f32* screenX,
+               f32* screenY, f32* screenZ);
 void GXSetViewportJitter(f32 left, f32 top, f32 width, f32 height, f32 nearZ, f32 farZ, u32 field);
 void GXSetViewport(f32 left, f32 top, f32 width, f32 height, f32 nearZ, f32 farZ);
 void GXSetScissor(u32 left, u32 top, u32 width, u32 height);

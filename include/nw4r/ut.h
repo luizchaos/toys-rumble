@@ -17,6 +17,19 @@ template <typename T> inline T Max(T a, T b) {
     return a < b ? b : a;
 }
 
+template <typename T> inline T Abs(T value) {
+    return value < 0 ? static_cast<T>(-value) : static_cast<T>(value);
+}
+
+template <> inline float Abs(register float value) {
+    register float result;
+
+    asm {
+        fabs result, value
+    }
+    return result;
+}
+
 template <typename T> inline T Min(T a, T b) {
     return a > b ? b : a;
 }
@@ -54,7 +67,12 @@ struct Color : GXColor {
         return *this;
     }
     Color& operator=(const GXColor& color) { return *this = *reinterpret_cast<const u32*>(&color); }
-    operator u32() const { return *reinterpret_cast<const u32*>(this); }
+    Color operator|(u32 rgba) const { return Color(ToU32() | rgba); }
+    Color operator&(u32 rgba) const { return Color(ToU32() & rgba); }
+    operator u32() const { return ToU32(); }
+
+private:
+    const u32& ToU32() const { return *reinterpret_cast<const u32*>(this); }
 };
 
 struct Rect {

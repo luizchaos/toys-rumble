@@ -61,6 +61,33 @@ inline s16 F32ToS16(float value) {
     return result;
 }
 
+inline u32 F32AsU32(float value) {
+    return *reinterpret_cast<u32*>(&value);
+}
+
+inline s32 FGetExpPart(float x) {
+    s32 bits = F32AsU32(x);
+    return ((bits >> 23) & 0xFF) - 127;
+}
+
+namespace detail {
+
+float FExp(float x);
+float FLog(float x);
+
+} // namespace detail
+
+inline float FExp(float x) {
+    return detail::FExp(x);
+}
+
+inline float FLog(float x) {
+    if (x > 0.0f) {
+        return detail::FLog(x);
+    }
+    return -(0.0f / 0.0f); // Not a number
+}
+
 u32 CntBit1(u32 bits); // How many are set
 
 inline float FCeil(float x) {
@@ -221,6 +248,7 @@ struct VEC3 : _VEC3 {
     float Dot(const VEC3& other) const { return VEC3Dot(this, &other); }
     float LenSq() const { return VEC3LenSq(this); }
     bool operator==(const VEC3& other) const { return x == other.x && y == other.y && z == other.z; }
+    bool operator!=(const VEC3& other) const { return x != other.x || y != other.y || z != other.z; }
     VEC3& operator+=(const VEC3& other) {
         VEC3Add(this, this, &other);
         return *this;
@@ -246,7 +274,13 @@ struct _MTX44 {
 };
 
 struct MTX44 : _MTX44 {
+    typedef f32 (*Rows)[4];
+    typedef const f32 (*ConstRows)[4];
+
     MTX44() {}
+
+    operator Rows() { return m; }
+    operator ConstRows() const { return m; }
 };
 
 struct _MTX33 {
@@ -469,6 +503,40 @@ VEC3* VEC3TransformNormal(VEC3* result, const MTX34* matrix, const VEC3* v); // 
 MTX33* MTX33Identity(MTX33* result);
 MTX33* MTX34ToMTX33(MTX33* result, const MTX34* matrix);
 MTX34* MTX34Zero(MTX34* result);
+
+struct QUAT {
+    float x;
+    float y;
+    float z;
+    float w;
+
+    QUAT() {}
+    QUAT(float fx, float fy, float fz, float fw) {
+        x = fx;
+        y = fy;
+        z = fz;
+        w = fw;
+    }
+
+    operator Quaternion*() { return reinterpret_cast<Quaternion*>(this); }
+    operator const Quaternion*() const { return reinterpret_cast<const Quaternion*>(this); }
+};
+
+inline QUAT* MTX34ToQUAT(QUAT* result, const MTX34* matrix) {
+    C_QUATMtx(*result, *matrix);
+    return result;
+}
+
+inline MTX34* QUATToMTX34(MTX34* result, const QUAT* rotation) {
+    PSMTXQuat(*result, *rotation);
+    return result;
+}
+
+// The rotation between two ones
+inline QUAT* C_QUATSlerp(QUAT* result, const QUAT* a, const QUAT* b, float t) {
+    ::C_QUATSlerp(*a, *b, *result, t);
+    return result;
+}
 MTX34* MTX34Scale(MTX34* result, const MTX34* matrix, const VEC3* scale);
 MTX34* MTX34Trans(MTX34* result, const MTX34* matrix, const VEC3* translation);
 MTX34* MTX34RotAxisFIdx(MTX34* result, const VEC3* axis, float angle);

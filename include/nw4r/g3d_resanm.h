@@ -73,11 +73,27 @@ inline ResName GetName(const s32* names, int index) {
     return ResName((char*)names + offset - sizeof(u32));
 }
 
+inline u32 GetAligned4(u32 size) {
+    return (size + 3) & ~3;
+}
+
 } // namespace detail
 
 struct ClrAnmResult {
     enum {
-        COLOR_COUNT = 11, // The ones of the material, then the ones of the color stages
+        // The ones of the channels of light, and then the ones of the color stages
+        MATERIAL_0,
+        MATERIAL_1,
+        AMBIENT_0,
+        AMBIENT_1,
+        TEV_0,
+        TEV_1,
+        TEV_2,
+        TEV_K0,
+        TEV_K1,
+        TEV_K2,
+        TEV_K3,
+        COLOR_COUNT,
     };
 
     u32 exists; // One bit for each color
@@ -332,6 +348,31 @@ public:
         return ResName((char*)(names) + names[index] - sizeof(u32));
     }
 };
+
+// These write a result in a model, or in the commands of a material
+void ApplyVisAnmResult(ResMdl model, AnmObjVis* animation);
+void ApplyVisAnmResult(u8* visibility, ResMdl model, AnmObjVis* animation);
+void ApplyClrAnmResult(ResMatChan channels, ResMatTevColor stages, const ClrAnmResult* result);
+void ApplyTexPatAnmResult(ResTexObj textures, ResTlutObj palettes, const TexPatAnmResult* result);
+void ApplyTexSrtAnmResult(ResTexSrt matrices, const TexSrtAnmResult* result) __attribute__((noinline));
+void ApplyTexSrtAnmResult(ResTexSrt matrices, ResMatIndMtxAndScale indirectMatrices, const TexSrtAnmResult* result);
+
+// The matrix of the texture coordinates
+void CalcTexMtx(math::MTX34* matrix, bool isSet, const TexSrt& srt, TexSrt::Flags flags);
+void CalcTexMtx(math::MTX34* matrix, bool isSet, const TexSrt& srt, TexSrt::Flags flags,
+                TexSrtTypedef::TexMatrixMode mode);
+
+namespace detail {
+namespace dcc {
+
+// Each program that makes models moves the textures in its own way. These return if `matrix` has a value.
+bool CalcTexMtx_Basic(math::MTX34* matrix, bool isSet, const TexSrt& srt, TexSrt::Flags flags);
+bool CalcTexMtx_Maya(math::MTX34* matrix, bool isSet, const TexSrt& srt, TexSrt::Flags flags);
+bool CalcTexMtx_Xsi(math::MTX34* matrix, bool isSet, const TexSrt& srt, TexSrt::Flags flags);
+bool CalcTexMtx_3dsmax(math::MTX34* matrix, bool isSet, const TexSrt& srt, TexSrt::Flags flags);
+
+} // namespace dcc
+} // namespace detail
 
 } // namespace g3d
 } // namespace nw4r
