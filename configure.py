@@ -277,6 +277,18 @@ cflags_msl = [
     "-ipa file",
 ]
 
+# The debugger. Most of its units have their own flags for the small data.
+cflags_trk = [
+    *cflags_base,
+    "-str reuse,readonly",
+    "-use_lmw_stmw on",
+    "-sdata 0",
+    "-sdata2 0",
+    "-func_align 4",
+]
+trk_small = ["-sdata 8"]
+trk_pool = ["-str reuse,pool,noreadonly"]
+
 cflags_rvl_sdk = [
     *(flag for flag in cflags_base if flag not in ("-fp_contract on", "-inline auto")),
     "-inline auto,level=3",
@@ -524,6 +536,62 @@ config.libs = [
             Object(Matching, "revolution/tmcjpeg/JpegReadRGBA8.c"),
             Object(Matching, "revolution/tmcjpeg/JpegReadRGB565.c"),
             # The units of the JPEG encoder
+        ],
+    },
+    {
+        "lib": "NDEV",
+        "mw_version": "GC/3.0a3",
+        "cflags": cflags_rvl_sdk,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "revolution/ndev/NdevComm.c"),
+            Object(Matching, "revolution/ndev/NdevExi.c"),
+            # The units of the development hardware
+        ],
+    },
+    {
+        "lib": "MSL_CPP",
+        "mw_version": "Wii/1.1",
+        "cflags": cflags_msl,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "MSL_CPP/msl_thread.cpp", extra_cflags=["-Cpp_exceptions on"]),
+            # The units of the C++ library
+        ],
+    },
+    {
+        "lib": "MetroTRK",
+        "mw_version": "Wii/1.0",
+        "cflags": cflags_trk,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "MetroTRK/trap.c"),
+            Object(Matching, "MetroTRK/gdev.c", extra_cflags=trk_small),
+            Object(Matching, "MetroTRK/lock.c"),
+            Object(Matching, "MetroTRK/ring.c"),
+            Object(Matching, "MetroTRK/flush_cache.c"),
+            Object(Matching, "MetroTRK/main.c", extra_cflags=trk_small),
+            Object(Matching, "MetroTRK/main_loop.c", extra_cflags=trk_small),
+            Object(Matching, "MetroTRK/memory.c"),
+            Object(Matching, "MetroTRK/dispatch.c"),
+            Object(Matching, "MetroTRK/dolphin_trk.c", extra_cflags=[*trk_small, "-sdata2 8"]),
+            Object(Matching, "MetroTRK/dolphin_trk_glue.c", extra_cflags=[*trk_small, "-sdata2 8", *trk_pool]),
+            Object(Matching, "MetroTRK/notify.c"),
+            Object(Matching, "MetroTRK/event.c", extra_cflags=trk_pool),
+            Object(Matching, "MetroTRK/init.c", extra_cflags=[*trk_small, *trk_pool]),
+            Object(Matching, "MetroTRK/serial.c", extra_cflags=[*trk_small, *trk_pool]),
+            Object(Matching, "MetroTRK/text.c", extra_cflags=[*trk_small, *trk_pool]),
+            Object(Matching, "MetroTRK/support.c", extra_cflags=[*trk_small, *trk_pool]),
+            Object(Matching, "MetroTRK/continue.c", extra_cflags=[*trk_small, *trk_pool]),
+            Object(Matching, "MetroTRK/registers.c", extra_cflags=[*trk_small, *trk_pool]),
+            Object(Matching, "MetroTRK/send.c", extra_cflags=[*trk_small, *trk_pool]),
+            Object(Matching, "MetroTRK/buffer.c", extra_cflags=[*trk_small, *trk_pool]),
+            Object(Matching, "MetroTRK/commands.c", extra_cflags=[*trk_small, *trk_pool]),
+            Object(Matching, "MetroTRK/console.c", extra_cflags=trk_small),
+            Object(Matching, "MetroTRK/target.c", extra_cflags=trk_small, mw_version="Wii/1.0a"),
+            Object(Matching, "MetroTRK/options.c", extra_cflags=trk_small),
+            Object(Matching, "MetroTRK/vectors.s"),
+            # The units of the debugger
         ],
     },
     {

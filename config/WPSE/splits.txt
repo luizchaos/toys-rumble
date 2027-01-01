@@ -3256,6 +3256,14 @@ revolution/gd/GDTexture.c:
 	.sdata      start:0x804B8F48 end:0x804B8F80
 	.sdata2     start:0x804BB640 end:0x804BB648
 
+revolution/ndev/NdevComm.c:
+	.text       start:0x8033EEB4 end:0x8033F1E8
+	.sdata      start:0x804B8F80 end:0x804B8F88
+	.sbss       start:0x804B9BA0 end:0x804B9BB8
+
+revolution/ndev/NdevExi.c:
+	.text       start:0x8033F1E8 end:0x8033F974
+
 Runtime.PPCEABI.H/__mem.c:
 	.init       start:0x80004364 end:0x800046E4
 	.text       start:0x8033F974 end:0x8033F990
@@ -3547,3 +3555,113 @@ MSL_C/extras.c:
 
 MSL_C/wide_decimal.c:
 	.text       start:0x8034D840 end:0x8034D84C
+
+MSL_CPP/msl_thread.cpp:
+	extab       start:0x80044214 end:0x8004421C
+	extabindex  start:0x800524D0 end:0x800524DC
+	.text       start:0x8034D84C end:0x8034D8F4
+
+MetroTRK/trap.c:
+	.text       start:0x8034D8F4 end:0x8034D914
+
+MetroTRK/gdev.c:
+	.text       start:0x8034D914 end:0x8034DB8C
+	.bss        start:0x804B3550 end:0x804B3A6C
+	.sbss       start:0x804B9BF8 end:0x804B9BFC
+
+MetroTRK/lock.c:
+	.text       start:0x8034DB8C end:0x8034DBC8
+
+MetroTRK/ring.c:
+	.text       start:0x8034DBC8 end:0x8034DE04
+
+MetroTRK/flush_cache.c:
+	.text       start:0x8034DE04 end:0x8034DE3C
+
+MetroTRK/main.c:
+	.text       start:0x8034DE3C end:0x8034DE78
+	.sbss       start:0x804B9C00 end:0x804B9C04
+
+MetroTRK/main_loop.c:
+	.text       start:0x8034DE78 end:0x8034DF64
+
+MetroTRK/memory.c:
+	.text       start:0x8034DF64 end:0x8034E1C8
+
+MetroTRK/dispatch.c:
+	.text       start:0x8034E1C8 end:0x8034E2E8
+	.data       start:0x803E6270 end:0x803E62DC
+
+MetroTRK/dolphin_trk.c:
+	.text       start:0x8034E2E8 end:0x8034E60C
+	.data       start:0x803E62E0 end:0x803E631C
+	.sbss       start:0x804B9C08 end:0x804B9C0C
+
+MetroTRK/dolphin_trk_glue.c:
+	.text       start:0x8034E60C end:0x8034E9A8
+	.data       start:0x803E6320 end:0x803E6408
+	.bss        start:0x804B3A70 end:0x804B3A98
+	.sbss       start:0x804B9C10 end:0x804B9C18
+	.sdata2     start:0x804BBBF8 end:0x804BBBFC
+
+MetroTRK/notify.c:
+	.text       start:0x8034E9A8 end:0x8034EA38
+
+MetroTRK/event.c:
+	.text       start:0x8034EA38 end:0x8034EBD4
+	.data       start:0x803E6408 end:0x803E6428
+	.bss        start:0x804B3A98 end:0x804B3AC0
+
+MetroTRK/init.c:
+	.text       start:0x8034EBD4 end:0x8034ED24
+	.data       start:0x803E6428 end:0x803E6448
+	.sbss       start:0x804B9C18 end:0x804B9C1C
+
+MetroTRK/serial.c:
+	.text       start:0x8034ED24 end:0x8034EE6C
+	.sbss       start:0x804B9C20 end:0x804B9C24
+
+MetroTRK/text.c:
+	.text       start:0x8034EE6C end:0x8034EE88
+
+MetroTRK/support.c:
+	.text       start:0x8034EE88 end:0x8034F4AC
+	.data       start:0x803E6448 end:0x803E6490
+
+MetroTRK/continue.c:
+	.text       start:0x8034F4AC end:0x8034F4E0
+
+MetroTRK/registers.c:
+	.text       start:0x8034F4E0 end:0x8034F808
+
+MetroTRK/send.c:
+	.text       start:0x8034F808 end:0x8034F86C
+	.data       start:0x803E6490 end:0x803E64B8
+	.sbss       start:0x804B9C28 end:0x804B9C2C
+
+MetroTRK/buffer.c:
+	.text       start:0x8034F86C end:0x80350078
+	.data       start:0x803E64B8 end:0x803E64E0
+	.bss        start:0x804B3AC0 end:0x804B5464
+
+MetroTRK/commands.c:
+	.text       start:0x80350078 end:0x80350FFC
+	.data       start:0x803E64E0 end:0x803E6548
+	.sbss       start:0x804B9C30 end:0x804B9C38
+
+MetroTRK/console.c:
+	.text       start:0x80350FFC end:0x80351188
+
+MetroTRK/target.c:
+	.text       start:0x80351188 end:0x803529AC
+	.rodata     start:0x803992F8 end:0x80399380
+	.data       start:0x803E6548 end:0x803E6558
+	.bss        start:0x804B5468 end:0x804B5A10
+	.sbss       start:0x804B9C38 end:0x804B9C3A
+
+MetroTRK/options.c:
+	.text       start:0x803529AC end:0x803529BC
+	.sbss       start:0x804B9C40 end:0x804B9C41
+
+MetroTRK/vectors.s:
+	.init       start:0x800046E4 end:0x80006618

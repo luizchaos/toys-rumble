@@ -516,8 +516,8 @@ static s32 WriteScanHeader(JpegContext* context) {
     return 0;
 }
 
-// The square root of 2, multiplied by the cosine of n * pi / 16, in 1/16384. They are of the fast transform of Arai, Agui and
-// Nakajima. What it leaves to multiply is in the quantization tables.
+// The square root of 2, multiplied by the cosine of n * pi / 16, in 1/16384. They are of the fast transform of Arai, Agui
+// and Nakajima. What it leaves to multiply is in the quantization tables.
 #define COS_2 15137
 #define COS_4 11585
 #define COS_6 6270
