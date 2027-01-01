@@ -450,6 +450,7 @@ typedef struct FaCache {
 #define FA_MAX_OPEN_DIRS 3
 #define FA_MAX_CONTEXTS 4
 
+#define FA_VOLUME_ATTACHED 0x01
 #define FA_VOLUME_PROTECTED 0x02
 #define FA_VOLUME_INSERTED 0x04
 #define FA_VOLUME_MOUNTED 0x08
@@ -457,6 +458,12 @@ typedef struct FaCache {
 #define FA_VOLUME_WANTS_UNMOUNT 0x20
 #define FA_VOLUME_FORMAT_PARAM 0x40
 #define FA_VOLUME_FLAG_80 0x80
+
+#define FA_INFO_UPDATE 2
+#define FA_INFO_VALID 4
+
+#define FA_TABLES_ONE_ACTIVE 0x80
+#define FA_TABLES_ACTIVE 7
 
 struct FaVolume {
     FatLayout layout;
@@ -514,8 +521,19 @@ extern FaVolumeSet gFaVolumeSet;
 
 #define FA_UNKNOWN 0xFFFFFFFF
 
+#define FA_ERROR_FULL 6
 #define FA_ERROR_FORMAT 7
+#define FA_ERROR_NO_ACCESS 9
+#define FA_ERROR_PARAM 10
+#define FA_ERROR_FREE_CLUSTER 13
+#define FA_ERROR_BAD_CLUSTER 14
+#define FA_ERROR_TYPE 15
+#define FA_ERROR_RANGE 16
 #define FA_ERROR_IO 17
+#define FA_ERROR_NO_SECTOR 28
+#define FA_ERROR_NO_PAGE 30
+#define FA_ERROR_TOO_LARGE 37
+#define FA_ERROR_NOT_OPEN 38
 #define FA_ERROR_DRIVER 0x1000 // The volume has the error of the driver
 
 void FaVolumeSetLabel(FaVolume* volume, const u8* label);
@@ -536,10 +554,159 @@ s32 FaVolumeFormatDriver(FaVolume* volume, const u8* param);
 s32 FaVolumeRead(FaVolume* volume, u8* data, u32 sector, u32 count, u32* done);
 s32 FaVolumeWrite(FaVolume* volume, const u8* data, u32 sector, u32 count, u32* done);
 
-// Cache
+// Cache of sectors, with separate pages for the allocation table and for the rest
 
+#define FA_PAGE_USED 1
+#define FA_PAGE_CHANGED 2
+#define FA_PAGE_TABLE 4
+
+#define FA_CACHE_WRITE_THROUGH 1
+#define FA_CACHE_OWNERS 2 // The pages know which file they belong to
+#define FA_CACHE_WRITE_TABLE_THROUGH 4
+
+s32 FaCacheInitList(FaVolume* volume, PF_CACHE_PAGE** first, PF_CACHE_PAGE* pages, u8 (*buffers)[FA_SECTOR_SIZE],
+                    u16 count, u32 size, u32 isTable);
+PF_CACHE_PAGE* FaCacheFind(FaVolume* volume, PF_CACHE_PAGE* first, u32 sector);
+u32 FaCacheFindFree(PF_CACHE_PAGE* first, PF_CACHE_PAGE** page);
+s32 FaCacheFlushPage(FaVolume* volume, PF_CACHE_PAGE* page);
+s32 FaCacheGetPage(FaVolume* volume, PF_CACHE_PAGE** first, u32 sector, PF_CACHE_PAGE** page, u32* isCached);
+s32 FaCacheRead(FaVolume* volume, PF_CACHE_PAGE** first, u32 sector, PF_CACHE_PAGE** page, u32 hasOwner);
+s32 FaCacheReadToWrite(FaVolume* volume, PF_CACHE_PAGE** first, u32 sector, PF_CACHE_PAGE** page, u32 hasOwner);
+s32 FaCacheReadSectors(FaVolume* volume, PF_CACHE_PAGE** first, u8* data, u32 sector, u32 count, u32* done);
+s32 FaCacheWrite(FaVolume* volume, PF_CACHE_PAGE** first, PF_CACHE_PAGE* page, u32 hasOwner);
+s32 FaCacheWriteSector(FaVolume* volume, PF_CACHE_PAGE** first, const u8* data, u32 sector);
+s32 FaCacheWriteSectors(FaVolume* volume, PF_CACHE_PAGE** first, const u8* data, u32 sector, u32 count, u32* done);
+s32 FaCacheFlushList(FaVolume* volume, PF_CACHE_PAGE* first);
+void FaCacheSet(FaVolume* volume, PF_CACHE_PAGE* pages, u8 (*buffers)[FA_SECTOR_SIZE], u16 tablePages, u16 dataPages);
+void FaCacheSetTableBufferSize(FaVolume* volume, u32 size);
+void FaCacheSetDataBufferSize(FaVolume* volume, u32 size);
+s32 FaCacheInit(FaVolume* volume);
+s32 FaCacheStartWriteThrough(FaVolume* volume);
+s32 FaCacheStopWriteThrough(FaVolume* volume);
+s32 FaCacheGetTablePage(FaVolume* volume, u32 sector, PF_CACHE_PAGE** page, u32* isCached);
 s32 FaCacheGetDataPage(FaVolume* volume, u32 sector, PF_CACHE_PAGE** page, u32* isCached);
+void FaCacheFreeTablePage(FaVolume* volume, PF_CACHE_PAGE* page);
 void FaCacheFreeDataPage(FaVolume* volume, PF_CACHE_PAGE* page);
+s32 FaCacheReadTable(FaVolume* volume, u32 sector, PF_CACHE_PAGE** page);
+s32 FaCacheReadData(FaVolume* volume, u32 sector, PF_CACHE_PAGE** page, u32 hasOwner);
+s32 FaCacheReadDataToWrite(FaVolume* volume, u32 sector, PF_CACHE_PAGE** page, u32 hasOwner);
+s32 FaCacheReadDataSectors(FaVolume* volume, u8* data, u32 sector, u32 count, u32* done);
+s32 FaCacheWriteTable(FaVolume* volume, PF_CACHE_PAGE* page);
+s32 FaCacheWriteData(FaVolume* volume, PF_CACHE_PAGE* page, u32 hasOwner);
+s32 FaCacheWriteTableSector(FaVolume* volume, const u8* data, u32 sector);
+s32 FaCacheWriteDataSectors(FaVolume* volume, const u8* data, u32 sector, u32 count, u32* done);
+PF_CACHE_PAGE* FaCacheFindData(FaVolume* volume, u32 sector);
+s32 FaCacheFlushTable(FaVolume* volume);
+s32 FaCacheFlushData(FaVolume* volume);
+s32 FaCacheFlushOwner(FaVolume* volume, void* owner);
+s32 FaCacheFlush(FaVolume* volume);
+void FaCacheFree(FaVolume* volume);
+
+// Sectors, through the cache
+
+s32 FaSectorReadTable(FaVolume* volume, u8* data, u32 sector, u16 offset, u16 size);
+s32 FaSectorReadData(FaVolume* volume, u8* data, u32 sector, u32 offset, u32 size, u32* doneSize, u32 hasOwner);
+s32 FaSectorWriteTable(FaVolume* volume, const u8* data, u32 sector, u16 offset, u16 size);
+s32 FaSectorWriteData(FaVolume* volume, const u8* data, u32 sector, u32 offset, u32 size, u32* doneSize, u32 hasOwner);
+
+// The allocation table: for each cluster, which one comes next in the chain. The functions with a page read and write
+// the sectors of the table in it, and leave to the caller to write the last one.
+
+s32 Fat12Read(FaVolume* volume, u16 cluster, u32* value);
+s32 Fat12Write(FaVolume* volume, u16 cluster, u16 value);
+s32 Fat12WriteInPage(FaVolume* volume, u16 cluster, u16 value, PF_CACHE_PAGE* page);
+s32 Fat12ReadInPage(FaVolume* volume, u16 cluster, u32* value, PF_CACHE_PAGE* page);
+s32 Fat16Read(FaVolume* volume, u32 cluster, u32* value);
+s32 Fat16Write(FaVolume* volume, u32 cluster, u32 value);
+s32 Fat16WriteInPage(FaVolume* volume, u32 cluster, u32 value, PF_CACHE_PAGE* page);
+s32 Fat16ReadInPage(FaVolume* volume, u32 cluster, u32* value, PF_CACHE_PAGE* page);
+s32 Fat32Read(FaVolume* volume, u32 cluster, u32* value);
+s32 Fat32Write(FaVolume* volume, u32 cluster, u32 value);
+s32 Fat32WriteInPage(FaVolume* volume, u32 cluster, u32 value, PF_CACHE_PAGE* page);
+s32 Fat32ReadInPage(FaVolume* volume, u32 cluster, u32* value, PF_CACHE_PAGE* page);
+
+// What the callback of the volume can answer to an error of the driver
+#define FA_RETRY 0
+#define FA_RETRY_NEXT_TABLE 1
+
+// The option of a page to write its sector in all the tables before it loads another one
+#define FA_PAGE_WRITE_ALL 1
+
+typedef enum FaWalk {
+    FA_WALK_FIND,
+    FA_WALK_EXTEND, // One cluster more if the chain ends before
+    FA_WALK_APPEND,
+} FaWalk;
+
+#define FA_FIRST_CLUSTER 2
+#define FA_CLUSTER_ROOT 1 // Of the start of a chain: the root, which in FAT12 and FAT16 has no clusters
+
+s32 FaTableLoadPage(FaVolume* volume, PF_CACHE_PAGE* page, u32 cluster);
+s32 FaTableFindFree(FaVolume* volume, u32 from, u32 to, u32 count, u32* start, u32* last);
+s32 FaClusterClear(FaVolume* volume, u32 cluster);
+s32 FaChainFindSaved(FaChain* chain, u32 index, u32* cluster, u32* isFound);
+s32 FaChainFindSavedInPage(FaChain* chain, u32 index, u32* cluster, u32* isFound, PF_CACHE_PAGE* page);
+s32 FaChainRead(FaChain* chain, u32 cluster, u32 index, u32* next, u32* isSaved);
+s32 FaChainReadInPage(FaChain* chain, u32 cluster, u32 index, u32* next, u32* isSaved, PF_CACHE_PAGE* page);
+s32 FaChainWrite(FaChain* chain, u32 cluster, u32 index, u32 next, u32 isSaved);
+s32 FaChainWriteInPage(FaChain* chain, u32 cluster, u32 index, u32 next, u32 isSaved, PF_CACHE_PAGE* page);
+s32 FaChainCreate(FaChain* chain, u32 count, u32 index, u32* start, u32* last, u32 isCleared);
+s32 FaChainWalk(FaChain* chain, u32 index, u32 mode, u32 count, u32* start, u32* last);
+s32 FaChainCountContinuous(FaChain* chain, u32 cluster, u32 index, u32 size, u32* sectors);
+s32 FaChainCountFrom(FaChain* chain, u32 cluster, u32 index, u32 size, u32* count);
+s32 FaChainGetCluster(FaChain* chain, u32 index, u32 canExtend, u32* cluster);
+s32 FaChainAppend(FaChain* chain, u32 index, u32 count, u32* cluster);
+s32 FaChainGetSectorWithMode(FaChain* chain, u32 sectorIndex, u32 mode, u32 size, u32* sector);
+s32 FaChainGetSector(FaChain* chain, u32 sectorIndex, u32 canExtend, u32* sector);
+s32 FaChainAppendSectors(FaChain* chain, u32 sectorIndex, u32 size, u32* sector);
+s32 FaChainGetSectors(FaChain* chain, u32 sectorIndex, u32 size, u32* sector, u32* count);
+s32 FaChainCountClusters(FaChain* chain, u32 size, u32* count);
+s32 FaTableCountFree(FaVolume* volume, u32* count);
+s32 FaChainFree(FaChain* chain, u32 cluster, u32 index, u32 size);
+s32 FaTableFindPrevious(FaVolume* volume, u32 start, u32 cluster, u32* previous);
+s32 FaTableClear(FaVolume* volume);
+s32 FaTableMakeRoot(FaVolume* volume);
+s32 FaTableWriteInfo(FaVolume* volume);
+void FaHintInit(FaHint* hint);
+s32 FaChainTrace(FaChain* chain, u32 start, u32 size, u32* last, u32* next);
+s32 FaTableWrite(FaVolume* volume, u32 cluster, u32 value);
+s32 FaTableRead(FaVolume* volume, u32 cluster, u32* value);
+s32 FaChainCreateContinuous(FaChain* chain, u32 size, u32* start, u32* last, u32* doneSize);
+s32 FaChainReset(FaChain* chain, u32* start);
+s32 FaChainInit(FaChain* chain, FaHint* hint, FaVolume* volume, u32* start);
+s32 FaChainFinalize(FaChain* chain);
+u32 FaTableGetEndMark(FaVolume* volume);
+
+// Walks the entries of a directory
+typedef struct FaIterator {
+    u32 index;
+    FaVolume* volume;
+    FaChain chain;
+    u32 sectorIndex;
+    u32 sector;
+    u16 offset;
+    u16 offsetMask;
+    u8 data[FA_ENTRY_SIZE];
+    u8 entriesShift;
+} FaIterator;
+
+// Changes of the clusters of a file
+
+void FaFileSaveLastAccess(PF_FILE* file, u32 sector);
+s32 FaFileAppendClusters(PF_FILE* file, u32 size, u32* doneSize);
+s32 FaFileFreeUnused(PF_FILE* file);
+s32 FaFileGetUnusedSize(PF_FILE* file, u32* size);
+s32 FaChainJoin(FaIterator* dst, FaIterator* src, FaEntry* dstEntry, FaEntry* srcEntry);
+s32 FaChainDivide(FaIterator* iterator, FaIterator* newIterator, FaEntry* entry, FaEntry* newEntry, u32 size);
+s32 FaChainInsert(FaIterator* iterator, FaEntry* entry, u32 index, u32 count, u32* inserted);
+s32 FaChainDelete(FaIterator* iterator, FaEntry* entry, u32 index, u32 count, u32* deleted);
+
+s32 FaVolumeSetInit(u32 config, void* param);
+s32 FaFileSystemInit(u32 config, void* param);
+s32 FaEntryUpdate(FaEntry* entry, u32 flag);
+u8 FaGetEntryTime(u16* date, u16* time);
+void FaCursorMoveToEnd(PF_FILE* file);
+void FaCursorMoveToClusterEnd(PF_FILE* file, u32 position);
 
 #ifdef __cplusplus
 }

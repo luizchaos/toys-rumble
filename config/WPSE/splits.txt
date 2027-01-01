@@ -1531,6 +1531,31 @@ revolution/fa/pdm_mbr.c:
 revolution/fa/pdm_partition.c:
 	.text       start:0x801FD5D0 end:0x801FE250
 
+revolution/fa/pf_cache.c:
+	.text       start:0x801FE250 end:0x80200004
+
+revolution/fa/pf_cluster.c:
+	.text       start:0x80200010 end:0x80201200
+
+revolution/fa/pf_fat.c:
+	.text       start:0x802095E0 end:0x8020C72C
+	.rodata     start:0x80368188 end:0x803681C4
+
+revolution/fa/pf_fat12.c:
+	.text       start:0x8020C730 end:0x8020CFBC
+
+revolution/fa/pf_fat16.c:
+	.text       start:0x8020CFC0 end:0x8020D420
+
+revolution/fa/pf_fat32.c:
+	.text       start:0x8020D420 end:0x8020D920 align:16
+
+revolution/fa/pf_fatfs.c:
+	.text       start:0x8020D920 end:0x8020D924 align:16
+
+revolution/fa/pf_sector.c:
+	.text       start:0x80214EC0 end:0x80215608
+
 revolution/fa/pf_buffering.c:
 	.text       start:0x8021A520 end:0x8021A54C
 

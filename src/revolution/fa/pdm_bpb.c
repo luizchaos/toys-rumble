@@ -4,9 +4,6 @@
 #define MAX_CLUSTERS_FAT12 0xFF5
 #define MAX_CLUSTERS_FAT16 0xFFF5
 
-#define ONE_ACTIVE_TABLE 0x80
-#define ACTIVE_TABLE 7
-
 void FatLayoutCalculate(FatLayout* layout) {
     u16 value;
     u32 dataSectors;
@@ -84,10 +81,10 @@ s32 FatLayoutRead(FatLayout* layout, u8* sector) {
             break;
         }
 
-        if (layout->tableFlags & ONE_ACTIVE_TABLE) {
+        if (layout->tableFlags & FA_TABLES_ONE_ACTIVE) {
             layout->activeTables = 1;
             layout->firstTableSector =
-                layout->reservedSectors + (layout->tableFlags & ACTIVE_TABLE) * layout->tableSectors;
+                layout->reservedSectors + (layout->tableFlags & FA_TABLES_ACTIVE) * layout->tableSectors;
         } else {
             layout->activeTables = layout->tables;
             layout->firstTableSector = layout->reservedSectors;
