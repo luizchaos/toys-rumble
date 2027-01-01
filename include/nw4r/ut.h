@@ -21,6 +21,15 @@ template <typename T> inline T Max(T a, T b) {
     return a < b ? b : a;
 }
 
+inline u32 GetAddress(const void* pointer) {
+    return reinterpret_cast<u32>(pointer);
+}
+
+// In bytes
+template <typename T> inline const void* AddOffset(const void* base, T offset) {
+    return reinterpret_cast<const void*>(GetAddress(base) + offset);
+}
+
 template <typename T> inline T Abs(T value) {
     return value < 0 ? static_cast<T>(-value) : static_cast<T>(value);
 }
@@ -248,6 +257,29 @@ private:
     LinkListNode end_;
 };
 
+// Goes from the end to the start
+template <typename TIterator> class ReverseIterator {
+public:
+    explicit ReverseIterator(TIterator base) : base_(base) {}
+
+    TIterator GetBase() const { return base_; }
+    ReverseIterator& operator++() {
+        --base_;
+        return *this;
+    }
+    const typename TIterator::TObject* operator->() const { return &operator*(); }
+    typename TIterator::TObject& operator*() const {
+        TIterator position = base_;
+        return *--position;
+    }
+
+    friend bool operator==(const ReverseIterator& a, const ReverseIterator& b) { return a.base_ == b.base_; }
+    friend bool operator!=(const ReverseIterator& a, const ReverseIterator& b) { return !(a.base_ == b.base_); }
+
+private:
+    TIterator base_;
+};
+
 } // namespace detail
 
 // `OFFSET` is the position of the node inside the object
@@ -255,6 +287,8 @@ template <typename T, int OFFSET> class LinkList : public detail::LinkListImpl {
 public:
     class Iterator {
     public:
+        typedef T TObject;
+
         explicit Iterator(detail::LinkListImpl::Iterator position) : position_(position) {}
 
         T* operator->() const {
@@ -284,8 +318,37 @@ public:
         detail::LinkListImpl::Iterator position_;
     };
 
+    class ConstIterator {
+    public:
+        explicit ConstIterator(Iterator position) : position_(position) {}
+
+        const T* operator->() const { return position_.operator->(); }
+        const T& operator*() const { return *operator->(); }
+        ConstIterator& operator++() {
+            ++position_;
+            return *this;
+        }
+
+        friend bool operator==(ConstIterator a, ConstIterator b) { return a.position_ == b.position_; }
+        friend bool operator!=(ConstIterator a, ConstIterator b) { return !(a == b); }
+
+    private:
+        Iterator position_;
+    };
+
+    typedef detail::ReverseIterator<Iterator> RevIterator;
+
     Iterator GetBeginIter() { return Iterator(detail::LinkListImpl::GetBeginIter()); }
     Iterator GetEndIter() { return Iterator(detail::LinkListImpl::GetEndIter()); }
+    ConstIterator GetBeginIter() const { return ConstIterator(const_cast<LinkList*>(this)->GetBeginIter()); }
+    ConstIterator GetEndIter() const { return ConstIterator(const_cast<LinkList*>(this)->GetEndIter()); }
+    RevIterator GetBeginReverseIter() { return RevIterator(GetBeginIter()); }
+    RevIterator GetEndReverseIter() { return RevIterator(GetEndIter()); }
+
+    static Iterator GetIteratorFromPointer(T* object) {
+        return Iterator(
+            detail::LinkListImpl::Iterator(reinterpret_cast<LinkListNode*>(reinterpret_cast<char*>(object) + OFFSET)));
+    }
 
     Iterator Insert(Iterator position, T* object) {
         LinkListNode* node = reinterpret_cast<LinkListNode*>(reinterpret_cast<char*>(object) + OFFSET);

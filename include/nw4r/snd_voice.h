@@ -529,6 +529,7 @@ private:
 
     static const void* GetDataRefAddressImpl(RefType type, u32 value, const void* base);
 
+    static const float LPF_START;
     static const u16 sLpfFrequencies[LPF_TABLE_SIZE];
     static const float sNoteRatios[SEMITONE_MAX];
     static const float sPitchRatios[MICROTONE_MAX];
@@ -588,6 +589,16 @@ public:
         PRIORITY_MAX = 255,
         REMOTE_FILTER_MAX = 127,
     };
+
+    static const float SEND_MAX;
+    static const float SEND_MIN;
+    static const float BIQUAD_VALUE_MAX;
+    static const float BIQUAD_VALUE_MIN;
+    static const float PAN_CENTER;
+    static const float PAN_RIGHT;
+    static const float PAN_LEFT;
+    static const float VOLUME_MAX;
+    static const float VOLUME_MIN;
 
     Voice();
     virtual ~Voice();

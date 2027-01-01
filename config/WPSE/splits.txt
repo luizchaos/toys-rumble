@@ -2032,6 +2032,12 @@ nw4r/snd/BiquadFilterPreset.cpp:
 	.data       start:0x803C61F8 end:0x803C6248
 	.sdata2     start:0x804BAE00 end:0x804BAE10
 
+nw4r/snd/Channel.cpp:
+	.text       start:0x80279750 end:0x8027A8E8
+	.bss        start:0x8044D3C8 end:0x8044D3F8
+	.sbss       start:0x804B9350 end:0x804B9358
+	.sdata2     start:0x804BAE10 end:0x804BAE38
+
 nw4r/snd/DisposeCallbackManager.cpp:
 	.text       start:0x8027A8F0 end:0x8027AC7C
 	.bss        start:0x8044D3F8 end:0x8044D410
@@ -2087,6 +2093,23 @@ nw4r/snd/TaskManager.cpp:
 
 nw4r/snd/TaskThread.cpp:
 	.text       start:0x8028D980 end:0x8028DBA8
+
+nw4r/snd/Voice.cpp:
+	.text       start:0x8028DBB0 end:0x80290414
+	.data       start:0x803C6880 end:0x803C68B8
+	.sdata2     start:0x804BB028 end:0x804BB05C
+
+nw4r/snd/VoiceManager.cpp:
+	.text       start:0x80290420 end:0x80290BB4
+	.bss        start:0x80452480 end:0x804524A8
+	.sbss       start:0x804B93A8 end:0x804B93AC
+
+nw4r/snd/Util.cpp:
+	.text       start:0x80290BC0 end:0x80291094
+	.rodata     start:0x8036E178 end:0x803705F8
+	.data       start:0x803C68B8 end:0x803C68C4
+	.sdata      start:0x804B89F0 end:0x804B89F4
+	.sdata2     start:0x804BB060 end:0x804BB090
 
 nw4r/snd/adpcm.cpp:
 	.text       start:0x80292C68 end:0x80292CF4

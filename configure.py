@@ -1018,6 +1018,10 @@ config.libs = [
             Object(Matching, "nw4r/snd/Task.cpp"),
             Object(Matching, "nw4r/snd/TaskManager.cpp"),
             Object(Matching, "nw4r/snd/TaskThread.cpp"),
+            Object(Matching, "nw4r/snd/Voice.cpp"),
+            Object(Matching, "nw4r/snd/VoiceManager.cpp"),
+            Object(Matching, "nw4r/snd/Channel.cpp"),
+            Object(Matching, "nw4r/snd/Util.cpp"),
             # With the options of the game
             Object(Matching, "nw4r/ut/CntFileStream.cpp", cflags=cflags_game),
         ],
