@@ -104,7 +104,7 @@ class LinkListImpl;
 } // namespace detail
 
 // A member of an object that can be in a list
-class LinkListNode {
+class LinkListNode : private NonCopyable {
 public:
     LinkListNode() : next_(NULL), prev_(NULL) {}
 
@@ -114,9 +114,6 @@ public:
 private:
     friend class detail::LinkListImpl;
 
-    LinkListNode(const LinkListNode&);
-    LinkListNode& operator=(const LinkListNode&);
-
     LinkListNode* next_;
     LinkListNode* prev_;
 };
@@ -124,7 +121,7 @@ private:
 namespace detail {
 
 // The same functions for the lists of all types. The nodes form a ring that starts and ends in `end_`.
-class LinkListImpl {
+class LinkListImpl : private NonCopyable {
 public:
     class Iterator {
     public:
@@ -149,10 +146,7 @@ public:
     void Clear();
 
 protected:
-    LinkListImpl() : size_(0) {
-        end_.next_ = &end_;
-        end_.prev_ = &end_;
-    }
+    LinkListImpl() { Initialize(); }
     ~LinkListImpl();
 
     Iterator GetBeginIter() { return Iterator(end_.GetNext()); }
@@ -165,6 +159,12 @@ protected:
     Iterator Erase(Iterator begin, Iterator end);
 
 private:
+    void Initialize() {
+        size_ = 0;
+        end_.next_ = &end_;
+        end_.prev_ = &end_;
+    }
+
     u32 size_;
     LinkListNode end_;
 };
@@ -185,6 +185,11 @@ public:
         Iterator& operator++() {
             ++position_;
             return *this;
+        }
+        Iterator operator++(int) {
+            Iterator old = *this;
+            ++*this;
+            return old;
         }
 
         friend bool operator==(Iterator a, Iterator b) { return a.position_ == b.position_; }

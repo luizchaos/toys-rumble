@@ -1542,6 +1542,95 @@ nw4r/db/DbgPrintBase.cpp:
 	.sbss       start:0x804B93F8 end:0x804B9408
 	.sdata2     start:0x804BB0F8 end:0x804BB10C
 
+nw4r/lyt/Init.cpp:
+	.text       start:0x802A4B60 end:0x802A4BB4
+	.data       start:0x803C6E28 end:0x803C6E70
+	.sdata      start:0x804B8A10 end:0x804B8A14
+
+nw4r/lyt/Pane.cpp:
+	.text       start:0x802A4BC0 end:0x802A5CFC
+	.ctors      start:0x80352A84 end:0x80352A88
+	.data       start:0x803C6E70 end:0x803C6EE8
+	.sbss       start:0x804B9408 end:0x804B940C
+	.sdata2     start:0x804BB160 end:0x804BB180
+
+nw4r/lyt/Group.cpp:
+	.text       start:0x802A5D00 end:0x802A605C
+	.data       start:0x803C6EE8 end:0x803C6EF4
+
+nw4r/lyt/Layout.cpp:
+	.text       start:0x802A6060 end:0x802A7108
+	.data       start:0x803C6EF8 end:0x803C6F38
+	.sbss       start:0x804B9410 end:0x804B9414
+	.sdata2     start:0x804BB180 end:0x804BB188
+
+nw4r/lyt/Picture.cpp:
+	.text       start:0x802A7110 end:0x802A768C
+	.ctors      start:0x80352A88 end:0x80352A8C
+	.data       start:0x803C6F38 end:0x803C6FB4
+	.sbss       start:0x804B9418 end:0x804B941C
+	.sdata2     start:0x804BB188 end:0x804BB18C
+
+nw4r/lyt/TextBox.cpp:
+	.text       start:0x802A7690 end:0x802A96DC
+	.ctors      start:0x80352A8C end:0x80352A90
+	.rodata     start:0x80371608 end:0x8037162C
+	.data       start:0x803C6FB8 end:0x803C7060
+	.sdata      start:0x804B8A18 end:0x804B8A1C
+	.sbss       start:0x804B9420 end:0x804B9424
+	.sdata2     start:0x804BB190 end:0x804BB1A8
+
+nw4r/lyt/Window.cpp:
+	.text       start:0x802A96E0 end:0x802ABC7C
+	.ctors      start:0x80352A90 end:0x80352A94
+	.data       start:0x803C7060 end:0x803C7130
+	.sbss       start:0x804B9428 end:0x804B942C
+	.sdata2     start:0x804BB1A8 end:0x804BB1C0
+
+nw4r/lyt/Bounding.cpp:
+	.text       start:0x802ABC80 end:0x802ABD4C
+	.ctors      start:0x80352A94 end:0x80352A98
+	.data       start:0x803C7130 end:0x803C71A8
+	.sbss       start:0x804B9430 end:0x804B9434
+
+nw4r/lyt/Material.cpp:
+	.text       start:0x802ABD50 end:0x802AEB30
+	.data       start:0x803C71A8 end:0x803C7218
+	.sdata2     start:0x804BB1C0 end:0x804BB1E0
+	.sbss2      start:0x804BBC10 end:0x804BBC18
+
+nw4r/lyt/TexMap.cpp:
+	.text       start:0x802AEB30 end:0x802AF000
+	.sdata2     start:0x804BB1E0 end:0x804BB1F4
+
+nw4r/lyt/DrawInfo.cpp:
+	.text       start:0x802AF000 end:0x802AF0C0
+	.data       start:0x803C7218 end:0x803C7224
+	.sdata2     start:0x804BB1F8 end:0x804BB200
+
+nw4r/lyt/Animation.cpp:
+	.text       start:0x802AF0C0 end:0x802B0674
+	.data       start:0x803C7228 end:0x803C724C
+	.sdata2     start:0x804BB200 end:0x804BB220
+
+nw4r/lyt/ResourceAccessor.cpp:
+	.text       start:0x802B0680 end:0x802B06D8
+	.data       start:0x803C7250 end:0x803C7264
+
+nw4r/lyt/ArcResourceAccessor.cpp:
+	.text       start:0x802B06E0 end:0x802B0C30
+	.data       start:0x803C7268 end:0x803C727C
+	.sdata      start:0x804B8A20 end:0x804B8A27
+
+nw4r/lyt/Common.cpp:
+	.text       start:0x802B0C30 end:0x802B1790
+	.bss        start:0x804524F0 end:0x80452510
+	.sbss       start:0x804B9438 end:0x804B9439
+	.sdata2     start:0x804BB220 end:0x804BB228
+
+nw4r/lyt/Util.cpp:
+	.text       start:0x802B1790 end:0x802B1800
+
 revolution/base/PPCArch.c:
 	.text       start:0x802B1800 end:0x802B1A10
 	.data       start:0x803C7280 end:0x803C72B8

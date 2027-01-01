@@ -9,6 +9,11 @@ extern "C" {
 
 // The values of the vertices, to use after GXBegin in the order of the vertex description
 
+static inline void GXPosition2f32(f32 x, f32 y) {
+    GX_PUTF(x);
+    GX_PUTF(y);
+}
+
 static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
     GX_PUTF(x);
     GX_PUTF(y);
