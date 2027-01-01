@@ -3696,6 +3696,39 @@ revolution/bte/ptim.c:
 revolution/bte/utl.c:
 	.text       start:0x80314A00 end:0x80314A44
 
+revolution/bte/btu_init.c:
+	.text       start:0x8032582C end:0x803258A4
+	.sdata2     start:0x804BB630 end:0x804BB638
+
+revolution/bte/wbt_ext.c:
+	.text       start:0x803258A4 end:0x80325984
+
+revolution/bte/sdp_api.c:
+	.text       start:0x80338B3C end:0x803399A4
+	.data       start:0x803E55E0 end:0x803E5630
+
+revolution/bte/sdp_db.c:
+	.text       start:0x803399A4 end:0x8033A670
+	.data       start:0x803E5630 end:0x803E56C8
+
+revolution/bte/sdp_discovery.c:
+	.text       start:0x8033A670 end:0x8033B8E8
+	.data       start:0x803E56C8 end:0x803E5828
+
+revolution/bte/sdp_main.c:
+	.text       start:0x8033B8E8 end:0x8033C454
+	.data       start:0x803E5828 end:0x803E5B88
+	.bss        start:0x804AEA40 end:0x804B3078
+
+revolution/bte/sdp_server.c:
+	.text       start:0x8033C454 end:0x8033D164
+	.data       start:0x803E5B88 end:0x803E5BC8
+
+revolution/bte/sdp_utils.c:
+	.text       start:0x8033D164 end:0x8033E1A4
+	.rodata     start:0x80398298 end:0x803982A8
+	.data       start:0x803E5BC8 end:0x803E5CC0
+
 revolution/tpl/TPL.c:
 	.text       start:0x8033E1B0 end:0x8033E3D0
 	.data       start:0x803E5CC0 end:0x803E5CF0
