@@ -1585,17 +1585,61 @@ revolution/fa/pf_volume.c:
 	.sdata      start:0x804B88C0 end:0x804B88C8
 	.sdata2     start:0x804BA5D8 end:0x804BA5E0
 
+revolution/fa/pf_volume_apiadd.c:
+	.text       start:0x80219D00 end:0x80219D78
+
+revolution/fa/pf_cp932.c:
+	.text       start:0x80219D80 end:0x8021A2A8
+	.rodata     start:0x803681C8 end:0x8036C440
+
+revolution/fa/pf_api_util.c:
+	.text       start:0x8021A2B0 end:0x8021A464
+	.data       start:0x803C4278 end:0x803C4318
+
+revolution/fa/pf_attach.c:
+	.text       start:0x8021A470 end:0x8021A520
+
 revolution/fa/pf_buffering.c:
 	.text       start:0x8021A520 end:0x8021A54C
 
+revolution/fa/pf_cdelete.c:
+	.text       start:0x8021A550 end:0x8021A5CC
+
+revolution/fa/pf_chdir.c:
+	.text       start:0x8021A5D0 end:0x8021A620
+
+revolution/fa/pf_chdmod.c:
+	.text       start:0x8021A620 end:0x8021A680
+
+revolution/fa/pf_chmod.c:
+	.text       start:0x8021A680 end:0x8021A6E0
+
+revolution/fa/pf_cinsert.c:
+	.text       start:0x8021A6E0 end:0x8021A75C
+
 revolution/fa/pf_closedir.c:
 	.text       start:0x8021A760 end:0x8021A784
+
+revolution/fa/pf_combine.c:
+	.text       start:0x8021A790 end:0x8021A80C
+
+revolution/fa/pf_create.c:
+	.text       start:0x8021A810 end:0x8021A86C
+
+revolution/fa/pf_createdir.c:
+	.text       start:0x8021A870 end:0x8021A8E4
+
+revolution/fa/pf_cut.c:
+	.text       start:0x8021A8F0 end:0x8021A978
 
 revolution/fa/pf_derrnum.c:
 	.text       start:0x8021A980 end:0x8021A9A8
 
 revolution/fa/pf_detach.c:
 	.text       start:0x8021A9B0 end:0x8021A9D8
+
+revolution/fa/pf_divide.c:
+	.text       start:0x8021A9E0 end:0x8021AA70
 
 revolution/fa/pf_errnum.c:
 	.text       start:0x8021AA70 end:0x8021AA94
@@ -1612,6 +1656,9 @@ revolution/fa/pf_fchdir.c:
 revolution/fa/pf_fclose.c:
 	.text       start:0x8021AB30 end:0x8021AB54
 
+revolution/fa/pf_fconcat.c:
+	.text       start:0x8021AB60 end:0x8021ABDC
+
 revolution/fa/pf_feof.c:
 	.text       start:0x8021ABE0 end:0x8021AC04
 
@@ -1623,6 +1670,9 @@ revolution/fa/pf_finfo.c:
 
 revolution/fa/pf_flock.c:
 	.text       start:0x8021AC70 end:0x8021AC98
+
+revolution/fa/pf_fopen.c:
+	.text       start:0x8021ACA0 end:0x8021AD3C
 
 revolution/fa/pf_format.c:
 	.text       start:0x8021AD40 end:0x8021AD68
@@ -1639,8 +1689,14 @@ revolution/fa/pf_fsetclstlink.c:
 revolution/fa/pf_fsexec.c:
 	.text       start:0x8021AE00 end:0x8021AE24
 
+revolution/fa/pf_fsfirst.c:
+	.text       start:0x8021AE30 end:0x8021AEA4
+
 revolution/fa/pf_fsnext.c:
 	.text       start:0x8021AEB0 end:0x8021AED4
+
+revolution/fa/pf_fstat.c:
+	.text       start:0x8021AEE0 end:0x8021AF40
 
 revolution/fa/pf_fsync.c:
 	.text       start:0x8021AF40 end:0x8021AF64
@@ -1657,8 +1713,26 @@ revolution/fa/pf_getvol.c:
 revolution/fa/pf_getvolcfg.c:
 	.text       start:0x8021B000 end:0x8021B028
 
+revolution/fa/pf_init_prfile2.c:
+	.text       start:0x8021B030 end:0x8021B070
+
+revolution/fa/pf_insert.c:
+	.text       start:0x8021B070 end:0x8021B138
+
+revolution/fa/pf_iswriteprotected.c:
+	.text       start:0x8021B140 end:0x8021B184
+
+revolution/fa/pf_mkdir.c:
+	.text       start:0x8021B190 end:0x8021B1E0
+
 revolution/fa/pf_mount.c:
 	.text       start:0x8021B1E0 end:0x8021B208
+
+revolution/fa/pf_move.c:
+	.text       start:0x8021B210 end:0x8021B28C
+
+revolution/fa/pf_opendir.c:
+	.text       start:0x8021B290 end:0x8021B2E8
 
 revolution/fa/pf_readdir.c:
 	.text       start:0x8021B2F0 end:0x8021B314
@@ -1666,8 +1740,17 @@ revolution/fa/pf_readdir.c:
 revolution/fa/pf_regctx.c:
 	.text       start:0x8021B320 end:0x8021B344
 
+revolution/fa/pf_remove.c:
+	.text       start:0x8021B350 end:0x8021B3A0
+
+revolution/fa/pf_rename.c:
+	.text       start:0x8021B3A0 end:0x8021B41C
+
 revolution/fa/pf_rewinddir.c:
 	.text       start:0x8021B420 end:0x8021B448
+
+revolution/fa/pf_rmdir.c:
+	.text       start:0x8021B450 end:0x8021B4A0
 
 revolution/fa/pf_rmvvol.c:
 	.text       start:0x8021B4A0 end:0x8021B4C8
@@ -1690,6 +1773,9 @@ revolution/fa/pf_settailbuf.c:
 revolution/fa/pf_setupfsi.c:
 	.text       start:0x8021B5C0 end:0x8021B5EC
 
+revolution/fa/pf_setvol.c:
+	.text       start:0x8021B5F0 end:0x8021B64C
+
 revolution/fa/pf_setvolcfg.c:
 	.text       start:0x8021B650 end:0x8021B678
 
@@ -1705,11 +1791,208 @@ revolution/fa/pf_unmount.c:
 revolution/fa/pf_unregctx.c:
 	.text       start:0x8021B710 end:0x8021B734
 
+revolution/fa/pf_xdivide.c:
+	.text       start:0x8021B740 end:0x8021B7D0
+
+revolution/fa/pf_w_api_util.c:
+	.text       start:0x8021B7D0 end:0x8021B884
+
+revolution/fa/pf_w_cdelete.c:
+	.text       start:0x8021B890 end:0x8021B90C
+
+revolution/fa/pf_w_chdir.c:
+	.text       start:0x8021B910 end:0x8021B960
+
+revolution/fa/pf_w_chdmod.c:
+	.text       start:0x8021B960 end:0x8021B9C0
+
+revolution/fa/pf_w_chmod.c:
+	.text       start:0x8021B9C0 end:0x8021BA20
+
+revolution/fa/pf_w_cinsert.c:
+	.text       start:0x8021BA20 end:0x8021BA9C
+
+revolution/fa/pf_w_combine.c:
+	.text       start:0x8021BAA0 end:0x8021BB1C
+
+revolution/fa/pf_w_create.c:
+	.text       start:0x8021BB20 end:0x8021BB7C
+
+revolution/fa/pf_w_createdir.c:
+	.text       start:0x8021BB80 end:0x8021BBF4
+
+revolution/fa/pf_w_cut.c:
+	.text       start:0x8021BC00 end:0x8021BC88
+
+revolution/fa/pf_w_divide.c:
+	.text       start:0x8021BC90 end:0x8021BD20
+
+revolution/fa/pf_w_fconcat.c:
+	.text       start:0x8021BD20 end:0x8021BD9C
+
+revolution/fa/pf_w_fopen.c:
+	.text       start:0x8021BDA0 end:0x8021BE3C
+
 revolution/fa/pf_w_fsexec.c:
 	.text       start:0x8021BE40 end:0x8021BE64
 
+revolution/fa/pf_w_fsfirst.c:
+	.text       start:0x8021BE70 end:0x8021BEE4
+
 revolution/fa/pf_w_fsnext.c:
 	.text       start:0x8021BEF0 end:0x8021BF14
+
+revolution/fa/pf_w_fstat.c:
+	.text       start:0x8021BF20 end:0x8021BF80
+
+revolution/fa/pf_w_insert.c:
+	.text       start:0x8021BF80 end:0x8021C048
+
+revolution/fa/pf_w_mkdir.c:
+	.text       start:0x8021C050 end:0x8021C0A0
+
+revolution/fa/pf_w_move.c:
+	.text       start:0x8021C0A0 end:0x8021C11C
+
+revolution/fa/pf_w_opendir.c:
+	.text       start:0x8021C120 end:0x8021C178
+
+revolution/fa/pf_w_remove.c:
+	.text       start:0x8021C180 end:0x8021C1D0
+
+revolution/fa/pf_w_rename.c:
+	.text       start:0x8021C1D0 end:0x8021C24C
+
+revolution/fa/pf_w_rmdir.c:
+	.text       start:0x8021C250 end:0x8021C2A0
+
+revolution/fa/pf_w_xdivide.c:
+	.text       start:0x8021C2A0 end:0x8021C330
+
+revolution/fa/pf_filelock.c:
+	.text       start:0x8021C330 end:0x8021C4A0
+
+revolution/fa/pf_stub.c:
+	.text       start:0x8021C4A0 end:0x8021C874
+
+revolution/fa/pf_system.c:
+	.text       start:0x8021C880 end:0x8021C92C
+	.bss        start:0x8041F170 end:0x80421510
+
+revolution/fa/pf_stub_std.c:
+	.text       start:0x8021C930 end:0x8021CEB4
+	.data       start:0x803C4318 end:0x803C445C
+
+revolution/fa/pfs_attach.c:
+	.text       start:0x8021CEC0 end:0x8021CF04
+
+revolution/fa/pfs_buffering.c:
+	.text       start:0x8021CF10 end:0x8021CF60
+
+revolution/fa/pfs_chdir.c:
+	.text       start:0x8021CF60 end:0x8021CFAC
+
+revolution/fa/pfs_create.c:
+	.text       start:0x8021CFB0 end:0x8021CFEC
+
+revolution/fa/pfs_detach.c:
+	.text       start:0x8021CFF0 end:0x8021D03C
+
+revolution/fa/pfs_errnum.c:
+	.text       start:0x8021D040 end:0x8021D088
+
+revolution/fa/pfs_fclose.c:
+	.text       start:0x8021D090 end:0x8021D0DC
+
+revolution/fa/pfs_fsfirst.c:
+	.text       start:0x8021D0E0 end:0x8021D11C
+
+revolution/fa/pfs_fsnext.c:
+	.text       start:0x8021D120 end:0x8021D15C
+
+revolution/fa/pfs_fwrite.c:
+	.text       start:0x8021D160 end:0x8021D19C
+
+revolution/fa/pfs_getdev.c:
+	.text       start:0x8021D1A0 end:0x8021D1F0
+
+revolution/fa/pfs_init_prfile2.c:
+	.text       start:0x8021D1F0 end:0x8021D1F4
+
+revolution/fa/pfs_iswriteprotected.c:
+	.text       start:0x8021D200 end:0x8021D24C
+
+revolution/fa/pfs_mkdir.c:
+	.text       start:0x8021D250 end:0x8021D28C
+
+revolution/fa/pfs_mount.c:
+	.text       start:0x8021D290 end:0x8021D2CC
+
+revolution/fa/pfs_remove.c:
+	.text       start:0x8021D2D0 end:0x8021D35C
+
+revolution/fa/pfs_rmdir.c:
+	.text       start:0x8021D360 end:0x8021D39C
+
+revolution/fa/pfs_setupfsi.c:
+	.text       start:0x8021D3A0 end:0x8021D3F0
+
+revolution/fa/pfs_unmount.c:
+	.text       start:0x8021D3F0 end:0x8021D47C
+
+revolution/fa/pf_stub_unicode.c:
+	.text       start:0x8021D480 end:0x8021D6C0
+	.data       start:0x803C4460 end:0x803C44C0
+
+revolution/fa/fa_api.c:
+	.text       start:0x8021D6C0 end:0x8021DFE0
+	.data       start:0x803C44C0 end:0x803C4520
+	.bss        start:0x80421510 end:0x804215F8
+	.sdata      start:0x804B88C8 end:0x804B88D8
+	.sbss       start:0x804B9208 end:0x804B9218
+
+revolution/fa/pf_kernel.c:
+	.text       start:0x8021DFE0 end:0x8021E414
+	.data       start:0x803C4520 end:0x803C47F0
+
+revolution/fa/nand_drv.c:
+	.text       start:0x8021E420 end:0x8021FFB4
+	.rodata     start:0x8036C440 end:0x8036C460
+	.bss        start:0x804215F8 end:0x80422BE0
+	.sdata      start:0x804B88D8 end:0x804B88E0
+	.sbss       start:0x804B9218 end:0x804B9224
+
+revolution/fa/pfd_cmn.c:
+	.text       start:0x80222E90 end:0x80222FA8
+
+revolution/fa/msc_drv.c:
+	.text       start:0x80222FB0 end:0x80222FC4
+	.sbss       start:0x804B9268 end:0x804B9270
+
+revolution/fa/puh_msc.c:
+	.text       start:0x80222FD0 end:0x80223248
+	.sbss       start:0x804B9270 end:0x804B927C
+
+revolution/fa/puh_msc_cmd.c:
+	.text       start:0x80223250 end:0x8022362C
+
+revolution/fa/puh_msc_blk.c:
+	.text       start:0x80223630 end:0x80223E64
+	.data       start:0x803C5260 end:0x803C5280
+	.bss        start:0x80422E40 end:0x80422FC0
+	.sbss       start:0x804B9280 end:0x804B9284
+
+revolution/fa/puh_ker_mem.c:
+	.text       start:0x80225420 end:0x80225488
+
+revolution/fa/puh_ker_msg.c:
+	.text       start:0x80225490 end:0x80225514
+	.bss        start:0x80423040 end:0x80423058
+
+revolution/fa/puh_ker_sem.c:
+	.text       start:0x80225520 end:0x80225820
+	.bss        start:0x80423058 end:0x80423190
+	.sbss       start:0x804B92A8 end:0x804B92AC
 
 nw4r/ef/draworder.cpp:
 	.text       start:0x80225820 end:0x80225940
