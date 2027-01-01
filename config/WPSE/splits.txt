@@ -3307,6 +3307,15 @@ Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
 	.dtors      start:0x80352AA4 end:0x80352AA8 rename:.dtors$15
 	.sdata      start:0x804B8F98 end:0x804B8FA0
 
+Runtime.PPCEABI.H/Gecko_ExceptionPPC.cpp:
+	extab       start:0x800441A0 end:0x80044214
+	extabindex  start:0x8005247C end:0x800524D0
+	.text       start:0x80340B94 end:0x803422E0
+	.rodata     start:0x80398328 end:0x80398390
+	.data       start:0x803E5D18 end:0x803E5DD0
+	.bss        start:0x804B3078 end:0x804B31F8
+	.sdata      start:0x804B8FA0 end:0x804B8FA8
+
 MSL_C/alloc.c:
 	.text       start:0x803422E0 end:0x803430E0
 	.rodata     start:0x80398390 end:0x803983A8
