@@ -492,7 +492,23 @@ config.libs = [
             Object(Matching, "MSL_C/strtoul.c"),
             Object(Matching, "MSL_C/wstrtold.c"),
             Object(Matching, "MSL_C/wcstoul.c"),
+            Object(Matching, "MSL_C/errno.c"),
+            Object(Matching, "MSL_C/ctype_data.c"),
+            Object(Matching, "MSL_C/locale.c"),
+            Object(Matching, "MSL_C/floating_constants.c"),
+            Object(Matching, "MSL_C/wide_ctype_data.c"),
             # The units of the C library
+        ],
+    },
+    {
+        "lib": "MSL_C.Printf",
+        "mw_version": "Wii/1.1",
+        "cflags": [*cflags_base, "-fp_contract off", "-ipa file"],
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "MSL_C/printf.c"),
+            Object(Matching, "MSL_C/wprintf.c"),
+            # The units that format text
         ],
     },
     {

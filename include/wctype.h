@@ -19,6 +19,10 @@ inline int iswspace(wchar_t c) {
     return c >= 0x100 ? 0 : (int)(_current_locale.ctype->wideClassMap[c] & CTYPE_SPACE);
 }
 
+inline int iswupper(wchar_t c) {
+    return c >= 0x100 ? 0 : (int)(_current_locale.ctype->wideClassMap[c] & CTYPE_UPPER);
+}
+
 inline int iswdigit(wchar_t c) {
     return c >= 0x100 ? 0 : (int)(_current_locale.ctype->wideClassMap[c] & CTYPE_DIGIT);
 }

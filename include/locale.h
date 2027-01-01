@@ -18,25 +18,82 @@ typedef struct LocaleCtype {
     int (*encodeChar)(char* dst, unsigned short c);
 } LocaleCtype;
 
+typedef struct LocaleCollate {
+    char name[8];
+    int firstChar;
+    int tableSize;
+    short flags;
+    unsigned short* table;
+    unsigned short* wideTable;
+} LocaleCollate;
+
+// Where the sign and the symbol go. CHAR_MAX is "not defined".
+typedef struct MoneyFormat {
+    char fractionDigits;
+    char isSymbolFirst;
+    char isNegativeSymbolFirst;
+    char hasSpace;
+    char hasNegativeSpace;
+    char signPosition;
+    char negativeSignPosition;
+} MoneyFormat;
+
+typedef struct LocaleMonetary {
+    char name[8];
+    char* decimalPoint;
+    char* thousandsSeparator;
+    char* grouping;
+    char* positiveSign;
+    char* negativeSign;
+    char* symbol;
+    MoneyFormat format;
+    char* internationalSymbol;
+    MoneyFormat internationalFormat;
+} LocaleMonetary;
+
+typedef struct LocaleNumeric {
+    char name[8];
+    char* decimalPoint;
+    char* thousandsSeparator;
+    char* grouping;
+} LocaleNumeric;
+
+typedef struct LocaleTime {
+    char name[8];
+    const char* amPm;
+    const char* dateTimeFormat;
+    const char* time12Format;
+    const char* dateFormat;
+    const char* timeFormat;
+    const char* dayNames;
+    const char* monthNames;
+    char* timeZone;
+} LocaleTime;
+
 typedef struct Locale {
     struct Locale* next;
     char name[48];
-    const void* collate;
-    const LocaleCtype* ctype;
-    const void* monetary;
-    const void* numeric;
-    const void* time;
+    LocaleCollate* collate;
+    LocaleCtype* ctype;
+    LocaleMonetary* monetary;
+    LocaleNumeric* numeric;
+    LocaleTime* time;
 } Locale;
 
-// How the locale writes the numbers. Only the beginning is described.
+// How the locale writes the numbers
 typedef struct LocaleConvention {
     char* decimalPoint;
     char* thousandsSeparator;
     char* grouping;
-    char* monetary[6];
-    char monetaryFormat[7];
+    char* moneyDecimalPoint;
+    char* moneyThousandsSeparator;
+    char* moneyGrouping;
+    char* positiveSign;
+    char* negativeSign;
+    char* symbol;
+    MoneyFormat format;
     char* internationalSymbol;
-    char internationalFormat[7];
+    MoneyFormat internationalFormat;
 } LocaleConvention;
 
 extern LocaleConvention __lconv;
