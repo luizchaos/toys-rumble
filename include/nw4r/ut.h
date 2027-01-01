@@ -70,6 +70,16 @@ template <typename T> inline void* RoundUp(T* pointer, unsigned int alignment) {
     return reinterpret_cast<void*>(rounded);
 }
 
+template <typename T> inline T RoundDown(T value, unsigned int alignment) {
+    return value & ~(alignment - 1);
+}
+
+template <typename T> inline void* RoundDown(T* pointer, unsigned int alignment) {
+    u32 address = reinterpret_cast<u32>(pointer);
+    u32 rounded = address & ~(alignment - 1);
+    return reinterpret_cast<void*>(rounded);
+}
+
 template <typename T> inline T BitExtract(T value, int position, int length) {
     const T mask = (1 << length) - 1;
     return (value >> position) & mask;
@@ -615,8 +625,66 @@ public:
     virtual CharWidths GetCharWidths(u16 character) const;
     virtual bool HasGlyph(u16 character) const;
 
+protected:
+    // These are in nw4r/ut_archive_font.h
+    struct ConstructContext;
+    class CachedStreamReader;
+
+    enum ConstructResult {
+        CONSTRUCT_MORE_DATA,
+        CONSTRUCT_FINISH,
+        CONSTRUCT_ERROR,
+        CONSTRUCT_CONTINUE,
+    };
+
+    // The steps of the construction
+    enum ConstructOp {
+        CONSTRUCT_OP_DISPATCH,
+        CONSTRUCT_OP_ANALYZE_FILE_HEADER,
+        CONSTRUCT_OP_ANALYZE_GLYPH_GROUPS,
+        CONSTRUCT_OP_ANALYZE_INFORMATION,
+        CONSTRUCT_OP_ANALYZE_MAP,
+        CONSTRUCT_OP_ANALYZE_WIDTH,
+        CONSTRUCT_OP_ANALYZE_GLYPH,
+        CONSTRUCT_OP_PREPARE_COPY_SHEET,
+        CONSTRUCT_OP_PREPARE_EXPAND_SHEET,
+        CONSTRUCT_OP_COPY,
+        CONSTRUCT_OP_SKIP,
+        CONSTRUCT_OP_EXPAND,
+        CONSTRUCT_OP_FATAL_ERROR,
+        CONSTRUCT_OP_COUNT,
+    };
+
+    enum {
+        SHEET_NOT_LOADED = 0xFFFF,
+        SHEET_FORMAT_COMPRESSED = 0x8000,
+        SHEET_FORMAT_MASK = 0x7FFF,
+    };
+
+    void SetResourceBuffer(void* buffer, FontInformation* information, u16* glyphIndexAdjust);
+    void* RemoveResourceBuffer();
+    u16 AdjustIndex(u16 index) const; // The index among the loaded glyphs
+
+    static bool IncludeName(const char* list, const char* name); // The names have commas between them
+    static bool IsValidResource(const void* file, u32 size);
+
+    static ConstructResult ConstructOpDispatch(ConstructContext* context, CachedStreamReader* stream);
+    static ConstructResult ConstructOpAnalyzeFileHeader(ConstructContext* context, CachedStreamReader* stream);
+    static ConstructResult ConstructOpAnalyzeGlyphGroups(ConstructContext* context, CachedStreamReader* stream);
+    static ConstructResult ConstructOpAnalyzeInformation(ConstructContext* context, CachedStreamReader* stream);
+    static ConstructResult ConstructOpAnalyzeMap(ConstructContext* context, CachedStreamReader* stream);
+    static ConstructResult ConstructOpAnalyzeWidth(ConstructContext* context, CachedStreamReader* stream);
+    static ConstructResult ConstructOpAnalyzeGlyph(ConstructContext* context, CachedStreamReader* stream);
+    static ConstructResult ConstructOpPrepareCopySheet(ConstructContext* context, CachedStreamReader* stream);
+    static ConstructResult ConstructOpPrepareExpandSheet(ConstructContext* context, CachedStreamReader* stream);
+    static ConstructResult ConstructOpCopy(ConstructContext* context, CachedStreamReader* stream);
+    static ConstructResult ConstructOpSkip(ConstructContext* context, CachedStreamReader* stream);
+    static ConstructResult ConstructOpExpand(ConstructContext* context, CachedStreamReader* stream);
+    static ConstructResult ConstructOpFatalError(ConstructContext* context, CachedStreamReader* stream);
+    static ConstructResult RequestData(ConstructContext* context, CachedStreamReader* stream, u32 size);
+
 private:
-    u16* glyphIndexAdjust_;
+    u16* glyphIndexAdjust_; // For each sheet, how many glyphs before it were not loaded
 };
 
 } // namespace detail
@@ -645,6 +713,13 @@ public:
     static u32 GetRequireBufferSize(const void* file, const char* groups = LOAD_GLYPH_ALL);
     bool Construct(void* buffer, u32 size, const void* file, const char* groups = LOAD_GLYPH_ALL);
     void* Destroy();
+
+private:
+    enum { HEADER_SIZE = 16 * 1024 };
+
+    void InitStreamingConstruct(ConstructContext* context, void* buffer, u32 size, const char* groups);
+    ConstructResult StreamingConstruct(ConstructContext* context, const void* data, u32 size);
+    void GetGlyphFromIndex(Glyph* glyph, u16 index) const;
 };
 
 // The font inside the console

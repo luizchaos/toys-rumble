@@ -2368,6 +2368,14 @@ nw4r/ut/ResFont.cpp:
 	.text       start:0x80295580 end:0x8029588C
 	.data       start:0x803C6B58 end:0x803C6BB8
 
+nw4r/ut/ArchiveFontBase.cpp:
+	.text       start:0x80295890 end:0x80296DC8
+	.data       start:0x803C6BB8 end:0x803C6C18
+
+nw4r/ut/ArchiveFont.cpp:
+	.text       start:0x80296DD0 end:0x80297710
+	.data       start:0x803C6C18 end:0x803C6CB0
+
 nw4r/ut/PairFont.cpp:
 	.text       start:0x80297710 end:0x802983C4
 	.data       start:0x803C6CB0 end:0x803C6D20

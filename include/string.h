@@ -13,6 +13,7 @@ void* memmove(void* dst, const void* src, size_t n) __attribute__((nothrow));
 int memcmp(const void* lhs, const void* rhs, size_t n) __attribute__((nothrow));
 size_t strlen(const char* str) __attribute__((nothrow));
 char* strchr(const char* str, int c) __attribute__((nothrow));
+char* strstr(const char* str, const char* part);
 char* strcpy(char* dst, const char* src) __attribute__((nothrow));
 char* strncpy(char* dst, const char* src, size_t n) __attribute__((nothrow));
 char* strncat(char* dst, const char* src, size_t n) __attribute__((nothrow));

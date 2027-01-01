@@ -882,6 +882,8 @@ config.libs = [
             Object(Matching, "nw4r/ut/RomFont.cpp"),
             Object(Matching, "nw4r/ut/ResFontBase.cpp"),
             Object(Matching, "nw4r/ut/ResFont.cpp"),
+            Object(Matching, "nw4r/ut/ArchiveFontBase.cpp"),
+            Object(Matching, "nw4r/ut/ArchiveFont.cpp"),
             Object(Matching, "nw4r/ut/PairFont.cpp"),
             Object(Matching, "nw4r/ut/IOStream.cpp"),
             Object(Matching, "nw4r/ut/FileStream.cpp"),
