@@ -1,3 +1,4 @@
+#include "nw4r/snd_archive_player.h"
 #include "game/audio/Sound.h"
 #include "game/core/Memory.h"
 #include "game/core/NResetMgr.h"

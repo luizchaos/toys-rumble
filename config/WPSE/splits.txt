@@ -2101,6 +2101,10 @@ nw4r/snd/Lfo.cpp:
 	.rodata     start:0x8036E110 end:0x8036E138
 	.sdata2     start:0x804BAEB8 end:0x804BAEE8
 
+nw4r/snd/MemorySoundArchive.cpp:
+	.text       start:0x8027C8C0 end:0x8027CD70
+	.data       start:0x803C62C0 end:0x803C6340
+
 nw4r/snd/MidiSeqPlayer.cpp:
 	.text       start:0x8027CD70 end:0x8027CE18
 
@@ -2146,6 +2150,49 @@ nw4r/snd/SeqTrack.cpp:
 	.rodata     start:0x8036E138 end:0x8036E160
 	.data       start:0x803C6660 end:0x803C6670
 	.sdata2     start:0x804BAF20 end:0x804BAF50
+
+nw4r/snd/Sound3DActor.cpp:
+	.text       start:0x80282400 end:0x802827C8
+	.rodata     start:0x8036E160 end:0x8036E178
+	.data       start:0x803C6670 end:0x803C66A0
+	.sdata2     start:0x804BAF50 end:0x804BAF58
+
+nw4r/snd/Sound3DCalculator.cpp:
+	.text       start:0x802827D0 end:0x8028329C
+	.sdata2     start:0x804BAF58 end:0x804BAFA0
+
+nw4r/snd/Sound3DEngine.cpp:
+	.text       start:0x802832A0 end:0x80283630
+	.data       start:0x803C66A0 end:0x803C66C0
+	.sdata2     start:0x804BAFA0 end:0x804BAFB8
+
+nw4r/snd/Sound3DListener.cpp:
+	.text       start:0x80283630 end:0x80283898
+	.sdata2     start:0x804BAFB8 end:0x804BAFC8
+
+nw4r/snd/Sound3DManager.cpp:
+	.text       start:0x802838A0 end:0x80283B68
+	.ctors      start:0x80352A5C end:0x80352A60
+	.data       start:0x803C66C0 end:0x803C66F8
+	.bss        start:0x8044D708 end:0x8044D720
+	.sdata2     start:0x804BAFC8 end:0x804BAFD0
+
+nw4r/snd/SoundActor.cpp:
+	.text       start:0x80283B70 end:0x80283E08
+	.data       start:0x803C66F8 end:0x803C6718
+	.sdata2     start:0x804BAFD0 end:0x804BAFD8
+
+nw4r/snd/SoundArchive.cpp:
+	.text       start:0x80283E10 end:0x802841F8
+	.data       start:0x803C6718 end:0x803C6738
+
+nw4r/snd/SoundArchiveFile.cpp:
+	.text       start:0x80284200 end:0x80285400
+
+nw4r/snd/SoundArchivePlayer.cpp:
+	.text       start:0x80285400 end:0x80287C68
+	.data       start:0x803C6738 end:0x803C6788
+	.sdata2     start:0x804BAFD8 end:0x804BAFE8
 
 nw4r/snd/SoundHandle.cpp:
 	.text       start:0x80287C70 end:0x80287D60

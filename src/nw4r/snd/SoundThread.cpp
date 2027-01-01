@@ -80,7 +80,8 @@ void SoundThread::SoundThreadProc() {
         if (reinterpret_cast<u32>(message) == MESSAGE_AX_CALLBACK) {
             FrameProcess();
         } else if (reinterpret_cast<u32>(message) == MESSAGE_SHUTDOWN) {
-            for (PlayerCallbackList::Iterator it = playerCallbacks_.GetBeginIter(); it != playerCallbacks_.GetEndIter();) {
+            for (PlayerCallbackList::Iterator it = playerCallbacks_.GetBeginIter();
+                 it != playerCallbacks_.GetEndIter();) {
                 PlayerCallbackList::Iterator current = it++;
                 current->OnShutdownSoundThread();
             }
@@ -91,7 +92,8 @@ void SoundThread::SoundThreadProc() {
 
 void SoundThread::FrameProcess() {
     ut::AutoMutexLock lock(mutex_);
-    for (SoundFrameCallbackList::Iterator it = soundFrameCallbacks_.GetBeginIter(); it != soundFrameCallbacks_.GetEndIter();) {
+    for (SoundFrameCallbackList::Iterator it = soundFrameCallbacks_.GetBeginIter();
+         it != soundFrameCallbacks_.GetEndIter();) {
         SoundFrameCallbackList::Iterator current = it++;
         current->OnBeginSoundFrame();
     }
@@ -108,7 +110,8 @@ void SoundThread::FrameProcess() {
     VoiceManager::GetInstance().UpdateAllVoices();
     processTicks_ = OSGetTick() - start;
 
-    for (SoundFrameCallbackList::Iterator it = soundFrameCallbacks_.GetBeginIter(); it != soundFrameCallbacks_.GetEndIter();) {
+    for (SoundFrameCallbackList::Iterator it = soundFrameCallbacks_.GetBeginIter();
+         it != soundFrameCallbacks_.GetEndIter();) {
         SoundFrameCallbackList::Iterator current = it++;
         current->OnEndSoundFrame();
     }

@@ -1,6 +1,8 @@
 #ifndef NW4R_SND_H
 #define NW4R_SND_H
 
+#include <new>
+
 #include "nw4r/math.h"
 #include "nw4r/ut.h"
 #include "revolution/ai.h"
@@ -10,9 +12,15 @@
 #include "revolution/wpad.h"
 
 namespace nw4r {
+
+namespace ut {
+class FileStream;
+}
 namespace snd {
 
+class Sound3DEngine;
 class SoundActor;
+class SoundArchivePlayer;
 class SoundHandle;
 class SoundPlayer;
 
@@ -227,8 +235,57 @@ private:
 };
 
 class BasicPlayer;
+class SoundArchiveFileReader;
 class ExternalSoundPlayer;
 class PlayerHeap;
+
+// Blocks of the same size in a list of free ones
+class PoolImpl {
+public:
+    PoolImpl() : next_(NULL) {}
+
+protected:
+    u32 CreateImpl(void* memory, u32 size, u32 blockSize); // Returns how many blocks
+    void DestroyImpl(void* memory, u32 size);
+    int CountImpl() const;
+    void* AllocImpl();
+    void FreeImpl(void* block);
+
+private:
+    PoolImpl* next_;
+};
+
+// A pool that constructs and destroys the objects
+template <typename T> class InstancePool : private PoolImpl {
+public:
+    u32 Create(void* memory, u32 size) { return CreateImpl(memory, size, sizeof(T)); }
+    void Destroy(void* memory, u32 size) { DestroyImpl(memory, size); }
+    int Count() const { return CountImpl(); }
+
+    T* Alloc() {
+        void* memory = AllocImpl();
+        if (memory == NULL) {
+            return NULL;
+        }
+        return new (memory) T;
+    }
+    void Free(T* object) {
+        if (object != NULL) {
+            object->~T();
+            FreeImpl(object);
+        }
+    }
+};
+
+template <typename T> class MemoryPool : private PoolImpl {
+public:
+    u32 Create(void* memory, u32 size) { return CreateImpl(memory, size, sizeof(T)); }
+    void Destroy(void* memory, u32 size) { DestroyImpl(memory, size); }
+    int Count() const { return CountImpl(); }
+
+    T* Alloc() { return static_cast<T*>(AllocImpl()); }
+    void Free(T* object) { FreeImpl(object); }
+};
 
 // How the place of a sound changes it
 struct SoundParam {
@@ -623,25 +680,142 @@ public:
 // The sounds of the game, in a .brsar file
 class SoundArchive {
 public:
+    static const int FILE_PATH_MAX = 255;
+    static const u32 INVALID_ID = 0xFFFFFFFF;
+
+    enum SoundType {
+        SOUND_TYPE_INVALID,
+        SOUND_TYPE_SEQ,
+        SOUND_TYPE_STRM,
+        SOUND_TYPE_WAVE,
+    };
+
+    struct BankInfo {
+        u32 fileId;
+    };
+
+    struct FileInfo {
+        u32 fileSize;
+        u32 waveDataFileSize;
+        const char* externalPath;
+        u32 positionCount;
+    };
+
+    // A file can be in more than one group
+    struct FilePos {
+        u32 groupId;
+        u32 index;
+    };
+
+    struct GroupInfo {
+        u32 itemCount;
+        const char* externalPath;
+        u32 offset;
+        u32 size;
+        u32 waveDataOffset;
+        u32 waveDataSize;
+    };
+
+    struct GroupItemInfo {
+        u32 fileId;
+        u32 offset;
+        u32 size;
+        u32 waveDataOffset;
+        u32 waveDataSize;
+    };
+
+    struct PlayerInfo {
+        int playableSoundCount;
+        u32 heapSize;
+    };
+
+    struct SeqSoundInfo {
+        u32 dataOffset;
+        u32 bankId;
+        u32 trackMask;
+        int channelPriority;
+        bool isReleasePriorityFixed;
+    };
+
+    struct StrmSoundInfo {
+        u32 startPosition;
+        u16 channelCount;
+        u16 trackMask;
+    };
+
+    struct WaveSoundInfo {
+        s32 index;
+        int channelPriority;
+        bool isReleasePriorityFixed;
+    };
+
+    struct Sound3DParam {
+        u32 flags;
+        u8 decayCurve;
+        u8 decayRatio;
+        u8 dopplerFactor;
+    };
+
+    // How many sounds can play at the same time
+    struct SoundArchivePlayerInfo {
+        int seqSoundCount;
+        int seqTrackCount;
+        int strmSoundCount;
+        int strmTrackCount;
+        int strmChannelCount;
+        int waveSoundCount;
+        int waveTrackCount;
+    };
+
+    struct SoundInfo {
+        u32 fileId;
+        u32 playerId;
+        int actorPlayerId;
+        int playerPriority;
+        int volume;
+        int remoteFilter;
+        PanMode panMode;
+        PanCurve panCurve;
+    };
+
+    SoundArchive();
     virtual ~SoundArchive();
 
+    virtual const void* detail_GetFileAddress(u32 id) const = 0;
+    virtual const void* detail_GetWaveDataFileAddress(u32 id) const = 0;
+    virtual int detail_GetRequiredStreamBufferSize() const = 0;
+    virtual ut::FileStream* OpenStream(void* buffer, int size, u32 offset, u32 length) const = 0;
+    virtual ut::FileStream* OpenExtStream(void* buffer, int size, const char* path, u32 offset,
+                                          u32 length) const = 0;
+
+    void Setup(detail::SoundArchiveFileReader* reader);
+    void Shutdown();
+    bool IsAvailable() const;
+    u32 GetPlayerCount() const;
+    u32 GetGroupCount() const;
     u32 ConvertLabelStringToSoundId(const char* label) const;
     u32 GetSoundUserParam(u32 id) const; // A number of the game
+    SoundType GetSoundType(u32 id) const;
+    bool ReadSoundInfo(u32 id, SoundInfo* info) const;
+    bool ReadSeqSoundInfo(u32 id, SeqSoundInfo* info) const;
+    bool detail_ReadStrmSoundInfo(u32 id, StrmSoundInfo* info) const;
+    bool detail_ReadWaveSoundInfo(u32 id, WaveSoundInfo* info) const;
+    bool ReadPlayerInfo(u32 id, PlayerInfo* info) const;
+    bool ReadSoundArchivePlayerInfo(SoundArchivePlayerInfo* info) const;
+    bool detail_ReadSound3DParam(u32 id, Sound3DParam* param) const;
+    bool ReadBankInfo(u32 id, BankInfo* info) const;
+    bool detail_ReadGroupInfo(u32 id, GroupInfo* info) const;
+    bool detail_ReadGroupItemInfo(u32 id, u32 index, GroupItemInfo* info) const;
+    u32 detail_GetFileCount() const;
+    bool detail_ReadFileInfo(u32 id, FileInfo* info) const;
+    bool detail_ReadFilePos(u32 id, u32 index, FilePos* position) const;
+    ut::FileStream* detail_OpenFileStream(u32 id, void* buffer, int size) const;
 
 private:
-    u8 unknown04_[0x104];
-};
+    ut::FileStream* OpenExtStreamImpl(void* buffer, int size, const char* path, u32 offset, u32 length) const;
 
-// The whole file in memory
-class MemorySoundArchive : public SoundArchive {
-public:
-    MemorySoundArchive();
-    virtual ~MemorySoundArchive();
-
-    bool Setup(const void* file);
-
-private:
-    u8 unknown108_[0x48];
+    detail::SoundArchiveFileReader* reader_;
+    char externalRoot_[FILE_PATH_MAX + 1];
 };
 
 // Sounds that share a volume. The archive says which ones.
@@ -706,53 +880,42 @@ private:
     float fxSends_[AUX_BUS_NUM];
 };
 
-class SoundArchivePlayer : public detail::DisposeCallback, public SoundStartable {
-public:
-    SoundArchivePlayer();
-    virtual ~SoundArchivePlayer();
-
-    virtual void InvalidateData(const void* start, const void* end);
-    virtual void InvalidateWaveData(const void* start, const void* end);
-    virtual StartResult detail_SetupSound(SoundHandle* handle, u32 id, bool hold, const StartInfo* info);
-    virtual u32 detail_ConvertLabelStringToSoundId(const char* label);
-
-    u32 GetRequiredMemSize(const SoundArchive* archive);
-    u32 GetRequiredStrmBufferSize(const SoundArchive* archive);
-    bool Setup(const SoundArchive* archive, void* memory, u32 size, void* streamBuffer, u32 streamBufferSize);
-    void Shutdown();
-    void Update();
-
-    const SoundArchive& GetSoundArchive() const;
-    u32 GetSoundPlayerCount() const { return playerCount_; }
-    SoundPlayer& GetSoundPlayer(u32 id);
-
-private:
-    const SoundArchive* archive_;
-    u8 unknown14_[0x28];
-    u32 playerCount_;
-    u8 unknown40_[0xAC];
-};
-
 // A group of sounds, like all the sounds of a character
 class SoundActor : public SoundStartable {
 public:
+    enum { PLAYER_COUNT = 4 };
+
     explicit SoundActor(SoundArchivePlayer& player);
     virtual ~SoundActor();
 
     virtual StartResult detail_SetupSound(SoundHandle* handle, u32 id, bool hold, const StartInfo* info);
     virtual u32 detail_ConvertLabelStringToSoundId(const char* label);
     virtual StartResult SetupSound(SoundHandle* handle, u32 id, const StartInfo* info, void* arg);
+    virtual StartResult detail_SetupSoundWithAmbientInfo(SoundHandle* handle, u32 id, const StartInfo* info,
+                                                         detail::BasicSound::AmbientInfo* ambientInfo, void* arg);
 
     void StopAllSound(int fadeFrames);
     void SetPlayableSoundCount(int player, int count);
+    template <typename TFunction> TFunction ForEachSound(TFunction function) {
+        for (int i = 0; i < PLAYER_COUNT; i++) {
+            players_[i].ForEachSound(function);
+        }
+        return function;
+    }
 
+    detail::ExternalSoundPlayer* detail_GetActorPlayer(int index) {
+        if (index < 0 || PLAYER_COUNT <= index) {
+            return NULL;
+        }
+        return &players_[index];
+    }
     const detail::SoundActorParam& detail_GetActorParam() const { return param_; }
     float GetPitch() const { return param_.pitch; }
     void SetPitch(float pitch) { param_.pitch = pitch; }
 
 private:
     SoundArchivePlayer& player_;
-    detail::ExternalSoundPlayer players_[4];
+    detail::ExternalSoundPlayer players_[PLAYER_COUNT];
     detail::SoundActorParam param_;
 };
 
@@ -765,6 +928,14 @@ public:
     void SetInteriorSize(float size);
     void SetMaxVolumeDistance(float distance); // The volume is the highest until here
     void SetUnitDistance(float distance);
+    const math::MTX34& GetMatrix() const { return matrix_; }
+    const math::VEC3& GetPosition() const { return position_; }
+    const math::VEC3& GetVelocity() const { return velocity_; }
+    float GetInteriorSize() const { return interiorSize_; }
+    float GetMaxVolumeDistance() const { return maxVolumeDistance_; }
+    float GetUnitDistance() const { return unitDistance_; }
+    float GetUnitBiquadFilterValue() const { return unitBiquadFilterValue_; }
+    float GetUnitBiquadFilterMax() const { return unitBiquadFilterMax_; }
 
 private:
     math::MTX34 matrix_;
@@ -782,28 +953,64 @@ public:
     ut::LinkListNode node;
 };
 
-class Sound3DManager {
+// The position of a sound, and how the distance changes it
+struct Sound3DParam {
+    enum Flag {
+        FLAG_NO_VOLUME = 1 << 0,
+        FLAG_NO_PAN = 1 << 1,
+        FLAG_NO_SURROUND_PAN = 1 << 2,
+        FLAG_NO_PRIORITY = 1 << 3,
+        FLAG_BIQUAD_FILTER = 1 << 4,
+    };
+
+    enum DecayCurve {
+        DECAY_CURVE_LOGARITHMIC = 1,
+        DECAY_CURVE_LINEAR = 2,
+    };
+
+    Sound3DParam();
+
+    math::VEC3 position;
+    math::VEC3 velocity;
+    u32 flags;
+    u8 decayCurve;
+    u8 decayRatio; // The volume after each unit of distance
+    u8 dopplerFactor;
+    u32 actorUserParam;
+    u32 soundUserParam;
+};
+
+class Sound3DManager : public detail::BasicSound::AmbientParamUpdateCallback,
+                       public detail::BasicSound::AmbientArgAllocaterCallback {
 public:
     typedef ut::LinkList<Sound3DListener, 0x64> ListenerList;
 
     Sound3DManager();
 
-    virtual void detail_UpdateAmbientParam(const void* arg, u32 id, int voiceCount, void* param);
+    virtual void detail_UpdateAmbientParam(const void* arg, u32 id, int outCount, detail::SoundAmbientParam* param);
+    virtual int detail_GetAmbientPriority(const void* arg, u32 id);
+    virtual int detail_GetRequiredVoiceOutCount(const void* arg, u32 id);
+    virtual void* detail_AllocAmbientArg(u32 size);
+    virtual void detail_FreeAmbientArg(void* arg, const detail::BasicSound* sound);
 
     u32 GetRequiredMemSize(const SoundArchive* archive);
     bool Setup(const SoundArchive* archive, void* memory, u32 size);
 
     void AddListener(Sound3DListener* listener) { listeners_.PushBack(listener); }
+    const ListenerList& GetListenerList() const { return listeners_; }
+    int GetMaxPriorityReduction() const { return maxPriorityReduction_; }
     void SetMaxPriorityReduction(int reduction) { maxPriorityReduction_ = reduction; }
+    float GetPanRange() const { return panRange_; }
+    float GetSonicVelocity() const { return sonicVelocity_; }
+    int GetBiquadFilterType() const { return biquadFilterType_; }
 
 private:
-    void* callbackVtable_; // Of a second base class
-    void* params_;
+    detail::InstancePool<Sound3DParam> params_;
     ListenerList listeners_;
-    void* engine_;
+    Sound3DEngine* engine_;
     int maxPriorityReduction_;
     float panRange_;
-    float sonicVelocity_;
+    float sonicVelocity_; // 0: no Doppler effect
     int biquadFilterType_;
 };
 
@@ -819,6 +1026,8 @@ public:
     void SetPosition(const math::VEC3& position);
 
 private:
+    static void ClearUpdateCallback(SoundHandle& handle);
+
     Sound3DManager& manager_;
     SoundArchivePlayer* archivePlayer_;
     u32 userParam_;

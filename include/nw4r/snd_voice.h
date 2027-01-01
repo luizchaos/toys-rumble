@@ -155,54 +155,6 @@ private:
     float counter_;
 };
 
-// Blocks of the same size in a list of free ones
-class PoolImpl {
-public:
-    PoolImpl() : next_(NULL) {}
-
-protected:
-    u32 CreateImpl(void* memory, u32 size, u32 blockSize); // Returns how many blocks
-    void DestroyImpl(void* memory, u32 size);
-    int CountImpl() const;
-    void* AllocImpl();
-    void FreeImpl(void* block);
-
-private:
-    PoolImpl* next_;
-};
-
-// A pool that constructs and destroys the objects
-template <typename T> class InstancePool : private PoolImpl {
-public:
-    u32 Create(void* memory, u32 size) { return CreateImpl(memory, size, sizeof(T)); }
-    void Destroy(void* memory, u32 size) { DestroyImpl(memory, size); }
-    int Count() const { return CountImpl(); }
-
-    T* Alloc() {
-        void* memory = AllocImpl();
-        if (memory == NULL) {
-            return NULL;
-        }
-        return new (memory) T;
-    }
-    void Free(T* object) {
-        if (object != NULL) {
-            object->~T();
-            FreeImpl(object);
-        }
-    }
-};
-
-template <typename T> class MemoryPool : private PoolImpl {
-public:
-    u32 Create(void* memory, u32 size) { return CreateImpl(memory, size, sizeof(T)); }
-    void Destroy(void* memory, u32 size) { DestroyImpl(memory, size); }
-    int Count() const { return CountImpl(); }
-
-    T* Alloc() { return static_cast<T*>(AllocImpl()); }
-    void Free(T* object) { FreeImpl(object); }
-};
-
 // The state of the decoder of a sound
 struct AdpcmParam {
     u16 coefs[16];

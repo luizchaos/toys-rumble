@@ -5,6 +5,7 @@
 #include "game/script/ScriptArguments.h"
 #include "game/toys/PiiSpeciesData.h"
 #include "game/world/BWorldObj.h"
+#include "nw4r/snd_archive_player.h"
 
 // The scripts can use the number of a sound, or its name in the sound archive
 static inline u32 PopSoundID(NPpu::CEngine* engine) {

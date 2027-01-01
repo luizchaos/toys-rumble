@@ -245,6 +245,7 @@ struct VEC3 : _VEC3 {
         VEC3Scale(this, this, scale);
         return *this;
     }
+    VEC3& operator/=(float divisor) { return *this *= 1 / divisor; }
     float Dot(const VEC3& other) const { return VEC3Dot(this, &other); }
     float LenSq() const { return VEC3LenSq(this); }
     bool operator==(const VEC3& other) const { return x == other.x && y == other.y && z == other.z; }

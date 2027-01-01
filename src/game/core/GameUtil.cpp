@@ -3,6 +3,7 @@
 #include "game/toys/PiiSpeciesData.h"
 #include "game/world/MapIndex.h"
 #include "game/world/StageDesc.h"
+#include "nw4r/snd_archive_player.h"
 
 using nw4r::snd::AuxBus;
 using nw4r::snd::detail::AxManager;
