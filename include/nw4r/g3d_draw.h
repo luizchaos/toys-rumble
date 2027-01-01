@@ -90,6 +90,10 @@ namespace dcc {
 // The position of a node, from the one of its parent. Returns the WorldMtxAttr of the node.
 u32 CalcWorldMtx_Basic(math::MTX34* world, math::VEC3* scale, const math::MTX34* parent, const math::VEC3* parentScale,
                        u32 attributes, const ChrAnmResult* result);
+u32 CalcWorldMtx_Maya_SSC_Apply(math::MTX34* world, math::VEC3* scale, const math::MTX34* parent,
+                                const math::VEC3* parentScale, u32 attributes, const ChrAnmResult* result);
+u32 CalcWorldMtx_Xsi(math::MTX34* world, math::VEC3* scale, const math::MTX34* parent, const math::VEC3* parentScale,
+                     u32 attributes, const ChrAnmResult* result);
 
 } // namespace dcc
 } // namespace detail

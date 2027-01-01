@@ -1870,6 +1870,10 @@ nw4r/g3d/anmobj.cpp:
 	.sdata      start:0x804B8960 end:0x804B8964
 	.sdata2     start:0x804BAC10 end:0x804BAC14
 
+nw4r/g3d/gpu.cpp:
+	.text       start:0x8025AF40 end:0x8025B460
+	.sdata2     start:0x804BAC18 end:0x804BAC30
+
 nw4r/g3d/cpu.cpp:
 	.text       start:0x8025B460 end:0x8025B694
 	.sdata2     start:0x804BAC30 end:0x804BAC34
@@ -1888,6 +1892,21 @@ nw4r/g3d/camera.cpp:
 nw4r/g3d/basic.cpp:
 	.text       start:0x80265620 end:0x802658E8
 	.sdata2     start:0x804BACD8 end:0x804BACE4
+
+nw4r/g3d/maya.cpp:
+	.text       start:0x802658F0 end:0x802665F4
+	.rodata     start:0x8036C8B8 end:0x8036C8F0
+	.sdata2     start:0x804BACE8 end:0x804BACFC
+
+nw4r/g3d/xsi.cpp:
+	.text       start:0x80266600 end:0x80267214
+	.rodata     start:0x8036C8F0 end:0x8036C928
+	.sdata2     start:0x804BAD00 end:0x804BAD0C
+
+nw4r/g3d/3dsmax.cpp:
+	.text       start:0x80267220 end:0x80267D3C
+	.rodata     start:0x8036C928 end:0x8036C960
+	.sdata2     start:0x804BAD10 end:0x804BAD24
 
 nw4r/g3d/scnobj.cpp:
 	.text       start:0x80267D40 end:0x802695CC

@@ -981,6 +981,10 @@ config.libs = [
             Object(Matching, "nw4r/g3d/basic.cpp"),
             Object(Matching, "nw4r/g3d/init.cpp"),
             Object(Matching, "nw4r/ut/LockedCache.cpp"),
+            Object(Matching, "nw4r/g3d/maya.cpp"),
+            Object(Matching, "nw4r/g3d/xsi.cpp"),
+            Object(Matching, "nw4r/g3d/3dsmax.cpp"),
+            Object(Matching, "nw4r/g3d/gpu.cpp"),
             # With the options of the game
             Object(Matching, "nw4r/ut/CntFileStream.cpp", cflags=cflags_game),
         ],
