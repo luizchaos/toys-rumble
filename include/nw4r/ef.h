@@ -1,138 +1,90 @@
 #ifndef NW4R_EF_H
 #define NW4R_EF_H
 
-// The library that draws particles. Incomplete: only what the game code uses so far.
+#include "nw4r/ef_base.h"
+#include "nw4r/ef_draw.h"
+#include "nw4r/ef_effect.h"
+#include "nw4r/ef_emitform.h"
+#include "nw4r/ef_res.h"
 
-#include "nw4r/math.h"
-#include "revolution/gx.h"
+// The library that draws particles
 
 namespace nw4r {
 namespace ef {
 
-struct TextureData {
-    char* name;
-    u16 width;
-    u16 height;
-    u32 imageSize;
-    u8 format;
-    u8 paletteFormat;
-    u16 paletteEntryCount;
-    u32 paletteSize;
-    u8 hasMipmap;
-    u8 minFilter;
-    u8 magFilter;
-    u8 unk17;
-    float lodBias;
-    u8* image;
-    u8* palette;
-    u32 unk24[7];
+// Who gives the memory for the objects
+class MemoryManagerBase {
+public:
+    MemoryManagerBase() {}
+    virtual ~MemoryManagerBase() {}
+
+    virtual void GarbageCollection() = 0;
+
+    virtual Effect* AllocEffect() = 0;
+    virtual void FreeEffect(void* object) = 0;
+    virtual u32 GetNumAllocEffect() const = 0;
+    virtual u32 GetNumActiveEffect() const = 0;
+    virtual u32 GetNumFreeEffect() const = 0;
+
+    virtual Emitter* AllocEmitter() = 0;
+    virtual void FreeEmitter(void* object) = 0;
+    virtual u32 GetNumAllocEmitter() const = 0;
+    virtual u32 GetNumActiveEmitter() const = 0;
+    virtual u32 GetNumFreeEmitter() const = 0;
+
+    virtual ParticleManager* AllocParticleManager() = 0;
+    virtual void FreeParticleManager(void* object) = 0;
+    virtual u32 GetNumAllocParticleManager() const = 0;
+    virtual u32 GetNumActiveParticleManager() const = 0;
+    virtual u32 GetNumFreeParticleManager() const = 0;
+
+    virtual Particle* AllocParticle() = 0;
+    virtual void FreeParticle(void* object) = 0;
+    virtual u32 GetNumAllocParticle() const = 0;
+    virtual u32 GetNumActiveParticle() const = 0;
+    virtual u32 GetNumFreeParticle() const = 0;
+
+    virtual void* AllocHeap(u32 size) = 0;
+    virtual void FreeHeap(void* memory) = 0;
 };
 
-// A texture of the particles
-class ResTexture {
+// What the particles want to create. It can't happen while the lists are in use.
+class CreationQueue {
 public:
-    explicit ResTexture(TextureData* data = NULL) : data_(data) {}
-    explicit ResTexture(const ResTexture& other) : data_(other.data_) {}
+    CreationQueue();
 
-    bool IsValid() const { return data_ != NULL; }
-    TextureData* ptr() { return data_; }
-    const TextureData* ptr() const { return data_; }
+    void AddParticleCreation(const EmitterInheritSetting* inherit, Particle* particle, EmitterResource* resource,
+                             u16 remainingCalcs, const math::VEC3* translation, const math::VEC3* extraTranslation);
+    void AddEmitterCreation(const EmitterInheritSetting* inherit, Particle* particle, EmitterResource* resource,
+                            u16 remainingCalcs, const math::VEC3* translation, const math::VEC3* extraTranslation);
+    void Execute();
 
-    void SetWidth(u16 width) { data_->width = width; }
-    void SetHeight(u16 height) { data_->height = height; }
-    void SetFormat(u8 format) { data_->format = format; }
-    void SetMipmap(u8 hasMipmap) { data_->hasMipmap = hasMipmap; }
-    void SetTexture(u8* image) { data_->image = image; }
-    void SetTlutFormat(u8 format) { data_->paletteFormat = format; }
-    void SetTlutEntries(u16 count) { data_->paletteEntryCount = count; }
-    void SetTlut(u8* palette) { data_->palette = palette; }
+    bool IsEmpty() { return count_ == 0; }
 
 private:
-    TextureData* data_;
-};
+    struct Entry {
+        enum Type {
+            PARTICLE,
+            EMITTER,
+        };
 
-struct TextureProject;
+        enum Flag {
+            HAS_TRANSLATION = 1 << 0,
+            HAS_EXTRA_TRANSLATION = 1 << 1,
+        };
 
-// The files with the effects
-class Resource {
-public:
-    static Resource* GetInstance();
+        u8 type;
+        u8 flags;
+        u16 remainingCalcs;
+        EmitterInheritSetting inherit;
+        Particle* particle;
+        EmitterResource* resource;
+        math::VEC3 translation;
+        math::VEC3 extraTranslation;
+    };
 
-    // `project` can be NULL, to look in all the files
-    ResTexture FindTexture(const char* name, TextureProject* project) const;
-};
-
-// How to draw the particles
-class DrawInfo {
-public:
-    DrawInfo() {
-        math::MTX34Identity(&viewMtx_);
-        math::MTX34Identity(&projectionMtx_);
-        hasLight_ = false;
-        lightMask_ = GX_LIGHT_NULL;
-        alphaLightMask_ = GX_LIGHT_NULL;
-        isSpotLight_ = true;
-        fogType_ = GX_FOG_NONE;
-        fogStart_ = 0.0f;
-        fogEnd_ = 1.0f;
-        fogNear_ = 0.0f;
-        fogFar_ = 1.0f;
-        depthOffset_ = 0.0f;
-        depthOffsetOrigin_.x = 0.0f;
-        depthOffsetOrigin_.y = 0.0f;
-        depthOffsetOrigin_.z = 0.0f;
-        materialColor_.r = materialColor_.g = materialColor_.b = 255;
-        materialColor_.a = 255;
-        ambientColor_.r = ambientColor_.g = ambientColor_.b = 0;
-        ambientColor_.a = 255;
-    }
-
-    void SetViewMtx(const math::MTX34& mtx) { viewMtx_ = mtx; }
-    void SetProjMtx(const math::MTX34& mtx) { projectionMtx_ = mtx; }
-
-private:
-    math::MTX34 viewMtx_;
-    math::MTX34 projectionMtx_;
-    bool hasLight_;
-    GXLightID lightMask_;
-    GXLightID alphaLightMask_;
-    bool isSpotLight_;
-    GXFogType fogType_;
-    float fogStart_;
-    float fogEnd_;
-    float fogNear_;
-    float fogFar_;
-    GXColor fogColor_;
-    float depthOffset_;
-    math::VEC3 depthOffsetOrigin_;
-    GXColor materialColor_;
-    GXColor ambientColor_;
-};
-
-class LinkedObject;
-class Effect;
-
-// A pointer to an object that the library can delete at any time
-class HandleBase {
-public:
-    HandleBase();
-    HandleBase(const HandleBase& other);
-    HandleBase(LinkedObject* object);
-
-    HandleBase& operator=(const HandleBase& other);
-    HandleBase& operator=(LinkedObject* object);
-
-    bool IsValid() const;
-    LinkedObject* GetPtr() const;
-
-private:
-    u32 id_;
-    LinkedObject* object_;
-};
-
-template <typename T> class Handle : public HandleBase {
-public:
-    Handle() {}
+    int count_;
+    Entry entries_[MAX_OBJECTS];
 };
 
 // Everything that the particles need. The effects are in groups, which run and draw apart.
@@ -140,6 +92,16 @@ class EffectSystem {
 public:
     static EffectSystem* GetInstance();
 
+    EffectSystem();
+    ~EffectSystem();
+
+    bool Initialize(u32 groupCount);
+    bool Closing(Effect* effect);
+    Effect* CreateEffect(const char* name, u32 group, u16 remainingCalcs);
+    Effect* CreateEffect(EmitterResource* resource, u32 group, u16 remainingCalcs);
+
+    // How many were destroyed
+    u32 RetireEffect(Effect* effect);
     u32 RetireEffectAll(u32 group);
     u32 RetireEmitterAll(u32 group);
     u32 RetireParticleAll(u32 group);
@@ -147,6 +109,30 @@ public:
     void Calc(u32 group, u32 flags);
     void Draw(const DrawInfo& info, u32 group);
     void SetProcessCamera(const math::VEC3& position, const math::MTX34& mtx, float near, float far);
+
+    MemoryManagerBase* GetMemoryManager() const { return memoryManager_; }
+
+private:
+    MemoryManagerBase* memoryManager_;
+
+public:
+    DrawOrderBase* drawOrder;
+    DrawStrategyBuilder* drawStrategyBuilder;
+    EmitFormBuilder* emitFormBuilder;
+    CreationQueue creationQueue;
+    u32 groupCount;
+    ActivityList* activityLists; // One for each group
+    Random random;
+    math::VEC3 cameraPosition;
+    math::MTX34 cameraMtx;
+    float cameraFar;
+    float cameraNear;
+    bool canFlushVertices;
+    Emitter* temporaryEmitter;
+
+    static s32 mDisplayVersion;
+    static EffectSystem instance;
+    static DrawInfo mSortEffectOperatorZDrawInfo;
 };
 
 } // namespace ef

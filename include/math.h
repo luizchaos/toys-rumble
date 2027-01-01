@@ -9,6 +9,7 @@ double asin(double x);
 double atan(double x);
 double ceil(double x) __attribute__((nothrow));
 double cos(double x);
+double atan2(double y, double x);
 double floor(double x);
 double fmod(double x, double y);
 double pow(double x, double y);
@@ -46,6 +47,10 @@ static inline float powf(float x, float y) {
 
 static inline float log10f(float x) {
     return (float)log10(x);
+}
+
+static inline float cosf(float x) {
+    return (float)cos(x);
 }
 
 static inline float tanf(float x) {

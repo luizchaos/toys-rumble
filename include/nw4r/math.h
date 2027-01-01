@@ -57,6 +57,35 @@ inline u16 F32ToU16(float value) {
 
 u32 CntBit1(u32 bits); // How many are set
 
+inline float FCeil(float x) {
+    return ceil(x);
+}
+
+inline float FMod(float x, float y) {
+    return fmod(x, y);
+}
+
+// An estimate, better than the one of the processor
+inline float FInv(register float x) {
+    register float result;
+    register float value;
+    register float twice;
+    register float square;
+
+    asm {
+        fmr value, x
+        fres result, value
+        ps_add twice, result, result
+        ps_mul square, result, result
+        ps_nmsub result, value, square, twice
+    }
+    return result;
+}
+
+inline float SinRad(float radians) {
+    return SinFIdx(radians * (128.0f / 3.1415927f));
+}
+
 inline float SinDeg(float degrees) {
     return SinFIdx(degrees * (256.0f / 360.0f));
 }
@@ -337,6 +366,10 @@ inline VEC3* VEC3Normalize(VEC3* result, const VEC3* v) {
     return result;
 }
 
+inline float VEC3Len(const VEC3* v) {
+    return PSVECMag(*v);
+}
+
 inline float VEC3DistSq(const VEC3* a, const VEC3* b) {
     return PSVECSquareDistance(*a, *b);
 }
@@ -417,6 +450,10 @@ inline MTX34* MTX34RotXYZDeg(MTX34* result, float x, float y, float z) {
 
 inline MTX34* MTX34RotXYZRad(MTX34* result, float x, float y, float z) {
     return MTX34RotXYZFIdx(result, x * (128.0f / 3.1415927f), y * (128.0f / 3.1415927f), z * (128.0f / 3.1415927f));
+}
+
+inline MTX34* MTX34RotAxisRad(MTX34* result, const VEC3* axis, float radians) {
+    return MTX34RotAxisFIdx(result, axis, radians * (128.0f / 3.1415927f));
 }
 
 inline float VEC2Len(const VEC2* v) {

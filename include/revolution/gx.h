@@ -184,6 +184,8 @@ void GXSetFieldMode(GXBool fieldMode, GXBool halfAspect);
 void GXCallDisplayList(const void* list, u32 size);
 
 // GXTransform.c
+#define GX_PROJECTION_SZ 7 // The type and 6 values
+
 void GXSetProjection(const f32 mtx[4][4], GXProjectionType type);
 void GXSetProjectionv(const f32* values);
 void GXGetProjectionv(f32* values);

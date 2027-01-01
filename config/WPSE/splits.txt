@@ -1578,6 +1578,103 @@ revolution/fa/pf_w_fsexec.c:
 revolution/fa/pf_w_fsnext.c:
 	.text       start:0x8021BEF0 end:0x8021BF14
 
+nw4r/ef/draworder.cpp:
+	.text       start:0x80225820 end:0x80225940
+	.data       start:0x803C52D0 end:0x803C52E8
+
+nw4r/ef/effect.cpp:
+	.text       start:0x80225940 end:0x80226544
+	.data       start:0x803C52E8 end:0x803C5308
+	.sdata2     start:0x804BA5E0 end:0x804BA5E8
+
+nw4r/ef/effectsystem.cpp:
+	.text       start:0x80226550 end:0x80226EFC
+	.ctors      start:0x80352A38 end:0x80352A3C
+	.data       start:0x803C5308 end:0x803C5350
+	.bss        start:0x80423190 end:0x8042F2A8
+	.sdata      start:0x804B88E8 end:0x804B88EC
+	.sbss       start:0x804B92B0 end:0x804B92C0
+	.sdata2     start:0x804BA5E8 end:0x804BA5F0
+
+nw4r/ef/emitter.cpp:
+	.text       start:0x80226F00 end:0x802290A0
+	.data       start:0x803C5350 end:0x803C5378
+	.sdata2     start:0x804BA5F0 end:0x804BA624
+
+nw4r/ef/particle.cpp:
+	.text       start:0x80231640 end:0x802324A4
+	.data       start:0x803C5578 end:0x803C5590
+	.sdata2     start:0x804BA698 end:0x804BA6E8
+
+nw4r/ef/particlemanager.cpp:
+	.text       start:0x802324B0 end:0x802347B4
+	.ctors      start:0x80352A3C end:0x80352A40
+	.data       start:0x803C5590 end:0x803C55D8
+	.bss        start:0x8042F2A8 end:0x8042F2D8
+	.sbss       start:0x804B92C0 end:0x804B92C4
+	.sdata2     start:0x804BA6E8 end:0x804BA730
+
+nw4r/ef/resource.cpp:
+	.text       start:0x802347B4 end:0x80235320
+	.ctors      start:0x80352A40 end:0x80352A44
+	.bss        start:0x8042F2D8 end:0x8042F2F8
+
+nw4r/ef/util.cpp:
+	.text       start:0x80235320 end:0x80236298
+	.sdata      start:0x804B88F0 end:0x804B88F8
+	.sdata2     start:0x804BA730 end:0x804BA770
+
+nw4r/ef/handle.cpp:
+	.text       start:0x802362A0 end:0x80236370
+
+nw4r/ef/emitterform.cpp:
+	.text       start:0x80236370 end:0x80236904
+	.sdata2     start:0x804BA770 end:0x804BA79C
+
+nw4r/ef/creationqueue.cpp:
+	.text       start:0x80236910 end:0x80236D54
+
+nw4r/ef/emform.cpp:
+	.text       start:0x80236D60 end:0x80236E38
+	.ctors      start:0x80352A44 end:0x80352A48
+	.data       start:0x803C55D8 end:0x803C55E4
+	.sbss       start:0x804B92C8 end:0x804B92E4
+
+nw4r/ef/point.cpp:
+	.text       start:0x80236E40 end:0x80237188
+	.data       start:0x803C55E8 end:0x803C55F4
+	.sdata2     start:0x804BA7A0 end:0x804BA7D0
+
+nw4r/ef/line.cpp:
+	.text       start:0x80237190 end:0x802374C8
+	.data       start:0x803C55F8 end:0x803C5604
+	.sdata2     start:0x804BA7D0 end:0x804BA7F8
+
+nw4r/ef/disc.cpp:
+	.text       start:0x802374D0 end:0x80237A04
+	.data       start:0x803C5608 end:0x803C5614
+	.sdata2     start:0x804BA7F8 end:0x804BA840
+
+nw4r/ef/sphere.cpp:
+	.text       start:0x80237A10 end:0x80238264
+	.data       start:0x803C5618 end:0x803C5624
+	.sdata2     start:0x804BA840 end:0x804BA890
+
+nw4r/ef/cylinder.cpp:
+	.text       start:0x80238270 end:0x80238A20
+	.data       start:0x803C5628 end:0x803C5638
+	.sdata2     start:0x804BA890 end:0x804BA8D4
+
+nw4r/ef/torus.cpp:
+	.text       start:0x80238A20 end:0x8023905C
+	.data       start:0x803C5638 end:0x803C5648
+	.sdata2     start:0x804BA8D8 end:0x804BA920
+
+nw4r/ef/cube.cpp:
+	.text       start:0x80239060 end:0x8023AC3C
+	.data       start:0x803C5648 end:0x803C5658
+	.sdata2     start:0x804BA920 end:0x804BA958
+
 nw4r/ut/List.cpp:
 	.text       start:0x80292D00 end:0x80292F5C
 
