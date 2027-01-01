@@ -519,10 +519,17 @@ typedef struct FaVolumeSet {
 
 extern FaVolumeSet gFaVolumeSet;
 
+#define FA_CONFIG_ANY_CHARACTER 0x10000 // Names can have characters that are not valid
+
 #define FA_UNKNOWN 0xFFFFFFFF
 
+#define FA_ERROR_NAME 1
+#define FA_ERROR_PATH 2
+#define FA_ERROR_NOT_FOUND 3
+#define FA_ERROR_NO_ENTRY 5
 #define FA_ERROR_FULL 6
 #define FA_ERROR_FORMAT 7
+#define FA_ERROR_EXISTS 8
 #define FA_ERROR_NO_ACCESS 9
 #define FA_ERROR_PARAM 10
 #define FA_ERROR_FREE_CLUSTER 13
@@ -532,6 +539,7 @@ extern FaVolumeSet gFaVolumeSet;
 #define FA_ERROR_IO 17
 #define FA_ERROR_NO_SECTOR 28
 #define FA_ERROR_NO_PAGE 30
+#define FA_ERROR_LONG_NAME 33
 #define FA_ERROR_TOO_LARGE 37
 #define FA_ERROR_NOT_OPEN 38
 #define FA_ERROR_DRIVER 0x1000 // The volume has the error of the driver
@@ -701,12 +709,125 @@ s32 FaChainDivide(FaIterator* iterator, FaIterator* newIterator, FaEntry* entry,
 s32 FaChainInsert(FaIterator* iterator, FaEntry* entry, u32 index, u32 count, u32* inserted);
 s32 FaChainDelete(FaIterator* iterator, FaEntry* entry, u32 index, u32 count, u32* deleted);
 
-s32 FaVolumeSetInit(u32 config, void* param);
-s32 FaFileSystemInit(u32 config, void* param);
-s32 FaEntryUpdate(FaEntry* entry, u32 flag);
+// Entries of a directory
+
+#define FA_OFFSET_ATTRIBUTES 11
+#define FA_OFFSET_CASE 12
+
+#define FA_ENTRY_E5 0x05 // For a name that starts with 0xE5
+#define FA_LAST_LONG_ENTRY 0x40
+#define FA_LONG_ENTRY_CHARS 13
+#define FA_MAX_ENTRIES 999999
+
+// A short name has only capital letters. With these the long name is the same one with small letters.
+#define FA_CASE_NAME 0x08
+#define FA_CASE_EXTENSION 0x10
+#define FA_CASE (FA_CASE_NAME | FA_CASE_EXTENSION)
+
+// Of a search: without the last one an entry needs only one of the required attributes
+#define FA_ATTRIBUTE_NONE 0x40
+#define FA_ATTRIBUTE_ANY 0x7F
+#define FA_ATTRIBUTE_ALL 0x80
+
+s32 FaEntryIsDifferent(FaEntry* entry, const u8* data, FaString* pattern, u8 attributes, u8 required, u8 excluded,
+                       u32* skipped);
+s32 FaEntryReadIfMatches(FaEntry* entry, FaIterator* iterator, FaString* pattern, u8 required, u8 excluded,
+                         u32* skipped);
+s32 FaEntryMarkTails(FaChain* chain, u32 firstTail, const s8* name, u32* bits);
+s32 FaEntryFindFreeTail(FaEntry* directory, const s8* name, u32* tail);
+u8 FaEntryGetChecksum(FaEntry* entry);
+void FaEntryReadShortName(FaEntry* entry, const u8* data);
+void FaEntryReadFields(FaEntry* entry, const u8* data);
+void FaEntryWriteFields(u8* data, const FaEntry* entry);
+s32 FaEntryReadLongName(FaEntry* entry, const u8* data);
+void FaEntryWriteLongName(u8* data, FaEntry* entry, u8 ordinal, u8 checksum, u32 isLast);
+s32 FaEntryFindPosition(FaChain* chain, FaEntry* entry, u32 index, FaString* pattern, u8 required, u8 excluded,
+                        u32* skippedEntries, u32* position);
+s32 FaEntryFind(FaChain* chain, FaEntry* entry, u32 index, FaString* pattern, u8 required, u8 excluded);
+s32 FaEntryAllocatePosition(FaEntry* entry, u8 count, FaChain* chain, u32* nextSectors, FaString* name, u32* position);
+s32 FaEntryAllocate(FaEntry* entry, u8 count, FaChain* chain, u32* nextSectors, FaString* name);
+s32 FaEntryGetRoot(FaVolume* volume, FaEntry* entry);
+s32 FaVolumeMakeRoot(FaVolume* volume);
+s32 FaEntryUpdate(FaEntry* entry, u32 isChanged);
+s32 FaEntrySetTail(FaEntry* directory, s8* name);
+s32 FaEntryRemove(FaEntry* entry, FaIterator* iterator);
 u8 FaGetEntryTime(u16* date, u16* time);
+
+s32 FaIteratorUpdate(FaIterator* iterator, u32 canExtend);
+s32 FaIteratorSearch(FaIterator* iterator, FaEntry* entry, FaString* pattern, u8 required, u8 excluded, u32* isFound);
+s32 FaPathLookUp(FaIterator* iterator, FaEntry* entry, FaVolume* volume, FaString* path, u32 isPattern, u32 isParent);
+s32 FaIteratorInit(FaIterator* iterator, u32 index);
+u32 FaIteratorIsAtEnd(FaIterator* iterator);
+s32 FaIteratorMoveTo(FaIterator* iterator, u32 index, u32 canExtend);
+s32 FaIteratorNext(FaIterator* iterator, u32 canExtend);
+s32 FaEntryIsInside(FaEntry* entry, u32 cluster, u32* isInside);
+s32 FaIteratorPrevious(FaIterator* iterator, u32 canExtend);
+s32 FaIteratorFindCluster(FaIterator* iterator, FaEntry* entry, u32 cluster, u32* isFound);
+s32 FaIteratorFindPath(FaIterator* iterator, FaEntry* entry, FaString* path, u8 required, u8 excluded, u32* isFound);
+s32 FaIteratorFind(FaIterator* iterator, FaEntry* entry, FaString* pattern, u8 required, u8 excluded, u32* isFound);
+s32 FaPathGetEntry(FaIterator* iterator, FaEntry* entry, FaVolume* volume, FaString* path, u32 isParent);
+s32 FaPathGetParent(FaIterator* iterator, FaEntry* entry, FaVolume* volume, FaString* path);
+s32 FaIteratorGetEntry(FaIterator* iterator, FaEntry* entry);
+s32 FaIteratorGetLongName(FaIterator* iterator, FaEntry* entry);
+
+// Paths and names. When the programs give the names in Unicode, a short name that is not the real one has the index of
+// its entry: the bytes 1 and 2, and six digits.
+
+s32 FaPathCompareLong(const u16* name, FaString* pattern);
+s32 FaPathCompareShort(const s8* name, FaString* pattern, u32 isShortSearch);
+s32 FaPathCompareTail(const s8* name, const s8* pattern);
+void FaPathStart(FaString* name, const s8* path, u32 encoding);
+s32 FaPathNext(FaString* name, u32 isPattern);
+s32 FaPathSplit(FaString* path, FaString* directory, FaString* name);
+s32 FaPathSplitPattern(FaString* path, FaString* directory, FaString* pattern);
+FaVolume* FaPathGetVolume(FaString* path);
+u32 FaPathMatch(const s8* name, FaString* pattern, u32 isLong);
+s32 FaPathWriteShortName(u8* data, const s8* name, u8 attributes);
+s32 FaPathReadShortName(s8* name, const u8* data, u8 attributes);
+void FaPathRestoreCase(const s8* shortName, s8* longName, u8 caseFlags);
+u32 FaPathGetShortLength(const s8* name);
+u32 FaPathGetLongLength(const u16* name);
+s32 FaPathToNarrow(s8* dst, const u16* src);
+s32 FaPathToUnicode(u16* dst, const s8* src);
+u32 FaPathMakeShortName(s8* shortName, FaString* name);
+s32 FaPathSetTail(s8* name, u32 number);
+void FaPathCopyPattern(s8* narrow, u16* unicode, FaString* pattern);
+u32 FaPathHasIndex(FaString* name);
+u32 FaPathGetIndexLength(FaString* name, u32 position, u32 isPattern);
+u32 FaPathGetIndex(FaString* name, u32* index);
+s32 FaPathSetIndex(s8* name, u32 index);
+
+// Volumes and system
+
+s32 FaVolumeSetInit(u32 config, void* param);
+FaVolume* FaVolumeGetCurrent(void);
+void FaVolumeSetCurrent(FaVolume* volume);
+FaVolume* FaVolumeFromLetter(s8 letter);
+s32 FaVolumeCheckRead(FaVolume* volume);
+s32 FaVolumeCheckWrite(FaVolume* volume);
+s32 FaVolumeIsCurrentDir(FaVolume* volume, u32 cluster);
+s32 FaVolumeSetCurrentDir(FaVolume* volume, FaEntry* entry);
+s32 FaVolumeGetCurrentDir(FaVolume* volume, FaEntry* entry);
+s32 FaFileSystemInit(u32 config, void* param);
 void FaCursorMoveToEnd(PF_FILE* file);
 void FaCursorMoveToClusterEnd(PF_FILE* file, u32 position);
+
+typedef struct FaDate {
+    u32 year;
+    u32 month;
+    u32 day;
+} FaDate;
+
+typedef struct FaTime {
+    u32 hour;
+    u32 minute;
+    u32 second;
+    u32 millisecond;
+} FaTime;
+
+s32 FaSystemGetContext(s32* context);
+void FaSystemInit(void);
+void FaSystemGetTime(FaDate* date, FaTime* time);
 
 #ifdef __cplusplus
 }

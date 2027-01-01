@@ -1537,6 +1537,15 @@ revolution/fa/pf_cache.c:
 revolution/fa/pf_cluster.c:
 	.text       start:0x80200010 end:0x80201200
 
+revolution/fa/pf_entry.c:
+	.text       start:0x80205CD0 end:0x802076C4
+	.data       start:0x803C4258 end:0x803C4264
+	.sdata2     start:0x804BA5C0 end:0x804BA5C8
+
+revolution/fa/pf_entry_iterator.c:
+	.text       start:0x802076D0 end:0x802095D4
+	.sdata      start:0x804B8878 end:0x804B8890
+
 revolution/fa/pf_fat.c:
 	.text       start:0x802095E0 end:0x8020C72C
 	.rodata     start:0x80368188 end:0x803681C4
@@ -1552,6 +1561,11 @@ revolution/fa/pf_fat32.c:
 
 revolution/fa/pf_fatfs.c:
 	.text       start:0x8020D920 end:0x8020D924 align:16
+
+revolution/fa/pf_path.c:
+	.text       start:0x80211FE0 end:0x80214EB8 align:16
+	.sdata      start:0x804B8890 end:0x804B88C0
+	.sdata2     start:0x804BA5C8 end:0x804BA5D8
 
 revolution/fa/pf_sector.c:
 	.text       start:0x80214EC0 end:0x80215608
