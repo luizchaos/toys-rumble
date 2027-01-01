@@ -59,6 +59,12 @@ extern "C" {
 #define AX_MIXER_CTRL_DELTA_CS 0x40000000
 #define AX_MIXER_CTRL_DPL2 0x80000000
 
+// The same for AXPBRMTMIX (AXPB.rmtMixerCtrl), for each remote from 0 to 3
+#define AX_REMOTE_CTRL_MAIN(remote) (1 << ((remote) * 4))
+#define AX_REMOTE_CTRL_DELTA_MAIN(remote) (2 << ((remote) * 4))
+#define AX_REMOTE_CTRL_AUX(remote) (4 << ((remote) * 4))
+#define AX_REMOTE_CTRL_DELTA_AUX(remote) (8 << ((remote) * 4))
+
 // Parts of a voice that changed and have to be copied to the DSP (AXVPB.sync)
 #define AX_SYNC_SELECT 0x00000001
 #define AX_SYNC_MIXER_CTRL 0x00000002

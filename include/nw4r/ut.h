@@ -3,6 +3,7 @@
 
 #include "nw4r/math.h"
 #include "revolution/os/OSInterrupt.h"
+#include "revolution/os/OSMutex.h"
 #include "revolution/gx.h"
 #include "revolution/os/OSCache.h"
 #include "revolution/os/OSFont.h"
@@ -162,6 +163,15 @@ private:
     BOOL wasEnabled_;
 };
 
+class AutoMutexLock : private NonCopyable {
+public:
+    explicit AutoMutexLock(OSMutex& mutex) : mutex_(mutex) { OSLockMutex(&mutex_); }
+    ~AutoMutexLock() { OSUnlockMutex(&mutex_); }
+
+private:
+    OSMutex& mutex_;
+};
+
 namespace detail {
 
 class LinkListImpl;
@@ -195,6 +205,10 @@ public:
         LinkListNode* operator->() const { return node_; }
         Iterator& operator++() {
             node_ = node_->GetNext();
+            return *this;
+        }
+        Iterator& operator--() {
+            node_ = node_->GetPrev();
             return *this;
         }
 
@@ -256,6 +270,10 @@ public:
             ++*this;
             return old;
         }
+        Iterator& operator--() {
+            --position_;
+            return *this;
+        }
 
         friend bool operator==(Iterator a, Iterator b) { return a.position_ == b.position_; }
         friend bool operator!=(Iterator a, Iterator b) { return !(a == b); }
@@ -280,6 +298,11 @@ public:
         return Iterator(detail::LinkListImpl::Erase(
             reinterpret_cast<LinkListNode*>(reinterpret_cast<char*>(object) + OFFSET)));
     }
+
+    T& GetFront() { return *GetBeginIter(); }
+    T& GetBack() { return *--GetEndIter(); }
+    void PopFront() { Erase(GetBeginIter()); }
+    void PopBack() { Erase(--GetEndIter()); }
 };
 
 namespace detail {

@@ -2006,6 +2006,22 @@ nw4r/g3d/calcvtx.cpp:
 	.text       start:0x80271670 end:0x80271E0C
 	.sdata2     start:0x804BAD78 end:0x804BAD7C
 
+nw4r/snd/AxManager.cpp:
+	.text       start:0x80271E10 end:0x80273650
+	.ctors      start:0x80352A50 end:0x80352A54
+	.bss        start:0x8044CF80 end:0x8044D390
+	.sbss       start:0x804B9320 end:0x804B9338
+	.sdata2     start:0x804BAD80 end:0x804BAD98
+
+nw4r/snd/AxVoice.cpp:
+	.text       start:0x80273650 end:0x80276404
+	.sdata2     start:0x804BAD98 end:0x804BADC0
+
+nw4r/snd/AxVoiceManager.cpp:
+	.text       start:0x80276410 end:0x80276E38
+	.bss        start:0x8044D390 end:0x8044D3C8
+	.sbss       start:0x804B9338 end:0x804B9340
+
 nw4r/snd/AxfxImpl.cpp:
 	.text       start:0x80276E40 end:0x80277038
 	.sbss       start:0x804B9340 end:0x804B9348
@@ -2015,6 +2031,11 @@ nw4r/snd/BiquadFilterPreset.cpp:
 	.rodata     start:0x8036C9D8 end:0x8036DE10
 	.data       start:0x803C61F8 end:0x803C6248
 	.sdata2     start:0x804BAE00 end:0x804BAE10
+
+nw4r/snd/DisposeCallbackManager.cpp:
+	.text       start:0x8027A8F0 end:0x8027AC7C
+	.bss        start:0x8044D3F8 end:0x8044D410
+	.sbss       start:0x804B9358 end:0x804B9360
 
 nw4r/snd/debug.cpp:
 	.text       start:0x8027AC80 end:0x8027AD00
@@ -2050,6 +2071,22 @@ nw4r/snd/Lfo.cpp:
 	.text       start:0x8027C6B0 end:0x8027C8B8
 	.rodata     start:0x8036E110 end:0x8036E138
 	.sdata2     start:0x804BAEB8 end:0x804BAEE8
+
+nw4r/snd/SoundThread.cpp:
+	.text       start:0x80288CC0 end:0x802893C0
+	.bss        start:0x8044E070 end:0x8044E418
+	.sbss       start:0x804B9388 end:0x804B9390
+
+nw4r/snd/Task.cpp:
+	.text       start:0x8028D190 end:0x8028D1D0
+
+nw4r/snd/TaskManager.cpp:
+	.text       start:0x8028D1D0 end:0x8028D980
+	.bss        start:0x80452438 end:0x80452480
+	.sbss       start:0x804B93A0 end:0x804B93A4
+
+nw4r/snd/TaskThread.cpp:
+	.text       start:0x8028D980 end:0x8028DBA8
 
 nw4r/snd/adpcm.cpp:
 	.text       start:0x80292C68 end:0x80292CF4

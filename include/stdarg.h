@@ -10,6 +10,9 @@ typedef struct __va_list {
 } va_list[1];
 
 #define va_start(ap, last) ((void)(last), __builtin_va_info(&(ap)))
+#ifdef __cplusplus
+extern "C"
+#endif
 void* __va_arg(va_list ap, int type);
 
 #define va_arg(ap, type) (*((type*)__va_arg(ap, _var_arg_typeof(type))))

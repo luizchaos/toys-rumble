@@ -3,6 +3,8 @@
 
 #include "nw4r/math.h"
 #include "nw4r/ut.h"
+#include "revolution/ai.h"
+#include "revolution/ax.h"
 #include "revolution/axfx.h"
 #include "revolution/mem.h"
 #include "revolution/wpad.h"
@@ -20,6 +22,8 @@ enum OutputMode {
 enum SampleFormat {
     SAMPLE_FORMAT_PCM_S32,
     SAMPLE_FORMAT_PCM_S16,
+    SAMPLE_FORMAT_PCM_S8,
+    SAMPLE_FORMAT_DSP_ADPCM,
 };
 
 enum DebugWarningFlag {
@@ -39,22 +43,183 @@ enum AuxBus {
     AUX_BUS_NUM,
 };
 
-class FxBase;
+// How to place a sound of two channels
+enum PanMode {
+    PAN_MODE_DUAL, // Each channel has its own position
+    PAN_MODE_BALANCE,
+};
+
+// How the volume changes from one side to the other. 0DB: full volume in the center.
+enum PanCurve {
+    PAN_CURVE_SQRT,
+    PAN_CURVE_SQRT_0DB,
+    PAN_CURVE_SQRT_0DB_CLAMP,
+    PAN_CURVE_SINCOS,
+    PAN_CURVE_SINCOS_0DB,
+    PAN_CURVE_SINCOS_0DB_CLAMP,
+    PAN_CURVE_LINEAR,
+    PAN_CURVE_LINEAR_0DB,
+    PAN_CURVE_LINEAR_0DB_CLAMP,
+};
+
+enum OutputLineFlag {
+    OUTPUT_LINE_MAIN = 1 << 0,
+    OUTPUT_LINE_REMOTE = 1 << 1,
+};
+
+enum {
+    CHANNEL_MAX = 2,
+    REMOTE_MAX = 4,
+};
+
+// Changes one of the outputs of a voice
+struct VoiceOutParam {
+    VoiceOutParam() : volume(1.0f), pitch(1.0f), pan(0.0f), surroundPan(0.0f), fxSend(0.0f), lpf(0.0f) {}
+
+    float volume;
+    float pitch;
+    float pan;
+    float surroundPan;
+    float fxSend;
+    float lpf;
+};
+
+// An effect for all the sounds
+class FxBase : private ut::NonCopyable {
+public:
+    virtual ~FxBase() {}
+    virtual bool StartUp() { return true; }
+    virtual void Shutdown() {}
+    virtual void UpdateBuffer(int, void**, u32, SampleFormat, float, OutputMode) {}
+    virtual void OnChangeOutputMode();
+
+public:
+    ut::LinkListNode node;
+};
 
 void Debug_SetWarningFlag(DebugWarningFlag flag, bool enable);
 
 namespace detail {
 
-// The voices of the console
+class BiquadFilterCallback;
+class BiquadFilterLpf;
+class BiquadFilterHpf;
+class BiquadFilterBpf512;
+class BiquadFilterBpf1024;
+class BiquadFilterBpf2048;
+
+// A value that goes to another one along some frames
+template <typename TValue, typename TTime> class MoveValue {
+public:
+    MoveValue() : origin_(TValue()), target_(TValue()), duration_(TTime()), counter_(TTime()) {}
+
+    void InitValue(TValue value) {
+        origin_ = value;
+        target_ = value;
+        duration_ = 0;
+        counter_ = 0;
+    }
+    bool IsFinished() const { return counter_ >= duration_; }
+    TValue GetValue() const {
+        if (IsFinished()) {
+            return target_;
+        }
+        return origin_ + counter_ * (target_ - origin_) / duration_;
+    }
+    TTime GetRemainingTime() const { return IsFinished() ? 0 : duration_ - counter_; }
+    void Update() {
+        if (counter_ < duration_) {
+            counter_++;
+        }
+    }
+    void SetTarget(TValue target, TTime duration) {
+        origin_ = GetValue();
+        target_ = target;
+        duration_ = duration;
+        counter_ = 0;
+    }
+
+private:
+    TValue origin_;
+    TValue target_;
+    TTime duration_;
+    TTime counter_;
+};
+
+// The sound of the console: the volume, the effects and what to call in each frame of AX
 class AxManager {
 public:
+    struct CallbackListNode {
+        ut::LinkListNode node;
+        AXFrameCallback callback;
+    };
+    typedef ut::LinkList<CallbackListNode, 0> CallbackList;
+    typedef ut::LinkList<FxBase, 4> FxList;
+
     static AxManager& GetInstance();
 
+    void Init();
+    void Shutdown();
+    void Update();
     void PrepareReset();
-    OutputMode GetOutputMode();
+    bool CheckInit() { return isInitialized_; }
+    bool IsResetReady() const { return resetCounter_ == 0; }
+
+    float GetOutputVolume() const;
+    void* GetZeroBufferAddress(); // A buffer of silence
+    void RegisterCallback(CallbackListNode* node, AXFrameCallback callback);
+    void UnregisterCallback(CallbackListNode* node);
     void SetOutputMode(OutputMode mode);
+    OutputMode GetOutputMode();
+    float GetMasterVolume() const { return masterVolume_.GetValue(); }
+    void SetMasterVolume(float volume, int frames);
+
     bool AppendEffect(AuxBus bus, FxBase* effect);
     void ClearEffect(AuxBus bus, int fadeFrames);
+    void ShutdownEffect(AuxBus bus);
+    FxList& GetEffectList(AuxBus bus) { return effects_[bus]; }
+
+    const BiquadFilterCallback* GetBiquadFilterCallback(int type) { return sFilters[static_cast<u8>(type)]; }
+    void SetBiquadFilterCallback(int type, const BiquadFilterCallback* callback);
+
+private:
+    enum {
+        ZERO_BUFFER_SIZE = 256,
+        FILTER_MAX = 128,
+    };
+
+    AxManager();
+
+    static void AxCallbackFunc();
+    static void AuxCallbackFunc(void* channels, void* context);
+    static void AiDmaCallbackFunc();
+
+    OutputMode outputMode_;
+    void* zeroBuffer_;
+    CallbackList callbacks_;
+    AXFrameCallback oldCallback_;
+    bool isInitialized_;
+    bool isVoicePriorityUpdated_;
+    MoveValue<float, int> masterVolume_;
+    MoveValue<float, int> mainVolume_;
+    MoveValue<float, int> resetVolume_;
+    AIDCallback oldDmaCallback_;
+    volatile s32 resetCounter_;
+    MoveValue<float, int> fadeVolumes_[AUX_BUS_NUM];
+    MoveValue<float, int> userVolumes_[AUX_BUS_NUM];
+    FxList effects_[AUX_BUS_NUM];
+    AXAuxCallback oldAuxCallbacks_[AUX_BUS_NUM];
+    void* oldAuxContexts_[AUX_BUS_NUM];
+    u8 auxWaitFrames_[AUX_BUS_NUM];
+    u32 effectTicks_[AUX_BUS_NUM]; // How long the effects took
+
+    static u8 sZeroBuffer[ZERO_BUFFER_SIZE];
+    static const BiquadFilterCallback* sFilters[FILTER_MAX];
+    static BiquadFilterLpf sFilterLpf;
+    static BiquadFilterHpf sFilterHpf;
+    static BiquadFilterBpf512 sFilterBpf512;
+    static BiquadFilterBpf1024 sFilterBpf1024;
+    static BiquadFilterBpf2048 sFilterBpf2048;
 };
 
 // A sound that is playing
@@ -94,14 +259,14 @@ private:
     int playableCount_;
 };
 
+// Has to stop to use some data that will be freed
 class DisposeCallback {
 public:
+    ut::LinkListNode node;
+
     virtual ~DisposeCallback() {}
     virtual void InvalidateData(const void* start, const void* end) = 0;
     virtual void InvalidateWaveData(const void* start, const void* end) = 0;
-
-private:
-    ut::LinkListNode node_;
 };
 
 } // namespace detail
@@ -332,19 +497,6 @@ private:
     math::VEC3 position_;
     math::VEC3 velocity_;
     bool isPositionReset_;
-};
-
-// An effect for all the sounds
-class FxBase : private ut::NonCopyable {
-public:
-    virtual ~FxBase() {}
-    virtual bool StartUp() { return true; }
-    virtual void Shutdown() {}
-    virtual void UpdateBuffer(int, void**, u32, SampleFormat, float, OutputMode) {}
-    virtual void OnChangeOutputMode();
-
-private:
-    ut::LinkListNode node_;
 };
 
 namespace detail {
