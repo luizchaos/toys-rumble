@@ -820,6 +820,9 @@ config.libs = [
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "revolution/hbm/HBMFrameController.cpp"),
+            Object(Matching, "nw4hbm/ut/CharWriter.cpp"),
+            Object(Matching, "nw4hbm/ut/TagProcessorBase.cpp"),
+            Object(Matching, "nw4hbm/ut/TextWriterBase.cpp"),
             Object(Matching, "revolution/hbm/mix.c"),
             Object(Matching, "revolution/hbm/syn.c"),
             Object(Matching, "revolution/hbm/synctrl.c"),

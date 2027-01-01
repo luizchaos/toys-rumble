@@ -33,6 +33,10 @@ void GXGetVtxAttrFmt(GXVtxFmt fmt, GXAttr attr, GXCompCnt* count, GXCompType* ty
 void GXSetArray(GXAttr attr, const void* base, u8 stride);
 void GXInvalidateVtxCache(void);
 void GXSetTexCoordGen2(GXTexCoordID coord, GXTexGenType func, GXTexGenSrc src, u32 mtx, GXBool normalize, u32 postMtx);
+
+static inline void GXSetTexCoordGen(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc source, u32 matrix) {
+    GXSetTexCoordGen2(coord, type, source, matrix, GX_FALSE, GX_PTIDENTITY);
+}
 void GXSetNumTexGens(u8 count);
 
 // GXMisc.c

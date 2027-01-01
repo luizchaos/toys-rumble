@@ -914,6 +914,23 @@ revolution/hbm/HBMFrameController.cpp:
 	.rodata     start:0x80366A40 end:0x80366A48
 	.data       start:0x803B9FF0 end:0x803BA018
 
+nw4hbm/ut/CharWriter.cpp:
+	.text       start:0x80191CD0 end:0x801936CC
+	.rodata     start:0x80366F28 end:0x80366F48
+	.bss        start:0x803E9C18 end:0x803E9C30
+
+nw4hbm/ut/TagProcessorBase.cpp:
+	.text       start:0x801943A0 end:0x80194E58
+	.rodata     start:0x80366F48 end:0x80366F50
+	.data       start:0x803BCDE8 end:0x803BCE70
+
+nw4hbm/ut/TextWriterBase.cpp:
+	.text       start:0x80194E60 end:0x8019A2C4
+	.ctors      start:0x80352A0C end:0x80352A10
+	.rodata     start:0x80366F50 end:0x80366F68
+	.data       start:0x803BCE70 end:0x803BCE78
+	.bss        start:0x803E9C30 end:0x803E9C60
+
 revolution/hbm/mix.c:
 	.text       start:0x8019A2D0 end:0x8019BC3C
 	.data       start:0x803BCE78 end:0x803BDA08
