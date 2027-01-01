@@ -2,6 +2,7 @@
 #define NW4R_UT_H
 
 #include "nw4r/math.h"
+#include "revolution/os/OSInterrupt.h"
 #include "revolution/gx.h"
 #include "revolution/os/OSCache.h"
 #include "revolution/os/OSFont.h"
@@ -46,6 +47,12 @@ template <typename T> inline T RoundUp(T value, unsigned int alignment) {
 }
 
 // Bits of `value` from `position` on, with 0 for the lowest one
+template <typename T> inline void* RoundUp(T* pointer, unsigned int alignment) {
+    u32 address = reinterpret_cast<u32>(pointer);
+    u32 rounded = (alignment + address - 1) & ~(alignment - 1);
+    return reinterpret_cast<void*>(rounded);
+}
+
 template <typename T> inline T BitExtract(T value, int position, int length) {
     const T mask = (1 << length) - 1;
     return (value >> position) & mask;
@@ -144,6 +151,16 @@ private:
 };
 
 } // namespace
+
+// Without interrupts until the end of the block
+class AutoInterruptLock : private NonCopyable {
+public:
+    AutoInterruptLock() : wasEnabled_(OSDisableInterrupts()) {}
+    ~AutoInterruptLock() { OSRestoreInterrupts(wasEnabled_); }
+
+private:
+    BOOL wasEnabled_;
+};
 
 namespace detail {
 

@@ -3,6 +3,8 @@
 
 #include "nw4r/math.h"
 #include "nw4r/ut.h"
+#include "revolution/axfx.h"
+#include "revolution/mem.h"
 #include "revolution/wpad.h"
 
 namespace nw4r {
@@ -21,7 +23,12 @@ enum SampleFormat {
 };
 
 enum DebugWarningFlag {
-    DEBUG_WARNING_NOT_ENOUGH_INSTANCE,
+    DEBUG_WARNING_NOT_ENOUGH_INSTANCE, // All the others
+    DEBUG_WARNING_NOT_ENOUGH_SEQSOUND,
+    DEBUG_WARNING_NOT_ENOUGH_STRMSOUND,
+    DEBUG_WARNING_NOT_ENOUGH_WAVESOUND,
+    DEBUG_WARNING_NOT_ENOUGH_SEQTRACK,
+    DEBUG_WARNING_NOT_ENOUGH_STRMCHANNEL,
 };
 
 // The three places where the voices can have effects
@@ -340,6 +347,38 @@ private:
     ut::LinkListNode node_;
 };
 
+namespace detail {
+
+// The memory of an effect. While the effect starts or stops, the functions of AXFX allocate from it.
+struct AxfxImpl {
+    static const u32 HEAP_SIZE_MIN = MEM_FRM_HEAP_MIN_SIZE + 32;
+
+    AxfxImpl() : heap(NULL), blockCount(0) {}
+
+    bool CreateHeap(void* memory, u32 size);
+    void DestroyHeap();
+    u32 GetHeapTotalSize() {
+        if (heap == NULL) {
+            return 0;
+        }
+        return MEMGetHeapTotalSize(heap);
+    }
+
+    void HookAlloc(AXFXAllocHook* oldAlloc, AXFXFreeHook* oldFree);
+    u32 RestoreAlloc(AXFXAllocHook oldAlloc, AXFXFreeHook oldFree); // Returns how much the effect allocated
+
+    static void* Alloc(u32 size);
+    static void Free(void* block);
+
+    MEMHeapHandle heap;
+    u32 blockCount;
+
+    static AxfxImpl* sCurrent;
+    static u32 sAllocatedSize;
+};
+
+} // namespace detail
+
 // The times of the effects are in seconds, except those of the delay, in milliseconds
 namespace detail {
 
@@ -356,6 +395,22 @@ struct FxReverbStdParam {
     float fusedGain;
 };
 
+// The values of an effect before the game sets others
+struct FxReverbStdDefaultParam : FxReverbStdParam {
+    FxReverbStdDefaultParam() {
+        preDelayTime = 0.02f;
+        fusedTime = 3.0f;
+        coloration = 0.6f;
+        damping = 0.4f;
+        outGain = 1.0f;
+        earlyMode = 5;
+        preDelayTimeMax = 0.02f;
+        fusedMode = 0;
+        earlyGain = 0.0f;
+        fusedGain = 1.0f;
+    }
+};
+
 struct FxDelayParam {
     float delay;
     float feedback;
@@ -364,12 +419,32 @@ struct FxDelayParam {
     float lpf;
 };
 
+struct FxDelayDefaultParam : FxDelayParam {
+    FxDelayDefaultParam() {
+        delay = 160.0f;
+        feedback = 0.4f;
+        outGain = 1.0f;
+        maxDelay = 160.0f;
+        lpf = 1.0f;
+    }
+};
+
 struct FxChorusParam {
     float delayTime;
     float depth;
     float rate;
     float feedback;
     float outGain;
+};
+
+struct FxChorusDefaultParam : FxChorusParam {
+    FxChorusDefaultParam() {
+        delayTime = 10.0f;
+        depth = 0.5f;
+        rate = 1.0f;
+        feedback = 0.0f;
+        outGain = 1.0f;
+    }
 };
 
 } // namespace detail
@@ -392,7 +467,10 @@ public:
     u32 GetRequiredMemSize();
 
 private:
-    u8 unknown0C_[0x11C];
+    bool isActive_;
+    detail::AxfxImpl impl_;
+    detail::FxReverbStdDefaultParam param_;
+    AXFX_REVERBSTD_EXP effect_;
 };
 
 class FxChorus : public FxBase {
@@ -413,7 +491,10 @@ public:
     u32 GetRequiredMemSize();
 
 private:
-    u8 unknown0C_[0xC0];
+    bool isActive_;
+    detail::AxfxImpl impl_;
+    detail::FxChorusDefaultParam param_;
+    AXFX_CHORUS_EXP effect_;
 };
 
 class FxDelay : public FxBase {
@@ -434,7 +515,10 @@ public:
     u32 GetRequiredMemSize();
 
 private:
-    u8 unknown0C_[0x78];
+    bool isActive_;
+    detail::AxfxImpl impl_;
+    detail::FxDelayDefaultParam param_;
+    AXFX_DELAY_EXP effect_;
 };
 
 // The speaker of a Wii Remote

@@ -2006,6 +2006,54 @@ nw4r/g3d/calcvtx.cpp:
 	.text       start:0x80271670 end:0x80271E0C
 	.sdata2     start:0x804BAD78 end:0x804BAD7C
 
+nw4r/snd/AxfxImpl.cpp:
+	.text       start:0x80276E40 end:0x80277038
+	.sbss       start:0x804B9340 end:0x804B9348
+
+nw4r/snd/BiquadFilterPreset.cpp:
+	.text       start:0x80279310 end:0x80279750
+	.rodata     start:0x8036C9D8 end:0x8036DE10
+	.data       start:0x803C61F8 end:0x803C6248
+	.sdata2     start:0x804BAE00 end:0x804BAE10
+
+nw4r/snd/debug.cpp:
+	.text       start:0x8027AC80 end:0x8027AD00
+	.sdata      start:0x804B89D0 end:0x804B89D8
+
+nw4r/snd/EnvGenerator.cpp:
+	.text       start:0x8027AD00 end:0x8027B0D0
+	.rodata     start:0x8036DE10 end:0x8036E110
+	.sdata2     start:0x804BAE38 end:0x804BAE68
+
+nw4r/snd/FxBase.cpp:
+	.text       start:0x8027B5E0 end:0x8027B5E4
+
+nw4r/snd/FxChorus.cpp:
+	.text       start:0x8027B5F0 end:0x8027BA08
+	.data       start:0x803C6248 end:0x803C6270
+	.sdata2     start:0x804BAE68 end:0x804BAE88
+
+nw4r/snd/FxDelay.cpp:
+	.text       start:0x8027BA10 end:0x8027BE68
+	.data       start:0x803C6270 end:0x803C6298
+	.sdata2     start:0x804BAE88 end:0x804BAEA0
+
+nw4r/snd/FxReverbStd.cpp:
+	.text       start:0x8027BE70 end:0x8027C3B8
+	.data       start:0x803C6298 end:0x803C62C0
+	.sdata2     start:0x804BAEA0 end:0x804BAEB8
+
+nw4r/snd/InstancePool.cpp:
+	.text       start:0x8027C3C0 end:0x8027C6A8
+
+nw4r/snd/Lfo.cpp:
+	.text       start:0x8027C6B0 end:0x8027C8B8
+	.rodata     start:0x8036E110 end:0x8036E138
+	.sdata2     start:0x804BAEB8 end:0x804BAEE8
+
+nw4r/snd/adpcm.cpp:
+	.text       start:0x80292C68 end:0x80292CF4
+
 nw4r/ut/List.cpp:
 	.text       start:0x80292D00 end:0x80292F5C
 

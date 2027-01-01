@@ -71,12 +71,27 @@ u16 MEMSetGroupIDForExpHeap(MEMHeapHandle heap, u16 groupID);
 #define MEM_FRMHEAP_FREE_TAIL 0x2
 #define MEM_FRMHEAP_FREE_ALL (MEM_FRMHEAP_FREE_HEAD | MEM_FRMHEAP_FREE_TAIL)
 
+// The heads of a frame heap: the one of every heap, and the two ends and the saved states
+#define MEM_FRM_HEAP_MIN_SIZE (sizeof(MEMHeapHead) + 3 * sizeof(void*))
+
 MEMHeapHandle MEMCreateFrmHeapEx(void* start, u32 size, u16 options);
 void* MEMDestroyFrmHeap(MEMHeapHandle heap);
 void* MEMAllocFromFrmHeapEx(MEMHeapHandle heap, u32 size, int alignment);
 void MEMFreeToFrmHeap(MEMHeapHandle heap, int mode);
 
+static inline MEMHeapHandle MEMCreateFrmHeap(void* start, u32 size) {
+    return MEMCreateFrmHeapEx(start, size, 0);
+}
+
+static inline void* MEMAllocFromFrmHeap(MEMHeapHandle heap, u32 size) {
+    return MEMAllocFromFrmHeapEx(heap, size, 4);
+}
+
 // The same interface for any type of heap
+
+static inline u32 MEMGetHeapTotalSize(MEMHeapHandle heap) {
+    return (u8*)heap->end - (u8*)heap;
+}
 
 typedef struct MEMAllocator MEMAllocator;
 
