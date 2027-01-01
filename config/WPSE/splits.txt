@@ -3237,9 +3237,26 @@ Runtime.PPCEABI.H/global_destructor_chain.c:
 	.text       start:0x8033FA58 end:0x8033FAB8
 	.sbss       start:0x804B9BB8 end:0x804B9BC0
 
+Runtime.PPCEABI.H/new_handler.cpp:
+	.sbss       start:0x804B9BC0 end:0x804B9BC4
+
+Runtime.PPCEABI.H/NMWException.cpp:
+	extab       start:0x80044150 end:0x80044190
+	extabindex  start:0x80052434 end:0x80052464
+	.text       start:0x8033FAB8 end:0x8034003C
+	.sdata      start:0x804B8F88 end:0x804B8F90
+
 Runtime.PPCEABI.H/ptmf.c:
 	.text       start:0x8034003C end:0x80340094
 	.rodata     start:0x803982A8 end:0x803982B4
+
+Runtime.PPCEABI.H/MWRTTI.cpp:
+	extab       start:0x80044190 end:0x800441A0
+	extabindex  start:0x80052464 end:0x8005247C
+	.text       start:0x80340094 end:0x8034033C
+	.rodata     start:0x803982B8 end:0x80398310
+	.data       start:0x803E5CF0 end:0x803E5D18
+	.sdata      start:0x804B8F90 end:0x804B8F98
 
 Runtime.PPCEABI.H/runtime.c:
 	.text       start:0x8034033C end:0x80340B24
