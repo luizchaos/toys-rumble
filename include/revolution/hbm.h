@@ -32,6 +32,15 @@ typedef enum HBMSelectBtnNum {
 #define HBM_SOUND_PLAY 0
 #define HBM_SOUND_SKIP 1
 
+typedef enum HBMEvent {
+    HBM_EVENT_BEFORE_INIT_SOUND,
+    HBM_EVENT_INIT_SOUND,
+    HBM_EVENT_EXIT_ANIMATION, // With the number of frames
+    HBM_EVENT_BLACK_OUT,      // With the number of frames
+    HBM_EVENT_END,
+    HBM_EVENT_PLAY_SOUND, // With the number of the sound
+} HBMEvent;
+
 typedef int (*HBMSoundCallback)(int event, int number);
 
 typedef struct HBMKPadData {

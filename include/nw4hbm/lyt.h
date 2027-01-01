@@ -150,6 +150,7 @@ public:
     virtual void Animate(u32 index, Material* material) = 0;
 
     u16 GetFrameSize() const;
+    float GetFrameMax() const { return static_cast<float>(GetFrameSize()); }
 
     float GetFrame() const { return frame_; }
     void SetFrame(float frame) { frame_ = frame; }
@@ -320,6 +321,7 @@ public:
     void SetTranslate(const math::VEC2& translation) {
         SetTranslate(math::VEC3(translation.x, translation.y, 0.0f));
     }
+    void SetRotate(const math::VEC3& rotation) { rotation_ = rotation; }
     // The values that the animations change: the position, the rotation, the scale and the size
     void SetSRTElement(u32 index, float value) { reinterpret_cast<float*>(&translation_)[index] = value; }
     ut::Rect GetPaneRect(const DrawInfo& info) const;
@@ -493,8 +495,11 @@ public:
 
     ut::Rect GetLayoutRect() const;
     Pane* GetRootPane() const { return rootPane_; }
+    GroupContainer* GetGroupContainer() const { return groups_; }
 
     // All the objects of the library use this memory
+    static MEMAllocator* GetAllocator() { return sAllocator; }
+    static void SetAllocator(MEMAllocator* allocator) { sAllocator = allocator; }
     static void* AllocMemory(u32 size) { return MEMAllocFromAllocator(sAllocator, size); }
     static void FreeMemory(void* memory) { MEMFreeToAllocator(sAllocator, memory); }
 

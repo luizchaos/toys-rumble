@@ -53,6 +53,10 @@ inline float CosDeg(float degrees) {
     return CosFIdx(degrees * (256.0f / 360.0f));
 }
 
+inline float Atan2Deg(float y, float x) {
+    return Atan2FIdx(y, x) * (360.0f / 256.0f);
+}
+
 struct _VEC2 {
     float x;
     float y;
