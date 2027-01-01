@@ -322,7 +322,7 @@ struct ResNodeData {
 // A part of a model that can move, such as a bone
 class ResNode : public ResCommon<const ResNodeData> {
 public:
-    explicit ResNode(const void* data) : ResCommon<const ResNodeData>(data) {}
+    explicit ResNode(const void* data = NULL) : ResCommon<const ResNodeData>(data) {}
 
     ResName GetResName() const {
         const ResNodeData& data = ref();

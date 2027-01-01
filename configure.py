@@ -991,6 +991,7 @@ config.libs = [
             Object(Matching, "nw4r/g3d/scngroupex.cpp"),
             Object(Matching, "nw4r/g3d/state.cpp"),
             Object(Matching, "nw4r/g3d/draw1mat1shp.cpp"),
+            Object(Matching, "nw4r/g3d/draw.cpp"),
             Object(Matching, "nw4r/g3d/calcview.cpp"),
             Object(Matching, "nw4r/g3d/calcvtx.cpp"),
             Object(Matching, "nw4r/g3d/calcmaterial.cpp"),

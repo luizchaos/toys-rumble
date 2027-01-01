@@ -415,7 +415,7 @@ struct ResShpData {
 // The triangles of a model that use one material
 class ResShp : public ResCommon<ResShpData> {
 public:
-    explicit ResShp(void* data) : ResCommon<ResShpData>(data) {}
+    explicit ResShp(void* data = NULL) : ResCommon<ResShpData>(data) {}
 
     void Init();
     void Terminate();
