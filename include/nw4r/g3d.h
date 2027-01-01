@@ -458,6 +458,9 @@ class ResFile;
 class ResMat;
 class ResShp;
 class ResTexPlttInfoOffset;
+struct ResVtxPosData;
+struct ResVtxNrmData;
+struct ResVtxClrData;
 class ResVtxPos;
 class ResVtxNrm;
 class ResVtxClr;
@@ -1869,6 +1872,7 @@ public:
 
     void SetAnmFlag(AnmFlag flag, bool value);
     bool TestAnmFlag(AnmFlag flag) const;
+    bool IsBound() const { return TestAnmFlag(FLAG_ANM_BOUND); }
 
 private:
     u32 flags_;
@@ -3400,7 +3404,7 @@ protected:
     u32 translucentCount_;
 };
 
-// A model of the scene. Incomplete: only what the game code uses so far.
+// A model of the scene.
 class ScnMdlSimple : public ScnLeaf {
 public:
     enum AnmObjType {
@@ -3413,9 +3417,19 @@ public:
         ANMOBJTYPE_NOT_SPECIFIED,
     };
 
+    enum ByteCodeType {
+        BYTE_CODE_CALC,
+        BYTE_CODE_MIX,
+        BYTE_CODE_DRAW_OPA,
+        BYTE_CODE_DRAW_XLU,
+    };
+
     // With `size`, only calculates how much memory the model needs
     static ScnMdlSimple* Construct(MEMAllocator* allocator, u32* size, ResMdl model, int viewCount);
 
+    ScnMdlSimple(MEMAllocator* allocator, ResMdl model, math::MTX34* worldMatrices, u32* worldMatrixAttributes,
+                 math::MTX34* viewMatrices, math::MTX33* viewNormalMatrices, math::MTX34* viewTextureMatrices,
+                 int viewCount, int viewMatrixCount);
     virtual void G3dProc(u32 task, u32 param, void* info);
     virtual ~ScnMdlSimple();
 
@@ -3429,6 +3443,7 @@ public:
     virtual const AnmObj* GetAnmObj(AnmObjType type) const;
 
     ResMdl GetResMdl() { return model_; }
+    const ResMdl GetResMdl() const { return model_; }
 
     bool GetScnMtxPos(math::MTX34* transform, ScnObjMtxType type, u32 node) const;
     // The matrices of the current view
@@ -3438,34 +3453,108 @@ public:
     const math::MTX33* GetViewNrmMtxArray() const;
     math::MTX34* GetViewTexMtxArray();
     const math::MTX34* GetViewTexMtxArray() const;
+    u32 GetNumViewMtx() const { return viewMatrixCount_; }
     ResMdlDrawMode GetDrawMode() const { return drawMode_; }
+
+    // The commands of the model
+    const u8* GetByteCode(ByteCodeType type) const;
+    const u8* GetByteCodeCalc() { return calcCode_; }
+    const u8* GetByteCodeMix() { return mixCode_; }
+    const u8* GetByteCodeDrawOpa() { return opaqueCode_; }
+    const u8* GetByteCodeDrawXlu() { return translucentCode_; }
+
     // The transform of each node, from the node to the world
+    math::MTX34* GetWldMtxArray() { return worldMatrices_; }
     const math::MTX34* GetWldMtxArray() const { return worldMatrices_; }
+    u32* GetWldMtxAttribArray() { return worldMatrixAttributes_; }
+
+    AnmObjChr* GetAnmObjChr() { return nodeAnimation_; }
+    AnmObjVis* GetAnmObjVis() { return visibilityAnimation_; }
+    AnmObjMatClr* GetAnmObjMatClr() { return colorAnimation_; }
+    AnmObjTexPat* GetAnmObjTexPat() { return textureAnimation_; }
+    AnmObjTexSrt* GetAnmObjTexSrt() { return textureMatrixAnimation_; }
+    void UpdateFrame();
 
     void SetScnMdlCallback(ICalcWorldCallback* callback) { nodeCallback_ = callback; }
     void SetScnMdlCallbackNodeID(u32 node) { callbackNode_ = node; }
     void EnableScnMdlCallbackTiming(Timing timing);
+    void DisableScnMdlCallbackTiming(Timing timing);
+    ICalcWorldCallback* GetScnMdlCallback() { return nodeCallback_; }
+    u8 GetScnMdlCallbackTiming() const { return nodeCallbackTiming_; }
+    u32 GetScnMdlCallbackNodeID() const { return callbackNode_; }
+
+protected:
+    enum {
+        VIEW_MAX = 16,
+        // How many matrices a model needs to have to go through the locked cache
+        CACHE_MATRIX_MIN = 9,
+        CACHE_MATRIX_MAX = 0x4000 / sizeof(math::MTX34),
+    };
+
+    enum ScnMdlSimpleFlag {
+        FLAG_WORLD_IN_CACHE = 1 << 0, // The matrices of the nodes went to the memory without the normal cache
+    };
+
+    void CalcPosture(u32 param, const math::MTX34* parent);
+    void GatherScnObj(u32 param, IScnObjGather* list);
+    void CalcWorldTask(u32 param, const math::MTX34* parent);
+    void CalcMatTask(u32 param, void* info);
+    void CalcViewTask(u32 param, const math::MTX34* camera);
+    void DrawOpaTask(u32 param, void* info);
+    void DrawXluTask(u32 param, void* info);
+    void UpdateFrameTask(u32 param, void* info) { UpdateFrame(); }
 
 private:
     ResMdl model_;
     math::MTX34* worldMatrices_;
     u32* worldMatrixAttributes_;
     math::MTX34* viewMatrices_;
-    void* viewNormalMatrices_;
+    math::MTX33* viewNormalMatrices_;
     math::MTX34* viewTextureMatrices_;
     u8 viewCount_;
     u8 view_;
     u16 viewMatrixCount_;
     u32 modelFlags_;
-    const u8* byteCodes_[4];
+    const u8* calcCode_;
+    const u8* mixCode_;
+    const u8* opaqueCode_;
+    const u8* translucentCode_;
     ResMdlDrawMode drawMode_;
     ICalcWorldCallback* nodeCallback_;
     u8 nodeCallbackTiming_;
     u8 nodeCallbackDeleteOption_;
     u16 callbackNode_;
-    AnmObj* animations_[5];
+    AnmObjChr* nodeAnimation_;
+    AnmObjVis* visibilityAnimation_;
+    AnmObjMatClr* colorAnimation_;
+    AnmObjTexPat* textureAnimation_;
+    AnmObjTexSrt* textureMatrixAnimation_;
 
     NW4R_G3D_TYPE_DECL(ScnMdlSimple, ScnLeaf);
+};
+
+// What to use in place of the parts of a model. NULL for the ones of the model.
+struct DrawResMdlReplacement {
+    enum {
+        FLAG_NO_VERTICES = 1 << 0,
+    };
+
+    u32 flags;
+    u8* visibilities; // Of the nodes
+    ResTexObjData* textures;
+    ResTlutObjData* palettes;
+    ResTexSrtData* textureMatrices;
+    ResChanData* channels;
+    ResGenModeData* generationModes;
+    ResMatMiscData* misc;
+    ResPixDL* pixels;
+    ResTevColorDL* colors;
+    ResIndMtxAndScaleDL* indirectMatrices;
+    ResTexCoordGenDL* coordinates;
+    ResTevData* tevs;
+    ResVtxPosData** positions;
+    ResVtxNrmData** normals;
+    ResVtxClrData** vertexColors;
 };
 
 // A model with its own copy of the parts that an animation or the game can change
@@ -3488,6 +3577,11 @@ public:
         BUFFER_RESVTXPOS = 1 << 12,
         BUFFER_RESVTXNRM = 1 << 13,
         BUFFER_RESVTXCLR = 1 << 14,
+        BUFFER_RESTORE_VERTICES = 1 << 24, // When an animation of the shapes leaves
+    };
+
+    enum ScnMdlOption {
+        OPTION_REFRESH_VISIBILITY = 0x30001,
     };
 
     // The parts of a material that the model copied
@@ -3510,7 +3604,17 @@ public:
     private:
         ScnMdl* model_;
         u32 material_;
-        void* parts_[11];
+        ResTexObj textures_;
+        ResTlutObj palettes_;
+        ResTexSrt textureMatrices_;
+        ResMatChan channels_;
+        ResGenMode generationMode_;
+        ResMatMisc misc_;
+        ResMatPix pixel_;
+        ResMatTevColor colors_;
+        ResMatIndMtxAndScale indirectMatrices_;
+        ResMatTexCoordGen coordinates_;
+        ResTev tev_;
     };
 
     // If a node is visible in this model
@@ -3528,10 +3632,56 @@ public:
 
     static ScnMdl* Construct(MEMAllocator* allocator, u32* size, ResMdl model, u32 bufferOption, int viewCount);
 
+    ScnMdl(MEMAllocator* allocator, ResMdl model, math::MTX34* worldMatrices, u32* worldMatrixAttributes,
+           math::MTX34* viewMatrices, math::MTX33* viewNormalMatrices, math::MTX34* viewTextureMatrices, int viewCount,
+           int viewMatrixCount, DrawResMdlReplacement* replacement, u32* dirtyMaterials, u32 bufferFlags);
     virtual void G3dProc(u32 task, u32 param, void* info);
     virtual ~ScnMdl();
 
+    virtual bool SetScnObjOption(u32 option, u32 value);
+    virtual bool GetScnObjOption(u32 option, u32* value) const;
+    virtual bool SetAnmObj(AnmObj* animation, AnmObjType type);
+    virtual bool RemoveAnmObj(AnmObj* animation);
+    virtual AnmObj* RemoveAnmObj(AnmObjType type);
+    virtual AnmObj* GetAnmObj(AnmObjType type);
+    virtual const AnmObj* GetAnmObj(AnmObjType type) const;
+
+    AnmObjShp* GetAnmObjShp() { return shapeAnimation_; }
+
+    // These copy the parts of the model again
+    void InitBuffer();
+    void CleanMatBuffer(u32 material, u32 options);
+    void CleanVisBuffer();
+
+protected:
+    void CalcWorldTask(u32 param, const math::MTX34* parent);
+    void CalcMatTask(u32 param, void* info);
+    void CalcVtxTask(u32 param, void* info);
+    void DrawOpaTask(u32 param, void* info);
+    void DrawXluTask(u32 param, void* info);
+
 private:
+    enum VisibilityFlag {
+        VISIBILITY_DIRTY = 1 << 0,
+        VISIBILITY_NO_REFRESH = 1 << 1,
+    };
+
+    enum ScnMdlBufferFlag {
+        FLAG_RESTORE_VERTICES = 1 << 0,
+    };
+
+    bool IsVisBufferDirty() const { return visibilityFlags_ & VISIBILITY_DIRTY; }
+    bool IsVisBufferRefreshNeeded() const { return !(visibilityFlags_ & VISIBILITY_NO_REFRESH); }
+    void VisBufferDirty() { visibilityFlags_ |= VISIBILITY_DIRTY; }
+    bool IsMatBufferDirty(u32 material, u32 option) const { return option & dirtyMaterials_[material]; }
+    void MatBufferDirty(u32 material, u32 options) { dirtyMaterials_[material] |= options; }
+
+    AnmObjShp* shapeAnimation_;
+    u32 visibilityFlags_;
+    u32* dirtyMaterials_; // The BufferOption of each material that an animation changed
+    DrawResMdlReplacement replacement_;
+    u32 bufferFlags_;
+
     NW4R_G3D_TYPE_DECL(ScnMdl, ScnMdlSimple);
 };
 

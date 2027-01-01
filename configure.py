@@ -989,6 +989,8 @@ config.libs = [
             Object(Matching, "nw4r/g3d/3dsmax.cpp"),
             Object(Matching, "nw4r/g3d/gpu.cpp"),
             Object(Matching, "nw4r/g3d/scnroot.cpp"),
+            Object(Matching, "nw4r/g3d/scnmdlsmpl.cpp"),
+            Object(Matching, "nw4r/g3d/scnmdl.cpp"),
             Object(Matching, "nw4r/g3d/scngroupex.cpp"),
             Object(Matching, "nw4r/g3d/state.cpp"),
             Object(Matching, "nw4r/g3d/draw1mat1shp.cpp"),

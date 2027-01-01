@@ -291,30 +291,6 @@ void CalcView_LC_DMA_ModelMtx(math::MTX34* positions, math::MTX33* normals, cons
                               const u32* attributes, u32 count, const math::MTX34* camera, const ResMdl model,
                               math::MTX34* textures);
 
-// What to use in place of the parts of a model. NULL for the ones of the model.
-struct DrawResMdlReplacement {
-    enum {
-        FLAG_NO_VERTICES = 1 << 0,
-    };
-
-    u32 flags;
-    u8* visibilities; // Of the nodes
-    ResTexObjData* textures;
-    ResTlutObjData* palettes;
-    ResTexSrtData* textureMatrices;
-    ResChanData* channels;
-    ResGenModeData* generationModes;
-    ResMatMiscData* misc;
-    ResPixDL* pixels;
-    ResTevColorDL* colors;
-    ResIndMtxAndScaleDL* indirectMatrices;
-    ResTexCoordGenDL* coordinates;
-    ResTevData* tevs;
-    ResVtxPosData** positions;
-    ResVtxNrmData** normals;
-    ResVtxClrData** vertexColors;
-};
-
 // Draws the lists of opaque and translucent shapes. `mode` has the flags of ResMdlDrawMode.
 void DrawResMdlDirectly(const ResMdl model, const math::MTX34* positions, const math::MTX33* normals,
                         const math::MTX34* textures, const u8* opaqueCode, const u8* translucentCode,
