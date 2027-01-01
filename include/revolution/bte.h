@@ -319,7 +319,7 @@ typedef struct {
     u16 num_keys;
 } tBTM_DELETE_STORED_LINK_KEY_COMPLETE;
 
-void BTA_Init(void);
+u8 BTA_Init(void);
 void BTA_CleanUp(void (*p_cb)(tBTA_STATUS status));
 tBTA_STATUS BTA_EnableBluetooth(tBTA_DM_SEC_CBACK* p_cback);
 tBTA_STATUS BTA_DisableBluetooth(void);

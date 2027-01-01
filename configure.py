@@ -1335,6 +1335,27 @@ config.libs = [
         ],
     ),
     RevolutionLib(
+        "bte",
+        [
+            Object(Matching, "revolution/bte/gki_buffer.c", cflags=[*cflags_base, "-ipa file"]),
+            Object(Matching, "revolution/bte/gki_time.c", cflags=[*cflags_base, "-ipa file"]),
+            Object(Matching, "revolution/bte/gki_ppc.c", cflags=[*cflags_base, "-ipa file"]),
+            Object(Matching, "revolution/bte/hcisu_h2.c", cflags=cflags_base),
+            Object(Matching, "revolution/bte/uusb_ppc.c", cflags=cflags_base),
+            Object(Matching, "revolution/bte/bta_sys_cfg.c", mw_version="GC/3.0a3"),
+            Object(Matching, "revolution/bte/bte_hcisu.c", cflags=cflags_base),
+            Object(Matching, "revolution/bte/bte_init.c", cflags=cflags_base),
+            Object(Matching, "revolution/bte/bte_logmsg.c", cflags=cflags_base),
+            Object(Matching, "revolution/bte/bte_main.c", cflags=cflags_base),
+            Object(Matching, "revolution/bte/btu_task1.c", cflags=cflags_base),
+            Object(Matching, "revolution/bte/bd.c", cflags=[*cflags_base, "-func_align 4"]),
+            Object(Matching, "revolution/bte/bta_sys_conn.c", cflags=[*cflags_base, "-func_align 4"]),
+            Object(Matching, "revolution/bte/bta_sys_main.c", cflags=[*cflags_base, "-func_align 4"]),
+            Object(Matching, "revolution/bte/ptim.c", cflags=[*cflags_base, "-func_align 4"]),
+            Object(Matching, "revolution/bte/utl.c", mw_version="GC/3.0a3"),
+        ],
+    ),
+    RevolutionLib(
         "fa",
         [
             Object(Matching, "revolution/fa/pf_clib.c"),

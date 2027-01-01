@@ -3625,6 +3625,77 @@ revolution/wud/WUDHidHost.c:
 revolution/wud/debug_msg.c:
 	.text       start:0x80310990 end:0x803109E0
 
+revolution/bte/gki_buffer.c:
+	.text       start:0x803109E0 end:0x80311E78
+	.data       start:0x803E04F8 end:0x803E0640
+
+revolution/bte/gki_time.c:
+	.text       start:0x80311E80 end:0x80312404
+
+revolution/bte/gki_ppc.c:
+	.text       start:0x80312410 end:0x80312714
+	.bss        start:0x8047E4C8 end:0x804A6FA8
+
+revolution/bte/hcisu_h2.c:
+	.text       start:0x80312720 end:0x80312DDC
+	.rodata     start:0x80397E30 end:0x80397E48
+	.data       start:0x803E0640 end:0x803E06B0
+	.bss        start:0x804A6FA8 end:0x804A6FD0
+	.sdata2     start:0x804BB5E0 end:0x804BB5F0
+
+revolution/bte/uusb_ppc.c:
+	.text       start:0x80312DE0 end:0x80313A54
+	.bss        start:0x804A6FE0 end:0x804A9040
+	.sdata      start:0x804B8EA0 end:0x804B8EB0
+	.sbss       start:0x804B9B60 end:0x804B9B78
+
+revolution/bte/bta_sys_cfg.c:
+	.sdata      start:0x804B8ED8 end:0x804B8EE0
+	.sdata2     start:0x804BB5F0 end:0x804BB5F8
+
+revolution/bte/bte_hcisu.c:
+	.text       start:0x80313A60 end:0x80313B30
+	.sbss       start:0x804B9B78 end:0x804B9B80
+
+revolution/bte/bte_init.c:
+	.text       start:0x80313B30 end:0x80313B5C
+
+revolution/bte/bte_logmsg.c:
+	.text       start:0x80313B60 end:0x80313CF8
+	.bss        start:0x804A9040 end:0x804A9810
+	.sdata      start:0x804B8EE0 end:0x804B8EE8
+
+revolution/bte/bte_main.c:
+	.text       start:0x80313D00 end:0x80313E70
+	.bss        start:0x804A9820 end:0x804AA850
+	.sdata      start:0x804B8EE8 end:0x804B8EF0
+	.sbss       start:0x804B9B80 end:0x804B9B88
+
+revolution/bte/btu_task1.c:
+	.text       start:0x80313E70 end:0x803142B4
+	.bss        start:0x804AA850 end:0x804AA8D8
+	.sdata      start:0x804B8EF0 end:0x804B8EF8
+	.sbss       start:0x804B9B88 end:0x804B9B90
+
+revolution/bte/bd.c:
+	.text       start:0x803142B4 end:0x80314388
+	.sbss2      start:0x804BBC20 end:0x804BBC28
+
+revolution/bte/bta_sys_conn.c:
+	.text       start:0x80314388 end:0x803145DC
+
+revolution/bte/bta_sys_main.c:
+	.text       start:0x803145DC end:0x80314820
+	.data       start:0x803E06B0 end:0x803E06E8
+	.bss        start:0x804AA8D8 end:0x804AA968
+	.sbss       start:0x804B9B90 end:0x804B9B98
+
+revolution/bte/ptim.c:
+	.text       start:0x80314820 end:0x80314A00
+
+revolution/bte/utl.c:
+	.text       start:0x80314A00 end:0x80314A44
+
 revolution/tpl/TPL.c:
 	.text       start:0x8033E1B0 end:0x8033E3D0
 	.data       start:0x803E5CC0 end:0x803E5CF0
