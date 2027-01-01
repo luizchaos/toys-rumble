@@ -3221,8 +3221,77 @@ Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
 	.dtors      start:0x80352AA4 end:0x80352AA8 rename:.dtors$15
 	.sdata      start:0x804B8F98 end:0x804B8FA0
 
+MSL_C/ansi_files.c:
+	.text       start:0x803430E0 end:0x803431F0
+	.data       start:0x803E5DD0 end:0x803E5F10
+	.bss        start:0x804B3230 end:0x804B3530
+
+MSL_C/arith.c:
+	.text       start:0x80344A70 end:0x80344ACC
+
+MSL_C/buffer_io.c:
+	.text       start:0x80344ACC end:0x80344BAC
+
+MSL_C/direct_io.c:
+	.text       start:0x80344BAC end:0x80344EB4
+
+MSL_C/file_io.c:
+	.text       start:0x80344EB4 end:0x803450A4
+
+MSL_C/strnicmp.c:
+	.text       start:0x803450A4 end:0x8034515C
+
+MSL_C/FILE_POS.c:
+	.text       start:0x8034515C end:0x803453CC
+
+MSL_C/mbstring.c:
+	.text       start:0x803453CC end:0x803455C4
+
+MSL_C/mem.c:
+	.text       start:0x803455C4 end:0x80345734
+
+MSL_C/mem_funcs.c:
+	.text       start:0x80345734 end:0x80345A04
+
 MSL_C/math_api.c:
 	.text       start:0x80345A04 end:0x80345AF8
+
+MSL_C/misc_io.c:
+	.text       start:0x80345AF8 end:0x80345B08
+
+MSL_C/rand.c:
+	.text       start:0x80345B08 end:0x80345B30
+	.sdata      start:0x804B8FA8 end:0x804B8FB0
+
+MSL_C/scanf.c:
+	.text       start:0x80345B30 end:0x80345BB8
+
+MSL_C/signal.c:
+	.text       start:0x80345BB8 end:0x80345C60
+	.bss        start:0x804B3530 end:0x804B3550
+
+MSL_C/string.c:
+	.text       start:0x80345C60 end:0x80345FD4
+
+MSL_C/wmem.c:
+	.text       start:0x8034916C end:0x80349238
+
+MSL_C/wscanf.c:
+	.text       start:0x80349238 end:0x803492C8
+
+MSL_C/wstring.c:
+	.text       start:0x803492C8 end:0x803493E4
+
+MSL_C/wchar_io.c:
+	.text       start:0x803493E4 end:0x8034945C
+
+MSL_C/uart_console_io_gcn.c:
+	.text       start:0x8034945C end:0x80349534
+	.sbss       start:0x804B9BD8 end:0x804B9BDC
+
+MSL_C/abort_exit_ppc_eabi.c:
+	.text       start:0x80349534 end:0x80349568
+	.sbss       start:0x804B9BE0 end:0x804B9BE8
 
 MSL_C/math_sun.c:
 	.text       start:0x80349568 end:0x80349664
@@ -3349,3 +3418,9 @@ MSL_C/math/e_sqrt.c:
 
 MSL_C/math/w_sqrt.c:
 	.text       start:0x8034D798 end:0x8034D79C
+
+MSL_C/extras.c:
+	.text       start:0x8034D79C end:0x8034D840
+
+MSL_C/wide_decimal.c:
+	.text       start:0x8034D840 end:0x8034D84C

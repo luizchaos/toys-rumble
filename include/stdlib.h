@@ -18,8 +18,13 @@ float strtof(const char* str, char** end);
 void* malloc(size_t size) __attribute__((nothrow));
 void free(void* memory) __attribute__((nothrow));
 div_t div(int numerator, int denominator);
+int abs(int n);
+long labs(long n);
 int rand(void);
 void srand(unsigned int seed);
+
+void abort(void);
+void exit(int status);
 
 #ifdef __cplusplus
 }

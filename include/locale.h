@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 
-// Character tables of a locale. Only the members known so far are described.
+// Character tables of a locale.
 typedef struct LocaleCtype {
     char name[8];
     const unsigned short* classMap;
@@ -14,6 +14,8 @@ typedef struct LocaleCtype {
     const unsigned short* wideClassMap;
     const unsigned short* wideUpperMap;
     const unsigned short* wideLowerMap;
+    int (*decodeChar)(unsigned short* dst, const char* src, unsigned long n);
+    int (*encodeChar)(char* dst, unsigned short c);
 } LocaleCtype;
 
 typedef struct Locale {
