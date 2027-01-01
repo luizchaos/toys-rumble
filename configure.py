@@ -941,6 +941,13 @@ config.libs = [
             Object(Matching, "nw4r/ef/drawstrategybuilder.cpp"),
             Object(Matching, "nw4r/ef/postfield.cpp"),
             Object(Matching, "nw4r/ef/animcurve.cpp"),
+            Object(Matching, "nw4r/g3d/rescommon.cpp"),
+            Object(Matching, "nw4r/g3d/resdict.cpp"),
+            Object(Matching, "nw4r/g3d/resfile.cpp"),
+            Object(Matching, "nw4r/g3d/resmdl.cpp"),
+            Object(Matching, "nw4r/g3d/resshp.cpp"),
+            Object(Matching, "nw4r/g3d/resvtx.cpp"),
+            Object(Matching, "nw4r/g3d/obj.cpp"),
             # With the options of the game
             Object(Matching, "nw4r/ut/CntFileStream.cpp", cflags=cflags_game),
         ],

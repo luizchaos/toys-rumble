@@ -1741,6 +1741,30 @@ nw4r/ef/drawsmoothstripestrategy.cpp:
 	.sbss       start:0x804B92F0 end:0x804B92F4
 	.sdata2     start:0x804BAA60 end:0x804BAA94
 
+nw4r/g3d/rescommon.cpp:
+	.text       start:0x8024AE80 end:0x8024B024
+
+nw4r/g3d/resdict.cpp:
+	.text       start:0x8024B030 end:0x8024B3B0
+
+nw4r/g3d/resfile.cpp:
+	.text       start:0x8024B3B0 end:0x8024CFFC
+	.data       start:0x803C5760 end:0x803C58C0
+
+nw4r/g3d/resmdl.cpp:
+	.text       start:0x8024D000 end:0x8024E0F8
+
+nw4r/g3d/resshp.cpp:
+	.text       start:0x8024E100 end:0x8024E9C4
+
+nw4r/g3d/resvtx.cpp:
+	.text       start:0x80250B00 end:0x80250F18
+
+nw4r/g3d/obj.cpp:
+	.text       start:0x8025AD00 end:0x8025AE6C
+	.rodata     start:0x8036C838 end:0x8036C848
+	.data       start:0x803C5E88 end:0x803C5EA4
+
 nw4r/ut/List.cpp:
 	.text       start:0x80292D00 end:0x80292F5C
 

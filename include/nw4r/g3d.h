@@ -19,6 +19,10 @@ inline void* AllocFromAllocator(MEMAllocator* allocator, u32 size) {
     return MEMAllocFromAllocator(allocator, size);
 }
 
+inline void FreeToAllocator(MEMAllocator* allocator, void* memory) {
+    MEMFreeToAllocator(allocator, memory);
+}
+
 } // namespace detail
 
 class G3DState {
@@ -82,13 +86,31 @@ protected:
     }
     // For a part that has a class
     template <typename U> U GetObject(s32 offset) const {
+        const u8* data = reinterpret_cast<const u8*>(data_);
         if (offset != 0) {
-            return U(reinterpret_cast<const u8*>(data_) + offset);
+            return U(const_cast<u8*>(data + offset));
         }
         return U(NULL);
     }
+    template <typename U> const U* GetPointer(s32 offset) const {
+        const u8* data = reinterpret_cast<const u8*>(data_);
+        if (offset != 0) {
+            return reinterpret_cast<const U*>(data + offset);
+        }
+        return NULL;
+    }
+    template <typename U> const U* GetRawPointer(s32 offset) const {
+        return reinterpret_cast<const U*>((char*)data_ + offset);
+    }
 
     T* data_;
+};
+
+// What all the parts with a version have in their start
+struct ResRevisionData {
+    char kind[4];
+    u32 size;
+    u32 revision;
 };
 
 struct ResNameData {
@@ -101,7 +123,9 @@ class ResName : public ResCommon<const ResNameData> {
 public:
     explicit ResName(const void* data) : ResCommon<const ResNameData>(data) {}
 
+    u32 GetLength() const { return ref().length; }
     const char* GetName() const { return ref().text; }
+    bool operator==(const ResName other) const;
 };
 
 struct ResDicNodeData {
@@ -131,12 +155,23 @@ public:
         return 0;
     }
     void* operator[](const char* name) const;
-    const void* operator[](int index) const {
+    void* Find(const char* name, u32 length) const;
+    void* operator[](const ResName name) const;
+    void* operator[](int index) const {
         if (IsValid()) {
-            return FromOffset<void>(ref().nodes[index + 1].dataOffset);
+            return const_cast<void*>(FromOffset<void>(ref().nodes[index + 1].dataOffset));
         }
         return NULL;
     }
+    s32 GetIndex(const ResName name) const;
+
+private:
+    enum {
+        NOT_FOUND = -1,
+    };
+
+    ResDicNodeData* Get(const ResName name) const;
+    ResDicNodeData* Get(const char* text, u32 length) const;
 };
 
 struct ResUserDataEntryData {
@@ -259,30 +294,90 @@ struct ResMdlData {
     u32 size;
     u32 revision;
     s32 fileOffset;
-    s32 partOffsets[14];
+    s32 byteCodeDictionaryOffset;
+    s32 nodeDictionaryOffset;
+    s32 positionDictionaryOffset;
+    s32 normalDictionaryOffset;
+    s32 colorDictionaryOffset;
+    s32 texCoordDictionaryOffset;
+    s32 furVectorDictionaryOffset;
+    s32 furPositionDictionaryOffset;
+    s32 materialDictionaryOffset;
+    s32 tevDictionaryOffset;
+    s32 shapeDictionaryOffset;
+    s32 textureNameDictionaryOffset;
+    s32 paletteNameDictionaryOffset;
+    s32 userDataOffset;
     s32 nameOffset;
     ResMdlInfoData info;
 };
 
 class ResFile;
 class ResMat;
+class ResShp;
+class ResTexPlttInfoOffset;
+class ResVtxPos;
+class ResVtxNrm;
+class ResVtxClr;
+class ResVtxTexCoord;
+class ResVtxFurPos;
+class ResVtxFurVec;
 
 // A model of a resource file
 class ResMdl : public ResCommon<ResMdlData> {
 public:
     explicit ResMdl(void* data) : ResCommon<ResMdlData>(data) {}
 
+    void Init();
+    void Terminate();
+    bool Bind(const ResFile file);
+    void Release();
+    bool CheckRevision() const { return ref().revision == REVISION; }
+
     ResFile GetParent() const;
+    const u8* GetResByteCode(const char* name) const;
 
     ResNode GetResNode(const char* name) const;
     ResNode GetResNode(const ResName name) const;
     ResNode GetResNode(int index) const;
+    ResNode GetResNode(u32 index) const;
     u32 GetResNodeNumEntries() const;
+    ResVtxPos GetResVtxPos(const ResName name) const;
+    ResVtxPos GetResVtxPos(int index) const;
+    ResVtxPos GetResVtxPos(u32 index) const;
+    u32 GetResVtxPosNumEntries() const;
+    ResVtxNrm GetResVtxNrm(const ResName name) const;
+    ResVtxNrm GetResVtxNrm(int index) const;
+    ResVtxNrm GetResVtxNrm(u32 index) const;
+    u32 GetResVtxNrmNumEntries() const;
+    ResVtxClr GetResVtxClr(const ResName name) const;
+    ResVtxClr GetResVtxClr(int index) const;
+    ResVtxClr GetResVtxClr(u32 index) const;
+    u32 GetResVtxClrNumEntries() const;
+    ResVtxTexCoord GetResVtxTexCoord(int index) const;
+    u32 GetResVtxTexCoordNumEntries() const;
+    ResVtxFurPos GetResVtxFurPos(int index) const;
+    u32 GetResVtxFurPosNumEntries() const;
+    ResVtxFurVec GetResVtxFurVec(int index) const;
+    u32 GetResVtxFurVecNumEntries() const;
     ResMat GetResMat(const char* name) const;
+    ResMat GetResMat(const ResName name) const;
+    ResMat GetResMat(int index) const;
     ResMat GetResMat(u32 index) const;
     u32 GetResMatNumEntries() const;
+    ResShp GetResShp(const char* name) const;
+    ResShp GetResShp(int index) const;
+    ResShp GetResShp(u32 index) const;
+    u32 GetResShpNumEntries() const;
+    ResTexPlttInfoOffset GetResTexPlttInfoOffsetFromTexName(int index) const;
+    u32 GetResTexPlttInfoOffsetFromTexNameNumEntries() const;
 
     ResMdlInfo GetResMdlInfo() const { return ResMdlInfo(&ref().info); }
+
+private:
+    enum {
+        REVISION = 11,
+    };
 };
 
 // What an animation does after its last frame
@@ -317,6 +412,8 @@ class ResAnmChr : public ResCommon<ResAnmChrData> {
 public:
     explicit ResAnmChr(void* data = NULL) : ResCommon<ResAnmChrData>(data) {}
 
+    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 5; }
+
     const ResAnmChrNodeData* GetNodeAnm(int index) const {
         return static_cast<const ResAnmChrNodeData*>(GetObject<ResDic>(ref().nodesOffset)[index]);
     }
@@ -336,6 +433,8 @@ struct ResAnmVisData;
 class ResAnmVis : public ResCommon<ResAnmVisData> {
 public:
     explicit ResAnmVis(void* data) : ResCommon<ResAnmVisData>(data) {}
+
+    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 4; }
 };
 
 struct ResAnmClrData;
@@ -344,6 +443,8 @@ struct ResAnmClrData;
 class ResAnmClr : public ResCommon<ResAnmClrData> {
 public:
     explicit ResAnmClr(void* data) : ResCommon<ResAnmClrData>(data) {}
+
+    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 4; }
 };
 
 struct ResAnmTexPatData;
@@ -352,6 +453,10 @@ struct ResAnmTexPatData;
 class ResAnmTexPat : public ResCommon<ResAnmTexPatData> {
 public:
     explicit ResAnmTexPat(void* data) : ResCommon<ResAnmTexPatData>(data) {}
+
+    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 4; }
+    bool Bind(const ResFile file);
+    void Release();
 };
 
 struct ResAnmTexSrtData;
@@ -360,6 +465,8 @@ struct ResAnmTexSrtData;
 class ResAnmTexSrt : public ResCommon<ResAnmTexSrtData> {
 public:
     explicit ResAnmTexSrt(void* data = NULL) : ResCommon<ResAnmTexSrtData>(data) {}
+
+    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 5; }
 };
 
 struct ResAnmShpData;
@@ -368,6 +475,8 @@ struct ResAnmShpData;
 class ResAnmShp : public ResCommon<ResAnmShpData> {
 public:
     explicit ResAnmShp(void* data) : ResCommon<ResAnmShpData>(data) {}
+
+    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 4; }
 };
 
 struct ResAnmCameraDataTypedef {
@@ -443,6 +552,8 @@ class ResAnmScn : public ResCommon<ResAnmScnData> {
 public:
     explicit ResAnmScn(void* data = NULL) : ResCommon<ResAnmScnData>(data) {}
 
+    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 5; }
+
     bool Bind(const ResAnmScn scene);
     bool Bind() { return Bind(*this); }
     bool HasResLightSet() const;
@@ -476,6 +587,9 @@ class ResTex : public ResCommon<ResTexData> {
 public:
     explicit ResTex(void* data = NULL) : ResCommon<ResTexData>(data) {}
 
+    bool CheckRevision() const;
+    void Init();
+
     bool HasPalette() const { return ref().flags & ResTexData::FLAG_PALETTE; }
     // The arguments of GXInitTexObjCI and GXInitTexObjLOD
     void GetTexObjCIParam(void** image, u16* width, u16* height, GXCITexFmt* format, float* minLod, float* maxLod,
@@ -500,6 +614,10 @@ struct ResPlttData {
 class ResPltt : public ResCommon<ResPlttData> {
 public:
     explicit ResPltt(void* data = NULL) : ResCommon<ResPlttData>(data) {}
+
+    bool CheckRevision() const;
+    void DCStore(bool isSync);
+    void Init() { DCStore(false); }
 
     u16* GetPlttData() {
         ResPlttData& data = ref();
@@ -715,6 +833,10 @@ class ResMat : public ResCommon<ResMatData> {
 public:
     explicit ResMat(void* data) : ResCommon<ResMatData>(data) {}
 
+    void Init();
+    bool Bind(const ResFile file);
+    void Release();
+
     u32 GetID() const { return ref().id; }
     const char* GetName() const { return ResCommon<ResMatData>::FromOffset<char>(ref().nameOffset); }
     ResUserData GetResUserData();
@@ -746,24 +868,56 @@ public:
     bool Bind(const ResFile file);
     bool Bind() { return Bind(*this); }
 
-    ResTex GetResTex(const char* name) const;
-    ResTex GetResTex(const char* name, u32 length) const;
-    ResPltt GetResPltt(const char* name, u32 length) const;
+    void Init();
+    void Terminate();
+    void Release();
+    bool CheckRevision() const;
+
     ResMdl GetResMdl(const char* name) const;
     ResMdl GetResMdl(int index) const;
+    ResMdl GetResMdl(u32 index) const;
+    ResPltt GetResPltt(const char* name) const;
+    ResPltt GetResPltt(const char* name, u32 length) const;
+    ResPltt GetResPltt(const ResName name) const;
+    ResPltt GetResPltt(int index) const;
+    ResPltt GetResPltt(u32 index) const;
+    ResTex GetResTex(const char* name) const;
+    ResTex GetResTex(const char* name, u32 length) const;
+    ResTex GetResTex(const ResName name) const;
+    ResTex GetResTex(int index) const;
+    ResTex GetResTex(u32 index) const;
     ResAnmChr GetResAnmChr(const char* name) const;
     ResAnmChr GetResAnmChr(int index) const;
+    ResAnmChr GetResAnmChr(u32 index) const;
     ResAnmVis GetResAnmVis(const char* name) const;
     ResAnmVis GetResAnmVis(int index) const;
+    ResAnmVis GetResAnmVis(u32 index) const;
     ResAnmClr GetResAnmClr(const char* name) const;
     ResAnmClr GetResAnmClr(int index) const;
+    ResAnmClr GetResAnmClr(u32 index) const;
     ResAnmTexPat GetResAnmTexPat(const char* name) const;
     ResAnmTexPat GetResAnmTexPat(int index) const;
+    ResAnmTexPat GetResAnmTexPat(u32 index) const;
     ResAnmTexSrt GetResAnmTexSrt(const char* name) const;
     ResAnmTexSrt GetResAnmTexSrt(int index) const;
+    ResAnmTexSrt GetResAnmTexSrt(u32 index) const;
     ResAnmShp GetResAnmShp(const char* name) const;
     ResAnmShp GetResAnmShp(int index) const;
+    ResAnmShp GetResAnmShp(u32 index) const;
     ResAnmScn GetResAnmScn(const char* name) const;
+    ResAnmScn GetResAnmScn(int index) const;
+    ResAnmScn GetResAnmScn(u32 index) const;
+
+    u32 GetResMdlNumEntries() const;
+    u32 GetResPlttNumEntries() const;
+    u32 GetResTexNumEntries() const;
+    u32 GetResAnmChrNumEntries() const;
+    u32 GetResAnmVisNumEntries() const;
+    u32 GetResAnmClrNumEntries() const;
+    u32 GetResAnmTexPatNumEntries() const;
+    u32 GetResAnmTexSrtNumEntries() const;
+    u32 GetResAnmShpNumEntries() const;
+    u32 GetResAnmScnNumEntries() const;
 
     bool HasResMdl() const;
     bool HasResAnmChr() const;
@@ -825,10 +979,12 @@ public:
 
     void SetParent(G3dObj* parent) { parent_ = parent; }
 
-    void DetachFromParent();
+    G3dObj* GetParent() const { return parent_; }
+    G3dObj* DetachFromParent(); // Returns the old parent
     void Destroy(); // Tells the parent, and then deletes the object
 
     static void* Alloc(MEMAllocator* allocator, u32 size) { return detail::AllocFromAllocator(allocator, size); }
+    static void Dealloc(MEMAllocator* allocator, void* memory) { detail::FreeToAllocator(allocator, memory); }
 
     // The memory comes from Alloc and the destructor gives it back
     static void* operator new(size_t, void* memory) { return memory; }
