@@ -282,6 +282,8 @@ struct ResNodeData {
         BILLBOARD_PERSP_ROT,
         BILLBOARD_Y,
         BILLBOARD_PERSP_Y,
+
+        BILLBOARD_COUNT,
     };
 
     enum {
@@ -292,6 +294,7 @@ struct ResNodeData {
         FLAG_SSC_APPLY = 1 << 5,
         FLAG_SSC_PARENT = 1 << 6,
         FLAG_VISIBLE = 1 << 8,
+        FLAG_BILLBOARD_PARENT = 1 << 10, // Some node above it turns to the camera
     };
 
     u32 size;
@@ -350,6 +353,7 @@ public:
         }
         return false;
     }
+    ResNode GetChildNode() const { return GetObject<ResNode>(ref().childOffset); }
     ResNode GetNextSibling() const { return GetObject<ResNode>(ref().nextOffset); }
     ResNode GetParentNode() const { return FromOffset(ref().parentOffset); }
     u32 GetID() const { return IsValid() ? data_->id : 0; }

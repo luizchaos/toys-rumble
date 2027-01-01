@@ -1903,6 +1903,11 @@ nw4r/g3d/draw1mat1shp.cpp:
 	.rodata     start:0x8036C888 end:0x8036C898
 	.sdata2     start:0x804BAC60 end:0x804BAC80
 
+nw4r/g3d/calcview.cpp:
+	.text       start:0x8025FA00 end:0x80261C7C
+	.rodata     start:0x8036C898 end:0x8036C8B4
+	.sdata2     start:0x804BAC80 end:0x804BAC8C
+
 nw4r/g3d/dcc.cpp:
 	.text       start:0x80261C80 end:0x80261D64
 
@@ -1974,6 +1979,10 @@ nw4r/g3d/fog.cpp:
 nw4r/g3d/light.cpp:
 	.text       start:0x80270C00 end:0x80271668
 	.sdata2     start:0x804BAD48 end:0x804BAD74
+
+nw4r/g3d/calcvtx.cpp:
+	.text       start:0x80271670 end:0x80271E0C
+	.sdata2     start:0x804BAD78 end:0x804BAD7C
 
 nw4r/ut/List.cpp:
 	.text       start:0x80292D00 end:0x80292F5C

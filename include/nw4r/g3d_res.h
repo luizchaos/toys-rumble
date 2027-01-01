@@ -27,6 +27,9 @@ inline void StoreRangeNoSync(void* base, u32 size) {
 inline void FlushRangeNoSync(void* base, u32 size) {
     DCFlushRangeNoSync(base, size);
 }
+inline void InvalidateRange(void* base, u32 size) {
+    DCInvalidateRange(base, size);
+}
 
 } // namespace DC
 
@@ -137,6 +140,7 @@ public:
     void DCStore(bool isSync);
 
     u32 GetID() const { return ref().id; }
+    u16 GetCount() const { return ref().count; }
     u32 GetSize() const { return ref().size; }
     void* GetData() {
         ResVtxPosData& data = ref();
@@ -178,6 +182,8 @@ public:
     void CopyTo(void* target) const;
     void DCStore(bool isSync);
 
+    u32 GetID() const { return ref().id; }
+    u16 GetCount() const { return ref().count; }
     u32 GetSize() const { return ref().size; }
     void* GetData() {
         ResVtxNrmData& data = ref();
@@ -219,6 +225,8 @@ public:
     void CopyTo(void* target) const;
     void DCStore(bool isSync);
 
+    u32 GetID() const { return ref().id; }
+    u16 GetCount() const { return ref().count; }
     u32 GetSize() const { return ref().size; }
     void* GetData() {
         ResVtxClrData& data = ref();

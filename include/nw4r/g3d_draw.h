@@ -168,6 +168,26 @@ public:
     static u32 GetRootMtxAttr() { return SCALE_UNIFORM | ALL_SCALE_UNIFORM | SCALE_ONE | ALL_SCALE_ONE; }
 };
 
+inline u32 Align32(u32 size) {
+    return (size + 31) & ~31;
+}
+
+// How the library uses the locked cache. It works in one half while it copies the other.
+struct MtxCacheMap {
+    enum {
+        PART_SIZE = 0x800,
+    };
+
+    u8 currentNodes[PART_SIZE];
+    u8 currentViews[PART_SIZE];
+    u8 currentNormals[PART_SIZE];
+    u8 currentTextures[PART_SIZE];
+    u8 previousNodes[PART_SIZE];
+    u8 previousViews[PART_SIZE];
+    u8 previousNormals[PART_SIZE];
+    u8 previousTextures[PART_SIZE];
+};
+
 // Memory that the functions of the library use in turns
 namespace workmem {
 
@@ -248,6 +268,20 @@ enum Draw1Mat1ShpControl {
 // Draws a part of a model. Without a material, the last one stays.
 void Draw1Mat1ShpDirectly(ResMat material, ResShp shape, const math::MTX34* positions, const math::MTX34* normals,
                           u32 control, Draw1Mat1ShpSwap* swap, G3DState::IndMtxOp* indirect);
+
+// The matrices of the nodes as the camera sees them. `normals` and `textures` can be NULL.
+// The _LC versions work in the locked cache, and the last one also copies the matrices of the model to it.
+void CalcView(math::MTX34* positions, math::MTX33* normals, const math::MTX34* nodes, const u32* attributes, u32 count,
+              const math::MTX34* camera, const ResMdl model, math::MTX34* textures);
+void CalcView_LC(math::MTX34* positions, math::MTX33* normals, const math::MTX34* nodes, const u32* attributes,
+                 u32 count, const math::MTX34* camera, const ResMdl model, math::MTX34* textures);
+void CalcView_LC_DMA_ModelMtx(math::MTX34* positions, math::MTX33* normals, const math::MTX34* nodes,
+                              const u32* attributes, u32 count, const math::MTX34* camera, const ResMdl model,
+                              math::MTX34* textures);
+
+// Mixes the shapes of the animation in the vertices of the tables
+void CalcVtx(ResMdl model, AnmObjShp* animation, ResVtxPosData** positions, ResVtxNrmData** normals,
+             ResVtxClrData** colors);
 
 // Puts the animations in the materials of the model, which it changes
 void CalcMaterialDirectly(ResMdl model, AnmObjTexPat* patterns, AnmObjTexSrt* transforms, AnmObjMatClr* colors);

@@ -476,6 +476,10 @@ inline MTX34* MTX34Mult(MTX34* result, const MTX34* a, const MTX34* b) {
     return result;
 }
 
+inline MTX34* MTX34MultArray(MTX34* results, const MTX34* a, const MTX34* matrices, u32 count) {
+    PSMTXConcatArray(*a, reinterpret_cast<const Mtx*>(matrices), reinterpret_cast<Mtx*>(results), count);
+    return results;
+}
 inline VEC3* VEC3Cross(VEC3* result, const VEC3* a, const VEC3* b) {
     PSVECCrossProduct(*a, *b, *result);
     return result;
