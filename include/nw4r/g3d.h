@@ -52,6 +52,10 @@ struct ChrAnmResult {
         FLAG_PATCH_SCALE = 1 << 7,
         FLAG_PATCH_ROT = 1 << 8,
         FLAG_PATCH_TRANS = 1 << 9,
+        // The node does not take the scale of its parent, or it has children like that
+        FLAG_SSC_APPLY = 1 << 10,
+        FLAG_SSC_PARENT = 1 << 11,
+        FLAG_ROT_RAW_FMT = 1 << 31, // `rotation` has the angles
     };
 
     u32 flags;
@@ -73,8 +77,8 @@ public:
 
     T* ptr() { return data_; }
     const T* ptr() const { return data_; }
-    T& ref() { return *data_; }
-    const T& ref() const { return *data_; }
+    T& ref() { return *ptr(); }
+    const T& ref() const { return *ptr(); }
 
 protected:
     // Offset 0 means that the part does not exist
@@ -85,12 +89,19 @@ protected:
         return NULL;
     }
     // For a part that has a class
-    template <typename U> U GetObject(s32 offset) const {
+    template <typename U> const U GetObject(s32 offset) const {
         const u8* data = reinterpret_cast<const u8*>(data_);
         if (offset != 0) {
             return U(const_cast<u8*>(data + offset));
         }
         return U(NULL);
+    }
+    template <typename U> U* GetPointer(s32 offset) {
+        u8* data = reinterpret_cast<u8*>(data_);
+        if (offset != 0) {
+            return reinterpret_cast<U*>(data + offset);
+        }
+        return NULL;
     }
     template <typename U> const U* GetPointer(s32 offset) const {
         const u8* data = reinterpret_cast<const u8*>(data_);
@@ -104,13 +115,6 @@ protected:
     }
 
     T* data_;
-};
-
-// What all the parts with a version have in their start
-struct ResRevisionData {
-    char kind[4];
-    u32 size;
-    u32 revision;
 };
 
 struct ResNameData {
@@ -223,6 +227,15 @@ public:
 };
 
 struct ResNodeData {
+    enum {
+        FLAG_TRANSLATION_ZERO = 1 << 1,
+        FLAG_ROTATION_ZERO = 1 << 2,
+        FLAG_SCALE_ONE = 1 << 3,
+        FLAG_SCALE_UNIFORM = 1 << 4,
+        FLAG_SSC_APPLY = 1 << 5,
+        FLAG_SSC_PARENT = 1 << 6,
+    };
+
     u32 size;
     s32 modelOffset;
     s32 nameOffset;
@@ -255,6 +268,7 @@ public:
     u32 GetMtxID() const { return IsValid() ? data_->matrixId : 0; }
     ResUserData GetResUserData();
 
+    void CalcChrAnmResult(ChrAnmResult* result) const;
     void PatchChrAnmResult(ChrAnmResult* result) const;
 
 private:
@@ -387,6 +401,39 @@ enum AnmPolicy {
     ANM_POLICY_MAX,
 };
 
+// The value of an animation, or the distance to its frames
+union ResAnmData {
+    float constant;
+    s32 offset;
+};
+union ResColorAnmData {
+    u32 constant;
+    s32 offset;
+};
+union ResBoolAnmData {
+    s32 offset;
+};
+
+struct ResKeyFrameData {
+    float frame;
+    float value;
+    float slope;
+};
+
+struct ResKeyFrameAnmData {
+    u16 count;
+    float inverseRange;
+    ResKeyFrameData frames[1];
+};
+
+struct ResColorAnmFramesData {
+    u32 colors[1];
+};
+
+struct ResBoolAnmFramesData {
+    u32 bits[1];
+};
+
 struct ResAnmChrNodeData {
     s32 nameOffset;
     u32 flags;
@@ -412,7 +459,7 @@ class ResAnmChr : public ResCommon<ResAnmChrData> {
 public:
     explicit ResAnmChr(void* data = NULL) : ResCommon<ResAnmChrData>(data) {}
 
-    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 5; }
+    bool CheckRevision() const { return ref().revision == 5; }
 
     const ResAnmChrNodeData* GetNodeAnm(int index) const {
         return static_cast<const ResAnmChrNodeData*>(GetObject<ResDic>(ref().nodesOffset)[index]);
@@ -427,56 +474,300 @@ public:
     AnmPolicy GetAnmPolicy() const { return ref().policy; }
 };
 
-struct ResAnmVisData;
+struct ResAnmVisNodeData {
+    enum {
+        FLAG_VISIBLE = 1 << 0,
+        FLAG_CONSTANT = 1 << 1,
+    };
+
+    s32 nameOffset;
+    u32 flags;
+    ResBoolAnmFramesData visibility;
+};
+
+struct ResAnmVisData {
+    char kind[4];
+    u32 size;
+    u32 revision;
+    s32 fileOffset;
+    s32 nodesOffset;
+    s32 userDataOffset;
+    s32 nameOffset;
+    s32 pathOffset;
+    u16 frameCount;
+    u16 nodeCount;
+    AnmPolicy policy;
+};
 
 // Shows and hides the nodes
 class ResAnmVis : public ResCommon<ResAnmVisData> {
 public:
-    explicit ResAnmVis(void* data) : ResCommon<ResAnmVisData>(data) {}
+    explicit ResAnmVis(void* data = NULL) : ResCommon<ResAnmVisData>(data) {}
 
-    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 4; }
+    bool CheckRevision() const { return ref().revision == 4; }
+    bool GetAnmResult(u32 index, float frame) const;
+
+    const ResAnmVisNodeData* GetNodeAnm(int index) const {
+        return static_cast<ResAnmVisNodeData*>(GetObject<ResDic>(ref().nodesOffset)[index]);
+    }
+    const ResAnmVisNodeData* GetNodeAnm(u32 index) const {
+        return static_cast<ResAnmVisNodeData*>(GetObject<ResDic>(ref().nodesOffset)[index]);
+    }
+    int GetNumFrame() const { return ref().frameCount; }
+    AnmPolicy GetAnmPolicy() const { return ref().policy; }
+    int GetNumNode() const { return ref().nodeCount; }
 };
 
-struct ResAnmClrData;
+struct ClrAnmResult;
+
+struct ResAnmClrColorData {
+    u32 mask;
+    ResColorAnmData color;
+};
+
+struct ResAnmClrMatData {
+    enum {
+        // For each color
+        FLAG_EXISTS = 1 << 0,
+        FLAG_CONSTANT = 1 << 1,
+        FLAG_COUNT = 2,
+    };
+
+    s32 nameOffset;
+    u32 flags;
+    ResAnmClrColorData colors[1]; // Only the ones that exist
+};
+
+struct ResAnmClrData {
+    char kind[4];
+    u32 size;
+    u32 revision;
+    s32 fileOffset;
+    s32 materialsOffset;
+    s32 userDataOffset;
+    s32 nameOffset;
+    s32 pathOffset;
+    u16 frameCount;
+    u16 materialCount;
+    AnmPolicy policy;
+};
 
 // Changes the colors of the materials
 class ResAnmClr : public ResCommon<ResAnmClrData> {
 public:
-    explicit ResAnmClr(void* data) : ResCommon<ResAnmClrData>(data) {}
+    explicit ResAnmClr(void* data = NULL) : ResCommon<ResAnmClrData>(data) {}
 
-    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 4; }
+    bool CheckRevision() const { return ref().revision == 4; }
+    void GetAnmResult(ClrAnmResult* result, u32 index, float frame) const;
+
+    const ResAnmClrMatData* GetMatAnm(int index) const {
+        return static_cast<ResAnmClrMatData*>(GetObject<ResDic>(ref().materialsOffset)[index]);
+    }
+    const ResAnmClrMatData* GetMatAnm(u32 index) const {
+        return static_cast<ResAnmClrMatData*>(GetObject<ResDic>(ref().materialsOffset)[index]);
+    }
+    int GetNumFrame() const { return ref().frameCount; }
+    AnmPolicy GetAnmPolicy() const { return ref().policy; }
+    int GetNumMaterial() const { return ref().materialCount; }
 };
 
-struct ResAnmTexPatData;
+struct TexPatAnmResult;
+
+struct ResAnmTexPatFrameData {
+    float frame;
+    u16 texture;
+    u16 palette;
+};
+
+struct ResAnmTexPatFramesData {
+    u16 count;
+    float inverseRange;
+    ResAnmTexPatFrameData frames[1];
+};
+
+struct ResAnmTexPatMatData {
+    enum {
+        // For each texture
+        FLAG_EXISTS = 1 << 0,
+        FLAG_CONSTANT = 1 << 1,
+        FLAG_TEXTURE = 1 << 2,
+        FLAG_PALETTE = 1 << 3,
+        FLAG_COUNT = 4,
+    };
+
+    union Animation {
+        s32 offset;
+        struct {
+            u16 texture;
+            u16 palette;
+        } constant;
+    };
+
+    s32 nameOffset;
+    u32 flags;
+    Animation animations[1]; // Only the ones that exist
+};
+
+struct ResAnmTexPatData {
+    char kind[4];
+    u32 size;
+    u32 revision;
+    s32 fileOffset;
+    s32 materialsOffset;
+    s32 textureNamesOffset;
+    s32 paletteNamesOffset;
+    s32 texturesOffset;
+    s32 palettesOffset;
+    s32 userDataOffset;
+    s32 nameOffset;
+    s32 pathOffset;
+    u16 frameCount;
+    u16 materialCount;
+    u16 textureCount;
+    u16 paletteCount;
+    AnmPolicy policy;
+};
 
 // Changes the textures of the materials
 class ResAnmTexPat : public ResCommon<ResAnmTexPatData> {
 public:
-    explicit ResAnmTexPat(void* data) : ResCommon<ResAnmTexPatData>(data) {}
+    explicit ResAnmTexPat(void* data = NULL) : ResCommon<ResAnmTexPatData>(data) {}
 
-    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 4; }
+    bool CheckRevision() const { return ref().revision == 4; }
     bool Bind(const ResFile file);
     void Release();
+    ResFile GetParent() const;
+    void GetAnmResult(TexPatAnmResult* result, u32 index, float frame) const;
+
+    const ResAnmTexPatMatData* GetMatAnm(int index) const {
+        return static_cast<ResAnmTexPatMatData*>(GetObject<ResDic>(ref().materialsOffset)[index]);
+    }
+    const ResAnmTexPatMatData* GetMatAnm(u32 index) const {
+        return static_cast<ResAnmTexPatMatData*>(GetObject<ResDic>(ref().materialsOffset)[index]);
+    }
+    int GetNumFrame() const { return ref().frameCount; }
+    AnmPolicy GetAnmPolicy() const { return ref().policy; }
+    int GetNumMaterial() const { return ref().materialCount; }
 };
 
-struct ResAnmTexSrtData;
+struct TexSrtTypedef {
+    // The program that made the model
+    enum TexMatrixMode {
+        TEXMATRIXMODE_MAYA,
+        TEXMATRIXMODE_XSI,
+        TEXMATRIXMODE_3DSMAX,
+    };
+};
+
+struct TexSrtAnmResult;
+
+struct ResAnmTexSrtTexData {
+    enum {
+        FLAG_EXISTS = 1 << 0,
+        FLAG_SCALE_ONE = 1 << 1,
+        FLAG_ROTATION_ZERO = 1 << 2,
+        FLAG_TRANSLATION_ZERO = 1 << 3,
+        FLAG_SCALE_UNIFORM = 1 << 4,
+        // The parts that do not change
+        FLAG_CONSTANT_SCALE_S = 1 << 5,
+        FLAG_CONSTANT_SCALE_T = 1 << 6,
+        FLAG_CONSTANT_ROTATION = 1 << 7,
+        FLAG_CONSTANT_TRANSLATION_S = 1 << 8,
+        FLAG_CONSTANT_TRANSLATION_T = 1 << 9,
+    };
+
+    u32 flags;
+    ResAnmData values[1]; // Only the ones that are needed
+};
+
+struct ResAnmTexSrtMatData {
+    s32 nameOffset;
+    u32 flags;         // One bit for each matrix
+    u32 indirectFlags; // The same for the indirect ones
+    s32 textureOffsets[1];
+};
+
+struct ResAnmTexSrtData {
+    char kind[4];
+    u32 size;
+    u32 revision;
+    s32 fileOffset;
+    s32 materialsOffset;
+    s32 userDataOffset;
+    s32 nameOffset;
+    s32 pathOffset;
+    u16 frameCount;
+    u16 materialCount;
+    TexSrtTypedef::TexMatrixMode matrixMode;
+    AnmPolicy policy;
+};
 
 // Moves the textures
 class ResAnmTexSrt : public ResCommon<ResAnmTexSrtData> {
 public:
     explicit ResAnmTexSrt(void* data = NULL) : ResCommon<ResAnmTexSrtData>(data) {}
 
-    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 5; }
+    bool CheckRevision() const { return ref().revision == 5; }
+    void GetAnmResult(TexSrtAnmResult* result, u32 index, float frame) const;
+
+    const ResAnmTexSrtMatData* GetMatAnm(int index) const {
+        return static_cast<ResAnmTexSrtMatData*>(GetObject<ResDic>(ref().materialsOffset)[index]);
+    }
+    const ResAnmTexSrtMatData* GetMatAnm(u32 index) const {
+        return static_cast<ResAnmTexSrtMatData*>(GetObject<ResDic>(ref().materialsOffset)[index]);
+    }
+    int GetNumFrame() const { return ref().frameCount; }
+    AnmPolicy GetAnmPolicy() const { return ref().policy; }
+    int GetNumMaterial() const { return ref().materialCount; }
 };
 
-struct ResAnmShpData;
+struct ShpAnmResult;
+struct ShpAnmVtxSet;
+
+struct ResAnmShpShapeData {
+    u32 flags;
+    s32 nameOffset;
+    u16 baseVertices;
+    u16 count;
+    u32 constantFlags; // One bit for each shape
+    s32 verticesOffset;
+    ResAnmData weights[1];
+};
+
+struct ResAnmShpData {
+    char kind[4];
+    u32 size;
+    u32 revision;
+    s32 fileOffset;
+    s32 shapesOffset;
+    s32 vertexNamesOffset;
+    s32 userDataOffset;
+    s32 nameOffset;
+    s32 pathOffset;
+    u16 frameCount;
+    u16 vertexNameCount;
+    AnmPolicy policy;
+};
 
 // Changes the shapes
 class ResAnmShp : public ResCommon<ResAnmShpData> {
 public:
-    explicit ResAnmShp(void* data) : ResCommon<ResAnmShpData>(data) {}
+    explicit ResAnmShp(void* data = NULL) : ResCommon<ResAnmShpData>(data) {}
 
-    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 4; }
+    bool CheckRevision() const { return ref().revision == 4; }
+    void GetAnmResult(ShpAnmResult* result, u32 index, float frame, const ShpAnmVtxSet* vertices) const;
+
+    const ResAnmShpShapeData* GetShapeAnm(int index) const {
+        return static_cast<ResAnmShpShapeData*>(GetObject<ResDic>(ref().shapesOffset)[index]);
+    }
+    const ResAnmShpShapeData* GetShapeAnm(u32 index) const {
+        return static_cast<ResAnmShpShapeData*>(GetObject<ResDic>(ref().shapesOffset)[index]);
+    }
+    int GetNumFrame() const { return ref().frameCount; }
+    AnmPolicy GetAnmPolicy() const { return ref().policy; }
+    u32 GetShapeAnmNumEntries() const { return GetObject<ResDic>(ref().shapesOffset).GetNumData(); }
+    const s32* GetVtxNameArray() const { return GetPointer<s32>(ref().vertexNamesOffset); }
+    int GetNumVtxNames() const { return ref().vertexNameCount; }
 };
 
 struct ResAnmCameraDataTypedef {
@@ -514,14 +805,65 @@ struct CameraAnmResult : ResAnmCameraDataTypedef {
     };
 };
 
-struct ResAnmCameraData;
+struct ResAnmCameraData : ResAnmCameraDataTypedef {
+    enum {
+        FLAG_TYPE_MASK = 1 << 0,
+        FLAG_EXISTS = 1 << 1,
+        // The parts that do not change
+        FLAG_CONSTANT_POSITION_X = 1 << 17,
+        FLAG_CONSTANT_POSITION_Y = 1 << 18,
+        FLAG_CONSTANT_POSITION_Z = 1 << 19,
+        FLAG_CONSTANT_ASPECT = 1 << 20,
+        FLAG_CONSTANT_NEAR = 1 << 21,
+        FLAG_CONSTANT_FAR = 1 << 22,
+        FLAG_CONSTANT_FOV_Y = 1 << 23,
+        FLAG_CONSTANT_HEIGHT = 1 << 24,
+        FLAG_CONSTANT_TARGET_X = 1 << 25,
+        FLAG_CONSTANT_TARGET_Y = 1 << 26,
+        FLAG_CONSTANT_TARGET_Z = 1 << 27,
+        FLAG_CONSTANT_TWIST = 1 << 28,
+        FLAG_CONSTANT_ROTATION_X = 1 << 29,
+        FLAG_CONSTANT_ROTATION_Y = 1 << 30,
+        FLAG_CONSTANT_ROTATION_Z = 1 << 31,
+    };
+
+    u32 size;
+    s32 sceneOffset;
+    s32 nameOffset;
+    u32 id;
+    u32 refNumber;
+    GXProjectionType projection;
+    u32 flags;
+    s32 userDataOffset;
+    ResAnmData positionX;
+    ResAnmData positionY;
+    ResAnmData positionZ;
+    ResAnmData aspect;
+    ResAnmData near;
+    ResAnmData far;
+    ResAnmData rotationX;
+    ResAnmData rotationY;
+    ResAnmData rotationZ;
+    ResAnmData targetX;
+    ResAnmData targetY;
+    ResAnmData targetZ;
+    ResAnmData twist;
+    ResAnmData fovY;
+    ResAnmData height;
+};
 
 class ResAnmCamera : public ResCommon<ResAnmCameraData>, public ResAnmCameraDataTypedef {
 public:
     explicit ResAnmCamera(void* data = NULL) : ResCommon<ResAnmCameraData>(data) {}
 
     void GetAnmResult(CameraAnmResult* result, float frame) const;
+    u32 GetID() const { return ref().id; }
 };
+
+class ResLightSet;
+class ResAnmAmbLight;
+class ResAnmLight;
+class ResAnmFog;
 
 struct ResAnmScnData {
     u32 signature;
@@ -552,13 +894,40 @@ class ResAnmScn : public ResCommon<ResAnmScnData> {
 public:
     explicit ResAnmScn(void* data = NULL) : ResCommon<ResAnmScnData>(data) {}
 
-    bool CheckRevision() const { return reinterpret_cast<const ResRevisionData*>(ptr())->revision == 5; }
+    bool CheckRevision() const { return ref().revision == 5; }
 
     bool Bind(const ResAnmScn scene);
     bool Bind() { return Bind(*this); }
     bool HasResLightSet() const;
+    bool HasResAnmAmbLight() const;
+    bool HasResAnmLight() const;
+    bool HasResAnmFog() const;
     bool HasResAnmCamera() const;
+
+    ResLightSet GetResLightSet(int index) const;
+    ResLightSet GetResLightSet(u32 index) const;
+    ResLightSet GetResLightSetByRefNumber(u32 refNumber) const;
+    u32 GetResLightSetNumEntries() const;
+    ResAnmAmbLight GetResAnmAmbLight(const ResName name) const;
+    ResAnmAmbLight GetResAnmAmbLight(int index) const;
+    ResAnmAmbLight GetResAnmAmbLight(u32 index) const;
+    ResAnmAmbLight GetResAnmAmbLightByRefNumber(u32 refNumber) const;
+    u32 GetResAnmAmbLightNumEntries() const;
+    ResAnmLight GetResAnmLight(const ResName name) const;
+    ResAnmLight GetResAnmLight(int index) const;
+    ResAnmLight GetResAnmLight(u32 index) const;
+    ResAnmLight GetResAnmLightByRefNumber(u32 refNumber) const;
+    u32 GetResAnmLightNumEntries() const;
+    ResAnmFog GetResAnmFog(const ResName name) const;
+    ResAnmFog GetResAnmFog(int index) const;
+    ResAnmFog GetResAnmFog(u32 index) const;
+    ResAnmFog GetResAnmFogByRefNumber(u32 refNumber) const;
+    u32 GetResAnmFogNumEntries() const;
+    ResAnmCamera GetResAnmCamera(const ResName name) const;
     ResAnmCamera GetResAnmCamera(int index) const;
+    ResAnmCamera GetResAnmCamera(u32 index) const;
+    ResAnmCamera GetResAnmCameraByRefNumber(u32 refNumber) const;
+    u32 GetResAnmCameraNumEntries() const;
 
     int GetNumFrame() const { return ref().frameCount; }
     AnmPolicy GetAnmPolicy() const { return ref().policy; }
@@ -581,6 +950,17 @@ struct ResTexData {
     s32 imageOffset;
     s32 nameOffset;
     u32 flags;
+    u16 width;
+    u16 height;
+    union {
+        GXTexFmt format;
+        GXCITexFmt paletteFormat;
+    };
+    u32 levelCount;
+    float minLod;
+    float maxLod;
+    s32 pathOffset;
+    s32 userDataOffset;
 };
 
 class ResTex : public ResCommon<ResTexData> {
@@ -590,13 +970,16 @@ public:
     bool CheckRevision() const;
     void Init();
 
+    u16 GetWidth() const { return ref().width; }
+    u16 GetHeight() const { return ref().height; }
+    const void* GetTexData() const { return GetPointer<void>(ref().imageOffset); }
     bool HasPalette() const { return ref().flags & ResTexData::FLAG_PALETTE; }
     // The arguments of GXInitTexObjCI and GXInitTexObjLOD
-    void GetTexObjCIParam(void** image, u16* width, u16* height, GXCITexFmt* format, float* minLod, float* maxLod,
+    bool GetTexObjCIParam(void** image, u16* width, u16* height, GXCITexFmt* format, float* minLod, float* maxLod,
                           GXBool* mipmap) const;
 
     // The arguments of GXInitTexObj and GXInitTexObjLOD
-    void GetTexObjParam(void** image, u16* width, u16* height, GXTexFmt* format, float* minLod, float* maxLod,
+    bool GetTexObjParam(void** image, u16* width, u16* height, GXTexFmt* format, float* minLod, float* maxLod,
                         GXBool* mipmap) const;
 };
 
@@ -694,7 +1077,7 @@ public:
     void Validate(GXTlut tlut);
 };
 
-struct TexSrt {
+struct TexSrt : TexSrtTypedef {
     enum Flags {
         FLAG_EXISTS = 1 << 0,
         FLAG_SCALE_ONE = 1 << 1,

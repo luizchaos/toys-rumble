@@ -55,10 +55,28 @@ inline u16 F32ToU16(float value) {
     return result;
 }
 
+inline s16 F32ToS16(float value) {
+    s16 result;
+    OSf32tos16(&value, &result);
+    return result;
+}
+
 u32 CntBit1(u32 bits); // How many are set
 
 inline float FCeil(float x) {
     return ceil(x);
+}
+
+inline float FFloor(float x) {
+    return floor(x);
+}
+
+// The part after the point
+inline float FModf(float x, float* whole) {
+    f64 value;
+    float fraction = modf(x, &value);
+    *whole = value;
+    return fraction;
 }
 
 inline float FMod(float x, float y) {

@@ -76,6 +76,8 @@ void ResWriteXFCmd(u8* command, u16 address, u32 value);
 void ResWriteSSMask(u8* command, u32 mask);
 
 void Copy32ByteBlocks(void* target, const void* source, u32 size);
+void ZeroMemory32ByteBlocks(void* target, u32 size);
+void ZeroMemory16ByteBlocks(void* target, u32 size);
 
 } // namespace detail
 

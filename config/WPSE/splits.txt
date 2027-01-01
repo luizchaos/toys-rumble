@@ -1760,10 +1760,66 @@ nw4r/g3d/resshp.cpp:
 nw4r/g3d/resvtx.cpp:
 	.text       start:0x80250B00 end:0x80250F18
 
+nw4r/g3d/restex.cpp:
+	.text       start:0x80250F20 end:0x8025112C
+
+nw4r/g3d/resnode.cpp:
+	.text       start:0x80251130 end:0x80251460
+	.sdata2     start:0x804BAAD0 end:0x804BAAE0
+
+nw4r/g3d/resanm.cpp:
+	.text       start:0x80251460 end:0x802516A4
+	.sdata2     start:0x804BAAE0 end:0x804BAAF8
+
+nw4r/g3d/resanmvis.cpp:
+	.text       start:0x802516B0 end:0x802517D0
+	.sdata2     start:0x804BAAF8 end:0x804BAB08
+
+nw4r/g3d/resanmclr.cpp:
+	.text       start:0x802517D0 end:0x8025193C
+	.sdata2     start:0x804BAB08 end:0x804BAB18
+
+nw4r/g3d/resanmtexpat.cpp:
+	.text       start:0x80251940 end:0x80251D00
+
+nw4r/g3d/resanmtexsrt.cpp:
+	.text       start:0x80251D00 end:0x80252114
+	.sdata2     start:0x804BAB18 end:0x804BAB20
+
+nw4r/g3d/reslightset.cpp:
+	.text       start:0x80253C80 end:0x80253DEC
+
+nw4r/g3d/resanmamblight.cpp:
+	.text       start:0x80253DF0 end:0x80253EC0
+	.sdata2     start:0x804BAB40 end:0x804BAB50
+
+nw4r/g3d/resanmlight.cpp:
+	.text       start:0x80253EC0 end:0x802542A8
+	.sdata2     start:0x804BAB50 end:0x804BAB60
+
+nw4r/g3d/resanmfog.cpp:
+	.text       start:0x802542B0 end:0x80254410
+	.sdata2     start:0x804BAB60 end:0x804BAB70
+
+nw4r/g3d/resanmcamera.cpp:
+	.text       start:0x80254410 end:0x80254720
+
+nw4r/g3d/resanmscn.cpp:
+	.text       start:0x80254720 end:0x802552AC
+	.data       start:0x803C5940 end:0x803C59E0
+
+nw4r/g3d/resanmshp.cpp:
+	.text       start:0x802552B0 end:0x80255418
+	.sdata2     start:0x804BAB70 end:0x804BAB78
+
 nw4r/g3d/obj.cpp:
 	.text       start:0x8025AD00 end:0x8025AE6C
 	.rodata     start:0x8036C838 end:0x8036C848
 	.data       start:0x803C5E88 end:0x803C5EA4
+
+nw4r/g3d/cpu.cpp:
+	.text       start:0x8025B460 end:0x8025B694
+	.sdata2     start:0x804BAC30 end:0x804BAC34
 
 nw4r/ut/List.cpp:
 	.text       start:0x80292D00 end:0x80292F5C
