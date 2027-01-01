@@ -34,6 +34,10 @@ void* List_GetPrev(const List* list, const void* object);
 
 void* List_GetNth(const List* list, u16 index);
 
+inline u16 List_GetSize(const List* list) {
+    return list->count;
+}
+
 inline void* List_GetFirst(const List* list) {
     return List_GetNext(list, NULL);
 }

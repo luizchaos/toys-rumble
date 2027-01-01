@@ -820,6 +820,13 @@ config.libs = [
         "progress_category": "sdk",
         "objects": [
             Object(Matching, "revolution/hbm/HBMFrameController.cpp"),
+            Object(Matching, "revolution/hbm/HBMAnmController.cpp"),
+            Object(Matching, "revolution/hbm/HBMGUIManager.cpp"),
+            Object(Matching, "revolution/hbm/HBMController.cpp"),
+            Object(Matching, "revolution/hbm/HBMRemoteSpk.cpp"),
+            Object(Matching, "revolution/hbm/HBMAxSound.cpp"),
+            Object(NonMatching, "revolution/hbm/HBMCommon.cpp"),
+            Object(NonMatching, "revolution/hbm/HBMBase.cpp"),
             Object(Matching, "nw4hbm/lyt/Animation.cpp"),
             Object(Matching, "nw4hbm/lyt/ArcResourceAccessor.cpp"),
             Object(Matching, "nw4hbm/lyt/Bounding.cpp"),
@@ -951,6 +958,12 @@ config.libs = [
         "kpad",
         [
             Object(Matching, "revolution/kpad/KPAD.c"),
+        ],
+    ),
+    RevolutionLib(
+        "tpl",
+        [
+            Object(Matching, "revolution/tpl/TPL.c"),
         ],
     ),
     RevolutionLib(

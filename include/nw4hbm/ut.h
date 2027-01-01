@@ -171,9 +171,7 @@ public:
     public:
         explicit Iterator(detail::LinkListImpl::Iterator position) : position_(position) {}
 
-        T* operator->() const {
-            return reinterpret_cast<T*>(reinterpret_cast<char*>(position_.operator->()) - OFFSET);
-        }
+        T* operator->() const { return GetObject(position_.operator->()); }
         T& operator*() const { return *operator->(); }
         Iterator& operator++() {
             ++position_;
@@ -193,6 +191,10 @@ public:
 
         detail::LinkListImpl::Iterator position_;
     };
+
+    static T* GetObject(LinkListNode* node) {
+        return reinterpret_cast<T*>(reinterpret_cast<char*>(node) - OFFSET);
+    }
 
     Iterator GetBeginIter() { return Iterator(detail::LinkListImpl::GetBeginIter()); }
     Iterator GetEndIter() { return Iterator(detail::LinkListImpl::GetEndIter()); }

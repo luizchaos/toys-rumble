@@ -14,6 +14,7 @@ double fmod(double x, double y);
 double pow(double x, double y);
 double sin(double x);
 double log(double x);
+double log10(double x);
 double exp(double x);
 double sqrt(double x);
 double tan(double x);
@@ -41,6 +42,10 @@ static inline float fabsf(float x) {
 
 static inline float powf(float x, float y) {
     return (float)pow(x, y);
+}
+
+static inline float log10f(float x) {
+    return (float)log10(x);
 }
 
 static inline float tanf(float x) {

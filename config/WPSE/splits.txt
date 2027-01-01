@@ -914,6 +914,43 @@ revolution/hbm/HBMFrameController.cpp:
 	.rodata     start:0x80366A40 end:0x80366A48
 	.data       start:0x803B9FF0 end:0x803BA018
 
+revolution/hbm/HBMAnmController.cpp:
+	.text       start:0x801786E0 end:0x801787F0
+	.data       start:0x803BA018 end:0x803BA060
+
+revolution/hbm/HBMGUIManager.cpp:
+	.text       start:0x801787F0 end:0x8017A008
+	.rodata     start:0x80366A48 end:0x80366A58
+	.data       start:0x803BA060 end:0x803BA2D0
+	.bss        start:0x803E99E0 end:0x803E99E4
+
+revolution/hbm/HBMController.cpp:
+	.text       start:0x8017A010 end:0x8017AC20
+	.rodata     start:0x80366A58 end:0x80366A68
+	.bss        start:0x803E99E8 end:0x803E9B80
+
+revolution/hbm/HBMRemoteSpk.cpp:
+	.text       start:0x8017AC20 end:0x8017B53C
+	.data       start:0x803BA2D0 end:0x803BA300
+	.bss        start:0x803E9B80 end:0x803E9B84
+
+revolution/hbm/HBMAxSound.cpp:
+	.text       start:0x8017B540 end:0x8017C064
+	.rodata     start:0x80366A68 end:0x80366A9C
+	.data       start:0x803BA300 end:0x803BA650
+	.bss        start:0x803E9B88 end:0x803E9B8C
+
+revolution/hbm/HBMCommon.cpp:
+	.text       start:0x8017C070 end:0x8017C464
+	.data       start:0x803BA650 end:0x803BA6A0
+	.bss        start:0x803E9B90 end:0x803E9BA0
+
+revolution/hbm/HBMBase.cpp:
+	.text       start:0x8017C470 end:0x80186334
+	.rodata     start:0x80366AA0 end:0x80366E38
+	.data       start:0x803BA6A0 end:0x803BB4E0
+	.bss        start:0x803E9BA0 end:0x803E9BC0
+
 nw4hbm/lyt/Animation.cpp:
 	.text       start:0x80186340 end:0x80186EE8
 	.rodata     start:0x80366E38 end:0x80366E58
@@ -2414,6 +2451,12 @@ revolution/wud/WUDHidHost.c:
 
 revolution/wud/debug_msg.c:
 	.text       start:0x80310990 end:0x803109E0
+
+revolution/tpl/TPL.c:
+	.text       start:0x8033E1B0 end:0x8033E3D0
+	.data       start:0x803E5CC0 end:0x803E5CF0
+	.sdata      start:0x804B8F40 end:0x804B8F48
+	.sdata2     start:0x804BB638 end:0x804BB640
 
 revolution/gd/GDBase.c:
 	.text       start:0x8033E3D0 end:0x8033E538

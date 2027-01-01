@@ -82,6 +82,9 @@ struct VEC3 : _VEC3 {
         this->y = y;
         this->z = z;
     }
+
+    operator Vec*() { return reinterpret_cast<Vec*>(this); }
+    operator const Vec*() const { return reinterpret_cast<const Vec*>(this); }
 };
 
 // Rows first. The last column is the translation.
