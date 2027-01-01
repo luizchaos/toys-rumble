@@ -486,6 +486,12 @@ config.libs = [
             Object(Matching, "MSL_C/ansi_files.c"),
             Object(Matching, "MSL_C/scanf.c"),
             Object(Matching, "MSL_C/wscanf.c"),
+            Object(Matching, "MSL_C/alloc.c"),
+            Object(Matching, "MSL_C/ansi_fp.c"),
+            Object(Matching, "MSL_C/strtold.c"),
+            Object(Matching, "MSL_C/strtoul.c"),
+            Object(Matching, "MSL_C/wstrtold.c"),
+            Object(Matching, "MSL_C/wcstoul.c"),
             # The units of the C library
         ],
     },

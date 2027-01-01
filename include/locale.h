@@ -28,6 +28,18 @@ typedef struct Locale {
     const void* time;
 } Locale;
 
+// How the locale writes the numbers. Only the beginning is described.
+typedef struct LocaleConvention {
+    char* decimalPoint;
+    char* thousandsSeparator;
+    char* grouping;
+    char* monetary[6];
+    char monetaryFormat[7];
+    char* internationalSymbol;
+    char internationalFormat[7];
+} LocaleConvention;
+
+extern LocaleConvention __lconv;
 extern Locale _current_locale;
 
 #ifdef __cplusplus

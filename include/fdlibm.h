@@ -28,9 +28,11 @@ extern "C" {
 
 extern int __float_nan[];
 extern int __float_huge[];
+extern int __double_huge[];
 
 #define NAN (*(float*)__float_nan)
 #define INFINITY (*(float*)__float_huge)
+#define HUGE_VAL (*(double*)__double_huge)
 
 double copysign(double x, double y);
 double scalbn(double x, int n);

@@ -20,6 +20,7 @@ double sin(double x);
 double log(double x);
 double log10(double x);
 double exp(double x);
+double nan(const char* tag);
 double sqrt(double x);
 double tan(double x);
 float roundf(float x);

@@ -3221,10 +3221,22 @@ Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
 	.dtors      start:0x80352AA4 end:0x80352AA8 rename:.dtors$15
 	.sdata      start:0x804B8F98 end:0x804B8FA0
 
+MSL_C/alloc.c:
+	.text       start:0x803422E0 end:0x803430E0
+	.rodata     start:0x80398390 end:0x803983A8
+	.bss        start:0x804B31F8 end:0x804B3230
+	.sbss       start:0x804B9BC8 end:0x804B9BD0
+
 MSL_C/ansi_files.c:
 	.text       start:0x803430E0 end:0x803431F0
 	.data       start:0x803E5DD0 end:0x803E5F10
 	.bss        start:0x804B3230 end:0x804B3530
+
+MSL_C/ansi_fp.c:
+	.text       start:0x803431F0 end:0x80344A70
+	.rodata     start:0x803983A8 end:0x80398488
+	.data       start:0x803E5F10 end:0x803E6078
+	.sdata2     start:0x804BB648 end:0x804BB680
 
 MSL_C/arith.c:
 	.text       start:0x80344A70 end:0x80344ACC
@@ -3272,6 +3284,22 @@ MSL_C/signal.c:
 
 MSL_C/string.c:
 	.text       start:0x80345C60 end:0x80345FD4
+
+MSL_C/strtold.c:
+	.text       start:0x80345FD4 end:0x80347384
+	.rodata     start:0x80398990 end:0x803989A0
+	.sdata2     start:0x804BB698 end:0x804BB6B8
+
+MSL_C/strtoul.c:
+	.text       start:0x80347384 end:0x80347904
+
+MSL_C/wstrtold.c:
+	.text       start:0x80347904 end:0x80348C64
+	.rodata     start:0x803989A0 end:0x803989B0
+	.sdata2     start:0x804BB6B8 end:0x804BB6D8
+
+MSL_C/wcstoul.c:
+	.text       start:0x80348C64 end:0x8034916C
 
 MSL_C/wmem.c:
 	.text       start:0x8034916C end:0x80349238
