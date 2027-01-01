@@ -869,6 +869,7 @@ config.libs = [
             Object(Matching, "nw4r/ut/TagProcessorBase.cpp"),
             Object(Matching, "nw4r/ut/CharWriter.cpp"),
             Object(Matching, "nw4r/ut/TextWriterBase.cpp"),
+            Object(Matching, "nw4r/db/DbgPrintBase.cpp"),
             # With the options of the game
             Object(Matching, "nw4r/ut/CntFileStream.cpp", cflags=cflags_game),
         ],

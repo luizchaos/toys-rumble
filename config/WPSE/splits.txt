@@ -1537,6 +1537,11 @@ nw4r/ut/TextWriterBase.cpp:
 	.sbss       start:0x804B93E0 end:0x804B93F8
 	.sdata2     start:0x804BB0D8 end:0x804BB0F8
 
+nw4r/db/DbgPrintBase.cpp:
+	.text       start:0x802A1950 end:0x802A346C
+	.sbss       start:0x804B93F8 end:0x804B9408
+	.sdata2     start:0x804BB0F8 end:0x804BB10C
+
 revolution/base/PPCArch.c:
 	.text       start:0x802B1800 end:0x802B1A10
 	.data       start:0x803C7280 end:0x803C72B8
