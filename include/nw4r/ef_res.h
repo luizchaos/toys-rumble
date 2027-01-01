@@ -223,6 +223,24 @@ struct EmitterDrawSetting {
         AHEAD_7,
     };
 
+    // In option2 of the strips
+    enum StripeOption {
+        STRIPE_CONNECT_NONE = 0,
+        STRIPE_CONNECT_RING = 1,
+        STRIPE_CONNECT_EMITTER = 2,
+        STRIPE_CONNECT_MASK = 7,
+
+        STRIPE_AXIS_Y = 0 << 3,
+        STRIPE_AXIS_X = 1 << 3,
+        STRIPE_AXIS_Z = 2 << 3,
+        STRIPE_AXIS_XYZ = 3 << 3,
+        STRIPE_AXIS_MASK = 7 << 3,
+
+        STRIPE_TEXTURE_STRETCH = 0 << 6,
+        STRIPE_TEXTURE_REPEAT = 1 << 6,
+        STRIPE_TEXTURE_MASK = 3 << 6,
+    };
+
     u16 flags;
     u8 alphaCompare0;
     u8 alphaCompare1;

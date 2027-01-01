@@ -22,6 +22,7 @@ typedef union GXFifoPort {
 extern volatile GXFifoPort __GXFifoPort : GX_FIFO_ADDRESS;
 
 #define GX_PUT8(value) (__GXFifoPort.b = (u8)(value))
+#define GX_PUTS8(value) (__GXFifoPort.b = (s8)(value))
 #define GX_PUT16(value) (__GXFifoPort.h = (u16)(value))
 #define GX_PUTS16(value) (__GXFifoPort.s = (s16)(value))
 #define GX_PUT32(value) (__GXFifoPort.w = (u32)(value))

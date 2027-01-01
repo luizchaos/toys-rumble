@@ -1675,6 +1675,63 @@ nw4r/ef/cube.cpp:
 	.data       start:0x803C5648 end:0x803C5658
 	.sdata2     start:0x804BA920 end:0x804BA958
 
+nw4r/ef/drawstrategybuilder.cpp:
+	.text       start:0x8023AC40 end:0x8023ADE0
+	.data       start:0x803C5658 end:0x803C5668
+	.bss        start:0x8042F2F8 end:0x8042F918
+	.sbss       start:0x804B92E8 end:0x804B92F0
+
+nw4r/ef/drawstrategyimpl.cpp:
+	.text       start:0x8023ADE0 end:0x8023CDF8
+	.ctors      start:0x80352A48 end:0x80352A4C
+	.data       start:0x803C5668 end:0x803C5680
+	.bss        start:0x8042F918 end:0x8042F978
+	.sdata2     start:0x804BA958 end:0x804BA984
+
+nw4r/ef/drawbillboardstrategy.cpp:
+	.text       start:0x8023CE00 end:0x8023EFA0
+	.data       start:0x803C5680 end:0x803C569C
+	.sdata      start:0x804B8900 end:0x804B8908
+	.sdata2     start:0x804BA988 end:0x804BA9B4
+
+nw4r/ef/drawdirectionalstrategy.cpp:
+	.text       start:0x8023EFA0 end:0x80241320
+	.rodata     start:0x8036C5D0 end:0x8036C630
+	.data       start:0x803C56A0 end:0x803C56BC
+	.sdata      start:0x804B8920 end:0x804B8928
+	.sdata2     start:0x804BA9B8 end:0x804BA9E0
+
+nw4r/ef/drawfreestrategy.cpp:
+	.text       start:0x80241320 end:0x80241D50
+	.rodata     start:0x8036C630 end:0x8036C690
+	.data       start:0x803C56C0 end:0x803C56D8
+	.sdata      start:0x804B8940 end:0x804B8948
+	.sdata2     start:0x804BA9E0 end:0x804BAA08
+
+nw4r/ef/drawlinestrategy.cpp:
+	.text       start:0x80241D50 end:0x80242380
+	.data       start:0x803C56D8 end:0x803C56F0
+	.sdata      start:0x804B8948 end:0x804B8950
+	.sdata2     start:0x804BAA08 end:0x804BAA18
+
+nw4r/ef/drawpointstrategy.cpp:
+	.text       start:0x80242380 end:0x80242820
+	.data       start:0x803C56F0 end:0x803C5708
+	.sdata      start:0x804B8950 end:0x804B8958
+	.sdata2     start:0x804BAA18 end:0x804BAA24
+
+nw4r/ef/drawstripestrategy.cpp:
+	.text       start:0x80242820 end:0x80245EF0
+	.data       start:0x803C5708 end:0x803C5724
+	.sdata2     start:0x804BAA28 end:0x804BAA5C
+
+nw4r/ef/drawsmoothstripestrategy.cpp:
+	.text       start:0x80245EF0 end:0x8024AE80
+	.data       start:0x803C5728 end:0x803C5744
+	.bss        start:0x8042F978 end:0x8042F9A8
+	.sbss       start:0x804B92F0 end:0x804B92F4
+	.sdata2     start:0x804BAA60 end:0x804BAA94
+
 nw4r/ut/List.cpp:
 	.text       start:0x80292D00 end:0x80292F5C
 
