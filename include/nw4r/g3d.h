@@ -325,6 +325,12 @@ public:
             const_cast<ResNodeData*>(ptr())->flags &= ~ResNodeData::FLAG_VISIBLE;
         }
     }
+    ResNodeData::Billboard GetBillboardMode() const {
+        if (IsValid()) {
+            return static_cast<ResNodeData::Billboard>(ptr()->billboard);
+        }
+        return ResNodeData::BILLBOARD_OFF;
+    }
     bool IsVisible() const {
         if (IsValid()) {
             return ptr()->flags & ResNodeData::FLAG_VISIBLE;
@@ -367,9 +373,37 @@ struct ResMdlInfoData {
     math::_VEC3 volumeMax;
 };
 
+// What program made a model decides how the scale of a node changes its children
+enum ScalingRule {
+    SCALINGRULE_STANDARD,
+    SCALINGRULE_SOFTIMAGE,
+    SCALINGRULE_MAYA,
+};
+
 class ResMdlInfo : public ResCommon<const ResMdlInfoData> {
 public:
+    // How exact the normals are in the vertices that follow several nodes
+    enum EnvelopeMatrixMode {
+        ENVELOPE_NORMAL,
+        ENVELOPE_APPROXIMATE,
+        ENVELOPE_EXACT,
+    };
+
     explicit ResMdlInfo(const void* data) : ResCommon<const ResMdlInfoData>(data) {}
+
+    ScalingRule GetScalingRule() const { return static_cast<ScalingRule>(ref().scalingRule); }
+    EnvelopeMatrixMode GetEnvelopeMatrixMode() const {
+        return static_cast<EnvelopeMatrixMode>(ref().envelopeMatrixMode);
+    }
+    u32 GetNumViewMtx() const { return ref().viewMatrixCount; }
+    u32 GetNumPosNrmMtx() const { return *GetMatrixNodes(); }
+    // Negative for the matrix of several nodes
+    s32 GetNodeIDFromMtxID(u32 id) const { return reinterpret_cast<const s32*>(GetMatrixNodes() + 1)[id]; }
+
+private:
+    const u32* GetMatrixNodes() const {
+        return reinterpret_cast<const u32*>(reinterpret_cast<const u8*>(&ref()) + ref().matrixNodesOffset);
+    }
 };
 
 struct ResMdlData {

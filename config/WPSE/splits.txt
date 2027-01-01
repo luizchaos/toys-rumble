@@ -1885,6 +1885,12 @@ nw4r/g3d/workmem.cpp:
 	.text       start:0x80261D70 end:0x80261DBC
 	.bss        start:0x80434F80 end:0x8044CF80
 
+nw4r/g3d/calcworld.cpp:
+	.text       start:0x80261DC0 end:0x8026287C
+	.data       start:0x803C5EC0 end:0x803C5ED0
+	.sdata      start:0x804B8970 end:0x804B8978
+	.sdata2     start:0x804BAC90 end:0x804BAC98
+
 nw4r/g3d/camera.cpp:
 	.text       start:0x80264720 end:0x8026561C
 	.sdata2     start:0x804BACA8 end:0x804BACD8

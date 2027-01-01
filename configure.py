@@ -987,6 +987,7 @@ config.libs = [
             Object(Matching, "nw4r/g3d/gpu.cpp"),
             Object(Matching, "nw4r/g3d/scnroot.cpp"),
             Object(Matching, "nw4r/g3d/scngroupex.cpp"),
+            Object(Matching, "nw4r/g3d/calcworld.cpp"),
             # With the options of the game
             Object(Matching, "nw4r/ut/CntFileStream.cpp", cflags=cflags_game),
         ],

@@ -79,7 +79,10 @@ def plan_chunks(root, objects, reference_elf, target_size):
         if fits:
             for section, (start, alignment) in placed.items():
                 anchor = first_start.get(section, start)
-                if anchor % max(alignment, max_align.get(section, 1)) != 0:
+                # The final link drops the copies of shared data that come before in the chunk, so the padding of a
+                # section with a large alignment is only right at the start of a chunk
+                is_first_large = alignment > 16 and alignment > max_align.get(section, 1)
+                if is_first_large or anchor % max(alignment, max_align.get(section, 1)) != 0:
                     fits = False
                     break
         if not fits and current:

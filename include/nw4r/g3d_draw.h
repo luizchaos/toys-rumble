@@ -7,6 +7,122 @@
 
 namespace nw4r {
 namespace g3d {
+
+// The commands of a model: what to calculate and to draw, in order. The numbers have no alignment.
+namespace ResByteCodeData {
+
+enum OpCode {
+    NOOP,
+    END,
+    CALC,
+    WEIGHT,
+    DRAW,
+    EVPMTX,
+    MTXDUP,
+};
+
+// The position of a node
+struct CalcParams {
+    u8 code;
+    u8 nodeHigh;
+    u8 nodeLow;
+    u8 parentHigh;
+    u8 parentLow;
+};
+
+// A matrix for the vertices that follow several nodes. `count` entries go after it.
+struct WeightParams {
+    u8 code;
+    u8 targetHigh;
+    u8 targetLow;
+    u8 count;
+};
+
+struct WeightEntry {
+    u8 matrixHigh;
+    u8 matrixLow;
+    u8 weight[4]; // A float
+};
+
+// The matrix of a node for the next weights
+struct EvpMtxParams {
+    u8 code;
+    u8 matrixHigh;
+    u8 matrixLow;
+    u8 nodeHigh;
+    u8 nodeLow;
+};
+
+struct MtxDupParams {
+    u8 code;
+    u8 targetHigh;
+    u8 targetLow;
+    u8 sourceHigh;
+    u8 sourceLow;
+};
+
+} // namespace ResByteCodeData
+
+// Changes the matrix of a node from a callback
+class WorldMtxManip {
+public:
+    WorldMtxManip(math::MTX34* matrix, math::VEC3* scale, u32* attributes)
+        : matrix_(matrix), scale_(scale), attributes_(attributes) {}
+
+    void SetScale(float x, float y, float z);
+
+private:
+    math::MTX34* matrix_;
+    math::VEC3* scale_;
+    u32* attributes_;
+};
+
+// Calls the callback of a model for the node that it wants
+class FuncObjCalcWorld {
+public:
+    enum CallbackTiming {
+        CALLBACK_TIMING_A = 1 << 0,
+        CALLBACK_TIMING_B = 1 << 1,
+        CALLBACK_TIMING_C = 1 << 2,
+    };
+
+    FuncObjCalcWorld(ICalcWorldCallback* callback, u32 timing, u32 node)
+        : callback_(callback), timing_(timing), node_(node) {}
+    ~FuncObjCalcWorld() {}
+
+    u16 GetCallbackNodeID() const { return node_; }
+    void SetCallbackNodeID(u16 node) { node_ = node; }
+
+    void CheckCallbackA(u32 node, ChrAnmResult* result, ResMdl model) {
+        if (node == node_ && (timing_ & CALLBACK_TIMING_A)) {
+            callback_->ExecCallbackA(result, model, this);
+        }
+    }
+    void CheckCallbackB(u32 node, math::MTX34* matrix, math::VEC3* scale, u32* attributes, ResMdl model) {
+        if (node == node_ && (timing_ & CALLBACK_TIMING_B)) {
+            WorldMtxManip manip(matrix, scale, attributes);
+            callback_->ExecCallbackB(&manip, model, this);
+        }
+    }
+    void CheckCallbackC(math::MTX34* matrices, ResMdl model) {
+        if (timing_ & CALLBACK_TIMING_C) {
+            callback_->ExecCallbackC(matrices, model, this);
+        }
+    }
+
+private:
+    ICalcWorldCallback* callback_;
+    u8 timing_;
+    u16 node_;
+};
+
+// The positions of all the nodes, and the WorldMtxAttr of each one
+void CalcWorld(math::MTX34* matrices, u32* attributes, const u8* code, const math::MTX34* base, ResMdl model,
+               AnmObjChr* animation, FuncObjCalcWorld* function, u32 rootAttributes);
+void CalcWorld(math::MTX34* matrices, u32* attributes, const u8* code, const math::MTX34* base, ResMdl model,
+               AnmObjChr* animation, FuncObjCalcWorld* function);
+// The matrices for the vertices that follow several nodes
+void CalcSkinning(math::MTX34* matrices, u32* attributes, const ResMdl model, const u8* code);
 namespace detail {
 
 // These return if the matrix has an inverse
