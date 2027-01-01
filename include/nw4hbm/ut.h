@@ -73,6 +73,121 @@ struct Rect {
     float bottom;
 };
 
+namespace detail {
+
+class LinkListImpl;
+
+} // namespace detail
+
+// A member of an object that can be in a list
+class LinkListNode {
+public:
+    LinkListNode() : next_(NULL), prev_(NULL) {}
+
+    LinkListNode* GetNext() const { return next_; }
+    LinkListNode* GetPrev() const { return prev_; }
+
+private:
+    friend class detail::LinkListImpl;
+
+    LinkListNode(const LinkListNode&);
+    LinkListNode& operator=(const LinkListNode&);
+
+    LinkListNode* next_;
+    LinkListNode* prev_;
+};
+
+namespace detail {
+
+// The same functions for the lists of all types. The nodes form a ring that starts and ends in `end_`.
+class LinkListImpl {
+public:
+    class Iterator {
+    public:
+        explicit Iterator(LinkListNode* node) : node_(node) {}
+
+        LinkListNode* operator->() const { return node_; }
+        Iterator& operator++() {
+            node_ = node_->GetNext();
+            return *this;
+        }
+
+        friend bool operator==(Iterator a, Iterator b) { return a.node_ == b.node_; }
+
+    private:
+        friend class LinkListImpl;
+
+        LinkListNode* node_;
+    };
+
+    u32 GetSize() const { return size_; }
+    bool IsEmpty() const { return size_ == 0; }
+    void Clear();
+
+protected:
+    LinkListImpl() : size_(0) {
+        end_.next_ = &end_;
+        end_.prev_ = &end_;
+    }
+    ~LinkListImpl();
+
+    Iterator GetBeginIter() { return Iterator(end_.GetNext()); }
+    Iterator GetEndIter() { return Iterator(&end_); }
+
+    // Return the node after the change
+    Iterator Insert(Iterator position, LinkListNode* node);
+    Iterator Erase(Iterator position);
+    Iterator Erase(LinkListNode* node);
+    Iterator Erase(Iterator begin, Iterator end);
+
+private:
+    u32 size_;
+    LinkListNode end_;
+};
+
+} // namespace detail
+
+// `OFFSET` is the position of the node inside the object
+template <typename T, int OFFSET> class LinkList : public detail::LinkListImpl {
+public:
+    class Iterator {
+    public:
+        explicit Iterator(detail::LinkListImpl::Iterator position) : position_(position) {}
+
+        T* operator->() const {
+            return reinterpret_cast<T*>(reinterpret_cast<char*>(position_.operator->()) - OFFSET);
+        }
+        T& operator*() const { return *operator->(); }
+        Iterator& operator++() {
+            ++position_;
+            return *this;
+        }
+
+        friend bool operator==(Iterator a, Iterator b) { return a.position_ == b.position_; }
+        friend bool operator!=(Iterator a, Iterator b) { return !(a == b); }
+
+    private:
+        friend class LinkList;
+
+        detail::LinkListImpl::Iterator position_;
+    };
+
+    Iterator GetBeginIter() { return Iterator(detail::LinkListImpl::GetBeginIter()); }
+    Iterator GetEndIter() { return Iterator(detail::LinkListImpl::GetEndIter()); }
+
+    Iterator Insert(Iterator position, T* object) {
+        LinkListNode* node = reinterpret_cast<LinkListNode*>(reinterpret_cast<char*>(object) + OFFSET);
+        return Iterator(detail::LinkListImpl::Insert(position.position_, node));
+    }
+    void PushBack(T* object) { Insert(GetEndIter(), object); }
+
+    Iterator Erase(Iterator position) { return Iterator(detail::LinkListImpl::Erase(position.position_)); }
+    Iterator Erase(T* object) {
+        return Iterator(detail::LinkListImpl::Erase(
+            reinterpret_cast<LinkListNode*>(reinterpret_cast<char*>(object) + OFFSET)));
+    }
+};
+
 // Reads the characters of a text, in the encoding of the font
 class CharStrmReader {
 public:
@@ -93,7 +208,7 @@ public:
 
 private:
     template <typename T> T GetChar(int offset) const { return static_cast<const T*>(position_)[offset]; }
-    template <typename T> void Skip(int count) { position_ = static_cast<const T*>(position_) + count; }
+    template <typename T> void Skip(int count) { static_cast<const T*>(position_) += count; }
 
     const void* position_;
     ReadFunc read_;
@@ -162,6 +277,115 @@ public:
 
 private:
     CharStrmReader::ReadFunc read_;
+};
+
+// The parts of a font file (.brfnt), which is a resource in the memory. The pointers start as offsets.
+struct FontTextureGlyph {
+    u8 cellWidth;
+    u8 cellHeight;
+    s8 baselinePosition;
+    u8 maxCharWidth;
+    u32 sheetSize;
+    u16 sheetCount;
+    u16 sheetFormat;
+    u16 cellsPerRow;
+    u16 cellsPerColumn;
+    u16 sheetWidth;
+    u16 sheetHeight;
+    u8* sheets;
+};
+
+struct FontWidth {
+    u16 firstIndex;
+    u16 lastIndex;
+    FontWidth* next;
+    CharWidths widths[];
+};
+
+struct FontCodeMap {
+    u16 firstCharacter;
+    u16 lastCharacter;
+    u16 method; // FontMapMethod
+    u16 reserved;
+    FontCodeMap* next;
+    u16 data[];
+};
+
+struct FontInformation {
+    u8 type;
+    s8 lineFeed;
+    u16 alternateIndex;
+    CharWidths defaultWidths;
+    u8 encoding;
+    FontTextureGlyph* glyph;
+    FontWidth* widths;
+    FontCodeMap* map;
+    u8 height;
+    u8 width;
+    u8 ascent;
+};
+
+struct BinaryFileHeader;
+
+namespace detail {
+
+class ResFontBase : public Font {
+public:
+    ResFontBase();
+    virtual ~ResFontBase();
+
+    virtual int GetWidth() const;
+    virtual int GetHeight() const;
+    virtual int GetAscent() const;
+    virtual int GetDescent() const;
+    virtual int GetBaselinePos() const;
+    virtual int GetCellHeight() const;
+    virtual int GetCellWidth() const;
+    virtual int GetMaxCharWidth() const;
+    virtual Type GetType() const;
+    virtual GXTexFmt GetTextureFormat() const;
+    virtual int GetLineFeed() const;
+    virtual CharWidths GetDefaultCharWidths() const;
+    virtual void SetDefaultCharWidths(const CharWidths& widths);
+    virtual bool SetAlternateChar(u16 character);
+    virtual void SetLineFeed(int height);
+    virtual int GetCharWidth(u16 character) const;
+    virtual CharWidths GetCharWidths(u16 character) const;
+    virtual void GetGlyph(Glyph* glyph, u16 character) const;
+    virtual FontEncoding GetEncoding() const;
+
+    bool IsManaging(const void* buffer) const { return resource_ == buffer; }
+
+protected:
+    static const u16 GLYPH_INDEX_NONE = 0xFFFF;
+
+    void SetResourceBuffer(void* buffer, FontInformation* information);
+    void* RemoveResourceBuffer();
+
+    u16 GetGlyphIndex(u16 character) const; // The alternate one for the characters that the font lacks
+    u16 FindGlyphIndex(u16 character) const;
+    u16 FindGlyphIndex(const FontCodeMap* map, u16 character) const;
+    const CharWidths& GetCharWidthsFromIndex(u16 index) const;
+    const CharWidths& GetCharWidthsFromIndex(const FontWidth* width, u16 index) const;
+    void GetGlyphFromIndex(Glyph* glyph, u16 index) const;
+
+    void* resource_;
+    FontInformation* information_;
+};
+
+} // namespace detail
+
+// A font file (.brfnt). The file must stay in memory.
+class ResFont : public detail::ResFontBase {
+public:
+    ResFont();
+    virtual ~ResFont();
+
+    bool SetResource(void* file);
+    void RemoveResource();
+
+private:
+    static FontInformation* Rebuild(BinaryFileHeader* file); // Changes the offsets to pointers
 };
 
 // Draws one character at a time

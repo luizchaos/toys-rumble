@@ -43,6 +43,9 @@ typedef struct OSFontHeader {
 u16 OSGetFontEncode(void);
 u16 OSSetFontEncode(u16 encode);
 u32 OSLoadFont(OSFontHeader* font, void* work);
+BOOL OSInitFont(OSFontHeader* font);
+const char* OSGetFontTexture(const char* string, void** image, s32* x, s32* y, s32* width);
+const char* OSGetFontWidth(const char* string, s32* width);
 const char* OSGetFontTexel(const char* string, void* image, s32 pos, s32 stride, s32* width);
 
 #ifdef __cplusplus

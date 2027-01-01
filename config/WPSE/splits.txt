@@ -914,10 +914,34 @@ revolution/hbm/HBMFrameController.cpp:
 	.rodata     start:0x80366A40 end:0x80366A48
 	.data       start:0x803B9FF0 end:0x803BA018
 
+nw4hbm/ut/BinaryFile.cpp:
+	.text       start:0x80191B30 end:0x80191BA4
+
+nw4hbm/ut/CharStrmReader.cpp:
+	.text       start:0x80191BB0 end:0x80191CD0
+
 nw4hbm/ut/CharWriter.cpp:
 	.text       start:0x80191CD0 end:0x801936CC
 	.rodata     start:0x80366F28 end:0x80366F48
 	.bss        start:0x803E9C18 end:0x803E9C30
+
+nw4hbm/ut/Font.cpp:
+	.text       start:0x801936D0 end:0x80193774
+	.data       start:0x803BCC18 end:0x803BCC48
+
+nw4hbm/ut/LinkList.cpp:
+	.text       start:0x80193780 end:0x801938DC
+
+nw4hbm/ut/List.cpp:
+	.text       start:0x801938E0 end:0x80193A50
+
+nw4hbm/ut/ResFont.cpp:
+	.text       start:0x80193A50 end:0x80193D4C
+	.data       start:0x803BCC48 end:0x803BCD28
+
+nw4hbm/ut/ResFontBase.cpp:
+	.text       start:0x80193D50 end:0x80194398
+	.data       start:0x803BCD28 end:0x803BCDE8
 
 nw4hbm/ut/TagProcessorBase.cpp:
 	.text       start:0x801943A0 end:0x80194E58
@@ -1440,6 +1464,18 @@ revolution/fa/pf_w_fsexec.c:
 revolution/fa/pf_w_fsnext.c:
 	.text       start:0x8021BEF0 end:0x8021BF14
 
+nw4r/ut/List.cpp:
+	.text       start:0x80292D00 end:0x80292F5C
+
+nw4r/ut/LinkList.cpp:
+	.text       start:0x80292F60 end:0x802930F0
+
+nw4r/ut/BinaryFile.cpp:
+	.text       start:0x802930F0 end:0x80293164
+
+nw4r/ut/CharStrmReader.cpp:
+	.text       start:0x80293170 end:0x80293290
+
 nw4r/ut/TagProcessorBase.cpp:
 	.text       start:0x80293290 end:0x80293BE4
 	.data       start:0x803C6960 end:0x803C6988
@@ -1465,6 +1501,27 @@ nw4r/ut/NandFileStream.cpp:
 	.ctors      start:0x80352A78 end:0x80352A7C
 	.data       start:0x803C6988 end:0x803C69E8
 	.sbss       start:0x804B93D0 end:0x804B93D8
+
+nw4r/ut/Font.cpp:
+	.text       start:0x80294490 end:0x80294534
+	.data       start:0x803C69E8 end:0x803C6A18
+
+nw4r/ut/RomFont.cpp:
+	.text       start:0x80294540 end:0x80294C20
+	.data       start:0x803C6A18 end:0x803C6AE8
+	.sdata      start:0x804B89F8 end:0x804B8A00
+
+nw4r/ut/ResFontBase.cpp:
+	.text       start:0x80294C20 end:0x80295578
+	.data       start:0x803C6AE8 end:0x803C6B58
+
+nw4r/ut/ResFont.cpp:
+	.text       start:0x80295580 end:0x8029588C
+	.data       start:0x803C6B58 end:0x803C6BB8
+
+nw4r/ut/PairFont.cpp:
+	.text       start:0x80297710 end:0x802983C4
+	.data       start:0x803C6CB0 end:0x803C6D20
 
 nw4r/ut/CharWriter.cpp:
 	.text       start:0x802983D0 end:0x8029A78C

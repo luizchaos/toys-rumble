@@ -30,6 +30,12 @@ template <typename T> inline T RoundUp(T value, unsigned int alignment) {
     return (alignment + value - 1) & ~(alignment - 1);
 }
 
+// Bits of `value` from `position` on, with 0 for the lowest one
+template <typename T> inline T BitExtract(T value, int position, int length) {
+    const T mask = (1 << length) - 1;
+    return (value >> position) & mask;
+}
+
 struct Color : GXColor {
     Color() { *this = 0xFFFFFFFF; }
     Color(u32 rgba) { *this = rgba; }
@@ -91,6 +97,12 @@ private:
 
 } // namespace
 
+namespace detail {
+
+class LinkListImpl;
+
+} // namespace detail
+
 // A member of an object that can be in a list
 class LinkListNode {
 public:
@@ -100,6 +112,8 @@ public:
     LinkListNode* GetPrev() const { return prev_; }
 
 private:
+    friend class detail::LinkListImpl;
+
     LinkListNode(const LinkListNode&);
     LinkListNode& operator=(const LinkListNode&);
 
@@ -125,16 +139,30 @@ public:
         friend bool operator==(Iterator a, Iterator b) { return a.node_ == b.node_; }
 
     private:
+        friend class LinkListImpl;
+
         LinkListNode* node_;
     };
 
+    u32 GetSize() const { return size_; }
+    bool IsEmpty() const { return size_ == 0; }
+    void Clear();
+
 protected:
+    LinkListImpl() : size_(0) {
+        end_.next_ = &end_;
+        end_.prev_ = &end_;
+    }
     ~LinkListImpl();
 
     Iterator GetBeginIter() { return Iterator(end_.GetNext()); }
     Iterator GetEndIter() { return Iterator(&end_); }
 
+    // Return the node after the change
     Iterator Insert(Iterator position, LinkListNode* node);
+    Iterator Erase(Iterator position);
+    Iterator Erase(LinkListNode* node);
+    Iterator Erase(Iterator begin, Iterator end);
 
 private:
     u32 size_;
@@ -176,6 +204,12 @@ public:
         return Iterator(detail::LinkListImpl::Insert(position.position_, node));
     }
     void PushBack(T* object) { Insert(GetEndIter(), object); }
+
+    Iterator Erase(Iterator position) { return Iterator(detail::LinkListImpl::Erase(position.position_)); }
+    Iterator Erase(T* object) {
+        return Iterator(detail::LinkListImpl::Erase(
+            reinterpret_cast<LinkListNode*>(reinterpret_cast<char*>(object) + OFFSET)));
+    }
 };
 
 namespace detail {
@@ -259,6 +293,9 @@ public:
     u16 ReadNextCharSJIS();
 
 private:
+    template <typename T> T GetChar(int offset) const { return static_cast<const T*>(position_)[offset]; }
+    template <typename T> void Skip(int count) { static_cast<const T*>(position_) += count; }
+
     const void* position_;
     ReadFunc read_;
 };
@@ -308,7 +345,53 @@ private:
     CharStrmReader::ReadFunc read_;
 };
 
-struct FontInformation;
+// The parts of a font file (.brfnt), which is a resource in the memory. The pointers start as offsets.
+struct FontTextureGlyph {
+    u8 cellWidth;
+    u8 cellHeight;
+    s8 baselinePosition;
+    u8 maxCharWidth;
+    u32 sheetSize;
+    u16 sheetCount;
+    u16 sheetFormat;
+    u16 cellsPerRow;
+    u16 cellsPerColumn;
+    u16 sheetWidth;
+    u16 sheetHeight;
+    u8* sheets;
+};
+
+struct FontWidth {
+    u16 firstIndex;
+    u16 lastIndex;
+    FontWidth* next;
+    CharWidths widths[];
+};
+
+struct FontCodeMap {
+    u16 firstCharacter;
+    u16 lastCharacter;
+    u16 method; // FontMapMethod
+    u16 reserved;
+    FontCodeMap* next;
+    u16 data[];
+};
+
+struct FontInformation {
+    u8 type;
+    s8 lineFeed;
+    u16 alternateIndex;
+    CharWidths defaultWidths;
+    u8 encoding;
+    FontTextureGlyph* glyph;
+    FontWidth* widths;
+    FontCodeMap* map;
+    u8 height;
+    u8 width;
+    u8 ascent;
+};
+
+struct BinaryFileHeader;
 
 namespace detail {
 
@@ -338,7 +421,21 @@ public:
     virtual bool HasGlyph(u16 character) const;
     virtual FontEncoding GetEncoding() const;
 
-private:
+    bool IsManaging(const void* buffer) const { return resource_ == buffer; }
+
+protected:
+    static const u16 GLYPH_INDEX_NONE = 0xFFFF;
+
+    void SetResourceBuffer(void* buffer, FontInformation* information);
+    void* RemoveResourceBuffer();
+
+    u16 GetGlyphIndex(u16 character) const; // The alternate one for the characters that the font lacks
+    u16 FindGlyphIndex(u16 character) const;
+    u16 FindGlyphIndex(const FontCodeMap* map, u16 character) const;
+    const CharWidths& GetCharWidthsFromIndex(u16 index) const;
+    const CharWidths& GetCharWidthsFromIndex(const FontWidth* width, u16 index) const;
+    void GetGlyphFromIndex(Glyph* glyph, u16 index) const;
+
     void* resource_;
     FontInformation* information_;
     mutable u16 lastCharacter_;
@@ -368,7 +465,10 @@ public:
     virtual ~ResFont();
 
     bool SetResource(void* file);
-    void* RemoveResource();
+    void RemoveResource();
+
+private:
+    static FontInformation* Rebuild(BinaryFileHeader* file); // Changes the offsets to pointers
 };
 
 // A compressed font file (.brfna), split in groups of glyphs. The font uses its own buffer, not the file.
@@ -416,9 +516,48 @@ public:
     void* Unload();
 
 private:
+    void MakeCharPtr(char* text, u16 character) const;
+    u16 HandleUndefinedChar(u16 character) const;
+
     OSFontHeader* header_;
     CharWidths defaultWidths_;
     u16 alternateCharacter_;
+
+    static u16 sFontEncode;
+};
+
+// Two fonts as one. The first one has the preference.
+class PairFont : public Font {
+public:
+    PairFont(Font* first, Font* second);
+    virtual ~PairFont();
+
+    virtual int GetWidth() const;
+    virtual int GetHeight() const;
+    virtual int GetAscent() const;
+    virtual int GetDescent() const;
+    virtual int GetBaselinePos() const;
+    virtual int GetBaselinePos(u16 character) const;
+    virtual int GetCellHeight() const;
+    virtual int GetCellWidth() const;
+    virtual int GetMaxCharWidth() const;
+    virtual Type GetType() const;
+    virtual GXTexFmt GetTextureFormat() const;
+    virtual int GetLineFeed() const;
+    virtual CharWidths GetDefaultCharWidths() const;
+    virtual void SetDefaultCharWidths(const CharWidths& widths);
+    virtual bool SetAlternateChar(u16 character);
+    virtual void SetLineFeed(int height);
+    virtual int GetCharWidth(u16 character) const;
+    virtual CharWidths GetCharWidths(u16 character) const;
+    virtual void GetGlyph(Glyph* glyph, u16 character) const;
+    virtual bool HasGlyph(u16 character) const;
+    virtual FontEncoding GetEncoding() const;
+
+private:
+    Font* first_;
+    Font* second_;
+    bool isAlternateInFirst_;
 };
 
 // Draws one character at a time, now or in a display list
