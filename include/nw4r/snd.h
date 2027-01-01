@@ -9,6 +9,8 @@
 #include "revolution/ax.h"
 #include "revolution/axfx.h"
 #include "revolution/mem.h"
+#include "revolution/os/OSAlarm.h"
+#include "revolution/wenc.h"
 #include "revolution/wpad.h"
 
 namespace nw4r {
@@ -1213,8 +1215,68 @@ private:
 // The speaker of a Wii Remote
 class RemoteSpeaker {
 public:
+    enum { SAMPLES_PER_PACKET = 40 };
+
+    RemoteSpeaker();
+
+    void InitParam();
     bool Setup(WPADCallback callback);
     void Shutdown(WPADCallback callback);
+    bool EnableOutput(bool enable);
+    bool IsEnabledOutput() const;
+    void Update();
+    void UpdateStreamData(const s16* samples);
+    bool IsAvailable() const { return state_ == STATE_PLAY; }
+    void SetChannelIndex(int channel) { channel_ = channel; }
+
+private:
+    enum State {
+        STATE_INVALID,
+        STATE_EXEC_ON,
+        STATE_ON,
+        STATE_EXEC_PLAY,
+        STATE_PLAY,
+        STATE_EXEC_OFF,
+        STATE_OFF,
+    };
+
+    enum Command {
+        COMMAND_NONE,
+        COMMAND_ON,
+        COMMAND_PLAY,
+        COMMAND_OFF,
+    };
+
+    enum { ENCODED_PACKET_SIZE = (SAMPLES_PER_PACKET + 1) / 2 };
+
+    void ClearParam();
+    void ExecCommand(Command command);
+    bool IsAllSampleZero(const s16* samples);
+    void NotifyCallback(s32 chan, s32 result);
+
+    static void SpeakerOnCallback(s32 chan, s32 result);
+    static void SpeakerPlayCallback(s32 chan, s32 result);
+    static void SpeakerOffCallback(s32 chan, s32 result);
+    static void ContinueAlarmHandler(OSAlarm* alarm, OSContext* context);
+    static void IntervalAlarmHandler(OSAlarm* alarm, OSContext* context);
+
+    bool isSetUp_;
+    bool isPlaying_;
+    bool isEnabled_;
+    bool isFirstEncode_;
+    bool isCallbackValid_;
+    bool isCommandBusy_;
+    bool isContinuous_;
+    volatile bool isInterval_;
+    State state_;
+    Command userCommand_;
+    Command internalCommand_;
+    WENCState encoder_;
+    int channel_;
+    WPADCallback callback_;
+    OSAlarm continueAlarm_;
+    OSAlarm intervalAlarm_;
+    s64 continueStartTime_;
 };
 
 namespace detail {
@@ -1224,6 +1286,22 @@ public:
     static RemoteSpeakerManager& GetInstance();
 
     RemoteSpeaker& GetRemoteSpeaker(int channel);
+    void Setup();
+    void Shutdown();
+
+private:
+    enum {
+        ALARM_FREQUENCY = 150,
+        ALARM_PERIOD_NS = static_cast<int>(1.0f / ALARM_FREQUENCY * 1000 * 1000 * 1000),
+    };
+
+    RemoteSpeakerManager();
+
+    static void RemoteSpeakerAlarmProc(OSAlarm* alarm, OSContext* context);
+
+    bool isSetUp_;
+    OSAlarm alarm_;
+    RemoteSpeaker speakers_[WPAD_MAX_CONTROLLERS];
 };
 
 } // namespace detail

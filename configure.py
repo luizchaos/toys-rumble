@@ -1065,6 +1065,10 @@ config.libs = [
             Object(Matching, "nw4r/snd/SoundActor.cpp"),
             Object(Matching, "nw4r/snd/Sound3DActor.cpp"),
             Object(Matching, "nw4r/snd/SoundArchivePlayer.cpp"),
+            Object(Matching, "nw4r/snd/RemoteSpeaker.cpp"),
+            Object(Matching, "nw4r/snd/RemoteSpeakerManager.cpp"),
+            Object(Matching, "nw4r/snd/SoundSystem.cpp"),
+            Object(Matching, "nw4r/snd/NandSoundArchive.cpp"),
             # With the options of the game
             Object(Matching, "nw4r/ut/CntFileStream.cpp", cflags=cflags_game),
         ],

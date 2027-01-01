@@ -2123,9 +2123,20 @@ nw4r/snd/MmlSeqTrackAllocator.cpp:
 	.text       start:0x8027E0C0 end:0x8027E210
 	.data       start:0x803C6580 end:0x803C6598
 
+nw4r/snd/NandSoundArchive.cpp:
+	.text       start:0x8027E210 end:0x8027E2A8
+
 nw4r/snd/PlayerHeap.cpp:
 	.text       start:0x8027E2B0 end:0x8027E4CC
 	.data       start:0x803C6598 end:0x803C65A8
+
+nw4r/snd/RemoteSpeaker.cpp:
+	.text       start:0x8027E4D0 end:0x8027EE60
+
+nw4r/snd/RemoteSpeakerManager.cpp:
+	.text       start:0x8027EE60 end:0x8027F0F8
+	.bss        start:0x8044D410 end:0x8044D6E8
+	.sbss       start:0x804B9368 end:0x804B9370
 
 nw4r/snd/SeqFile.cpp:
 	.text       start:0x8027F100 end:0x8027F238
@@ -2205,6 +2216,14 @@ nw4r/snd/SoundPlayer.cpp:
 
 nw4r/snd/SoundStartable.cpp:
 	.text       start:0x802888D0 end:0x80288930
+
+nw4r/snd/SoundSystem.cpp:
+	.text       start:0x80288930 end:0x80288CB8
+	.ctors      start:0x80352A60 end:0x80352A64
+	.data       start:0x803C6788 end:0x803C67D0
+	.bss        start:0x8044DD40 end:0x8044E070
+	.sdata      start:0x804B89E8 end:0x804B89EC
+	.sbss       start:0x804B9380 end:0x804B9388
 
 nw4r/snd/SoundThread.cpp:
 	.text       start:0x80288CC0 end:0x802893C0
