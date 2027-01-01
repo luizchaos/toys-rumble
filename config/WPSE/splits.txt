@@ -3226,9 +3226,24 @@ revolution/gd/GDTexture.c:
 	.sdata      start:0x804B8F48 end:0x804B8F80
 	.sdata2     start:0x804BB640 end:0x804BB648
 
+Runtime.PPCEABI.H/__mem.c:
+	.init       start:0x80004364 end:0x800046E4
+	.text       start:0x8033F974 end:0x8033F990
+
+Runtime.PPCEABI.H/__va_arg.c:
+	.text       start:0x8033F990 end:0x8033FA58
+
 Runtime.PPCEABI.H/global_destructor_chain.c:
 	.text       start:0x8033FA58 end:0x8033FAB8
 	.sbss       start:0x804B9BB8 end:0x804B9BC0
+
+Runtime.PPCEABI.H/ptmf.c:
+	.text       start:0x8034003C end:0x80340094
+	.rodata     start:0x803982A8 end:0x803982B4
+
+Runtime.PPCEABI.H/runtime.c:
+	.text       start:0x8034033C end:0x80340B24
+	.rodata     start:0x80398310 end:0x80398328
 
 Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
 	.text       start:0x80340B24 end:0x80340B94
