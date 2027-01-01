@@ -23,6 +23,16 @@ float Atan2FIdx(float y, float x);
 
 void SinCosFIdx(float* sin, float* cos, float angle);
 
+// `positive` when value >= 0
+inline float FSelect(register float value, register float positive, register float negative) {
+    register float result;
+
+    asm {
+        fsel result, value, positive, negative
+    }
+    return result;
+}
+
 inline float SinDeg(float degrees) {
     return SinFIdx(degrees * (256.0f / 360.0f));
 }

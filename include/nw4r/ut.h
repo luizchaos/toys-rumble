@@ -1,9 +1,13 @@
 #ifndef NW4R_UT_H
 #define NW4R_UT_H
 
+#include "nw4r/math.h"
 #include "revolution/gx.h"
 #include "revolution/os/OSFont.h"
+#include <stdarg.h>
 #include <stddef.h>
+#include <stdio.h>
+#include <wchar.h>
 
 namespace nw4r {
 namespace ut {
@@ -11,6 +15,10 @@ namespace ut {
 // Unlike std::max, receives copies
 template <typename T> inline T Max(T a, T b) {
     return a < b ? b : a;
+}
+
+template <typename T> inline T Min(T a, T b) {
+    return a > b ? b : a;
 }
 
 template <typename T> inline T Clamp(T value, T low, T high) {
@@ -55,6 +63,18 @@ struct Rect {
 
     float GetWidth() const { return right - left; }
     float GetHeight() const { return bottom - top; }
+
+    // Exchanges the sides that are in the wrong order
+    void Normalize() {
+        const float l = left;
+        const float t = top;
+        const float r = right;
+        const float b = bottom;
+        left = math::FSelect(r - l, l, r);
+        right = math::FSelect(r - l, r, l);
+        top = math::FSelect(b - t, t, b);
+        bottom = math::FSelect(b - t, b, t);
+    }
 };
 
 namespace {
@@ -225,6 +245,14 @@ class CharStrmReader {
 public:
     typedef u16 (CharStrmReader::*ReadFunc)();
 
+    explicit CharStrmReader(ReadFunc read) : position_(NULL), read_(read) {}
+    ~CharStrmReader() { return; } // Without the statement, the compiler drops the calls
+
+    u16 Next() { return (this->*read_)(); }
+    const void* GetCurrentPos() const { return position_; }
+    void Set(const char* text) { position_ = text; }
+    void Set(const wchar_t* text) { position_ = text; }
+
     u16 ReadNextCharUTF8();
     u16 ReadNextCharUTF16();
     u16 ReadNextCharCP1252();
@@ -270,6 +298,11 @@ public:
     virtual FontEncoding GetEncoding() const = 0;
 
     void InitReaderFunc(FontEncoding encoding);
+
+    CharStrmReader GetCharStrmReader() const __attribute__((never_inline)) {
+        CharStrmReader reader(read_);
+        return reader;
+    }
 
 private:
     CharStrmReader::ReadFunc read_;
@@ -388,7 +421,7 @@ private:
     u16 alternateCharacter_;
 };
 
-// Draws one character at a time
+// Draws one character at a time, now or in a display list
 class CharWriter {
 public:
     enum GradationMode {
@@ -400,38 +433,130 @@ public:
     CharWriter();
     ~CharWriter();
 
-    float GetScaleX() const { return scaleX_; }
+    void SetupGX();
+    void SetupGXForDisplayList();
+
+    // The darkest and the lightest point of the image of a character get these colors
+    void SetColorMapping(Color min, Color max) {
+        colorMapping_.min = min;
+        colorMapping_.max = max;
+    }
+    void ResetColorMapping() { SetColorMapping(COLOR_MAPPING_MIN, COLOR_MAPPING_MAX); }
+
+    GradationMode GetGradationMode() const { return textColor_.gradationMode; }
+    void SetGradationMode(GradationMode mode) {
+        textColor_.gradationMode = mode;
+        UpdateVertexColor();
+    }
+    Color GetTextColorStart() const { return textColor_.start; }
+    Color GetTextColorEnd() const { return textColor_.end; }
+    void SetTextColor(Color color) {
+        textColor_.start = color;
+        UpdateVertexColor();
+    }
+    void SetTextColor(Color start, Color end) {
+        textColor_.start = start;
+        textColor_.end = end;
+        UpdateVertexColor();
+    }
+    void EnableLinearFilter(bool atSmall, bool atLarge);
+
+    float GetScaleX() const { return scale_.x; }
+    float GetScaleY() const { return scale_.y; }
+    void SetScale(float x, float y) {
+        scale_.x = x;
+        scale_.y = y;
+    }
+
+    float GetCursorX() const { return cursor_.x; }
+    float GetCursorY() const { return cursor_.y; }
+    void SetCursorX(float x) { cursor_.x = x; }
+    void SetCursorY(float y) { cursor_.y = y; }
+    void SetCursor(float x, float y) {
+        cursor_.x = x;
+        cursor_.y = y;
+    }
+    void SetCursor(float x, float y, float z) {
+        cursor_.x = x;
+        cursor_.y = y;
+        cursor_.z = z;
+    }
+    void MoveCursorX(float distance) { cursor_.x += distance; }
+    void MoveCursorY(float distance) { cursor_.y += distance; }
+
+    // The same width for all the characters
     bool IsWidthFixed() const { return isWidthFixed_; }
     float GetFixedWidth() const { return fixedWidth_; }
+
     const Font* GetFont() const { return font_; }
     void SetFont(const Font& font) { font_ = &font; }
     void SetFontSize(float width, float height);
+    void SetFontSize(float height);
+    float GetFontWidth() const;
+    float GetFontHeight() const;
+    float GetFontAscent() const;
 
-    GradationMode GetGradationMode() const { return gradationMode_; }
-    void SetGradationMode(GradationMode mode) {
-        gradationMode_ = mode;
-        UpdateVertexColor();
-    }
-    Color GetTextColorStart() const { return textColors_[0]; }
-    Color GetTextColorEnd() const { return textColors_[1]; }
-    void SetTextColor(Color start, Color end) {
-        textColors_[0] = start;
-        textColors_[1] = end;
-        UpdateVertexColor();
-    }
+protected:
+    static const u32 COLOR_MAPPING_MIN = 0x00000000;
+    static const u32 COLOR_MAPPING_MAX = 0xFFFFFFFF;
 
-private:
+    struct ColorMapping {
+        Color min;
+        Color max;
+    };
+
+    struct VertexColor {
+        Color leftTop;
+        Color rightTop;
+        Color leftBottom;
+        Color rightBottom;
+    };
+
+    struct TextColor {
+        Color start;
+        Color end;
+        GradationMode gradationMode;
+    };
+
+    struct TextureFilter {
+        GXTexFilter atSmall;
+        GXTexFilter atLarge;
+    };
+
+    // The last texture that a writer used, to load each one only once
+    struct LoadingTexture {
+        GXTexMapID map;
+        void* texture;
+        TextureFilter filter;
+
+        void Reset() {
+            map = GX_TEXMAP_NULL;
+            texture = NULL;
+        }
+    };
+
+    static LoadingTexture sLoadingTexture;
+
+    static void ResetTextureCache() { sLoadingTexture.Reset(); }
+
+    static void SetupVertexFormat();
+    static void SetupGXDefault();
+    static void SetupGXWithColorMapping(Color min, Color max);
+    static void SetupGXForI();
+    static void SetupGXForRGBA();
+    static void SetupGXForDisplayListDefault();
+    static void SetupGXForDisplayListWithColorMapping();
+    static void SetupGXForDisplayListForI();
+    static void SetupGXForDisplayListForRGBA();
+
     void UpdateVertexColor();
 
-    Color colorMapping_[2]; // For the darkest and the lightest point
-    Color vertexColors_[4];
-    Color textColors_[2];
-    GradationMode gradationMode_;
-    float scaleX_;
-    float scaleY_;
-    float cursor_[3];
-    GXTexFilter smallFilter_;
-    GXTexFilter largeFilter_;
+    ColorMapping colorMapping_;
+    VertexColor vertexColor_;
+    TextColor textColor_;
+    math::VEC2 scale_;
+    math::VEC3 cursor_;
+    TextureFilter filter_;
     u8 unused_[2];
     u8 alpha_;
     bool isWidthFixed_;
@@ -441,25 +566,90 @@ private:
 
 template <typename C> class TagProcessorBase;
 
-// Draws whole texts
+// Draws whole texts. The functions with a format use a buffer in the stack, unless the program gives another one.
 template <typename C> class TextWriterBase : public CharWriter {
 public:
+    // One flag for the lines, one for the horizontal and one for the vertical position of the text
+    enum DrawFlag {
+        ALIGN_LINES_LEFT = 0x000,
+        ALIGN_LINES_CENTER = 0x001,
+        ALIGN_LINES_RIGHT = 0x002,
+        ALIGN_LINES_MASK = 0x003,
+
+        ORIGIN_LEFT = 0x000,
+        ORIGIN_CENTER = 0x010,
+        ORIGIN_RIGHT = 0x020,
+        ORIGIN_HORIZONTAL_MASK = 0x030,
+
+        ORIGIN_TOP = 0x000,
+        ORIGIN_MIDDLE = 0x100,
+        ORIGIN_BOTTOM = 0x200,
+        ORIGIN_BASELINE = 0x300,
+        ORIGIN_VERTICAL_MASK = 0x300,
+
+        ALL_MASK = ALIGN_LINES_MASK | ORIGIN_HORIZONTAL_MASK | ORIGIN_VERTICAL_MASK,
+    };
+
     TextWriterBase();
     ~TextWriterBase();
 
+    void SetLineHeight(float height);
+    float GetLineHeight() const;
+    float GetCharSpace() const { return charSpace_; }
     void SetCharSpace(float space) { charSpace_ = space; }
+    int GetTabWidth() const { return tabWidth_; }
+
+    float CalcFormatStringWidth(const C* format, ...) const;
+    float CalcFormatStringHeight(const C* format, ...) const;
+    void CalcFormatStringRect(Rect* rect, const C* format, ...) const;
+    void CalcVStringRect(Rect* rect, const C* format, va_list args) const;
+    float CalcStringWidth(const C* text, int length) const;
+    float CalcStringHeight(const C* text, int length) const;
+    void CalcStringRect(Rect* rect, const C* text, int length) const;
+
+    // All of them return the width of the text. Without `Mutable`, the cursor stays in the line of the origin.
+    float Printf(const C* format, ...);
+    float VPrintf(const C* format, va_list args);
+    float Print(const C* text, int length);
+    float PrintfMutable(const C* format, ...);
+    float VPrintfMutable(const C* format, va_list args);
+    float PrintMutable(const C* text, int length);
+    float PrintMutableToDisplayList(const C* text, int length);
+
+    static int VSNPrintf(char* buffer, u32 size, const char* format, va_list args) {
+        return vsnprintf(buffer, size, format, args);
+    }
+    static int VSNPrintf(wchar_t* buffer, u32 size, const wchar_t* format, va_list args) {
+        return vswprintf(buffer, size, format, args);
+    }
 
 private:
+    float CalcLineWidth(const C* text, int length);
+    bool CalcLineRectImpl(Rect* rect, const C** text, int length); // True for a line that had to break
+    void CalcStringRectImpl(Rect* rect, const C* text, int length);
+    float PrintImpl(const C* text, int length, bool isMutable);
+    float PrintToDisplayListImpl(const C* text, int length, bool isMutable);
+    float AdjustCursor(float* x, float* y, const C* text, int length);
+    bool IsDrawFlagSet(u32 mask, u32 flag) const;
+
     float widthLimit_;
     float charSpace_;
     float lineSpace_;
-    int tabWidth_;
+    int tabWidth_; // In characters
     u32 drawFlags_;
     TagProcessorBase<C>* tagProcessor_;
+
+    static C* sFormatBuffer;
+    static int sFormatBufferSize;
+    static TagProcessorBase<C> sDefaultTagProcessor;
 };
 
 // The point that the writer reached in a text
 template <typename C> struct PrintContext {
+    enum {
+        FLAG_NO_CHAR_SPACE = 1, // The control character is the first one, or follows another one
+    };
+
     TextWriterBase<C>* writer;
     const C* text;
     float originX;
@@ -486,6 +676,10 @@ public:
 
     virtual Operation Process(u16 character, Context* context);
     virtual Operation CalcRect(Rect* rect, u16 character, Context* context);
+
+private:
+    void ProcessLinefeed(Context* context);
+    void ProcessTab(Context* context);
 };
 
 } // namespace ut

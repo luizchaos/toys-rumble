@@ -30,6 +30,11 @@ static inline void GXTexCoord2f32(f32 s, f32 t) {
     GX_PUTF(t);
 }
 
+static inline void GXTexCoord2u16(u16 s, u16 t) {
+    GX_PUT16(s);
+    GX_PUT16(t);
+}
+
 static inline void GXTexCoord2s16(s16 s, s16 t) {
     GX_PUTS16(s);
     GX_PUTS16(t);

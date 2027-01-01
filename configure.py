@@ -847,6 +847,9 @@ config.libs = [
             Object(Matching, "nw4r/ut/FileStream.cpp"),
             Object(Matching, "nw4r/ut/DvdFileStream.cpp"),
             Object(Matching, "nw4r/ut/NandFileStream.cpp"),
+            Object(Matching, "nw4r/ut/TagProcessorBase.cpp"),
+            Object(Matching, "nw4r/ut/CharWriter.cpp"),
+            Object(Matching, "nw4r/ut/TextWriterBase.cpp"),
             # With the options of the game
             Object(Matching, "nw4r/ut/CntFileStream.cpp", cflags=cflags_game),
         ],
