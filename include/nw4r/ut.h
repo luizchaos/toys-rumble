@@ -29,6 +29,13 @@ inline u32 GetAddress(const void* pointer) {
 template <typename T> inline const void* AddOffset(const void* base, T offset) {
     return reinterpret_cast<const void*>(GetAddress(base) + offset);
 }
+template <typename T> inline void* AddOffset(void* base, T offset) {
+    return reinterpret_cast<void*>(GetAddress(base) + offset);
+}
+
+inline s32 GetDistance(const void* start, const void* end) {
+    return static_cast<s32>(GetAddress(end) - GetAddress(start));
+}
 
 template <typename T> inline T Abs(T value) {
     return value < 0 ? static_cast<T>(-value) : static_cast<T>(value);

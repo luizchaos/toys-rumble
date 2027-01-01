@@ -2026,6 +2026,26 @@ nw4r/snd/AxfxImpl.cpp:
 	.text       start:0x80276E40 end:0x80277038
 	.sbss       start:0x804B9340 end:0x804B9348
 
+nw4r/snd/Bank.cpp:
+	.text       start:0x80277040 end:0x802772B8
+	.sdata2     start:0x804BADC0 end:0x804BADE0
+
+nw4r/snd/BankFile.cpp:
+	.text       start:0x802772C0 end:0x80277980
+	.sdata2     start:0x804BADE0 end:0x804BADE8
+
+nw4r/snd/BasicPlayer.cpp:
+	.text       start:0x80277980 end:0x80277BC0
+	.data       start:0x803C6198 end:0x803C61C0
+	.sdata2     start:0x804BADE8 end:0x804BADF0
+
+nw4r/snd/BasicSound.cpp:
+	.text       start:0x80277BC0 end:0x8027930C
+	.ctors      start:0x80352A54 end:0x80352A58
+	.data       start:0x803C61C0 end:0x803C61F8
+	.sbss       start:0x804B9348 end:0x804B9350
+	.sdata2     start:0x804BADF0 end:0x804BAE00
+
 nw4r/snd/BiquadFilterPreset.cpp:
 	.text       start:0x80279310 end:0x80279750
 	.rodata     start:0x8036C9D8 end:0x8036DE10
@@ -2052,6 +2072,9 @@ nw4r/snd/EnvGenerator.cpp:
 	.rodata     start:0x8036DE10 end:0x8036E110
 	.sdata2     start:0x804BAE38 end:0x804BAE68
 
+nw4r/snd/ExternalSoundPlayer.cpp:
+	.text       start:0x8027B0D0 end:0x8027B5D8
+
 nw4r/snd/FxBase.cpp:
 	.text       start:0x8027B5E0 end:0x8027B5E4
 
@@ -2077,6 +2100,25 @@ nw4r/snd/Lfo.cpp:
 	.text       start:0x8027C6B0 end:0x8027C8B8
 	.rodata     start:0x8036E110 end:0x8036E138
 	.sdata2     start:0x804BAEB8 end:0x804BAEE8
+
+nw4r/snd/PlayerHeap.cpp:
+	.text       start:0x8027E2B0 end:0x8027E4CC
+	.data       start:0x803C6598 end:0x803C65A8
+
+nw4r/snd/SeqFile.cpp:
+	.text       start:0x8027F100 end:0x8027F238
+
+nw4r/snd/SoundHandle.cpp:
+	.text       start:0x80287C70 end:0x80287D60
+
+nw4r/snd/SoundPlayer.cpp:
+	.text       start:0x80287D60 end:0x802888D0
+	.bss        start:0x8044D720 end:0x8044DD30
+	.sbss       start:0x804B9378 end:0x804B9380
+	.sdata2     start:0x804BAFE8 end:0x804BAFF0
+
+nw4r/snd/SoundStartable.cpp:
+	.text       start:0x802888D0 end:0x80288930
 
 nw4r/snd/SoundThread.cpp:
 	.text       start:0x80288CC0 end:0x802893C0
@@ -2110,6 +2152,16 @@ nw4r/snd/Util.cpp:
 	.data       start:0x803C68B8 end:0x803C68C4
 	.sdata      start:0x804B89F0 end:0x804B89F4
 	.sdata2     start:0x804BB060 end:0x804BB090
+
+nw4r/snd/WaveArchive.cpp:
+	.text       start:0x802910A0 end:0x802911A8
+
+nw4r/snd/WaveFile.cpp:
+	.text       start:0x802911B0 end:0x80291414
+
+nw4r/snd/WsdFile.cpp:
+	.text       start:0x80291820 end:0x80291BE4
+	.sdata2     start:0x804BB090 end:0x804BB094
 
 nw4r/snd/adpcm.cpp:
 	.text       start:0x80292C68 end:0x80292CF4

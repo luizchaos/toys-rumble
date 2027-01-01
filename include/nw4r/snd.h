@@ -12,6 +12,10 @@
 namespace nw4r {
 namespace snd {
 
+class SoundActor;
+class SoundHandle;
+class SoundPlayer;
+
 enum OutputMode {
     OUTPUT_MODE_STEREO,
     OUTPUT_MODE_SURROUND,
@@ -222,19 +226,74 @@ private:
     static BiquadFilterBpf2048 sFilterBpf2048;
 };
 
+class BasicPlayer;
+class ExternalSoundPlayer;
+class PlayerHeap;
+
+// How the place of a sound changes it
+struct SoundParam {
+    SoundParam()
+        : volume(1.0f), pitch(1.0f), pan(0.0f), surroundPan(0.0f), fxSend(0.0f), lpf(0.0f), biquadValue(0.0f),
+          biquadType(0), priority(0), userData(0) {}
+
+    float volume;
+    float pitch;
+    float pan;
+    float surroundPan;
+    float fxSend;
+    float lpf;
+    float biquadValue;
+    int biquadType;
+    int priority;
+    u32 userData;
+};
+
+struct SoundAmbientParam {
+    SoundAmbientParam()
+        : volume(1.0f), pitch(1.0f), pan(0.0f), surroundPan(0.0f), fxSend(0.0f), lpf(0.0f), biquadValue(0.0f),
+          biquadType(0), priority(0), userData(0) {}
+
+    float volume;
+    float pitch;
+    float pan;
+    float surroundPan;
+    float fxSend;
+    float lpf;
+    float biquadValue;
+    int biquadType;
+    int priority;
+    u32 userData;
+    VoiceOutParam outs[REMOTE_MAX];
+};
+
+struct SoundActorParam {
+    SoundActorParam() : volume(1.0f), pitch(1.0f), pan(0.0f) {}
+
+    float volume;
+    float pitch;
+    float pan;
+};
+
 // A sound that is playing
 class BasicSound {
+    friend class nw4r::snd::SoundHandle;
+
 public:
     static const u32 INVALID_ID = 0xFFFFFFFF;
 
-    virtual ~BasicSound();
+    enum {
+        PRIORITY_MIN = 0,
+        PRIORITY_MAX = 127,
+    };
 
-    void Stop(int fadeFrames);
-    void Pause(bool pause, int fadeFrames);
-    void FadeIn(int frames);
-    void SetVolume(float volume, int frames);
-
-    u32 GetId() const { return id_; }
+    // Changes the sound in each frame
+    class AmbientParamUpdateCallback {
+    public:
+        virtual ~AmbientParamUpdateCallback() {}
+        virtual void detail_UpdateAmbientParam(const void* arg, u32 id, int outCount, SoundAmbientParam* param) = 0;
+        virtual int detail_GetAmbientPriority(const void* arg, u32 id) = 0;
+        virtual int detail_GetRequiredVoiceOutCount(const void* arg, u32 id) = 0;
+    };
 
     class AmbientArgUpdateCallback {
     public:
@@ -242,20 +301,162 @@ public:
         virtual void detail_UpdateAmbientArg(void* arg, const BasicSound* sound) = 0;
     };
 
+    class AmbientArgAllocaterCallback {
+    public:
+        virtual ~AmbientArgAllocaterCallback() {}
+        virtual void* detail_AllocAmbientArg(u32 size) = 0;
+        virtual void detail_FreeAmbientArg(void* arg, const BasicSound* sound) = 0;
+    };
+
+    struct AmbientInfo {
+        AmbientParamUpdateCallback* paramCallback;
+        AmbientArgUpdateCallback* argCallback;
+        AmbientArgAllocaterCallback* argAllocater;
+        void* arg;
+        u32 argSize;
+    };
+
+    BasicSound(int priority, int ambientPriority);
+
+    virtual const ut::detail::RuntimeTypeInfo* GetRuntimeTypeInfo() const { return &typeInfo; }
+    virtual ~BasicSound() {}
+    virtual void Shutdown();
+    virtual bool IsPrepared() const = 0;
+    virtual bool IsAttachedTempSpecialHandle() = 0;
+    virtual void DetachTempSpecialHandle() = 0;
+    virtual void InitParam();
+    virtual BasicPlayer& GetBasicPlayer() = 0;
+    virtual const BasicPlayer& GetBasicPlayer() const = 0;
+    virtual void OnUpdatePlayerPriority() {}
+    virtual void UpdateMoveValue();
+    virtual void UpdateParam();
+
+    void StartPrepared();
+    void Update();
+    void Stop(int fadeFrames);
+    void Pause(bool pause, int fadeFrames);
+    bool IsPause() const;
+    void SetAutoStopCounter(int frames);
+    void FadeIn(int frames);
+    bool GetStartedFlag() const { return isStarted_; }
+    int GetRemainingFadeFrames() const;
+    int GetVoiceOutCount() const;
+
+    PlayerHeap* GetPlayerHeap() { return heap_; }
+    void AttachPlayerHeap(PlayerHeap* heap);
+    void DetachPlayerHeap(PlayerHeap* heap);
+    SoundPlayer* GetSoundPlayer() { return player_; }
+    void AttachSoundPlayer(SoundPlayer* player);
+    void DetachSoundPlayer(SoundPlayer* player);
+    void AttachSoundActor(SoundActor* actor);
+    void DetachSoundActor(SoundActor* actor);
+    void AttachExternalSoundPlayer(ExternalSoundPlayer* player);
+    void DetachExternalSoundPlayer(ExternalSoundPlayer* player);
+    bool IsAttachedGeneralHandle();
+    void DetachGeneralHandle();
+    bool IsAttachedTempGeneralHandle();
+    void DetachTempGeneralHandle();
+
+    int GetPriority() const { return priority_; }
+    void SetPlayerPriority(int priority);
+    int CalcCurrentPlayerPriority() const {
+        return ut::Clamp(priority_ + ambientParam_.priority, static_cast<int>(PRIORITY_MIN),
+                         static_cast<int>(PRIORITY_MAX));
+    }
+
+    void SetInitialVolume(float volume);
+    void SetVolume(float volume, int frames);
+    void SetPitch(float pitch);
+    void SetPan(float pan);
+    void SetSurroundPan(float pan);
+    void SetLpfFreq(float frequency);
+    void SetOutputLineFlag(int lines);
+    void SetFxSend(AuxBus bus, float send);
+    void SetRemoteFilter(int filter);
+    void SetPanMode(PanMode mode);
+    void SetPanCurve(PanCurve curve);
+    void SetAmbientInfo(const AmbientInfo& info);
+    void ClearAmbientArgUpdateCallback() { ambientInfo_.argCallback = NULL; }
+    static int GetAmbientPriority(const AmbientInfo& info, u32 id);
+    u32 GetId() const { return id_; }
+    void SetId(u32 id);
+
+    static ut::detail::RuntimeTypeInfo typeInfo;
+
 private:
-    u8 unknown04_[0x98];
+    enum PauseState {
+        PAUSE_STATE_NORMAL,
+        PAUSE_STATE_PAUSING,
+        PAUSE_STATE_PAUSED,
+        PAUSE_STATE_UNPAUSING,
+    };
+
+    PlayerHeap* heap_;
+    SoundHandle* handle_;
+    SoundHandle* tempHandle_;
+    SoundPlayer* player_;
+    SoundActor* actor_;
+    ExternalSoundPlayer* externalPlayer_;
+    AmbientInfo ambientInfo_;
+    SoundParam ambientParam_;
+    SoundActorParam actorParam_;
+    MoveValue<float, int> fadeVolume_;
+    MoveValue<float, int> pauseVolume_;
+    bool isStarting_;
+    bool isStarted_;
+    bool isAutoStop_;
+    bool isFadingOut_;
+    PauseState pauseState_;
+    bool isUnpausing_;
+    int autoStopCounter_;
+    u32 updateCount_;
+    u8 priority_;
+    u8 outCount_;
+    u8 biquadType_;
     u32 id_;
+    MoveValue<float, int> volume_;
+    float startVolume_;
+    float pan_;
+    float surroundPan_;
+    float pitch_;
+    float lpfFrequency_;
+    float biquadValue_;
+    int outputLines_;
+    float mainOutVolume_;
+    float mainSend_;
+    float fxSends_[AUX_BUS_NUM];
+    float remoteOutVolumes_[REMOTE_MAX];
+
+public:
+    ut::LinkListNode priorityNode;
+    ut::LinkListNode playerNode;
+    ut::LinkListNode playerPriorityNode;
+    ut::LinkListNode externalNode;
 };
 
-struct SoundActorParam {
-    float volume;
-    float pitch;
-    float pan;
-};
-
+// The sounds of a group that a SoundActor has
 class ExternalSoundPlayer {
+public:
+    ExternalSoundPlayer();
+    ~ExternalSoundPlayer();
+
+    int GetPlayingSoundCount() const { return sounds_.GetSize(); }
+    int GetPlayableSoundCount() const { return playableCount_; }
+    void SetPlayableSoundCount(int count);
+    void StopAllSound(int fadeFrames);
+    void PauseAllSound(bool pause, int fadeFrames);
+    void DetachSoundActorAll(SoundActor* actor);
+    bool AppendSound(BasicSound* sound);
+    void RemoveSound(BasicSound* sound);
+    bool detail_CanPlaySound(int priority);
+    template <typename TFunction> TFunction ForEachSound(TFunction function);
+
 private:
-    u32 sounds_[3]; // A ut::LinkList<BasicSound, 0xD8>
+    typedef ut::LinkList<BasicSound, 0x108> SoundList;
+
+    BasicSound* GetLowestPrioritySound();
+
+    SoundList sounds_;
     int playableCount_;
 };
 
@@ -300,11 +501,18 @@ public:
     SoundHandle() : sound_(NULL) {}
     ~SoundHandle() { DetachSound(); }
 
+    void detail_AttachSound(detail::BasicSound* sound);
+    void detail_AttachSoundAsTempHandle(detail::BasicSound* sound);
     void DetachSound();
-
     bool IsAttachedSound() const { return sound_ != NULL; }
+    detail::BasicSound* detail_GetAttachedSound() { return sound_; }
     u32 GetId() const { return IsAttachedSound() ? sound_->GetId() : detail::BasicSound::INVALID_ID; }
 
+    void StartPrepared() {
+        if (IsAttachedSound()) {
+            sound_->StartPrepared();
+        }
+    }
     void Stop(int fadeFrames) {
         if (IsAttachedSound()) {
             sound_->Stop(fadeFrames);
@@ -330,21 +538,84 @@ private:
     detail::BasicSound* sound_;
 };
 
+// Calls `function` with a handle for each sound
+template <typename TFunction> TFunction detail::ExternalSoundPlayer::ForEachSound(TFunction function) {
+    SoundList::Iterator it = sounds_.GetBeginIter();
+    while (it != sounds_.GetEndIter()) {
+        SoundList::Iterator current = it++;
+        SoundHandle handle;
+        handle.detail_AttachSoundAsTempHandle(&*current);
+        function(handle);
+    }
+    return function;
+}
+
 // What can start a sound
 class SoundStartable {
 public:
     enum StartResult {
         START_SUCCESS,
+        START_ERR_LOW_PRIORITY,
+        START_ERR_INVALID_LABEL_STRING,
+        START_ERR_INVALID_SOUNDID,
+        START_ERR_NOT_DATA_LOADED,
+        START_ERR_NOT_ENOUGH_PLAYER_HEAP,
+        START_ERR_CANNOT_OPEN_FILE,
+        START_ERR_NOT_AVAILABLE,
+        START_ERR_CANNOT_ALLOCATE_TRACK,
+        START_ERR_NOT_ENOUGH_INSTANCE,
+        START_ERR_INVALID_PARAMETER,
+        START_ERR_INVALID_SEQ_START_LOCATION_LABEL,
+        START_ERR_USER = 128,
+        START_ERR_UNKNOWN = 255,
     };
 
-    struct StartInfo;
+    // What to use in the place of the values of the archive
+    struct StartInfo {
+        enum EnableFlag {
+            ENABLE_START_OFFSET = 1 << 0,
+            ENABLE_PLAYER_ID = 1 << 1,
+            ENABLE_PLAYER_PRIORITY = 1 << 2,
+            ENABLE_ACTOR_PLAYER_ID = 1 << 3,
+            ENABLE_SEQ_SOUND_INFO = 1 << 4,
+        };
+
+        enum StartOffsetType {
+            START_OFFSET_TYPE_MILLISEC,
+            START_OFFSET_TYPE_TICK,
+            START_OFFSET_TYPE_SAMPLE,
+        };
+
+        struct SeqSoundInfo {
+            SeqSoundInfo() : data(NULL), startLabel(NULL) {}
+
+            void* data;
+            const char* startLabel;
+        };
+
+        StartInfo() : enableFlag(0) {}
+
+        u32 enableFlag;
+        StartOffsetType startOffsetType;
+        int startOffset;
+        u32 playerId;
+        int playerPriority;
+        int actorPlayerId;
+        SeqSoundInfo seqSoundInfo;
+    };
 
     virtual ~SoundStartable() {}
 
     virtual StartResult detail_SetupSound(SoundHandle* handle, u32 id, bool hold, const StartInfo* info) = 0;
     virtual u32 detail_ConvertLabelStringToSoundId(const char* label) = 0;
 
+    // Hold: the sound stops if this is not called in the next frame
     StartResult detail_StartSound(SoundHandle* handle, u32 id, const StartInfo* info);
+    StartResult detail_StartSound(SoundHandle* handle, const char* label, const StartInfo* info);
+    StartResult detail_HoldSound(SoundHandle* handle, u32 id, const StartInfo* info);
+    StartResult detail_HoldSound(SoundHandle* handle, const char* label, const StartInfo* info);
+    StartResult detail_PrepareSound(SoundHandle* handle, u32 id, const StartInfo* info);
+    StartResult detail_PrepareSound(SoundHandle* handle, const char* label, const StartInfo* info);
 
     bool StartSound(SoundHandle* handle, u32 id) { return detail_StartSound(handle, id, NULL) == START_SUCCESS; }
 };
@@ -376,7 +647,63 @@ private:
 // Sounds that share a volume. The archive says which ones.
 class SoundPlayer {
 public:
+    SoundPlayer();
+    ~SoundPlayer();
+
+    void Update();
+    void StopAllSound(int fadeFrames);
     void PauseAllSound(bool pause, int fadeFrames);
+
+    int GetPlayingSoundCount() const { return sounds_.GetSize(); }
+    int GetPlayableSoundCount() const { return playableCount_; }
+    void SetPlayableSoundCount(int count);
+    float GetVolume() const { return volume_; }
+    void SetVolume(float volume);
+    float GetLpfFreq() const { return lpfFrequency_; }
+    void SetLpfFreq(float frequency);
+    int GetDefaultOutputLine() const { return outputLines_; }
+    float GetMainOutVolume() const { return mainOutVolume_; }
+    int GetBiquadFilterType() const { return biquadType_; }
+    float GetBiquadFilterValue() const { return biquadValue_; }
+    float GetRemoteOutVolume(int remote) const;
+    float GetMainSend() const { return mainSend_; }
+    float GetFxSend(int bus) const { return fxSends_[bus]; }
+    void SetFxSend(AuxBus bus, float send);
+
+    bool detail_AppendSound(detail::BasicSound* sound);
+    void detail_RemoveSound(detail::BasicSound* sound);
+    void detail_SetPlayableSoundLimit(int limit);
+    bool detail_CanPlaySound(int priority);
+    void detail_SortPriorityList(detail::BasicSound* sound);
+    void detail_SortPriorityList();
+    detail::PlayerHeap* detail_AllocPlayerHeap(detail::BasicSound* sound);
+    void detail_FreePlayerHeap(detail::BasicSound* sound);
+    void detail_AppendPlayerHeap(detail::PlayerHeap* heap);
+
+private:
+    typedef ut::LinkList<detail::BasicSound, 0xF8> SoundList;
+    typedef ut::LinkList<detail::BasicSound, 0x100> PriorityList;
+    typedef ut::LinkList<detail::PlayerHeap, 0x18> HeapList;
+
+    detail::BasicSound* GetLowestPrioritySound() { return &priorities_.GetFront(); }
+    void RemoveSoundList(detail::BasicSound* sound);
+    void InsertPriorityList(detail::BasicSound* sound);
+    void RemovePriorityList(detail::BasicSound* sound);
+
+    SoundList sounds_;
+    PriorityList priorities_; // Starts with the lowest one
+    HeapList heaps_;
+    int playableCount_;
+    int playableLimit_;
+    float volume_;
+    float lpfFrequency_;
+    int outputLines_;
+    float mainOutVolume_;
+    int biquadType_;
+    float biquadValue_;
+    float remoteOutVolumes_[REMOTE_MAX];
+    float mainSend_;
+    float fxSends_[AUX_BUS_NUM];
 };
 
 class SoundArchivePlayer : public detail::DisposeCallback, public SoundStartable {
@@ -419,6 +746,7 @@ public:
     void StopAllSound(int fadeFrames);
     void SetPlayableSoundCount(int player, int count);
 
+    const detail::SoundActorParam& detail_GetActorParam() const { return param_; }
     float GetPitch() const { return param_.pitch; }
     void SetPitch(float pitch) { param_.pitch = pitch; }
 
