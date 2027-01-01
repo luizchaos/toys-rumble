@@ -3741,6 +3741,28 @@ revolution/bte/hidh_conn.c:
 	.rodata     start:0x80398170 end:0x80398198
 	.data       start:0x803E2ED8 end:0x803E32C0
 
+revolution/bte/l2c_api.c:
+	.text       start:0x8032C584 end:0x8032D150
+	.data       start:0x803E32C0 end:0x803E3A50
+
+revolution/bte/l2c_csm.c:
+	.text       start:0x8032D150 end:0x8032E62C
+	.data       start:0x803E3A50 end:0x803E4288
+
+revolution/bte/l2c_link.c:
+	.text       start:0x8032E62C end:0x8032F7B8
+	.data       start:0x803E4288 end:0x803E44F8
+
+revolution/bte/l2c_main.c:
+	.text       start:0x8032F7B8 end:0x803307E8
+	.data       start:0x803E44F8 end:0x803E47F8
+	.bss        start:0x804ADE40 end:0x804AE628
+
+revolution/bte/l2c_utils.c:
+	.text       start:0x803307E8 end:0x803326AC
+	.data       start:0x803E47F8 end:0x803E48E0
+	.sdata      start:0x804B8F20 end:0x804B8F30
+
 revolution/bte/sdp_api.c:
 	.text       start:0x80338B3C end:0x803399A4
 	.data       start:0x803E55E0 end:0x803E5630
