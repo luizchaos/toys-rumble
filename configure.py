@@ -1050,6 +1050,11 @@ config.libs = [
             Object(Matching, "nw4r/snd/WsdPlayer.cpp"),
             Object(Matching, "nw4r/snd/WaveSound.cpp"),
             Object(Matching, "nw4r/snd/WaveSoundHandle.cpp"),
+            Object(Matching, "nw4r/snd/StrmChannel.cpp"),
+            Object(Matching, "nw4r/snd/StrmFile.cpp"),
+            Object(Matching, "nw4r/snd/StrmPlayer.cpp"),
+            Object(Matching, "nw4r/snd/StrmSound.cpp"),
+            Object(Matching, "nw4r/snd/StrmSoundHandle.cpp"),
             # With the options of the game
             Object(Matching, "nw4r/ut/CntFileStream.cpp", cflags=cflags_game),
         ],

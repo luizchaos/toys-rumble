@@ -2164,6 +2164,29 @@ nw4r/snd/SoundThread.cpp:
 	.bss        start:0x8044E070 end:0x8044E418
 	.sbss       start:0x804B9388 end:0x804B9390
 
+nw4r/snd/StrmChannel.cpp:
+	.text       start:0x802893C0 end:0x80289600
+
+nw4r/snd/StrmFile.cpp:
+	.text       start:0x80289600 end:0x80289F84
+
+nw4r/snd/StrmPlayer.cpp:
+	.text       start:0x80289F90 end:0x8028CA98
+	.data       start:0x803C67D0 end:0x803C6848
+	.bss        start:0x8044E420 end:0x80452438
+	.sbss       start:0x804B9390 end:0x804B9398
+	.sdata2     start:0x804BAFF0 end:0x804BB018
+
+nw4r/snd/StrmSound.cpp:
+	.text       start:0x8028CAA0 end:0x8028D14C
+	.ctors      start:0x80352A64 end:0x80352A68
+	.data       start:0x803C6848 end:0x803C6880
+	.sbss       start:0x804B9398 end:0x804B939C
+	.sdata2     start:0x804BB018 end:0x804BB028
+
+nw4r/snd/StrmSoundHandle.cpp:
+	.text       start:0x8028D150 end:0x8028D188
+
 nw4r/snd/Task.cpp:
 	.text       start:0x8028D190 end:0x8028D1D0
 

@@ -94,7 +94,25 @@ public:
     virtual const detail::RuntimeTypeInfo* GetRuntimeTypeInfo() const { return &typeInfo; }
     virtual ~DvdFileStream();
 
+    void SetPriority(s32 priority) { priority_ = priority; }
+
     static detail::RuntimeTypeInfo typeInfo;
+
+private:
+    struct FileInfo {
+        DVDFileInfo file;
+        DvdFileStream* stream;
+    };
+
+    FilePosition position_;
+    StreamCallback cancelCallback_;
+    void* cancelArg_;
+    volatile bool isCancelling_;
+    FileInfo info_;
+    s32 priority_;
+    volatile bool isBusy_;
+    bool closeOnDestroy_;
+    bool canClose_;
 };
 
 class NandFileStream : public FileStream {
