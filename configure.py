@@ -1448,6 +1448,8 @@ config.libs = [
             Object(Matching, "revolution/fa/puh_ker_mem.c"),
             Object(Matching, "revolution/fa/puh_ker_msg.c"),
             Object(Matching, "revolution/fa/puh_ker_sem.c"),
+            Object(Matching, "revolution/fa/sd_drv.c"),
+            Object(Matching, "revolution/fa/sdi_api.c"),
             Object(Matching, "revolution/fa/pf_buffering.c"),
             Object(Matching, "revolution/fa/pf_closedir.c"),
             Object(Matching, "revolution/fa/pf_derrnum.c"),

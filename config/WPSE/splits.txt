@@ -1962,6 +1962,13 @@ revolution/fa/nand_drv.c:
 	.sdata      start:0x804B88D8 end:0x804B88E0
 	.sbss       start:0x804B9218 end:0x804B9224
 
+revolution/fa/sd_drv.c:
+	.text       start:0x8021FFC0 end:0x80222E84
+	.rodata     start:0x8036C460 end:0x8036C5D0
+	.data       start:0x803C47F0 end:0x803C5260
+	.bss        start:0x80422BE0 end:0x80422E40
+	.sbss       start:0x804B9240 end:0x804B9264
+
 revolution/fa/pfd_cmn.c:
 	.text       start:0x80222E90 end:0x80222FA8
 
@@ -1981,6 +1988,13 @@ revolution/fa/puh_msc_blk.c:
 	.data       start:0x803C5260 end:0x803C5280
 	.bss        start:0x80422E40 end:0x80422FC0
 	.sbss       start:0x804B9280 end:0x804B9284
+
+revolution/fa/sdi_api.c:
+	.text       start:0x80223E70 end:0x8022541C
+	.data       start:0x803C5280 end:0x803C52D0
+	.bss        start:0x80422FC0 end:0x80423040
+	.sdata      start:0x804B88E0 end:0x804B88E4
+	.sbss       start:0x804B9288 end:0x804B92A8
 
 revolution/fa/puh_ker_mem.c:
 	.text       start:0x80225420 end:0x80225488
