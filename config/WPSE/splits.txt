@@ -3220,3 +3220,132 @@ Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
 	.dtors      start:0x80352AA0 end:0x80352AA4 rename:.dtors$10
 	.dtors      start:0x80352AA4 end:0x80352AA8 rename:.dtors$15
 	.sdata      start:0x804B8F98 end:0x804B8FA0
+
+MSL_C/math_api.c:
+	.text       start:0x80345A04 end:0x80345AF8
+
+MSL_C/math_sun.c:
+	.text       start:0x80349568 end:0x80349664
+	.sdata2     start:0x804BB6D8 end:0x804BB6F8
+
+MSL_C/math/e_asin.c:
+	.text       start:0x80349664 end:0x803498FC
+	.sdata2     start:0x804BB6F8 end:0x804BB780
+
+MSL_C/math/e_atan2.c:
+	.text       start:0x803498FC end:0x80349B54
+	.sdata2     start:0x804BB780 end:0x804BB7D8
+
+MSL_C/math/e_exp.c:
+	.text       start:0x80349B54 end:0x80349D84
+	.rodata     start:0x80398FB0 end:0x80398FE0
+	.sdata2     start:0x804BB7D8 end:0x804BB850
+
+MSL_C/math/e_fmod.c:
+	.text       start:0x80349D84 end:0x8034A104
+	.rodata     start:0x80398FE0 end:0x80398FF0
+
+MSL_C/math/e_log.c:
+	.text       start:0x8034A104 end:0x8034A3B8
+	.sbss       start:0x804B9BE8 end:0x804B9BF0
+	.sdata2     start:0x804BB850 end:0x804BB8D0
+
+MSL_C/math/e_log10.c:
+	.text       start:0x8034A3B8 end:0x8034A4CC
+	.sbss       start:0x804B9BF0 end:0x804B9BF8
+	.sdata2     start:0x804BB8D0 end:0x804BB900
+
+MSL_C/math/e_pow.c:
+	.text       start:0x8034A4CC end:0x8034ACE0
+	.rodata     start:0x80398FF0 end:0x80399020
+	.sdata2     start:0x804BB900 end:0x804BBA10
+
+MSL_C/math/e_rem_pio2.c:
+	.text       start:0x8034ACE0 end:0x8034B064
+	.rodata     start:0x80399020 end:0x803991A8
+	.sdata2     start:0x804BBA10 end:0x804BBA68
+
+MSL_C/math/k_cos.c:
+	.text       start:0x8034B064 end:0x8034B174
+	.sdata2     start:0x804BBA68 end:0x804BBAB0
+
+MSL_C/math/k_rem_pio2.c:
+	.text       start:0x8034B174 end:0x8034C82C
+	.rodata     start:0x803991A8 end:0x803991F8
+	.sdata2     start:0x804BBAB0 end:0x804BBAF0
+
+MSL_C/math/k_sin.c:
+	.text       start:0x8034C82C end:0x8034C8EC
+	.sdata2     start:0x804BBAF0 end:0x804BBB28
+
+MSL_C/math/k_tan.c:
+	.text       start:0x8034C8EC end:0x8034CB3C
+	.rodata     start:0x803991F8 end:0x80399260
+	.sdata2     start:0x804BBB28 end:0x804BBB60
+
+MSL_C/math/s_atan.c:
+	.text       start:0x8034CB3C end:0x8034CD6C
+	.rodata     start:0x80399260 end:0x803992F8
+	.sdata2     start:0x804BBB60 end:0x804BBB88
+
+MSL_C/math/s_ceil.c:
+	.text       start:0x8034CD6C end:0x8034CEB8
+	.sdata2     start:0x804BBB88 end:0x804BBB98
+
+MSL_C/math/s_copysign.c:
+	.text       start:0x8034CEB8 end:0x8034CEE4
+
+MSL_C/math/s_cos.c:
+	.text       start:0x8034CEE4 end:0x8034CFAC
+	.sdata2     start:0x804BBB98 end:0x804BBBA0
+
+MSL_C/math/s_floor.c:
+	.text       start:0x8034CFAC end:0x8034D0FC
+	.sdata2     start:0x804BBBA0 end:0x804BBBB0
+
+MSL_C/math/s_frexp.c:
+	.text       start:0x8034D0FC end:0x8034D184
+	.sdata2     start:0x804BBBB0 end:0x804BBBB8
+
+MSL_C/math/s_ldexp.c:
+	.text       start:0x8034D184 end:0x8034D2F0
+	.sdata2     start:0x804BBBB8 end:0x804BBBE0
+
+MSL_C/math/s_modf.c:
+	.text       start:0x8034D2F0 end:0x8034D3EC
+
+MSL_C/math/s_sin.c:
+	.text       start:0x8034D3EC end:0x8034D4B8
+	.sdata2     start:0x804BBBE0 end:0x804BBBE8
+
+MSL_C/math/s_tan.c:
+	.text       start:0x8034D4B8 end:0x8034D530
+	.sdata2     start:0x804BBBE8 end:0x804BBBF0
+
+MSL_C/math/w_asin.c:
+	.text       start:0x8034D530 end:0x8034D534
+
+MSL_C/math/w_atan2.c:
+	.text       start:0x8034D534 end:0x8034D538
+
+MSL_C/math/w_exp.c:
+	.text       start:0x8034D538 end:0x8034D53C
+
+MSL_C/math/w_fmod.c:
+	.text       start:0x8034D53C end:0x8034D540
+
+MSL_C/math/w_log.c:
+	.text       start:0x8034D540 end:0x8034D544
+
+MSL_C/math/w_log10.c:
+	.text       start:0x8034D544 end:0x8034D548
+
+MSL_C/math/w_pow.c:
+	.text       start:0x8034D548 end:0x8034D54C
+
+MSL_C/math/e_sqrt.c:
+	.text       start:0x8034D54C end:0x8034D794
+	.sdata2     start:0x804BBBF0 end:0x804BBBF8
+
+MSL_C/math/w_sqrt.c:
+	.text       start:0x8034D798 end:0x8034D79C

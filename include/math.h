@@ -12,6 +12,7 @@ double cos(double x);
 double atan2(double y, double x);
 double floor(double x);
 double fmod(double x, double y);
+double frexp(double x, int* exponent);
 double ldexp(double x, int exponent);
 double modf(double x, double* whole);
 double pow(double x, double y);
@@ -25,6 +26,7 @@ float roundf(float x);
 
 int __fpclassifyf(float x);
 int __fpclassifyd(double x);
+int __signbitd(double x);
 
 #define FP_NAN 1
 #define FP_INFINITE 2

@@ -269,6 +269,12 @@ cflags_runtime = [
     "-func_align 4",
 ]
 
+cflags_msl = [
+    *(flag for flag in cflags_runtime if flag != "-fp_contract on"),
+    "-fp_contract off",
+    "-ipa file",
+]
+
 cflags_rvl_sdk = [
     *(flag for flag in cflags_base if flag not in ("-fp_contract on", "-inline auto")),
     "-inline auto,level=3",
@@ -416,6 +422,48 @@ config.libs = [
         "objects": [
             Object(Matching, "Runtime.PPCEABI.H/global_destructor_chain.c"),
             Object(Matching, "Runtime.PPCEABI.H/__init_cpp_exceptions.cpp"),
+        ],
+    },
+    {
+        "lib": "MSL_C.PPCEABI.H",
+        "mw_version": "Wii/1.1",
+        "cflags": cflags_msl,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "MSL_C/math/e_asin.c"),
+            Object(Matching, "MSL_C/math/e_atan2.c"),
+            Object(Matching, "MSL_C/math/e_exp.c"),
+            Object(Matching, "MSL_C/math/e_fmod.c"),
+            Object(Matching, "MSL_C/math/e_log.c"),
+            Object(Matching, "MSL_C/math/e_log10.c"),
+            Object(Matching, "MSL_C/math/e_pow.c"),
+            Object(Matching, "MSL_C/math/e_rem_pio2.c"),
+            Object(Matching, "MSL_C/math/e_sqrt.c"),
+            Object(Matching, "MSL_C/math/k_cos.c"),
+            Object(Matching, "MSL_C/math/k_rem_pio2.c"),
+            Object(Matching, "MSL_C/math/k_sin.c"),
+            Object(Matching, "MSL_C/math/k_tan.c"),
+            Object(Matching, "MSL_C/math/s_atan.c"),
+            Object(Matching, "MSL_C/math/s_ceil.c"),
+            Object(Matching, "MSL_C/math/s_copysign.c"),
+            Object(Matching, "MSL_C/math/s_cos.c"),
+            Object(Matching, "MSL_C/math/s_floor.c"),
+            Object(Matching, "MSL_C/math/s_frexp.c"),
+            Object(Matching, "MSL_C/math/s_ldexp.c"),
+            Object(Matching, "MSL_C/math/s_modf.c"),
+            Object(Matching, "MSL_C/math/s_sin.c"),
+            Object(Matching, "MSL_C/math/s_tan.c"),
+            Object(Matching, "MSL_C/math/w_asin.c"),
+            Object(Matching, "MSL_C/math/w_atan2.c"),
+            Object(Matching, "MSL_C/math/w_exp.c"),
+            Object(Matching, "MSL_C/math/w_fmod.c"),
+            Object(Matching, "MSL_C/math/w_log.c"),
+            Object(Matching, "MSL_C/math/w_log10.c"),
+            Object(Matching, "MSL_C/math/w_pow.c"),
+            Object(Matching, "MSL_C/math/w_sqrt.c"),
+            Object(Matching, "MSL_C/math_api.c"),
+            Object(Matching, "MSL_C/math_sun.c"),
+            # The units of the C library
         ],
     },
     {
