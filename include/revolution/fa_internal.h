@@ -53,6 +53,7 @@ struct PF_CHARCODE {
 typedef enum FaEncoding {
     FA_ENCODING_NARROW = 1, // Of the volume set: Shift-JIS
     FA_ENCODING_UNICODE = 2,
+    FA_ENCODING_MASK = 3,
 } FaEncoding;
 
 typedef enum FaPosition {
@@ -356,6 +357,7 @@ typedef struct FaEntry {
 
 #define FA_FILE_USED 1
 #define FA_FILE_OPEN 2
+#define FA_FILE_CHANGED 4
 
 typedef struct FaLock {
     u16 mode;
@@ -526,22 +528,40 @@ extern FaVolumeSet gFaVolumeSet;
 #define FA_ERROR_NAME 1
 #define FA_ERROR_PATH 2
 #define FA_ERROR_NOT_FOUND 3
+#define FA_ERROR_NO_DRIVE 4
 #define FA_ERROR_NO_ENTRY 5
 #define FA_ERROR_FULL 6
 #define FA_ERROR_FORMAT 7
 #define FA_ERROR_EXISTS 8
 #define FA_ERROR_NO_ACCESS 9
 #define FA_ERROR_PARAM 10
+#define FA_ERROR_PROTECTED 11
+#define FA_ERROR_NOT_FAT32 12
 #define FA_ERROR_FREE_CLUSTER 13
 #define FA_ERROR_BAD_CLUSTER 14
 #define FA_ERROR_TYPE 15
 #define FA_ERROR_RANGE 16
 #define FA_ERROR_IO 17
+#define FA_ERROR_IS_OPEN 19
+#define FA_ERROR_NOT_DIRECTORY 20
+#define FA_ERROR_TOO_MANY_OPEN 21
+#define FA_ERROR_NO_HANDLE 22
+#define FA_ERROR_IS_DIRECTORY 23
+#define FA_ERROR_READ_ONLY 24
+#define FA_ERROR_LOCKED 25
+#define FA_ERROR_INTERNAL 26
+#define FA_ERROR_END 27
 #define FA_ERROR_NO_SECTOR 28
+#define FA_ERROR_DIRECTORY_IN_USE 28 // The current one, the root, `.` or `..`
+#define FA_ERROR_NOT_EMPTY 29
 #define FA_ERROR_NO_PAGE 30
+#define FA_ERROR_OTHER_VOLUME 31
+#define FA_ERROR_OTHER_DIRECTORY 32
 #define FA_ERROR_LONG_NAME 33
+#define FA_ERROR_MOUNTED 36
 #define FA_ERROR_TOO_LARGE 37
 #define FA_ERROR_NOT_OPEN 38
+#define FA_ERROR_LOCK 39
 #define FA_ERROR_DRIVER 0x1000 // The volume has the error of the driver
 
 void FaVolumeSetLabel(FaVolume* volume, const u8* label);
@@ -828,6 +848,126 @@ typedef struct FaTime {
 s32 FaSystemGetContext(s32* context);
 void FaSystemInit(void);
 void FaSystemGetTime(FaDate* date, FaTime* time);
+
+// Directories and searches
+
+#define FA_SEARCH_NARROW 1
+#define FA_SEARCH_UNICODE 2
+
+struct PF_DTA {
+    PF_FILE* file;
+    PF_DIR* directory;
+    FaVolume* volume;
+    u32 startCluster;
+    u32 index;
+    u32 status;
+    u8 longNameEntries;
+    u8 ordinal;
+    u8 checksum;
+    u8 required; // The attributes
+    s8 pattern[520];
+    u16 writeTime;
+    u16 writeDate;
+    u32 fileSize;
+    u8 attributes;
+    s8 shortName[13];
+    s8 longName[522];
+    u16 widePattern[260];
+    u16 wideShortName[13];
+    u16 wideLongName[261];
+};
+
+// What PFDIR_fsexec does with the entry that the search found
+#define FA_EXEC_REMOVE 0x01
+#define FA_EXEC_CHMOD 0x06
+#define FA_EXEC_OPEN 0x10
+#define FA_EXEC_OPEN_DIRECTORY 0x20
+#define FA_EXEC_BY_INDEX 0x80000000 // Without a look at the names
+
+s32 FaDirIsEmpty(FaIterator* iterator, u32* isEmpty);
+FaDirectory* FaDirGet(FaVolume* volume, FaEntry* entry);
+s32 FaDirOpenEntry(FaEntry* entry, FaIterator* iterator, PF_DIR** dir);
+s32 FaDirDoOpen(FaVolume* volume, FaString* path, PF_DIR** dir);
+s32 FaDirDoRead(PF_DIR* dir, PF_DIRENT* result);
+s32 FaDirDoCreate(FaVolume* volume, FaString* path, u32 mode, PF_DTA* dta);
+s32 FaDirDoChange(FaVolume* volume, FaString* path);
+s32 FaDirDoChmod(FaVolume* volume, FaString* path, u8 attributes);
+s32 FaDirDoRemove(FaVolume* volume, FaString* path);
+s32 FaDirDoGetStat(FaVolume* volume, FaString* path, PF_STAT* stat);
+s32 FaDirDoRename(FaVolume* volume, FaString* path, FaString* newPath);
+s32 FaDirDoMove(FaVolume* volume, FaString* path, FaString* newPath);
+s32 FaSearchDoNext(PF_DTA* dta);
+s32 FaSearchDoFirst(FaVolume* volume, FaString* path, u8 required, PF_DTA* dta);
+s32 FaSearchChmod(PF_DTA* dta, FaEntry* entry, u32 mode, u8 attributes);
+s32 FaSearchRemove(PF_DTA* dta, FaEntry* entry, FaIterator* iterator);
+s32 FaSearchOpen(PF_DTA* dta, FaEntry* entry, FaIterator* iterator, u32 mode, u8 openMode);
+s32 FaSearchOpenDir(PF_DTA* dta, FaEntry* entry, FaIterator* iterator, u32 mode);
+s32 FaSearchDoExec(PF_DTA* dta, u32 mode, u8 param);
+void FaDirFinalizeAll(FaVolume* volume);
+s32 FaSearchFirst(FaString* path, u8 required, PF_DTA* dta);
+s32 FaDirGetStat(FaString* path, PF_STAT* stat);
+s32 FaDirRename(FaString* path, FaString* newPath);
+s32 FaDirMove(FaString* path, FaString* newPath);
+s32 FaDirOpen(FaString* path, PF_DIR** dir);
+s32 FaDirRemove(FaString* path);
+s32 FaDirMake(FaString* path);
+s32 FaDirCreate(FaString* path, u32 mode, PF_DTA* dta);
+s32 FaDirChange(FaString* path);
+s32 FaDirChmodFile(FaString* path, u8 attributes);
+s32 FaDirChmod(FaString* path, u8 attributes);
+
+// Files
+
+#define FA_OPEN_WRITE 0x01 // Without what it has
+#define FA_OPEN_READ 0x02
+#define FA_OPEN_APPEND 0x04
+#define FA_OPEN_UPDATE 0x08 // With reads and writes
+#define FA_OPEN_NEW 0x10
+
+#define FA_LOCK_SHARED 1
+#define FA_LOCK_EXCLUSIVE 2
+#define FA_LOCK_MASK 3
+#define FA_LOCK_NO_WAIT 8
+
+s32 FaFileDoCombine(FaVolume* volume, FaString* path, FaString* addedPath);
+s32 FaFileDoDivide(FaVolume* volume, FaString* path, FaString* newPath, u32 offset);
+s32 FaFileDoInsert(FaVolume* volume, FaString* path, u32 index, u32 count, u32* inserted);
+s32 FaFileDoDelete(FaVolume* volume, FaString* path, u32 index, u32 count, u32* deleted);
+s32 FaFileDoAppend(PF_FILE* file, u32 size, u32* appended);
+s32 FaFileDoLock(PF_FILE* file, u32 mode);
+s32 FaFileOpenEntry(FaEntry* entry, FaIterator* iterator, u32 mode, PF_FILE** file);
+u32 FaFileIsOpen(FaEntry* entry);
+void FaFileFinalizeAll(FaVolume* volume);
+s32 FaFileRemove(FaString* path);
+s32 FaFileOpen(FaString* path, s32 mode, PF_FILE** file);
+s32 FaFileCombine(FaString* path, FaString* addedPath);
+s32 FaFileDivide(FaString* path, FaString* newPath, u32 offset);
+s32 FaFileInsert(FaString* path, u32 index, u32 count, u32* inserted);
+s32 FaFileDelete(FaString* path, u32 index, u32 count, u32* deleted);
+
+void FaFileLockInit(void);
+s32 FaFileLock(PF_FILE* file, PF_FILE* owner);
+s32 FaFileUnlock(PF_FILE* file);
+
+// More of the volumes
+
+s32 FaVolumeDoMount(FaVolume* volume);
+s32 FaVolumeDoUnmount(FaVolume* volume, u32 isForced);
+s32 FaVolumeDoFormat(FaVolume* volume, const u8* param);
+s32 FaVolumeDoSetName(FaVolume* volume, const s8* name);
+s32 FaVolumeDoGetName(FaVolume* volume, PF_VOL_INF* info);
+s32 FaVolumeDoRemoveName(FaVolume* volume);
+s32 FaVolumeSetName(s8 drive, FaString* name);
+s32 FaVolumeAttach(FADrvTbl* drive, const char* nandPath, u32 nandSize);
+
+s32 FaCp932ToUnicode(const s8* src, u16* dst);
+s32 FaCp932FromUnicode(const u16* src, s8* dst);
+s32 FaCp932GetWidth(const s8* text);
+u32 FaCp932IsWide(s8 c, u32 byte);
+s32 FaCp932GetUnicodeWidth(const u16* text);
+u32 FaCp932IsUnicodeWide(u16 c, u32 index);
+
+s32 FaNandRegisterFile(const s8* path, u32 size);
 
 #ifdef __cplusplus
 }

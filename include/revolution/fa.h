@@ -11,6 +11,7 @@ typedef struct PF_FILE PF_FILE;
 typedef struct PF_DIR PF_DIR;
 typedef struct PF_DTA PF_DTA;
 typedef struct PF_DIRENT PF_DIRENT;
+typedef struct PF_STAT PF_STAT;
 typedef struct PF_INFO PF_INFO;
 typedef struct PF_DEV_INF PF_DEV_INF;
 typedef struct PF_VOL_INF PF_VOL_INF;
@@ -78,6 +79,53 @@ struct PF_DEV_INF {
     u32 freeClusters;
     u32 sectorSize;
     u32 clusterSectors;
+};
+
+struct PF_VOL_INF {
+    s8 name[12];
+    u8 attributes;
+    u32 writeDate;
+    u32 writeTime;
+};
+
+struct PF_VOL_CFG {
+    u32 flags;
+    u32 fileFlags;
+    u32 tableBufferSize;
+    u32 dataBufferSize;
+};
+
+struct PF_CLUSTER_LINK {
+    u32* clusters;
+    u32 count;
+    u16 interval;
+};
+
+struct PF_DIRENT {
+    s8 longName[512];
+    s8 shortName[13];
+};
+
+struct PF_STAT {
+    u32 fileSize;
+    u16 accessDate;
+    u16 writeTime;
+    u16 writeDate;
+    u16 createTime;
+    u16 createDate;
+    u16 createTimeMs;
+    u8 attributes;
+};
+
+struct PF_INFO {
+    u32 fileSize;
+    u32 position;
+    u32 freeSize; // That it can have without other clusters
+    u32 unusedSize;
+    u32 lockMode;
+    PF_FILE* lockOwner;
+    u32 lockCount;
+    u32 totalLockCount;
 };
 
 typedef struct PF_CACHE_PAGE {
