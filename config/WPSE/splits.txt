@@ -914,6 +914,83 @@ revolution/hbm/HBMFrameController.cpp:
 	.rodata     start:0x80366A40 end:0x80366A48
 	.data       start:0x803B9FF0 end:0x803BA018
 
+nw4hbm/lyt/Animation.cpp:
+	.text       start:0x80186340 end:0x80186EE8
+	.rodata     start:0x80366E38 end:0x80366E58
+	.data       start:0x803BB4E0 end:0x803BB560
+
+nw4hbm/lyt/ArcResourceAccessor.cpp:
+	.text       start:0x80186EF0 end:0x80187520
+	.data       start:0x803BB560 end:0x803BB630
+
+nw4hbm/lyt/Bounding.cpp:
+	.text       start:0x80187520 end:0x80187694
+	.ctors      start:0x803529F8 end:0x803529FC
+	.data       start:0x803BB630 end:0x803BB718
+	.bss        start:0x803E9BC0 end:0x803E9BC4
+
+nw4hbm/lyt/Common.cpp:
+	.text       start:0x801876A0 end:0x80188530
+	.rodata     start:0x80366E58 end:0x80366E68
+	.bss        start:0x803E9BC8 end:0x803E9BF0
+
+nw4hbm/lyt/DrawInfo.cpp:
+	.text       start:0x80188530 end:0x801885F0
+	.rodata     start:0x80366E68 end:0x80366E70
+	.data       start:0x803BB718 end:0x803BB748
+
+nw4hbm/lyt/Group.cpp:
+	.text       start:0x801885F0 end:0x8018893C
+	.data       start:0x803BB748 end:0x803BB770
+
+nw4hbm/lyt/Layout.cpp:
+	.text       start:0x80188940 end:0x801895DC
+	.rodata     start:0x80366E70 end:0x80366E78
+	.data       start:0x803BB770 end:0x803BB7C0
+	.bss        start:0x803E9BF0 end:0x803E9BF4
+
+nw4hbm/lyt/Material.cpp:
+	.text       start:0x801895E0 end:0x8018C850
+	.rodata     start:0x80366E78 end:0x80366EA8
+	.data       start:0x803BB7C0 end:0x803BB848
+
+nw4hbm/lyt/Pane.cpp:
+	.text       start:0x8018C850 end:0x8018D840
+	.ctors      start:0x803529FC end:0x80352A00
+	.rodata     start:0x80366EA8 end:0x80366EC8
+	.data       start:0x803BB848 end:0x803BB8B0
+	.bss        start:0x803E9BF8 end:0x803E9BFC
+
+nw4hbm/lyt/Picture.cpp:
+	.text       start:0x8018D840 end:0x8018DD94
+	.ctors      start:0x80352A00 end:0x80352A04
+	.rodata     start:0x80366EC8 end:0x80366ECC
+	.data       start:0x803BB8B0 end:0x803BB950
+	.bss        start:0x803E9C00 end:0x803E9C04
+
+nw4hbm/lyt/ResourceAccessor.cpp:
+	.text       start:0x8018DDA0 end:0x8018DDF8
+	.data       start:0x803BB950 end:0x803BB968
+
+nw4hbm/lyt/TextBox.cpp:
+	.text       start:0x8018DE00 end:0x8018F374
+	.ctors      start:0x80352A04 end:0x80352A08
+	.rodata     start:0x80366ED0 end:0x80366EE8
+	.data       start:0x803BB968 end:0x803BBA18
+	.bss        start:0x803E9C08 end:0x803E9C0C
+
+nw4hbm/lyt/Window.cpp:
+	.text       start:0x8018F380 end:0x80191874
+	.ctors      start:0x80352A08 end:0x80352A0C
+	.rodata     start:0x80366EE8 end:0x80366F00
+	.data       start:0x803BBA18 end:0x803BBB00
+	.bss        start:0x803E9C10 end:0x803E9C14
+
+nw4hbm/math/Triangular.cpp:
+	.text       start:0x80191880 end:0x80191B30
+	.rodata     start:0x80366F00 end:0x80366F24
+	.data       start:0x803BBB00 end:0x803BCC18
+
 nw4hbm/ut/BinaryFile.cpp:
 	.text       start:0x80191B30 end:0x80191BA4
 

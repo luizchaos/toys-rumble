@@ -4,7 +4,7 @@
 #include <stdarg.h>
 #include <stddef.h>
 
-#include "nw4r/math.h"
+#include "nw4hbm/math.h"
 #include "revolution/gx.h"
 #include "types.h"
 
@@ -52,6 +52,13 @@ struct Rect {
     Rect(float l, float t, float r, float b) : left(l), top(t), right(r), bottom(b) {}
     ~Rect() {}
 
+    void MoveTo(float x, float y) {
+        right = x + GetWidth();
+        left = x;
+        bottom = y + GetHeight();
+        top = y;
+    }
+
     float GetWidth() const { return right - left; }
     float GetHeight() const { return bottom - top; }
 
@@ -61,16 +68,26 @@ struct Rect {
         const float t = top;
         const float r = right;
         const float b = bottom;
-        left = nw4r::math::FSelect(r - l, l, r);
-        right = nw4r::math::FSelect(r - l, r, l);
-        top = nw4r::math::FSelect(b - t, t, b);
-        bottom = nw4r::math::FSelect(b - t, b, t);
+        left = math::FSelect(r - l, l, r);
+        right = math::FSelect(r - l, r, l);
+        top = math::FSelect(b - t, t, b);
+        bottom = math::FSelect(b - t, b, t);
     }
 
     float left;
     float top;
     float right;
     float bottom;
+};
+
+class NonCopyable {
+protected:
+    NonCopyable() {}
+    ~NonCopyable() {}
+
+private:
+    NonCopyable(const NonCopyable&);
+    NonCopyable& operator=(const NonCopyable&);
 };
 
 namespace detail {
@@ -80,7 +97,7 @@ class LinkListImpl;
 } // namespace detail
 
 // A member of an object that can be in a list
-class LinkListNode {
+class LinkListNode : private NonCopyable {
 public:
     LinkListNode() : next_(NULL), prev_(NULL) {}
 
@@ -90,9 +107,6 @@ public:
 private:
     friend class detail::LinkListImpl;
 
-    LinkListNode(const LinkListNode&);
-    LinkListNode& operator=(const LinkListNode&);
-
     LinkListNode* next_;
     LinkListNode* prev_;
 };
@@ -100,7 +114,7 @@ private:
 namespace detail {
 
 // The same functions for the lists of all types. The nodes form a ring that starts and ends in `end_`.
-class LinkListImpl {
+class LinkListImpl : private NonCopyable {
 public:
     class Iterator {
     public:
@@ -125,10 +139,7 @@ public:
     void Clear();
 
 protected:
-    LinkListImpl() : size_(0) {
-        end_.next_ = &end_;
-        end_.prev_ = &end_;
-    }
+    LinkListImpl() { Initialize(); }
     ~LinkListImpl();
 
     Iterator GetBeginIter() { return Iterator(end_.GetNext()); }
@@ -141,6 +152,12 @@ protected:
     Iterator Erase(Iterator begin, Iterator end);
 
 private:
+    void Initialize() {
+        size_ = 0;
+        end_.next_ = &end_;
+        end_.prev_ = &end_;
+    }
+
     u32 size_;
     LinkListNode end_;
 };
@@ -161,6 +178,11 @@ public:
         Iterator& operator++() {
             ++position_;
             return *this;
+        }
+        Iterator operator++(int) {
+            Iterator old = *this;
+            ++*this;
+            return old;
         }
 
         friend bool operator==(Iterator a, Iterator b) { return a.position_ == b.position_; }
@@ -187,6 +209,39 @@ public:
             reinterpret_cast<LinkListNode*>(reinterpret_cast<char*>(object) + OFFSET)));
     }
 };
+
+namespace detail {
+
+// What the library uses in the place of the RTTI of the compiler
+struct RuntimeTypeInfo {
+    explicit RuntimeTypeInfo(const RuntimeTypeInfo* parent) : base(parent) {}
+
+    bool IsDerivedFrom(const RuntimeTypeInfo* other) const {
+        for (const RuntimeTypeInfo* type = this; type != NULL; type = type->base) {
+            if (type == other) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    const RuntimeTypeInfo* base;
+};
+
+template <typename T> inline const RuntimeTypeInfo* GetTypeInfo(T*) {
+    return &T::typeInfo;
+}
+
+} // namespace detail
+
+// NULL when the object is not of this type
+template <typename To, typename From> inline To DynamicCast(From* object) {
+    const detail::RuntimeTypeInfo* type = detail::GetTypeInfo(static_cast<To>(NULL));
+    if (object->GetRuntimeTypeInfo()->IsDerivedFrom(type)) {
+        return static_cast<To>(object);
+    }
+    return NULL;
+}
 
 // Reads the characters of a text, in the encoding of the font
 class CharStrmReader {
@@ -496,8 +551,8 @@ private:
     ColorMapping colorMapping_;
     VertexColor vertexColor_;
     TextColor textColor_;
-    nw4r::math::VEC2 scale_;
-    nw4r::math::VEC3 cursor_;
+    math::VEC2 scale_;
+    math::VEC3 cursor_;
     TextureFilter filter_;
     u8 unused_[2];
     u8 alpha_;
