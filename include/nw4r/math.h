@@ -33,6 +33,15 @@ inline float FSelect(register float value, register float positive, register flo
     return result;
 }
 
+inline float FAbs(register float value) {
+    register float result;
+
+    asm {
+        fabs result, value
+    }
+    return result;
+}
+
 inline float SinDeg(float degrees) {
     return SinFIdx(degrees * (256.0f / 360.0f));
 }
@@ -80,6 +89,9 @@ struct VEC2 : _VEC2 {
         this->x = x;
         this->y = y;
     }
+
+    operator float*() { return reinterpret_cast<float*>(this); }
+    operator const float*() const { return reinterpret_cast<const float*>(this); }
 
     VEC2 operator*(float scale) const { return VEC2(scale * x, scale * y); }
     VEC2& operator+=(const VEC2& other) {
@@ -195,6 +207,17 @@ struct MTX34 : _MTX34 {
     operator Rows() { return m; }
     operator ConstRows() const { return m; }
 };
+
+inline MTX34* MTX34Copy(MTX34* result, const MTX34* matrix) {
+    PSMTXCopy(*matrix, *result);
+    return result;
+}
+
+// Moves `matrix` by `translation`
+inline MTX34* MTX34Trans(MTX34* result, const VEC3* translation, const MTX34* matrix) {
+    PSMTXTransApply(*matrix, *result, translation->x, translation->y, translation->z);
+    return result;
+}
 
 inline MTX34* MTX34Identity(MTX34* result) {
     PSMTXIdentity(*result);

@@ -284,23 +284,28 @@ Pane* Layout::BuildPaneObj(s32 kind, const void* block, const ResBlockSet& block
     switch (kind) {
     case 'pan1': {
         const res::Pane* file = static_cast<const res::Pane*>(block);
-        return NewObject<Pane>(file);
+        Pane* pane = NewObject<Pane>(file);
+        return pane;
     }
     case 'pic1': {
         const res::Picture* file = static_cast<const res::Picture*>(block);
-        return NewObject<Picture>(file, blocks);
+        Pane* pane = NewObject<Picture>(file, blocks);
+        return pane;
     }
     case 'txt1': {
         const res::TextBox* file = static_cast<const res::TextBox*>(block);
-        return NewObject<TextBox>(file, blocks);
+        Pane* pane = NewObject<TextBox>(file, blocks);
+        return pane;
     }
     case 'wnd1': {
         const res::Window* file = static_cast<const res::Window*>(block);
-        return NewObject<Window>(file, blocks);
+        Pane* pane = NewObject<Window>(file, blocks);
+        return pane;
     }
     case 'bnd1': {
         const res::Bounding* file = static_cast<const res::Bounding*>(block);
-        return NewObject<Bounding>(file, blocks);
+        Pane* pane = NewObject<Bounding>(file, blocks);
+        return pane;
     }
     default:
         return NULL;

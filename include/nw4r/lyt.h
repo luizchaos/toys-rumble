@@ -462,6 +462,15 @@ private:
     enum Changes {
         CHANGE_DRAW_RECT = 1 << 0,
         CHANGE_TAG_PROCESSOR = 1 << 3,
+        CHANGE_ALL = 1 << 4,
+        CHANGE_TEXT = 1 << 5,
+        CHANGE_FONT = 1 << 6,
+        CHANGE_PANE_SIZE = 1 << 7,
+    };
+
+    enum {
+        DISPLAY_LIST_SIZE = 0x2000,
+        MAX_DISPLAY_LIST_LENGTH = 61, // The longer texts do not fit, so they are drawn again each time
     };
 
     ut::Rect GetTextDrawRect(ut::TextWriterBase<wchar_t>* writer) const;

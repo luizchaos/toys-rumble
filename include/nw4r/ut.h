@@ -741,7 +741,10 @@ public:
     float GetLineHeight() const;
     float GetCharSpace() const { return charSpace_; }
     void SetCharSpace(float space) { charSpace_ = space; }
+    void SetLineSpace(float space) { lineSpace_ = space; }
     int GetTabWidth() const { return tabWidth_; }
+    TagProcessorBase<C>* GetTagProcessor() const { return tagProcessor_; }
+    void SetTagProcessor(TagProcessorBase<C>* processor) { tagProcessor_ = processor; }
 
     float CalcFormatStringWidth(const C* format, ...) const;
     float CalcFormatStringHeight(const C* format, ...) const;

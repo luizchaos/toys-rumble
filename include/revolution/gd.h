@@ -19,7 +19,18 @@ typedef struct GDLObj {
 
 extern GDLObj* __GDCurrentDL;
 
+void GDInitGDLObj(GDLObj* list, void* start, u32 length);
+void GDFlushCurrToMem(void);
+void GDPadCurr32(void); // Up to a whole cache line
 void GDOverflowed(void);
+
+static inline void GDSetCurrent(GDLObj* list) {
+    __GDCurrentDL = list;
+}
+
+static inline void GDSetCurrOffset(u32 offset) {
+    __GDCurrentDL->ptr = __GDCurrentDL->start + offset;
+}
 
 static inline void GDOverflowCheck(u32 size) {
     if (__GDCurrentDL->ptr + size > __GDCurrentDL->top) {

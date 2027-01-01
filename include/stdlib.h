@@ -13,6 +13,7 @@ typedef struct {
 } div_t;
 
 int atoi(const char* str);
+unsigned long strtoul(const char* str, char** end, int base);
 float strtof(const char* str, char** end);
 void* malloc(size_t size) __attribute__((nothrow));
 void free(void* memory) __attribute__((nothrow));
