@@ -15,26 +15,26 @@ This repository contains **no game code, data or assets**. To build it you need 
 ![Code progress map](docs/progress-map.svg)
 
 <!-- progress:start -->
-**76.7% of the code is decompiled** (2,360,144 of 3,078,948 bytes, 9,810 of 14,536 functions).
+**90.7% of the code is decompiled** (2,800,000 of 3,087,444 bytes, 11,416 of 14,607 functions).
 
 | Part | Code | Functions done | Done |
 |---|---:|---:|---:|
-| Game code | 1,519,620 B | 5,220 / 8,092 | 79.8% |
-| Nintendo libraries | 1,479,708 B | 4,456 / 6,119 | 74.3% |
-| Metrowerks runtime and C library | 58,776 B | 134 / 182 | 80.8% |
-| Debugger (MetroTRK) | 20,844 B | 0 / 143 | 0% |
+| Game code | 1,519,504 B | 5,250 / 8,079 | 81.3% |
+| Nintendo libraries | 1,480,328 B | 5,842 / 6,202 | 99.8% |
+| Metrowerks runtime and C library | 66,764 B | 181 / 183 | 99.98% |
+| Debugger (MetroTRK) | 20,848 B | 143 / 143 | 100.0% |
 
 <details>
 <summary>By library</summary>
 
 | Library | Range | Code | Functions done | Done |
 |---|---|---:|---:|---:|
-| Startup | `80004000`–`800066C0` | 1,728 B | 8 / 12 | 47.7% |
+| Startup | `80004000`–`800066C0` | 9,716 B | 12 / 13 | 99.92% |
 | Game: logic and screens | `80052500`–`801770F4` | 1,164,164 B | 4,295 / 6,858 | 81.8% |
 | RevoEX, NCD and CNT (approx.) | `801770F4`–`8017B000` | 15,536 B | 111 / 115 | 99.8% |
 | HBM (HOME button menu) (approx.) | `8017B000`–`8019DC50` | 139,812 B | 466 / 493 | 99.8% |
-| Game: engine | `8019DC50`–`801F6060` | 355,456 B | 925 / 1,234 | 73.3% |
-| JPEG (RVL_MWM) and FA (SD card FAT) | `801F6060`–`80226DD0` | 196,568 B | 74 / 757 | 3.5% |
+| Game: engine | `8019DC50`–`801F6060` | 355,340 B | 955 / 1,221 | 79.5% |
+| JPEG (RVL_MWM) and FA (SD card FAT) | `801F6060`–`80226DD0` | 197,116 B | 714 / 832 | 99.5% |
 | NW4R EF (effects) (approx.) | `80226DD0`–`8023CDF8` | 89,512 B | 136 / 149 | 99.9% |
 | NW4R G3D (3D) (approx.) | `8023CDF8`–`80273650` | 218,668 B | 875 / 922 | 99.9% |
 | NW4R SND (sound) (approx.) | `80273650`–`80294488` | 130,384 B | 775 / 829 | 99.7% |
@@ -64,10 +64,10 @@ This repository contains **no game code, data or assets**. To build it you need 
 | SDK KPAD | `80304650`–`803086D0` | 16,312 B | 33 / 34 | 99.95% |
 | SDK EUART, USB | `803086D0`–`80309FA0` | 6,240 B | 17 / 18 | 99.94% |
 | SDK WUD | `80309FA0`–`803109E0` | 26,636 B | 92 / 94 | 99.92% |
-| SDK BTE (Bluetooth) (approx.) | `803109E0`–`8033E1B0` | 185,792 B | 0 / 731 | 0% |
-| SDK TPL and remaining (approx.) | `8033E1B0`–`8033F974` | 6,032 B | 12 / 28 | 54.2% |
-| Runtime and MSL (approx.) | `8033F974`–`8034D84C` | 57,048 B | 126 / 170 | 81.8% |
-| MetroTRK | `8034D84C`–`803529C0` | 20,844 B | 0 / 143 | 0% |
+| SDK BTE (Bluetooth) (approx.) | `803109E0`–`8033E1B0` | 185,864 B | 731 / 739 | 99.96% |
+| SDK TPL and remaining (approx.) | `8033E1B0`–`8033F974` | 6,032 B | 27 / 28 | 99.9% |
+| Runtime and MSL (approx.) | `8033F974`–`8034D84C` | 57,048 B | 169 / 170 | 99.99% |
+| MetroTRK | `8034D84C`–`803529C0` | 20,848 B | 143 / 143 | 100.0% |
 
 "approx." means the start or end of the range is estimated from the library's version string and decomp-toolkit's object split, not confirmed by a symbol.
 
