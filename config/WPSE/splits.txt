@@ -2101,12 +2101,51 @@ nw4r/snd/Lfo.cpp:
 	.rodata     start:0x8036E110 end:0x8036E138
 	.sdata2     start:0x804BAEB8 end:0x804BAEE8
 
+nw4r/snd/MidiSeqPlayer.cpp:
+	.text       start:0x8027CD70 end:0x8027CE18
+
+nw4r/snd/MmlParser.cpp:
+	.text       start:0x8027CE20 end:0x8027DFFC
+	.data       start:0x803C6340 end:0x803C6570
+	.sdata      start:0x804B89D8 end:0x804B89E8
+	.sbss       start:0x804B9360 end:0x804B9368
+	.sdata2     start:0x804BAEE8 end:0x804BAF08
+
+nw4r/snd/MmlSeqTrack.cpp:
+	.text       start:0x8027E000 end:0x8027E0B8
+	.data       start:0x803C6570 end:0x803C6580
+
+nw4r/snd/MmlSeqTrackAllocator.cpp:
+	.text       start:0x8027E0C0 end:0x8027E210
+	.data       start:0x803C6580 end:0x803C6598
+
 nw4r/snd/PlayerHeap.cpp:
 	.text       start:0x8027E2B0 end:0x8027E4CC
 	.data       start:0x803C6598 end:0x803C65A8
 
 nw4r/snd/SeqFile.cpp:
 	.text       start:0x8027F100 end:0x8027F238
+
+nw4r/snd/SeqPlayer.cpp:
+	.text       start:0x8027F240 end:0x80280758
+	.data       start:0x803C65A8 end:0x803C6610
+	.bss        start:0x8044D6E8 end:0x8044D708
+	.sdata2     start:0x804BAF08 end:0x804BAF20
+
+nw4r/snd/SeqSound.cpp:
+	.text       start:0x80280760 end:0x80280F5C
+	.ctors      start:0x80352A58 end:0x80352A5C
+	.data       start:0x803C6610 end:0x803C6660
+	.sbss       start:0x804B9370 end:0x804B9374
+
+nw4r/snd/SeqSoundHandle.cpp:
+	.text       start:0x80280F60 end:0x80280F98
+
+nw4r/snd/SeqTrack.cpp:
+	.text       start:0x80280FA0 end:0x802823F8
+	.rodata     start:0x8036E138 end:0x8036E160
+	.data       start:0x803C6660 end:0x803C6670
+	.sdata2     start:0x804BAF20 end:0x804BAF50
 
 nw4r/snd/SoundHandle.cpp:
 	.text       start:0x80287C70 end:0x80287D60
@@ -2159,9 +2198,23 @@ nw4r/snd/WaveArchive.cpp:
 nw4r/snd/WaveFile.cpp:
 	.text       start:0x802911B0 end:0x80291414
 
+nw4r/snd/WaveSound.cpp:
+	.text       start:0x80291420 end:0x802917DC
+	.ctors      start:0x80352A68 end:0x80352A6C
+	.data       start:0x803C68C8 end:0x803C6900
+	.sbss       start:0x804B93B0 end:0x804B93B4
+
+nw4r/snd/WaveSoundHandle.cpp:
+	.text       start:0x802917E0 end:0x80291818
+
 nw4r/snd/WsdFile.cpp:
 	.text       start:0x80291820 end:0x80291BE4
 	.sdata2     start:0x804BB090 end:0x804BB094
+
+nw4r/snd/WsdPlayer.cpp:
+	.text       start:0x80291BF0 end:0x80292C68
+	.data       start:0x803C6900 end:0x803C6960
+	.sdata2     start:0x804BB098 end:0x804BB0C0
 
 nw4r/snd/adpcm.cpp:
 	.text       start:0x80292C68 end:0x80292CF4
