@@ -3703,6 +3703,44 @@ revolution/bte/btu_init.c:
 revolution/bte/wbt_ext.c:
 	.text       start:0x803258A4 end:0x80325984
 
+revolution/bte/gap_api.c:
+	.text       start:0x80325984 end:0x803259E4
+
+revolution/bte/gap_conn.c:
+	.text       start:0x803259E4 end:0x80326520
+	.data       start:0x803E29B0 end:0x803E2A80
+	.sdata      start:0x804B8F18 end:0x804B8F20
+
+revolution/bte/gap_utils.c:
+	.text       start:0x80326520 end:0x80326B3C
+	.data       start:0x803E2A80 end:0x803E2D70
+	.bss        start:0x804AD540 end:0x804AD8F0
+
+revolution/bte/hidd_api.c:
+	.text       start:0x80329258 end:0x803292C0
+
+revolution/bte/hidd_conn.c:
+	.text       start:0x803292C0 end:0x80329380
+	.data       start:0x803E2D70 end:0x803E2DA0
+
+revolution/bte/hidd_mgmt.c:
+	.text       start:0x80329380 end:0x80329448
+	.data       start:0x803E2DA0 end:0x803E2DC0
+	.bss        start:0x804AD8F0 end:0x804ADA38
+
+revolution/bte/hidd_pm.c:
+	.text       start:0x80329448 end:0x803297C4
+
+revolution/bte/hidh_api.c:
+	.text       start:0x803297C4 end:0x8032A544
+	.data       start:0x803E2DC0 end:0x803E2ED8
+	.bss        start:0x804ADA38 end:0x804ADE40
+
+revolution/bte/hidh_conn.c:
+	.text       start:0x8032A544 end:0x8032C584
+	.rodata     start:0x80398170 end:0x80398198
+	.data       start:0x803E2ED8 end:0x803E32C0
+
 revolution/bte/sdp_api.c:
 	.text       start:0x80338B3C end:0x803399A4
 	.data       start:0x803E55E0 end:0x803E5630
