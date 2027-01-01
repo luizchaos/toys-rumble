@@ -4,6 +4,7 @@
 #include <math.h>
 
 #include "revolution/mtx.h"
+#include "revolution/os/OSFastCast.h"
 #include "types.h"
 
 namespace nw4r {
@@ -41,6 +42,20 @@ inline float FAbs(register float value) {
     }
     return result;
 }
+
+inline float U16ToF32(u16 value) {
+    float result;
+    OSu16tof32(&value, &result);
+    return result;
+}
+
+inline u16 F32ToU16(float value) {
+    u16 result;
+    OSf32tou16(&value, &result);
+    return result;
+}
+
+u32 CntBit1(u32 bits); // How many are set
 
 inline float SinDeg(float degrees) {
     return SinFIdx(degrees * (256.0f / 360.0f));
@@ -183,6 +198,17 @@ struct MTX44 : _MTX44 {
     MTX44() {}
 };
 
+struct _MTX33 {
+    union {
+        float m[3][3];
+        float a[9];
+    };
+};
+
+struct MTX33 : _MTX33 {
+    MTX33() {}
+};
+
 struct MTX34 : _MTX34 {
     typedef f32 (*Rows)[4];
     typedef const f32 (*ConstRows)[4];
@@ -311,6 +337,10 @@ inline VEC3* VEC3Normalize(VEC3* result, const VEC3* v) {
     return result;
 }
 
+inline float VEC3DistSq(const VEC3* a, const VEC3* b) {
+    return PSVECSquareDistance(*a, *b);
+}
+
 inline float VEC3Dot(register const VEC3* a, register const VEC3* b) {
     register float result;
     register float yz;
@@ -353,6 +383,31 @@ inline u32 MTX34Inv(MTX34* result, const MTX34* matrix) {
     return PSMTXInverse(*matrix, *result);
 }
 
+VEC3* VEC3TransformNormal(VEC3* result, const MTX34* matrix, const VEC3* v); // Without the translation
+
+MTX33* MTX33Identity(MTX33* result);
+MTX33* MTX34ToMTX33(MTX33* result, const MTX34* matrix);
+MTX34* MTX34Zero(MTX34* result);
+MTX34* MTX34Scale(MTX34* result, const MTX34* matrix, const VEC3* scale);
+MTX34* MTX34Trans(MTX34* result, const MTX34* matrix, const VEC3* translation);
+MTX34* MTX34RotAxisFIdx(MTX34* result, const VEC3* axis, float angle);
+MTX44* MTX44Identity(MTX44* result);
+MTX44* MTX44Copy(MTX44* result, const MTX44* matrix);
+
+// A value, and how much it grows until the next one
+struct SinCosSample {
+    float sin;
+    float cos;
+    float sinDelta;
+    float cosDelta;
+};
+
+namespace detail {
+
+extern const SinCosSample gSinCosTable[];
+
+} // namespace detail
+
 // Turns around X, then Y, then Z
 MTX34* MTX34RotXYZFIdx(MTX34* result, float x, float y, float z);
 
@@ -370,6 +425,9 @@ inline float VEC2Len(const VEC2* v) {
 
 // A box with its sides along the axes
 struct AABB {
+    void Set(const VEC3* points, unsigned int count);
+    void Set(const AABB* box, const MTX34* matrix);
+
     VEC3 min;
     VEC3 max;
 };
@@ -412,6 +470,9 @@ struct PLANE {
         distance *= scale;
     }
 
+    float Test(const VEC3& point) const { return distance + VEC3Dot(&normal, &point); }
+    void Set(const VEC3* p0, const VEC3* p1, const VEC3* p2);
+
     VEC3 normal;
     float distance;
 };
@@ -420,11 +481,67 @@ enum IntersectionResult {
     INTERSECTION_NONE,
     INTERSECTION_1,
     INTERSECTION_LINE3_ON_PLANE,
+
+    // Of volumes
+    INTERSECTION_OUTSIDE = 0,
+    INTERSECTION_INSIDE,
+    INTERSECTION_INTERSECT,
 };
 
 // `t` receives the position along the line, and can be NULL
 IntersectionResult IntersectionLine3Plane(const LINE3* line, const PLANE* plane, float* t, VEC3* point);
 IntersectionResult IntersectionRay3Plane(const RAY3* ray, const PLANE* plane, float* t, VEC3* point);
+bool IntersectionAABB(const AABB* a, const AABB* b);
+
+struct SPHERE {
+    SPHERE() {}
+
+    void Set(const VEC3* points, unsigned int count);
+
+    VEC3 center;
+    float radius;
+};
+
+// What a camera sees
+class FRUSTUM {
+public:
+    void Set(float fovY, float aspect, float near, float far, const MTX34& camera);
+    void Set(float top, float bottom, float left, float right, float near, float far, const MTX34& camera);
+    IntersectionResult IntersectAABB_Ex(const AABB* box) const;
+
+private:
+    enum Point {
+        NEAR_LEFT_TOP,
+        NEAR_RIGHT_TOP,
+        NEAR_RIGHT_BOTTOM,
+        NEAR_LEFT_BOTTOM,
+        FAR_LEFT_TOP,
+        FAR_RIGHT_TOP,
+        FAR_RIGHT_BOTTOM,
+        FAR_LEFT_BOTTOM,
+        POINT_COUNT,
+    };
+
+    enum Plane {
+        PLANE_LEFT,
+        PLANE_RIGHT,
+        PLANE_NEAR,
+        PLANE_FAR,
+        PLANE_TOP,
+        PLANE_BOTTOM,
+        PLANE_COUNT,
+    };
+
+    MTX34 camera_;
+    PLANE left_; // These 4 are in the coordinates of the camera
+    PLANE right_;
+    PLANE top_;
+    PLANE bottom_;
+    float nearZ_;
+    float farZ_;
+    AABB box_;
+    PLANE planes_[PLANE_COUNT];
+};
 
 } // namespace math
 } // namespace nw4r

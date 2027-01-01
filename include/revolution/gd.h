@@ -71,6 +71,14 @@ static inline void GDWrite_f32(f32 data) {
     GDWrite_u32(value.u);
 }
 
+#define GD_LOAD_BP_REG 0x61
+
+// A register of the blitting processor: its number is in the highest byte
+static inline void GDWriteBPCmd(u32 value) {
+    GDWrite_u8(GD_LOAD_BP_REG);
+    GDWrite_u32(value);
+}
+
 inline void GDBegin(GXPrimitive type, GXVtxFmt format, u16 vertexCount) {
     GDWrite_u8(format | type);
     GDWrite_u16(vertexCount);

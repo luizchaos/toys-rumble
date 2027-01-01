@@ -886,6 +886,10 @@ config.libs = [
             Object(Matching, "nw4r/lyt/Animation.cpp"),
             Object(Matching, "nw4r/lyt/Common.cpp"),
             Object(Matching, "nw4r/lyt/Util.cpp"),
+            Object(Matching, "nw4r/math/Arithmetic.cpp"),
+            Object(Matching, "nw4r/math/Triangular.cpp"),
+            Object(Matching, "nw4r/math/Types.cpp"),
+            Object(Matching, "nw4r/math/Geometry.cpp"),
             # With the options of the game
             Object(Matching, "nw4r/ut/CntFileStream.cpp", cflags=cflags_game),
         ],
@@ -933,6 +937,13 @@ config.libs = [
         "kpad",
         [
             Object(Matching, "revolution/kpad/KPAD.c"),
+        ],
+    ),
+    RevolutionLib(
+        "gd",
+        [
+            Object(Matching, "revolution/gd/GDBase.c"),
+            Object(Matching, "revolution/gd/GDTexture.c"),
         ],
     ),
     RevolutionLib(

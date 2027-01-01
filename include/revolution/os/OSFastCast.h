@@ -42,6 +42,12 @@ static inline void OSSetGQR7(register u32 type, register u32 scale) {
     asm { mtspr GQR7, value }
 }
 
+static inline void OSu16tof32(register u16* in, volatile register f32* out) {
+    register f32 result;
+    asm { psq_l result, 0(in), 1, 3 }
+    *out = result;
+}
+
 // To an integer, with the nearest limit for the numbers out of its range
 static inline void OSf32tou8(register f32* in, volatile register u8* out) {
     f32 memory;
@@ -51,6 +57,18 @@ static inline void OSf32tou8(register f32* in, volatile register u8* out) {
     asm {
         psq_st value, 0(buffer), 1, 2
         lbz result, 0(buffer)
+    }
+    *out = result;
+}
+
+static inline void OSf32tou16(register f32* in, volatile register u16* out) {
+    f32 memory;
+    register f32* buffer = &memory;
+    register f32 value = *in;
+    register u16 result;
+    asm {
+        psq_st value, 0(buffer), 1, 3
+        lhz result, 0(buffer)
     }
     *out = result;
 }

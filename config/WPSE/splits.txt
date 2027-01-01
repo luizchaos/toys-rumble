@@ -1542,6 +1542,25 @@ nw4r/db/DbgPrintBase.cpp:
 	.sbss       start:0x804B93F8 end:0x804B9408
 	.sdata2     start:0x804BB0F8 end:0x804BB10C
 
+nw4r/math/Arithmetic.cpp:
+	.text       start:0x802A3470 end:0x802A34F8
+	.sdata2     start:0x804BB110 end:0x804BB118
+
+nw4r/math/Triangular.cpp:
+	.text       start:0x802A3500 end:0x802A37F8
+	.rodata     start:0x803705F8 end:0x80371608
+	.data       start:0x803C6D20 end:0x803C6E28
+	.sdata2     start:0x804BB118 end:0x804BB134
+
+nw4r/math/Types.cpp:
+	.text       start:0x802A3800 end:0x802A3CF4
+	.sdata2     start:0x804BB138 end:0x804BB150
+
+nw4r/math/Geometry.cpp:
+	.text       start:0x802A3D00 end:0x802A4B5C
+	.sdata      start:0x804B8A08 end:0x804B8A0C
+	.sdata2     start:0x804BB150 end:0x804BB160
+
 nw4r/lyt/Init.cpp:
 	.text       start:0x802A4B60 end:0x802A4BB4
 	.data       start:0x803C6E28 end:0x803C6E70
@@ -2318,6 +2337,15 @@ revolution/wud/WUDHidHost.c:
 
 revolution/wud/debug_msg.c:
 	.text       start:0x80310990 end:0x803109E0
+
+revolution/gd/GDBase.c:
+	.text       start:0x8033E3D0 end:0x8033E538
+	.sbss       start:0x804B9B98 end:0x804B9BA0
+
+revolution/gd/GDTexture.c:
+	.text       start:0x8033E540 end:0x8033EEB4
+	.sdata      start:0x804B8F48 end:0x804B8F80
+	.sdata2     start:0x804BB640 end:0x804BB648
 
 Runtime.PPCEABI.H/global_destructor_chain.c:
 	.text       start:0x8033FA58 end:0x8033FAB8
