@@ -88,6 +88,20 @@ typedef struct BtmRemoteName {
     BD_NAME name;
 } BtmRemoteName;
 
+typedef struct BtmSignal {
+    u8 status;
+    u8 error;
+    s8 strength;
+    BD_ADDR address;
+} BtmSignal;
+
+typedef struct BtmQuality {
+    u8 status;
+    u8 error;
+    u8 quality;
+    BD_ADDR address;
+} BtmQuality;
+
 void btm_init(void);
 void btm_discovery_db_init(void);
 u16 btm_get_acl_disc_reason_code(void);

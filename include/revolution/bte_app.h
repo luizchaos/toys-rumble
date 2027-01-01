@@ -430,6 +430,25 @@ typedef struct DmSearch {
 
 // How each service wants the links
 
+enum {
+    DM_POWER_NONE = 0,
+    DM_POWER_PARK = 1,
+    DM_POWER_SNIFF = 2,
+    DM_POWER_ACTIVE = 4,
+    DM_POWER_ANY = 0x10,
+};
+
+enum {
+    DM_ROLE_ANY,
+    DM_ROLE_PREFERS_MASTER,
+    DM_ROLE_MASTER,
+};
+
+enum {
+    DM_LINK_CONNECTED = 1,
+    DM_LINK_UNPAIRING = 2,
+};
+
 typedef struct DmConfig {
     DEV_CLASS deviceClass;
     u16 policy;
@@ -468,6 +487,7 @@ typedef struct DmPowerSpec {
 
 extern Dm gDm;
 extern DmSearch gDmSearch;
+extern DmServiceList gDmServices;
 extern const DmConfig gDmConfig;
 extern DmRoleConfig* gDmRoles;
 extern DmCompressConfig* gDmCompress;
@@ -476,6 +496,8 @@ extern DmPowerSpec* gDmPowerSpecs;
 extern BtmPowerMode* gDmPowerModes;
 extern const u16 bta_service_id_to_uuid_lkup_tbl[];
 extern const u32 bta_service_id_to_btm_srv_id_lkup_tbl[];
+
+u8 WBT_ExtCreateRecord(void);
 
 u8 bta_dm_sm_execute(BT_HDR* message);
 u8 bta_dm_search_sm_execute(BT_HDR* message);

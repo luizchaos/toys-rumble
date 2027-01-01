@@ -137,6 +137,12 @@ typedef struct {
 
 typedef struct {
     BD_ADDR bd_addr;
+    BD_NAME bd_name;
+    u8 service;
+} tBTA_DM_AUTHORIZE;
+
+typedef struct {
+    BD_ADDR bd_addr;
 } tBTA_DM_LINK_UP;
 
 typedef struct {
@@ -144,12 +150,21 @@ typedef struct {
     u8 status;
 } tBTA_DM_LINK_DOWN;
 
+typedef struct {
+    BD_ADDR bd_addr;
+    u8 mask;
+    s8 rssi_value;
+    u8 link_quality_value;
+} tBTA_DM_SIG_STRENGTH;
+
 typedef union {
     tBTA_DM_ENABLE enable;
     tBTA_DM_PIN_REQ pin_req;
     tBTA_DM_AUTH_CMPL auth_cmpl;
+    tBTA_DM_AUTHORIZE authorize;
     tBTA_DM_LINK_UP link_up;
     tBTA_DM_LINK_DOWN link_down;
+    tBTA_DM_SIG_STRENGTH sig_strength;
 } tBTA_DM_SEC;
 
 typedef u8 tBTA_DM_SEC_EVT;
