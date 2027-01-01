@@ -960,7 +960,7 @@ config.libs = [
             Object(Matching, "nw4r/g3d/resanmlight.cpp"),
             Object(Matching, "nw4r/g3d/resanmfog.cpp"),
             Object(Matching, "nw4r/g3d/resanmcamera.cpp"),
-            Object(Matching, "nw4r/g3d/resanm.cn.cpp"),
+            Object(Matching, "nw4r/g3d/resanmscn.cpp"),
             Object(Matching, "nw4r/g3d/resanmshp.cpp"),
             Object(Matching, "nw4r/g3d/cpu.cpp"),
             Object(Matching, "nw4r/g3d/anmobj.cpp"),
