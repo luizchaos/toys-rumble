@@ -26,11 +26,37 @@ inline void FreeToAllocator(MEMAllocator* allocator, void* memory) {
 
 } // namespace detail
 
+class Camera;
+class Fog;
+class LightSetting;
+
 class G3DState {
 public:
     enum {
+        CAMERA_COUNT = 32,
+        FOG_COUNT = 32,
+        LIGHT_COUNT = 128,
+        LIGHT_SET_COUNT = 128,
+    };
+
+    enum {
+        INVALIDATE_TEX = 1 << 0,
+        INVALIDATE_TLUT = 1 << 1,
+        INVALIDATE_TEV = 1 << 2,
+        INVALIDATE_GENMODE = 1 << 3,
+        INVALIDATE_SHP = 1 << 4,
+        INVALIDATE_CURRMTX = 1 << 5,
+        INVALIDATE_TEXMTX = 1 << 6,
+        INVALIDATE_MISC = 1 << 7,
+        INVALIDATE_FOG = 1 << 8,
+        INVALIDATE_LIGHT = 1 << 9,
+        INVALIDATE_POSMTX = 1 << 10,
         INVALIDATE_ALL = 0x7FF,
     };
+
+    static void SetCameraProjMtx(const Camera& camera, int index, bool isCurrent);
+    static void SetFog(const Fog fog, int index);
+    static void SetLightSetting(const LightSetting& setting);
 
     static GXRenderModeObj* GetRenderModeObj();
     static void SetRenderModeObj(const GXRenderModeObj& mode);
@@ -2929,22 +2955,34 @@ private:
     ModelDrawGather* gather_;
 };
 
-// Incomplete. The whole scene.
+// The whole scene
 class ScnRoot : public ScnGroup {
 public:
+    enum ScnRootFlag {
+        SCNROOTFLAG_FORCE_DRAWMODE = 1 << 0,
+    };
+
     static ScnRoot* Construct(MEMAllocator* allocator, u32* size, u32 maxChildren, u32 maxObjects, u32 lightCount,
                               u32 lightSetCount);
     static ScnRoot* Construct(MEMAllocator* allocator, u32* size, u32 maxChildren, u32 maxObjects) {
-        return Construct(allocator, size, maxChildren, maxObjects, 128, 128);
+        return Construct(allocator, size, maxChildren, maxObjects, G3DState::LIGHT_COUNT, G3DState::LIGHT_SET_COUNT);
     }
 
+    ScnRoot(MEMAllocator* allocator, IScnObjGather* gatherer, ScnObj** children, u32 maxChildren, u32 lightCount,
+            u32 lightSetCount, LightObj* lights, AmbLightObj* ambientLights, LightSetData* lightSets);
+    virtual void G3dProc(u32 task, u32 param, void* info);
+    virtual ~ScnRoot();
+
     Camera GetCamera(int index);
-    LightSet GetLightSet(int index);
+    Camera GetCurrentCamera();
     void SetCurrentCamera(int index);
+    Fog GetFog(int index);
+    LightSet GetLightSet(int index);
     // Changes how all the models are drawn
     void ForceDrawMode(bool isForced, ResMdlDrawMode mode);
 
     // For each picture, in this order
+    void UpdateFrame();
     void CalcWorld();
     void CalcVtx();
     void CalcMaterial();
@@ -2954,18 +2992,55 @@ public:
     void DrawOpa();
     void DrawXlu();
 
+    u32 TestScnRootFlag(ScnRootFlag flag) const { return (rootFlags_ & flag) != 0; }
+    void SetScnRootFlag(ScnRootFlag flag, u32 isSet) {
+        if (isSet) {
+            rootFlags_ |= flag;
+        } else {
+            rootFlags_ &= ~flag;
+        }
+    }
     LightSetting& GetLightSetting() { return lightSetting_; }
     AnmScn* GetAnmScn() const { return animation_; }
 
 private:
-    void* gatherer_;
-    u32 drawMode_;
+    void SetGlbSettings();
+    void CalcAnmScn();
+
+    IScnObjGather* gatherer_;
+    ResMdlDrawMode drawMode_;
     u32 rootFlags_;
     u8 camera_;
-    CameraData cameras_[32];
-    FogData fogs_[32];
+    u8 unused_[3];
+    CameraData cameras_[G3DState::CAMERA_COUNT];
+    FogData fogs_[G3DState::FOG_COUNT];
     LightSetting lightSetting_;
     AnmScn* animation_;
+
+    NW4R_G3D_TYPE_DECL(ScnRoot, ScnGroup);
+};
+
+// The objects to draw, in two lists. An object can be in both.
+class ScnObjGather : public IScnObjGather {
+public:
+    ScnObjGather(ScnObj** opaque, ScnObj** translucent, u32 capacity);
+    virtual ~ScnObjGather() {}
+
+    virtual CullingStatus Add(ScnObj* object, bool isOpaque, bool isTranslucent);
+    virtual void Clear() { opaqueCount_ = translucentCount_ = 0; }
+    virtual void ZSort();
+    virtual void Sort();
+    virtual void Sort(LessThanFunc opaque, LessThanFunc translucent);
+    virtual void DrawOpa(ResMdlDrawMode* mode);
+    virtual void DrawXlu(ResMdlDrawMode* mode);
+    virtual CheckStatus CheckScnObj(ScnObj* object);
+
+protected:
+    ScnObj** opaque_;
+    ScnObj** translucent_;
+    u32 capacity_;
+    u32 opaqueCount_;
+    u32 translucentCount_;
 };
 
 // A model of the scene. Incomplete: only what the game code uses so far.

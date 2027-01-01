@@ -91,6 +91,15 @@ void __sort132(Iterator first, Iterator second, Iterator third, Compare compare)
     }
 }
 
+// The type of the elements. Pointers are iterators too.
+template <typename Iterator> struct __iterator_value {
+    typedef typename Iterator::value_type type;
+};
+
+template <typename T> struct __iterator_value<T*> {
+    typedef T type;
+};
+
 // Quicksort. The places of the elements that give the pivot change each time.
 template <typename Iterator, typename Compare> void sort(Iterator first, Iterator last, Compare compare) {
     const int MAX_SELECTION_COUNT = 20;
@@ -115,7 +124,7 @@ template <typename Iterator, typename Compare> void sort(Iterator first, Iterato
         if (++shuffle >= SHUFFLE_COUNT) {
             shuffle = 1 - SHUFFLE_COUNT;
         }
-        typename Iterator::value_type* pivot = &*(last - 1);
+        typename __iterator_value<Iterator>::type* pivot = &*(last - 1);
         __sort132<Compare&, Iterator>(low, high, Iterator(pivot), compare);
 
         low = first;
