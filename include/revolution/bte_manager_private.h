@@ -586,6 +586,15 @@ u8 btm_is_any_sco_active(void);
 u8 btm_num_sco_links_active(void);
 
 // btm_sec.c
+u8 BTM_SecRegister(BtmSecurityCallbacks* callbacks);
+u8 BTM_SecAddRmtNameNotifyCallback(BtmNameCallback callback);
+u8 BTM_SecDeleteRmtNameNotifyCallback(BtmNameCallback callback);
+void BTM_SetSecurityMode(u8 mode);
+void BTM_PINCodeReply(BD_ADDR address, u8 result, u8 size, u8* pin, u32* trusted);
+void BTM_DeviceAuthorized(BD_ADDR address, u8 result, u32* trusted);
+u8 BTM_SecBond(BD_ADDR address, u8 size, u8* pin, u32* trusted);
+u8 BTM_SetEncryption(BD_ADDR address, BtmSecurityCallback callback, void* data);
+u32* btm_read_trusted_mask(BD_ADDR address);
 void btm_sec_init(u8 mode);
 void btm_sec_dev_reset(void);
 u8 btm_sec_is_bonding(u16 handle);

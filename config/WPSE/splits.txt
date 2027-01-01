@@ -3731,6 +3731,11 @@ revolution/bte/btm_sco.c:
 	.rodata     start:0x80398150 end:0x80398160
 	.data       start:0x803E1C10 end:0x803E1F10
 
+revolution/bte/btm_sec.c:
+	.text       start:0x8032160C end:0x803245D0
+	.data       start:0x803E1F10 end:0x803E2920
+	.sdata2     start:0x804BB628 end:0x804BB630
+
 revolution/bte/btu_hcif.c:
 	.text       start:0x803245D0 end:0x8032582C
 	.data       start:0x803E2920 end:0x803E29B0

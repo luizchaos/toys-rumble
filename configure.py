@@ -1361,6 +1361,7 @@ config.libs = [
             Object(Matching, "revolution/bte/btm_main.c", mw_version="GC/3.0a3"),
             Object(Matching, "revolution/bte/btm_pm.c", mw_version="GC/3.0a3"),
             Object(Matching, "revolution/bte/btm_sco.c", mw_version="GC/3.0a3"),
+            Object(Matching, "revolution/bte/btm_sec.c", mw_version="GC/3.0a3"),
             Object(Matching, "revolution/bte/btu_hcif.c", mw_version="GC/3.0a3"),
             Object(Matching, "revolution/bte/btu_init.c", mw_version="GC/3.0a3"),
             Object(Matching, "revolution/bte/wbt_ext.c", mw_version="GC/3.0a3"),
