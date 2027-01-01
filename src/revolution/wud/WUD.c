@@ -371,7 +371,7 @@ static u8 SyncStartSearch(void) {
 
     inquiry.mode = BTM_LIMITED_INQUIRY;
     inquiry.max_resps = 1;
-    inquiry.report_dup = FALSE;
+    inquiry.filter_type = 0;
 
     if (wcb->fastSync) {
         inquiry.duration = 3;
@@ -2684,9 +2684,9 @@ void __wudSecurityEventStackCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* data) {
             WUD_DEBUGPrint("BTA_DM_AUTH_CMPL_EVT\n");
             WUD_DEBUGPrint("  addr : " ADDRESS_FORMAT "\n", ADDRESS_ARGS(auth->bd_addr));
             WUD_DEBUGPrint("  key  : " KEY_FORMAT "\n", KEY_ARGS(auth->key));
-            WUD_DEBUGPrint("  result = %d\n", auth->key_type);
+            WUD_DEBUGPrint("  result = %d\n", auth->success);
 
-            if (auth->key_type == HCI_LKEY_TYPE_COMBINATION) {
+            if (!auth->success) {
                 break;
             }
 

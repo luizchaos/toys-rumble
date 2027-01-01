@@ -58,7 +58,6 @@ typedef struct {
     u8 mode;
     u8 duration;
     u8 max_resps;
-    u8 report_dup;
     u8 filter_type;
 
     union {
@@ -81,23 +80,23 @@ typedef struct {
     BD_ADDR bd_addr;
     DEV_CLASS dev_class;
     s8 rssi;
-    u8* p_eir;
+    u8 remt_name_not_required;
 } tBTA_DM_INQ_RES;
+
+typedef struct {
+    u8 num_resps;
+} tBTA_DM_INQ_CMPL;
 
 typedef struct {
     BD_ADDR bd_addr;
     BD_NAME bd_name;
     tBTA_SERVICE_MASK services;
-    u8* p_raw_data;
-    u32 raw_data_size;
-    u8 device_type;
-    u32 num_uuids;
-    u8* p_uuid_list;
     tBTA_STATUS result;
 } tBTA_DM_DISC_RES;
 
 typedef union {
     tBTA_DM_INQ_RES inq_res;
+    tBTA_DM_INQ_CMPL inq_cmpl;
     tBTA_DM_DISC_RES disc_res;
 } tBTA_DM_SEARCH;
 
@@ -120,7 +119,6 @@ typedef void(tBTA_DM_SEARCH_CBACK)(tBTA_DM_SEARCH_EVT event, tBTA_DM_SEARCH* p_d
 
 typedef struct {
     BD_ADDR bd_addr;
-    tBTA_STATUS status;
 } tBTA_DM_ENABLE;
 
 typedef struct {
@@ -134,9 +132,7 @@ typedef struct {
     BD_NAME bd_name;
     u8 key_present;
     LINK_KEY key;
-    u8 key_type;
     u8 success;
-    u8 fail_reason;
 } tBTA_DM_AUTH_CMPL;
 
 typedef struct {
@@ -179,8 +175,19 @@ typedef void(tBTA_DM_SEC_CBACK)(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* p_data);
 #define BTA_HH_VC_UNPLUG_EVT 13
 #define BTA_HH_ACL_QUEUE_INFO_EVT 15
 
-#define BTA_HH_OK 0
-#define BTA_HH_ERR_AUTH_FAILED 12
+enum {
+    BTA_HH_OK = 0,
+    BTA_HH_HS_ERROR = 5,
+    BTA_HH_ERR = 6,
+    BTA_HH_ERR_SDP = 7,
+    BTA_HH_ERR_PROTO = 8,
+    BTA_HH_ERR_DB_FULL = 9,
+    BTA_HH_ERR_TOD_UNKNOWN = 10,
+    BTA_HH_ERR_AUTH_FAILED = 12,
+    BTA_HH_ERR_HDL = 13,
+    BTA_HH_ERR_BUSY = 16,
+    BTA_HH_ERR_TOD_UNSPT = 255,
+};
 
 #define BTA_HH_RECONN_INIT 0x0004
 #define BTA_HH_BATTERY_POWER 0x0010
@@ -204,6 +211,22 @@ typedef struct {
 } tBTA_HH_CBDATA;
 
 typedef struct {
+    u16 dl_len;
+    u8* dsc_list;
+} tBTA_HH_DEV_DESCR;
+
+typedef struct {
+    tBTA_HH_STATUS status;
+    u8 handle;
+
+    union {
+        tBTA_HH_PROTO_MODE proto_mode;
+        BT_HDR rpt_data;
+        u8 idle_rate;
+    } rsp_data;
+} tBTA_HH_HSDATA;
+
+typedef struct {
     u8 handle;
     u16 num_queued;
     u16 num_not_acked;
@@ -220,13 +243,11 @@ typedef union {
     tBTA_HH_CONN dev_info;
     tBTA_HH_CONN conn;
     tBTA_HH_CBDATA dev_status;
+    tBTA_HH_STATUS status;
+    tBTA_HH_DEV_DESCR dscp_info;
+    tBTA_HH_HSDATA hs_data;
     tBTA_HH_ACL_QUEUE_INFO acl_queue_info;
 } tBTA_HH;
-
-typedef struct {
-    u16 dl_len;
-    u8* dsc_list;
-} tBTA_HH_DEV_DESCR;
 
 typedef u16 tBTA_HH_EVT;
 typedef void(tBTA_HH_CBACK)(tBTA_HH_EVT event, tBTA_HH* p_data);
@@ -322,7 +343,7 @@ typedef struct {
 u8 BTA_Init(void);
 void BTA_CleanUp(void (*p_cb)(tBTA_STATUS status));
 tBTA_STATUS BTA_EnableBluetooth(tBTA_DM_SEC_CBACK* p_cback);
-tBTA_STATUS BTA_DisableBluetooth(void);
+void BTA_DisableBluetooth(void);
 
 tBTA_STATUS BTA_DmAddDevice(BD_ADDR bd_addr, LINK_KEY link_key, tBTA_SERVICE_MASK trusted_mask, u8 is_trusted);
 tBTA_STATUS BTA_DmRemoveDevice(BD_ADDR bd_addr);
