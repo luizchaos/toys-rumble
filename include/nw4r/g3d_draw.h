@@ -96,7 +96,24 @@ u32 CalcWorldMtx_Xsi(math::MTX34* world, math::VEC3* scale, const math::MTX34* p
                      u32 attributes, const ChrAnmResult* result);
 
 } // namespace dcc
+
+G3DState::IndMtxOp* GetIndMtxOp(ResMat material, ResNode node, ResShp shape);
+
 } // namespace detail
+
+struct Draw1Mat1ShpSwap;
+
+enum Draw1Mat1ShpControl {
+    DRAW1MAT1SHP_CTRL_NOPPCSYNC = 1 << 0,
+    DRAW1MAT1SHP_CTRL_NOSWAPSHP = 1 << 1,
+    DRAW1MAT1SHP_CTRL_CULL_FRONT = 1 << 2,
+    DRAW1MAT1SHP_CTRL_FORCE_LIGHTOFF = 1 << 3,
+    DRAW1MAT1SHP_CTRL_IGNORE_MATERIAL = 1 << 4,
+};
+
+// Draws a part of a model. Without a material, the last one stays.
+void Draw1Mat1ShpDirectly(ResMat material, ResShp shape, const math::MTX34* positions, const math::MTX34* normals,
+                          u32 control, Draw1Mat1ShpSwap* swap, G3DState::IndMtxOp* indirect);
 } // namespace g3d
 } // namespace nw4r
 

@@ -32,6 +32,8 @@ class LightSetting;
 
 class G3DState {
 public:
+    class IndMtxOp; // The matrices of the indirect textures
+
     enum {
         CAMERA_COUNT = 32,
         FOG_COUNT = 32,
@@ -56,6 +58,8 @@ public:
 
     static void SetCameraProjMtx(const Camera& camera, int index, bool isCurrent);
     static void SetFog(const Fog fog, int index);
+    static void SetViewPosNrmMtxArray(const math::MTX34* positions, const math::MTX33* normals,
+                                      const math::MTX34* textures);
     static void SetLightSetting(const LightSetting& setting);
 
     static GXRenderModeObj* GetRenderModeObj();
@@ -101,6 +105,8 @@ public:
     explicit ResCommon(const void* data) : data_(static_cast<T*>(const_cast<void*>(data))) {}
 
     bool IsValid() const { return data_ != NULL; }
+    bool operator==(const ResCommon& other) const { return data_ == other.data_; }
+    bool operator!=(const ResCommon& other) const { return data_ != other.data_; }
 
     T* ptr() { return data_; }
     const T* ptr() const { return data_; }
@@ -318,6 +324,12 @@ public:
         } else {
             const_cast<ResNodeData*>(ptr())->flags &= ~ResNodeData::FLAG_VISIBLE;
         }
+    }
+    bool IsVisible() const {
+        if (IsValid()) {
+            return ptr()->flags & ResNodeData::FLAG_VISIBLE;
+        }
+        return false;
     }
     ResNode GetNextSibling() const { return GetObject<ResNode>(ref().nextOffset); }
     ResNode GetParentNode() const { return FromOffset(ref().parentOffset); }
@@ -2940,19 +2952,32 @@ private:
     NW4R_G3D_TYPE_DECL(ScnGroup, ScnObj);
 };
 
+namespace detail {
+
 class ModelDrawGather;
 
-// The children are copies of one model, so the group draws them together
+} // namespace detail
+
+// Objects that share a model. The library sets each material once and draws that part of all of them.
 class ScnGroupEx : public ScnGroup {
 public:
     static ScnGroupEx* Construct(MEMAllocator* allocator, u32* size, u32 childCapacity, u32 modelCapacity,
                                  ResMdl model);
 
+    ScnGroupEx(MEMAllocator* allocator, ScnObj** children, u32 childCapacity, detail::ModelDrawGather* gatherer)
+        : ScnGroup(allocator, children, childCapacity), gatherer_(gatherer) {
+        SetScnObjFlag(SCNOBJFLAG_NOT_GATHER_DRAW_OPA, FALSE);
+        SetScnObjFlag(SCNOBJFLAG_NOT_GATHER_DRAW_XLU, FALSE);
+    }
     virtual void G3dProc(u32 task, u32 param, void* info);
     virtual ~ScnGroupEx();
 
+    detail::ModelDrawGather* GetGather() const { return gatherer_; }
+
 private:
-    ModelDrawGather* gather_;
+    detail::ModelDrawGather* gatherer_;
+
+    NW4R_G3D_TYPE_DECL(ScnGroupEx, ScnGroup);
 };
 
 // The whole scene
@@ -3074,6 +3099,14 @@ public:
     ResMdl GetResMdl() { return model_; }
 
     bool GetScnMtxPos(math::MTX34* transform, ScnObjMtxType type, u32 node) const;
+    // The matrices of the current view
+    math::MTX34* GetViewPosMtxArray();
+    const math::MTX34* GetViewPosMtxArray() const;
+    math::MTX33* GetViewNrmMtxArray();
+    const math::MTX33* GetViewNrmMtxArray() const;
+    math::MTX34* GetViewTexMtxArray();
+    const math::MTX34* GetViewTexMtxArray() const;
+    ResMdlDrawMode GetDrawMode() const { return drawMode_; }
     // The transform of each node, from the node to the world
     const math::MTX34* GetWldMtxArray() const { return worldMatrices_; }
 
@@ -3093,12 +3126,14 @@ private:
     u16 viewMatrixCount_;
     u32 modelFlags_;
     const u8* byteCodes_[4];
-    u32 drawMode_;
+    ResMdlDrawMode drawMode_;
     ICalcWorldCallback* nodeCallback_;
     u8 nodeCallbackTiming_;
     u8 nodeCallbackDeleteOption_;
     u16 callbackNode_;
     AnmObj* animations_[5];
+
+    NW4R_G3D_TYPE_DECL(ScnMdlSimple, ScnLeaf);
 };
 
 // A model with its own copy of the parts that an animation or the game can change
@@ -3146,15 +3181,26 @@ public:
         void* parts_[11];
     };
 
+    // If a node is visible in this model
+    class CopiedVisAccess {
+    public:
+        CopiedVisAccess(ScnMdl* model, u32 node);
+
+        bool IsVisible() const;
+
+    private:
+        ScnMdl* model_;
+        u32 node_;
+        u8* visibility_;
+    };
+
     static ScnMdl* Construct(MEMAllocator* allocator, u32* size, ResMdl model, u32 bufferOption, int viewCount);
 
     virtual void G3dProc(u32 task, u32 param, void* info);
     virtual ~ScnMdl();
 
-    static const TypeObj GetTypeObjStatic() { return TypeObj(TYPE_NAME); }
-
 private:
-    static const ResNameDataT<sizeof("ScnMdl")> TYPE_NAME;
+    NW4R_G3D_TYPE_DECL(ScnMdl, ScnMdlSimple);
 };
 
 namespace fastcast {
