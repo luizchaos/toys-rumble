@@ -258,6 +258,8 @@ cflags_nw4r = [
 # The network library reads each file to the end before the inlining
 cflags_revoex = [*(flag for flag in cflags_base if flag != "-inline auto"), "-inline auto,deferred"]
 
+cflags_tmcjpeg = [*cflags_base, "-func_align 4", "-use_lmw_stmw on", "-str reuse,readonly"]
+
 # Metrowerks library flags
 cflags_runtime = [
     *cflags_base,
@@ -505,6 +507,23 @@ config.libs = [
             Object(Matching, "MSL_C/floating_constants.c"),
             Object(Matching, "MSL_C/wide_ctype_data.c"),
             # The units of the C library
+        ],
+    },
+    {
+        "lib": "TMC_JPEG",
+        "mw_version": "Wii/1.0",
+        "cflags": cflags_tmcjpeg,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "revolution/tmcjpeg/TMCJpeg.c"),
+            Object(Matching, "revolution/tmcjpeg/JpegBlock.c"),
+            Object(Matching, "revolution/tmcjpeg/JpegEncoder.c"),
+            Object(Matching, "revolution/tmcjpeg/JpegHuffman.c"),
+            Object(Matching, "revolution/tmcjpeg/JpegQuant.c"),
+            Object(Matching, "revolution/tmcjpeg/JpegStream.c"),
+            Object(Matching, "revolution/tmcjpeg/JpegReadRGBA8.c"),
+            Object(Matching, "revolution/tmcjpeg/JpegReadRGB565.c"),
+            # The units of the JPEG encoder
         ],
     },
     {

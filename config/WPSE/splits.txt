@@ -1468,6 +1468,36 @@ game/text/Format.cpp:
 	.data       start:0x803C41B0 end:0x803C4258
 	.sdata      start:0x804B8848 end:0x804B8850
 
+revolution/tmcjpeg/TMCJpeg.c:
+	.text       start:0x801F6060 end:0x801F62C4
+	.rodata     start:0x803677E8 end:0x80367839
+	.sdata      start:0x804B8850 end:0x804B8854
+
+revolution/tmcjpeg/JpegBlock.c:
+	.text       start:0x801F62C4 end:0x801F6C5C
+	.rodata     start:0x80367840 end:0x80367862
+
+revolution/tmcjpeg/JpegEncoder.c:
+	.text       start:0x801F6C5C end:0x801F8968
+
+revolution/tmcjpeg/JpegHuffman.c:
+	.text       start:0x801F8968 end:0x801F8DC4
+	.rodata     start:0x80367868 end:0x80367A18
+
+revolution/tmcjpeg/JpegQuant.c:
+	.text       start:0x801F8DC4 end:0x801F9134
+	.rodata     start:0x80367A18 end:0x80368118
+
+revolution/tmcjpeg/JpegStream.c:
+	.text       start:0x801F9134 end:0x801F9764
+	.rodata     start:0x80368118 end:0x80368128
+
+revolution/tmcjpeg/JpegReadRGBA8.c:
+	.text       start:0x801F9764 end:0x801FA424
+
+revolution/tmcjpeg/JpegReadRGB565.c:
+	.text       start:0x801FA424 end:0x801FB030
+
 revolution/fa/pf_buffering.c:
 	.text       start:0x8021A520 end:0x8021A54C
 
