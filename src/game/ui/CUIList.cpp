@@ -1,5 +1,4 @@
 #include "game/ui/CUIList.h"
-#include "game/ui/Callbacks.h"
 
 #include "game/core/Math.h"
 #include "game/text/Format.h"
@@ -361,3 +360,6 @@ void CUIList::OnFocus(BUI* previous) {
     }
     Update();
 }
+
+// At the end, for the order of the data
+#include "game/ui/Callbacks.h"

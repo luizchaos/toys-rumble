@@ -54,7 +54,7 @@ private:
         u32 rareForms;
     };
 
-    Entry* GetEntry(u16 species) { return &entries_[species]; }
+    Entry* GetEntry(u16 species) const { return const_cast<Entry*>(&entries_[species]); }
     static bool HasMoreDefeats(const Entry* a, const Entry* b);
 
     std::vector<Entry> entries_;

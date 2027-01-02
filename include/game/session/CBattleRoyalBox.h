@@ -26,6 +26,7 @@ public:
         AREA_COUNT = 5,
     };
 
+    CBattleRoyalBox();
     explicit CBattleRoyalBox(const std::vector<SavedBattleRoyal>& saved);
 
     std::tr1::shared_ptr<CBattleRoyalData> GetData(int mode, int area) const;

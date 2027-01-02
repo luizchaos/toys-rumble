@@ -595,11 +595,13 @@ void Update() {
     }
 
     // The RESET and POWER buttons
-    if (IsOpen() && NResetMgr::IsRestartRequested()) {
+    // With IsOpen() the compiler uses other registers
+    if ((sIsInitialized && sIsOpen) != false && NResetMgr::IsRestartRequested()) {
         NResetMgr::CancelRestart();
         HBMStartBlackOut();
     }
-    if (IsOpen() && NResetMgr::IsShutdownRequested()) {
+    // With IsOpen() the compiler uses other registers
+    if ((sIsInitialized && sIsOpen) != false && NResetMgr::IsShutdownRequested()) {
         HBMStartBlackOut();
     }
 }

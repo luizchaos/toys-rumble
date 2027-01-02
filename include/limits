@@ -1,0 +1,16 @@
+#ifndef LIMITS
+#define LIMITS
+
+namespace std {
+
+// Incomplete: only what the game code uses so far
+template <typename T> class numeric_limits;
+
+template <> class numeric_limits<unsigned long> {
+public:
+    static unsigned long max() throw() { return 0xFFFFFFFF; }
+};
+
+} // namespace std
+
+#endif

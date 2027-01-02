@@ -1,6 +1,7 @@
 #ifndef MEMORY
 #define MEMORY
 
+#include <limits>
 #include <new>
 #include <stddef.h>
 #include <typeinfo>
@@ -9,6 +10,8 @@ namespace std {
 namespace detail {
 
 template <typename T> struct default_delete {
+    default_delete() {}
+
     void operator()(T* object) const { delete object; }
 };
 
@@ -26,8 +29,61 @@ template <typename T, T N> struct number {
     operator T() const { return N; }
 };
 
-// Two values, where the first one is an empty class, which uses no memory, or a reference
-template <typename First, typename Second> class pair_storage : private First {
+template <typename T> struct remove_reference {
+    typedef T type;
+};
+template <typename T> struct remove_reference<T&> {
+    typedef T type;
+};
+
+template <typename T> struct const_argument {
+    typedef const T type;
+};
+template <typename T> struct const_argument<T&> {
+    typedef T& type;
+};
+
+template <typename First, typename Second> class compressed_pair;
+
+// Incomplete: the other classes that the game code puts in pairs so far have no members
+template <typename T> struct is_empty {
+    enum { value = true };
+};
+template <typename T> struct is_empty<T*> {
+    enum { value = false };
+};
+template <typename T> struct is_empty<T&> {
+    enum { value = false };
+};
+template <> struct is_empty<unsigned long> {
+    enum { value = false };
+};
+template <typename First, typename Second> struct is_empty<compressed_pair<First, Second> > {
+    enum { value = false };
+};
+
+// Two values, where an empty class uses no memory
+template <typename First, typename Second, bool FirstIsEmpty = is_empty<First>::value,
+          bool SecondIsEmpty = is_empty<Second>::value>
+class pair_storage {
+    typedef typename remove_reference<First>::type first_type;
+    typedef typename remove_reference<Second>::type second_type;
+
+public:
+    pair_storage(typename const_argument<First>::type first, typename const_argument<Second>::type second)
+        : first_(first), second_(second) {}
+
+    first_type& first() { return first_; }
+    const first_type& first() const { return first_; }
+    second_type& second() { return second_; }
+    const second_type& second() const { return second_; }
+
+private:
+    First first_;
+    Second second_;
+};
+
+template <typename First, typename Second> class pair_storage<First, Second, true, false> : private First {
 public:
     pair_storage(const First first, const Second second) : First(first), second_(second) {}
 
@@ -40,35 +96,27 @@ private:
     Second second_;
 };
 
-template <typename First, typename Second> class pair_storage<First&, Second> {
+template <typename First, typename Second> class pair_storage<First, Second, false, true> : private Second {
 public:
-    pair_storage(First& first, const Second second) : first_(first), second_(second) {}
+    explicit pair_storage(const First first) : first_(first) {}
+    pair_storage(const First first, const Second second) : Second(second), first_(first) {}
 
-    First& first() const { return first_; }
-    Second& second() { return second_; }
-    const Second& second() const { return second_; }
+    First& first() { return first_; }
+    const First& first() const { return first_; }
+    Second& second() { return *this; }
+    const Second& second() const { return *this; }
 
 private:
-    First& first_;
-    Second second_;
+    First first_;
 };
 
 template <typename First, typename Second> class compressed_pair : private pair_storage<First, Second> {
     typedef pair_storage<First, Second> storage;
 
 public:
-    compressed_pair(const First first, const Second second) : storage(first, second) {}
-
-    using storage::first;
-    using storage::second;
-};
-
-template <typename First, typename Second>
-class compressed_pair<First&, Second> : private pair_storage<First&, Second> {
-    typedef pair_storage<First&, Second> storage;
-
-public:
-    compressed_pair(First& first, const Second second) : storage(first, second) {}
+    explicit compressed_pair(typename const_argument<First>::type first) : storage(first) {}
+    compressed_pair(typename const_argument<First>::type first, typename const_argument<Second>::type second)
+        : storage(first, second) {}
 
     using storage::first;
     using storage::second;
@@ -107,8 +155,11 @@ public:
         typedef allocator<U> other;
     };
 
-    T* allocate(size_t count) { return static_cast<T*>(operator new(count * sizeof(T))); }
+    allocator() {}
+
+    T* allocate(size_t count, const void* = NULL) { return static_cast<T*>(operator new(count * sizeof(T))); }
     void deallocate(T* memory, size_t) { operator delete(memory); }
+    size_t max_size() const { return numeric_limits<size_t>::max() / sizeof(T); }
 
     void construct(T* place, const T& value) { new (place) T(value); }
     void destroy(T* object);
@@ -126,16 +177,6 @@ template <typename T> void allocator<T>::destroy(T* object) {
 namespace Metrowerks {
 
 // The only owner of an object
-// A pointer and its deleter, which uses no memory when it is an empty class
-template <typename T, typename D> struct pointer_pair : D {
-    explicit pointer_pair(T* object) : object(object) {}
-
-    T*& pointer() { return object; }
-    D& deleter() { return *this; }
-
-    T* object;
-};
-
 template <typename T, typename D = std::detail::default_delete<T> > class move_ptr {
     // The original constructor uses a second argument to accept only pointers that can be converted to T*
     struct unused {
@@ -147,37 +188,40 @@ public:
     ~move_ptr();
 
     T* release() {
-        T* object = pair_.pointer();
-        pair_.pointer() = NULL;
+        T* object = pair_.first();
+        pair_.first() = NULL;
         return object;
     }
 
 private:
-    pointer_pair<T, D> pair_;
+    compressed_pair<T*, D> pair_;
 };
 
 template <typename T, typename D> move_ptr<T, D>::~move_ptr() {
-    if (pair_.pointer() != NULL) {
-        pair_.deleter()(pair_.pointer());
+    if (pair_.first() != NULL) {
+        pair_.second()(pair_.first());
     }
 }
 
 // The same, with the deleter in another place
 template <typename T, typename D> class move_ptr<T, D&> {
 public:
-    move_ptr(T* object, D& deleter) : object_(object), deleter_(deleter) {}
+    move_ptr(T* object, D& deleter) : pair_(object, deleter) {}
     ~move_ptr();
 
-    void release() { object_ = NULL; }
+    T* release() {
+        T* object = pair_.first();
+        pair_.first() = NULL;
+        return object;
+    }
 
 private:
-    T* object_;
-    D& deleter_;
+    compressed_pair<T*, D&> pair_;
 };
 
 template <typename T, typename D> move_ptr<T, D&>::~move_ptr() {
-    if (object_ != NULL) {
-        deleter_(object_);
+    if (pair_.first() != NULL) {
+        pair_.second()(pair_.first());
     }
 }
 
@@ -198,27 +242,6 @@ template <typename T> class weak_ptr;
 template <typename T> class enable_shared_from_this;
 
 namespace detail {
-
-// An object and its deleter, which uses no memory when it is an empty class
-template <typename T, typename D> struct deleter_target : D {
-    explicit deleter_target(T* object) : object(object) {}
-    deleter_target(T* object, const D& deleter) : D(deleter), object(object) {}
-
-    T*& pointer() { return object; }
-    D& deleter() { return *this; }
-
-    T* object;
-};
-
-template <typename T, typename F> struct deleter_target<T, F*> {
-    deleter_target(T* object, F* const deleter) : object(object), deleter_(deleter) {}
-
-    T*& pointer() { return object; }
-    F*& deleter() { return deleter_; }
-
-    T* object;
-    F* deleter_;
-};
 
 // A pointer to it accepts only NULL
 struct unused_argument;
@@ -249,12 +272,12 @@ public:
     shared_ptr_deleter(T* object, const D& deleter) : target_(object, deleter) {}
 
     virtual const void* get_deleter(const type_info& type) const {
-        return type == typeid(D) ? &const_cast<target&>(target_).deleter() : NULL;
+        return type == typeid(D) ? &const_cast<target&>(target_).second() : NULL;
     }
-    virtual void dispose() { target_.deleter()(target_.pointer()); }
+    virtual void dispose() { target_.second()(target_.first()); }
 
 private:
-    typedef deleter_target<T, D> target;
+    typedef Metrowerks::compressed_pair<T*, D> target;
 
     target target_;
 };
@@ -344,6 +367,7 @@ shared_ptr<T>::shared_ptr(Y* object, D deleter) : ptr_(object) {
     Metrowerks::move_ptr<Y, D&> holder(object, deleter);
     counts_ = new detail::shared_ptr_deleter<Y, D>(object, deleter);
     holder.release();
+    share_from_this(object, object);
 }
 
 template <typename T>

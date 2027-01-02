@@ -20,6 +20,15 @@ std::tr1::shared_ptr<CBattleRoyalData> CreateBattleRoyalData(const float& bestTi
     return std::tr1::shared_ptr<CBattleRoyalData>(new CBattleRoyalData(bestTime));
 }
 
+// Not used, so the linker removes it
+CBattleRoyalBox::CBattleRoyalBox() {
+    for (int mode = 0; mode < MODE_COUNT; ++mode) {
+        for (int area = 0; area < AREA_COUNT; ++area) {
+            data_[mode][area].reset(new CBattleRoyalData());
+        }
+    }
+}
+
 CBattleRoyalBox::CBattleRoyalBox(const std::vector<SavedBattleRoyal>& saved) {
     std::vector<SavedBattleRoyal>& all = const_cast<std::vector<SavedBattleRoyal>&>(saved);
     std::vector<SavedBattleRoyal>::iterator one = all.begin();
