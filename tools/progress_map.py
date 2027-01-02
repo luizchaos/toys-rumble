@@ -318,11 +318,11 @@ rowsEl.addEventListener("mouseleave", () => document.querySelectorAll(".cell.sel
 
 
 def update_readme(path, markdown):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     pattern = re.compile(re.escape(README_START) + r".*?" + re.escape(README_END), re.S)
     if not pattern.search(text):
         raise SystemExit(f"{path} has no {README_START} ... {README_END} block")
-    path.write_text(pattern.sub(lambda _: f"{README_START}\n{markdown}\n{README_END}", text))
+    path.write_text(pattern.sub(lambda _: f"{README_START}\n{markdown}\n{README_END}", text), encoding="utf-8")
 
 
 def main():
@@ -334,8 +334,8 @@ def main():
     parser.add_argument("--readme", type=Path, default=Path("README.md"))
     args = parser.parse_args()
 
-    report = json.loads(args.report.read_text())
-    config = json.loads(args.regions.read_text())
+    report = json.loads(args.report.read_text(encoding="utf-8"))
+    config = json.loads(args.regions.read_text(encoding="utf-8"))
     regions = sorted(config["regions"], key=lambda r: hex_int(r["start"]))
     functions = load_functions(report)
     rows, unassigned = summarize(functions, regions)
@@ -359,10 +359,11 @@ def main():
     }
     args.html.parent.mkdir(parents=True, exist_ok=True)
     args.html.write_text(
-        PAGE.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")).replace("__CELL__", f"{CELL_BYTES:,}")
+        PAGE.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")).replace("__CELL__", f"{CELL_BYTES:,}"),
+        encoding="utf-8",
     )
     args.svg.parent.mkdir(parents=True, exist_ok=True)
-    args.svg.write_text(render_svg(data))
+    args.svg.write_text(render_svg(data), encoding="utf-8")
     markdown = render_markdown(rows, groups, group_totals, total)
     if args.readme.exists():
         update_readme(args.readme, markdown)

@@ -700,7 +700,8 @@ def generate_build_ninja(
     mwld_cmd = f"{wrapper_cmd}{mwld} $ldflags -o $out @$out.rsp"
     mwld_implicit: List[Optional[Path]] = [compilers_implicit or mwld, wrapper_implicit]
     if config.chunked_link is not None:
-        mwld_cmd = f"$python {config.chunked_link} {wrapper_cmd}{mwld} $ldflags -o $out @$out.rsp"
+        wrapper_arg = f"--wrapper {wrapper} " if wrapper else ""
+        mwld_cmd = f"$python {config.chunked_link} {wrapper_arg}{mwld} $ldflags -o $out @$out.rsp"
         mwld_implicit.append(config.chunked_link)
 
     # GNU as
