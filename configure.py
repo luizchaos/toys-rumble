@@ -725,7 +725,7 @@ config.libs = [
             Object(Matching, "game/script/ScriptWorld.cpp"),
             Object(NonMatching, "game/io/SaveData.cpp"),
             Object(Matching, "game/io/PhotoSave.cpp"),
-            Object(NonMatching, "game/script/NPpuVM.cpp"),
+            Object(Matching, "game/script/NPpuVM.cpp"),
             Object(Matching, "game/script/NPpuLibrary.cpp"),
             Object(Matching, "game/core/luckyhelper.cpp"),
             Object(Matching, "game/core/MainLoop.cpp"),

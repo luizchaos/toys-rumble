@@ -850,6 +850,35 @@ public:
     using base::size;
 };
 
+// The same for both
+template <typename K, typename V>
+class map<K*, V*, less<K*>, allocator<pair<K* const, V*> > >
+    : private __map_base<const void*, unsigned long, less<const void*>,
+                         allocator<pair<const void* const, unsigned long> > > {
+    typedef __map_base<const void*, unsigned long, less<const void*>,
+                       allocator<pair<const void* const, unsigned long> > > base;
+
+public:
+    typedef pair<K* const, V*> value_type;
+    typedef __pointer_map_iterator<typename base::iterator, value_type> iterator;
+
+    map() {}
+
+    pair<iterator, bool> insert(const value_type& value) {
+        pair<typename base::iterator, bool> result =
+            base::insert_pair(reinterpret_cast<const typename base::value_type&>(value));
+        return pair<iterator, bool>(iterator(result.first), result.second);
+    }
+    iterator find(K* const& key) { return iterator(base::find(reinterpret_cast<const void* const&>(key))); }
+    iterator erase(iterator position) { return iterator(base::erase(position.get())); }
+
+    iterator begin() { return iterator(base::begin()); }
+    iterator end() { return iterator(base::end()); }
+
+    using base::empty;
+    using base::size;
+};
+
 } // namespace std
 
 #endif

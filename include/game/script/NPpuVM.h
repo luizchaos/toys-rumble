@@ -1,6 +1,8 @@
 #ifndef GAME_SCRIPT_NPPUVM_H
 #define GAME_SCRIPT_NPPUVM_H
 
+#include <map>
+#include <set>
 #include <string>
 
 #include "types.h"
@@ -30,6 +32,32 @@ public:
     Slice* ToReference() const;
 
     bool IsInt() const { return type_ == TYPE_INT || type_ == TYPE_FUNCTION; }
+    bool IsReference() const { return type_ == TYPE_REFERENCE; }
+    bool IsFloat() const;
+    bool IsNull() const;
+    bool ToBool() const;
+
+    // The bits as they are, without a look at the type
+    float AsFloat() const { return *reinterpret_cast<const float*>(&bits_); }
+    const char* AsString() const { return reinterpret_cast<const char*>(bits_); }
+    const wchar_t* AsWString() const { return reinterpret_cast<const wchar_t*>(bits_); }
+    Slice* AsReference() const { return reinterpret_cast<Slice*>(bits_); }
+
+    void SetReference(Slice* target);
+    void Increment();
+    void Decrement();
+    void SetString(u32 index) {
+        type_ = TYPE_STRING;
+        bits_ = index;
+    }
+    void SetWString(u32 index) {
+        type_ = TYPE_WSTRING;
+        bits_ = index;
+    }
+    void SetFunction(int position) {
+        type_ = TYPE_FUNCTION;
+        bits_ = position;
+    }
     void SetInt(int value) {
         type_ = TYPE_INT;
         bits_ = value;
@@ -70,6 +98,13 @@ private:
     const wchar_t** wideStrings_;
 
 public:
+    enum Magic {
+        MAGIC = 0x706B1A20,
+        MAGIC_OLD = 0x201A706B,
+        MAGIC_OTHER_ENDIAN = 0x201A6B70,
+        MAGIC_OLD_OTHER_ENDIAN = 0x6B701A20,
+    };
+
     struct Header {
         u32 magic;
         int stackSize;
@@ -88,6 +123,7 @@ public:
 
     // The two last parameters are not used
     bool Load(const char* name, const Header* header, u32 size, int, int);
+    int GetStackSize() const { return stackSize_; }
 
 private:
     void Clear();
@@ -116,13 +152,38 @@ public:
     virtual void AddReference() {}
     virtual void RemoveReference() {}
 
+    // NULL for a wrong index
+    const NativeFunction* GetFunction(int index) const;
     // Forgets the code of the scripts. The ones that run keep theirs.
     void CollectGarbage();
+
+private:
+    void ResetGlobals();
 };
 
-// Incomplete
+// A text that lives until no value uses it
+template <typename T> struct CollectedString {
+    std::basic_string<T> text;
+    int mark; // Of the last collection that found it in use
+};
+
+// Runs one script
 class CEngine {
 public:
+    // A call in progress
+    struct Frame {
+        int stackSize;
+        int level;
+        int savedBase;
+    };
+
+    // A `try` in progress
+    struct Handler {
+        int pc;
+        int stackSize;
+        int frameCount;
+    };
+
     enum State {
         STATE_EMPTY = 0,
         STATE_STOPPED = 1,
@@ -234,15 +295,57 @@ public:
     void Interrupt(const CValue& value); // Throws a value
 
 private:
+    void OnCallBegin();
+    void OnCallEnd();
+    void PushFrame(int level);
+    void PopFrame();
+    void PushReturn();
+    CValue* GetVariable(int level, int index);
+    void DoUnary(int operation);
+    void DoArithmetic(int operation);
+    void DoBitwise(int operation);
+    void DoComparison(int operation);
+    void TextToInt(CValue& value) {
+        if (value.IsString()) {
+            value.SetInt(ParseInt(value));
+        }
+        if (value.IsWString()) {
+            value.SetInt(ParseWInt(value));
+        }
+    }
+    int Execute(int isCall); // Returns the next state
+    bool Unwind(); // Goes to the last handler. False if there is none.
+    static void Mark(const CValue& value);
+
+    static int sNextID;
+    static int sMark;
+    static int sAllocationCount; // Since the last collection
+    static std::map<const char*, CollectedString<char>*>* sStrings;
+    static std::map<const wchar_t*, CollectedString<wchar_t>*>* sWStrings;
+    static std::set<CEngine*>* sEngines;
+
     int id_;
     CCode* code_;
     CEnvironment* environment_;
-    u8 unkC[0x10];
+    int frameCapacity_;
+    int levelCount_;
+    int handlerCapacity_;
+    void* buffer_; // For all of the lists below
     int state_;
     int pc_;
     int stackSize_;
     CValue* stack_;
-    u8 unk2C[0x38];
+    int frameCount_;
+    Frame* frames_;
+    int returnCount_;
+    int* returns_;
+    int* bases_; // Where the variables of each level start in the stack
+    int handlerCount_;
+    Handler* handlers_;
+    CValue this_;
+    CValue thrown_;
+    bool isInterrupted_;
+    CValue interruptValue_;
 };
 
 } // namespace NPpu
