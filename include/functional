@@ -17,6 +17,7 @@ namespace tr1 {
 
 class bad_function_call : public exception {
 public:
+    bad_function_call() {}
     virtual const char* what() const throw() { return "bad_function_call"; }
 };
 

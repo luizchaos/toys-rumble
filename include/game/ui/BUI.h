@@ -1,11 +1,12 @@
 #ifndef GAME_UI_BUI_H
 #define GAME_UI_BUI_H
 
-#include "game/core/ICalcDraw.h"
 #include "types.h"
-#include <functional>
 #include <list>
+#include <functional>
 #include <memory>
+
+#include "game/core/ICalcDraw.h"
 
 class CUIManager;
 class IUIInput;

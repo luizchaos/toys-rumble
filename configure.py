@@ -751,7 +751,7 @@ config.libs = [
             Object(Matching, "game/ui/CUIManager.cpp"),
             Object(Matching, "game/ui/BUILayout.cpp"),
             Object(NonMatching, "game/ui/CLayout.cpp"),
-            Object(NonMatching, "game/ui/CUIList.cpp"),
+            Object(Matching, "game/ui/CUIList.cpp"),
             Object(Matching, "game/ui/CUIMenu.cpp"),
             Object(Matching, "game/ui/PaneRect.cpp"),
             Object(Matching, "game/ui/errmsg.cpp"),
