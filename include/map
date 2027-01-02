@@ -338,10 +338,10 @@ public:
         }
     }
 
-    template <typename Key> iterator find(const Key& key) {
+    template <typename Key> iterator find(const Key& key) const {
         node_base* found = lower_bound(key, root(), end_node());
         if (found == end_node() || compare()(key, static_cast<node*>(found)->value_)) {
-            return end();
+            return iterator(end_node());
         }
         return iterator(found);
     }
@@ -408,7 +408,7 @@ private:
         }
     }
 
-    template <typename Key> node_base* lower_bound(const Key& key, node_base* top, node_base* found) {
+    template <typename Key> node_base* lower_bound(const Key& key, node_base* top, node_base* found) const {
         while (top != NULL) {
             if (!compare()(static_cast<node*>(top)->value_, key)) {
                 found = top;

@@ -12532,7 +12532,7 @@ second__Q210Metrowerks77pair_storage<P11CMsgBalloon,Q33std6detail29default_delet
 second__Q210Metrowerks77pair_storage<P11CMsgBalloon,Q33std6detail29default_delete<11CMsgBalloon>,0,1>CFv = .text:0x800CB240; // type:function size:0x4
 first__Q210Metrowerks244pair_storage<Q23std102allocator<Q33std78__list_deleter<Q211CMsgBalloon5Entry,Q23std32allocator<Q211CMsgBalloon5Entry>>4node>,Q23std105__list_links<Q33std78__list_deleter<Q211CMsgBalloon5Entry,Q23std32allocator<Q211CMsgBalloon5Entry>>4node>,1,0>Fv = .text:0x800CB250; // type:function size:0x4
 second__Q210Metrowerks61pair_storage<Q23std32allocator<Q211CMsgBalloon5Entry>,Ul,1,0>Fv = .text:0x800CB260; // type:function size:0x4
-find<i>__Q23std116__tree_deleter<Q23std10pair<Ci,b>,Q23std35__map_compare<i,b,Q23std7less<i>,1>,Q23std29allocator<Q23std10pair<Ci,b>>>FRCi_Q33std116__tree_deleter<Q23std10pair<Ci,b>,Q23std35__map_compare<i,b,Q23std7less<i>,1>,Q23std29allocator<Q23std10pair<Ci,b>>>8iterator = .text:0x800CB270; // type:function size:0xC4
+find<i>__Q23std116__tree_deleter<Q23std10pair<Ci,b>,Q23std35__map_compare<i,b,Q23std7less<i>,1>,Q23std29allocator<Q23std10pair<Ci,b>>>CFRCi_Q33std116__tree_deleter<Q23std10pair<Ci,b>,Q23std35__map_compare<i,b,Q23std7less<i>,1>,Q23std29allocator<Q23std10pair<Ci,b>>>8iterator = .text:0x800CB270; // type:function size:0xC4
 find_or_insert<i>__Q23std116__tree_deleter<Q23std10pair<Ci,b>,Q23std35__map_compare<i,b,Q23std7less<i>,1>,Q23std29allocator<Q23std10pair<Ci,b>>>FRCi_RQ23std10pair<Ci,b> = .text:0x800CB340; // type:function size:0xB8
 reset<7CPiiTex>__Q33std3tr120shared_ptr<7CPiiTex>FP7CPiiTex_v = .text:0x800CB400; // type:function size:0x48
 __ct<7CPiiTex>__Q33std3tr120shared_ptr<7CPiiTex>FP7CPiiTex_Pv = .text:0x800CB450; // type:function size:0x9C
@@ -12555,12 +12555,12 @@ first__Q210Metrowerks87pair_storage<Q23std35__map_compare<i,b,Q23std7less<i>,1>,
 __cl__Q23std35__map_compare<i,b,Q23std7less<i>,1>CFRCQ23std10pair<Ci,b>RCi = .text:0x800CB960; // type:function size:0x24
 __cl__Q23std7less<i>CFRCiRCi = .text:0x800CB990; // type:function size:0x20
 __ct__Q23std10pair<Ci,b>FRCiRCb = .text:0x800CB9B0; // type:function size:0x14
-fn_800CB9D0 = .text:0x800CB9D0; // type:function size:0x88
-fn_800CBA60 = .text:0x800CBA60; // type:function size:0x24
-fn_800CBA90 = .text:0x800CBA90; // type:function size:0x8
-__ct__Q33std116__tree_deleter<Q23std10pair<Ci,b>,Q23std35__map_compare<i,b,Q23std7less<i>,1>,Q23std29allocator<Q23std10pair<Ci,b>>>11begin_placeFv = .text:0x800CBAA0; // type:function size:0x4
-fn_800CBAB0 = .text:0x800CBAB0; // type:function size:0x8
-fn_800CBAC0 = .text:0x800CBAC0; // type:function size:0x4
+lower_bound<i>__Q23std116__tree_deleter<Q23std10pair<Ci,b>,Q23std35__map_compare<i,b,Q23std7less<i>,1>,Q23std29allocator<Q23std10pair<Ci,b>>>CFRCiPQ23std16__tree_node_basePQ23std16__tree_node_base_PQ23std16__tree_node_base = .text:0x800CB9D0; // type:function size:0x88
+root__Q23std116__tree_deleter<Q23std10pair<Ci,b>,Q23std35__map_compare<i,b,Q23std7less<i>,1>,Q23std29allocator<Q23std10pair<Ci,b>>>CFv = .text:0x800CBA60; // type:function size:0x24
+end_node__Q23std116__tree_deleter<Q23std10pair<Ci,b>,Q23std35__map_compare<i,b,Q23std7less<i>,1>,Q23std29allocator<Q23std10pair<Ci,b>>>CFv = .text:0x800CBA90; // type:function size:0x8
+second__Q210Metrowerks309pair_storage<Q23std141allocator<Q33std116__tree_deleter<Q23std10pair<Ci,b>,Q23std35__map_compare<i,b,Q23std7less<i>,1>,Q23std29allocator<Q23std10pair<Ci,b>>>4node>,Q33std116__tree_deleter<Q23std10pair<Ci,b>,Q23std35__map_compare<i,b,Q23std7less<i>,1>,Q23std29allocator<Q23std10pair<Ci,b>>>13end_node_type,1,0>CFv = .text:0x800CBAA0; // type:function size:0x4
+compare__Q23std116__tree_deleter<Q23std10pair<Ci,b>,Q23std35__map_compare<i,b,Q23std7less<i>,1>,Q23std29allocator<Q23std10pair<Ci,b>>>CFv = .text:0x800CBAB0; // type:function size:0x8
+first__Q210Metrowerks87pair_storage<Q23std35__map_compare<i,b,Q23std7less<i>,1>,PQ23std16__tree_node_base,1,0>CFv = .text:0x800CBAC0; // type:function size:0x4
 __cl__Q23std35__map_compare<i,b,Q23std7less<i>,1>CFRCiRCQ23std10pair<Ci,b> = .text:0x800CBAD0; // type:function size:0x24
 __ct__Q210Metrowerks138compressed_pair<Q210Metrowerks12number<Ul,1>,PQ33std78__list_deleter<Q211CMsgBalloon5Entry,Q23std32allocator<Q211CMsgBalloon5Entry>>4node>FRCQ210Metrowerks138compressed_pair<Q210Metrowerks12number<Ul,1>,PQ33std78__list_deleter<Q211CMsgBalloon5Entry,Q23std32allocator<Q211CMsgBalloon5Entry>>4node> = .text:0x800CBB00; // type:function size:0x30
 __ct__Q210Metrowerks139pair_storage<Q210Metrowerks12number<Ul,1>,PQ33std78__list_deleter<Q211CMsgBalloon5Entry,Q23std32allocator<Q211CMsgBalloon5Entry>>4node,1,0>FRCQ210Metrowerks139pair_storage<Q210Metrowerks12number<Ul,1>,PQ33std78__list_deleter<Q211CMsgBalloon5Entry,Q23std32allocator<Q211CMsgBalloon5Entry>>4node,1,0> = .text:0x800CBB30; // type:function size:0xC
