@@ -679,7 +679,7 @@ config.libs = [
             Object(NonMatching, "game/io/CSaveManager.cpp"),
             Object(Matching, "game/world/CShadowCamera.cpp"),
             Object(Matching, "game/world/CSimpleGround.cpp"),
-            Object(NonMatching, "game/script/CValueTable.cpp"),
+            Object(Matching, "game/script/CValueTable.cpp"),
             Object(Matching, "game/script/CPpuRegister.cpp"),
             Object(Matching, "game/world/CStageCamera.cpp"),
             Object(Matching, "game/io/CStatistic.cpp"),
