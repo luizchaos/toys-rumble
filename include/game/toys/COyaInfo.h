@@ -1,8 +1,9 @@
 #ifndef GAME_TOYS_COYAINFO_H
 #define GAME_TOYS_COYAINFO_H
 
-#include "game/io/SaveData.h"
 #include <map>
+
+#include "game/io/SaveData.h"
 #include <memory>
 #include <vector>
 

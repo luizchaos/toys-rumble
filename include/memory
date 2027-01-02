@@ -272,7 +272,7 @@ public:
     shared_ptr_deleter(T* object, const D& deleter) : target_(object, deleter) {}
 
     virtual const void* get_deleter(const type_info& type) const {
-        return type == typeid(D) ? &const_cast<target&>(target_).second() : NULL;
+        return type == typeid(D) ? &target_.second() : NULL;
     }
     virtual void dispose() { target_.second()(target_.first()); }
 
