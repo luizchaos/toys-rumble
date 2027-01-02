@@ -59,6 +59,13 @@ public:
 // The last two parameters tell pointers to members and reference wrappers apart
 template <typename Signature, typename F, bool, bool> class function_imp;
 
+template <typename F> struct is_object {
+    enum { value = true };
+};
+template <typename F> struct is_object<F*> {
+    enum { value = false };
+};
+
 template <typename R, typename F> class function_imp<R (*)(), F, false, false> : public function_base<R (*)()> {
 public:
     explicit function_imp(F target) : target_(target) {}
@@ -81,6 +88,33 @@ public:
     virtual base* clone() const { return new function_imp(*this); }
     virtual base* clone(void* place) const { return new (place) function_imp(*this); }
     virtual R operator()(A a, B b, C c, D d) { return target_(a, b, c, d); }
+
+private:
+    F target_;
+};
+
+template <typename R, typename A, typename F>
+class function_imp<R (*)(A), F, false, false> : public function_base<R (*)(A)> {
+public:
+    explicit function_imp(F target) : target_(target) {}
+
+    virtual function_base<R (*)(A)>* clone() const { return new function_imp(*this); }
+    virtual function_base<R (*)(A)>* clone(void* place) const { return new (place) function_imp(*this); }
+    virtual R operator()(A a) { return target_(a); }
+
+private:
+    F target_;
+};
+
+// The original converts the result to bool, even when it already is one
+template <typename A, typename F>
+class function_imp<bool (*)(A), F, false, false> : public function_base<bool (*)(A)> {
+public:
+    explicit function_imp(F target) : target_(target) {}
+
+    virtual function_base<bool (*)(A)>* clone() const { return new function_imp(*this); }
+    virtual function_base<bool (*)(A)>* clone(void* place) const { return new (place) function_imp(*this); }
+    virtual bool operator()(A a) { return target_(a) != false; }
 
 private:
     F target_;
@@ -317,7 +351,6 @@ template <typename R> class function<R()> {
 
 public:
     function() : target_(NULL) {}
-    function(R (*target)());
     template <typename F> function(F target, detail::unused_argument* = NULL);
     function(const function& other);
     ~function();
@@ -365,13 +398,7 @@ function<R()>::function(F target, detail::unused_argument*) : target_(NULL) {
     }
 }
 
-template <typename R> inline function<R()>::function(R (*target)()) : target_(NULL) {
-    if (target != NULL) {
-        target_ = new (local_) detail::function_imp<R (*)(), R (*)(), false, false>(target);
-    }
-}
-
-template <typename R> inline function<R()>::function(const function& other) : target_(NULL) {
+template <typename R> function<R()>::function(const function& other) : target_(NULL) {
     if (other.target_ != NULL) {
         if (other.target_ == other.local()) {
             target_ = other.target_->clone(local_);
@@ -451,7 +478,7 @@ template <typename R, typename A>
 template <typename F>
 function<R(A)>::function(F target, detail::unused_argument*) : target_(NULL) {
     if (!is_empty(target)) {
-        typedef detail::function_imp<R (*)(A), F, false, true> imp;
+        typedef detail::function_imp<R (*)(A), F, false, detail::is_object<F>::value> imp;
         if (sizeof(imp) <= sizeof(local_)) {
             target_ = new (local_) imp(target);
         } else {
@@ -666,7 +693,7 @@ function<R(A, B, C, D)>::function(F target, detail::unused_argument*) : target_(
 }
 
 template <typename R, typename A, typename B, typename C, typename D>
-inline function<R(A, B, C, D)>::function(const function& other) : target_(NULL) {
+function<R(A, B, C, D)>::function(const function& other) : target_(NULL) {
     if (other.target_ != NULL) {
         if (other.target_ == other.local()) {
             target_ = other.target_->clone(local_);

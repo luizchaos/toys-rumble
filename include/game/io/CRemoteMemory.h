@@ -68,4 +68,8 @@ private:
     int writeMode_;
 };
 
+// The thread that talks to the controllers
+void InitRemoteMemory();
+void ShutdownRemoteMemory();
+
 #endif

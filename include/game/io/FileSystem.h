@@ -12,6 +12,8 @@ typedef std::tr1::function<void(CPath::Drive, const char*, long, unsigned long)>
 struct FileSystemConfig {
     FileSystemConfig();
 
+    void SetErrorHandler(const FileErrorHandler& handler);
+
     FileErrorHandler errorHandler;
     int loaderPriority;
     int decoderPriority;

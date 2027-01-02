@@ -117,6 +117,7 @@ public:
         return (sizeof(C) > 1 ? count : count / 2) - 1;
     }
     size_t size() const { return !is_long() ? short_size() : value().long_text.size; }
+    size_t rfind(C character, size_t position = static_cast<size_t>(-1)) const;
     size_t length() const { return !is_long() ? short_size() : value().long_text.size; }
     const C& operator[](size_t index) const { return data()[index]; }
     C& operator[](size_t index) { return const_cast<C*>(data())[index]; }
@@ -277,6 +278,28 @@ inline int basic_string<C, Traits, Allocator>::compare(const basic_string& other
     size_t length;
     other.get_text(text, length);
     return compare(0, this->length(), text, length);
+}
+
+// The last position of the character, from `position` to the start
+template <typename C, typename Traits, typename Allocator>
+inline size_t basic_string<C, Traits, Allocator>::rfind(C character, size_t position) const {
+    const C* text;
+    size_t length;
+    get_text(text, length);
+    if (length != 0) {
+        if (position > length - 1) {
+            position = length - 1;
+        }
+        for (const C* current = text + position;; --current) {
+            if (character == *current) {
+                return current - text;
+            }
+            if (current <= text) {
+                break;
+            }
+        }
+    }
+    return static_cast<size_t>(-1);
 }
 
 template <typename C, typename Traits, typename Allocator>

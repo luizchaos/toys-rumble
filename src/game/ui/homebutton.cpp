@@ -6,6 +6,7 @@
 #include "game/input/Pad.h"
 #include "game/io/CFileData.h"
 #include "game/text/Locale.h"
+#include "game/ui/CDisableHBM.h"
 #include "game/ui/HomeButton.h"
 #include "nw4r/g3d.h"
 #include "revolution/gx/GXVertex.h"

@@ -35,10 +35,11 @@ public:
     // The path has no device
     void AddNames(const char* path);
 
-private:
     // Returns the text after the device
     const char* SetDevice(const char* path);
-    // The same, for `path`
+
+private:
+    // The same, for the text after the device
     void SetNames(const char* path, const char* wholePath);
 
     int device_;

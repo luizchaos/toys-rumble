@@ -8,9 +8,6 @@
 // A font file of the game
 class CResFont : public nw4r::ut::ResFont {
 public:
-    CResFont();
-    virtual ~CResFont();
-
     bool Load(const char* path, bool background);
 
 private:

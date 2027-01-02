@@ -331,7 +331,7 @@ void CPauseMenu::Run() {
             CFiber::Yield();
         }
 
-        Pad::CDisableRumble disableRumble;
+        CDisablePadRumble disableRumble;
         isOpen_ = true;
         background_->GetLayout()->PlayMotion("begin");
         PauseSounds();

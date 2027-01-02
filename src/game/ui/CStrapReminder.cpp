@@ -75,7 +75,7 @@ inline void CStrapReminder::Load(bool background) {
     fiber_.Start(std::tr1::bind(&CStrapReminder::Run, this), 0x8000);
 }
 
-std::tr1::shared_ptr<IStrapReminder> CStrapReminder::Create(bool background) {
+std::tr1::shared_ptr<IStrapReminder> CreateStrapReminder(bool background) {
     std::tr1::shared_ptr<CStrapReminder> reminder(new CStrapReminder);
     reminder->Load(background);
     return reminder;

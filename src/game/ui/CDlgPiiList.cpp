@@ -40,7 +40,7 @@ template std::tr1::shared_ptr<CPiiPersonalData>::shared_ptr(const std::tr1::shar
 #include "game/ui/CUIPiiListItem.h"
 #include "game/ui/CUIPiiSpec.h"
 #include "game/ui/CUIPlayerID.h"
-#include "game/ui/HomeButton.h"
+#include "game/ui/CDisableHBM.h"
 #include "game/ui/IDisconMsg.h"
 #include "game/ui/IDlgMsgWin.h"
 #include "game/ui/IDlgPiiSelector.h"

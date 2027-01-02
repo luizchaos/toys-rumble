@@ -866,7 +866,9 @@ void EnableGameCubeRumble(bool enabled) {
     }
 }
 
-CDisableRumble::CDisableRumble() {
+} // namespace Pad
+
+CDisablePadRumble::CDisablePadRumble() {
     for (int channel = 0; channel < CHANNEL_COUNT; channel++) {
         spData->wiiRumbles[channel].Disable();
     }
@@ -875,7 +877,7 @@ CDisableRumble::CDisableRumble() {
     }
 }
 
-CDisableRumble::~CDisableRumble() {
+CDisablePadRumble::~CDisablePadRumble() {
     for (int channel = 0; channel < CHANNEL_COUNT; channel++) {
         spData->wiiRumbles[channel].Enable();
     }
@@ -883,6 +885,8 @@ CDisableRumble::~CDisableRumble() {
         spData->gameCubeRumbles[channel].Enable();
     }
 }
+
+namespace Pad {
 
 void SetConnectCallback(int channel, WPADCallback callback) {
     spData->connectCallbacks[channel] = callback;

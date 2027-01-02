@@ -133,7 +133,7 @@ public:
         Pad::Update();
         NResetMgr::Update();
     }
-    virtual BOOL ShouldAdvance() { return TRUE; }
+    virtual BOOL ShouldAdvance() const { return TRUE; }
     virtual void Advance();
 
     virtual void PrepareDraw() {}
@@ -160,7 +160,7 @@ private:
     int state_;
     CLayout::MotionPtr motion_;
     int exit_;
-    Pad::CDisableRumble disableRumble_;
+    CDisablePadRumble disableRumble_;
 };
 
 inline bool CanRead(const Pad::WiiRemote* remote) {

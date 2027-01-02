@@ -13,4 +13,6 @@ public:
     virtual void Finish() = 0;
 };
 
+std::tr1::shared_ptr<IStrapReminder> CreateStrapReminder(bool background);
+
 #endif

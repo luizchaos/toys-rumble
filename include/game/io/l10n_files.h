@@ -11,6 +11,9 @@
 void InitLocalizedFiles();
 void ShutdownLocalizedFiles();
 
+// Files with their folders
+std::tr1::shared_ptr<FileList> LoadKnownFiles(const FileRequest* requests, u32 count, int background);
+
 // Loads the file from all the folders that have it, in the order above. `paths` can be NULL. It receives the paths of
 // the files, with a NULL at the end.
 std::tr1::shared_ptr<FileList> LoadLocalizedFiles(const char* const** paths, const char* path, u32 flags,

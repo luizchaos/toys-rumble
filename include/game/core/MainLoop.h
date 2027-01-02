@@ -11,7 +11,7 @@ public:
     virtual void OnTimingLost() = 0;
 
     virtual void ReadInput() = 0;
-    virtual BOOL ShouldAdvance() = 0;
+    virtual BOOL ShouldAdvance() const = 0;
     virtual void Advance() = 0;
 
     virtual void PrepareDraw() = 0;

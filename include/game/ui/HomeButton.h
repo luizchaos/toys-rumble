@@ -21,6 +21,18 @@ public:
     CHBMParam();
     ~CHBMParam();
 
+    void SetFolder(const char* path) { folder_ = path; }
+    void SetSoundFolder(const char* path) { soundFolder_ = path; }
+    void SetManualFolder(const char* path) { manualFolder_ = path; }
+    void SetNoSaveMessagePath(const char* path) { noSaveMessagePath_ = path; }
+    void SetMessagePath(const char* path) { messagePath_ = path; }
+    void SetManualMessagePath(const char* path) { manualMessagePath_ = path; }
+    void SetManualImagePath(const char* path) { manualImagePath_ = path; }
+    void SetManualImageName(const char* name) { manualImageName_ = name; }
+    void SetFlags(u32 flags) { flags_ |= flags; }
+    void SetOpenCallback(const std::tr1::function<void()>& callback);
+    void SetCloseCallback(const std::tr1::function<bool(HBMSelectBtnNum)>& callback);
+
     const std::string& GetFolder() const { return folder_; }
     const std::string& GetSoundFolder() const { return soundFolder_; }
     const std::string& GetManualFolder() const { return manualFolder_; }
@@ -50,6 +62,14 @@ private:
     std::tr1::function<bool(HBMSelectBtnNum)> closeCallback_;
 };
 
+inline void CHBMParam::SetOpenCallback(const std::tr1::function<void()>& callback) {
+    openCallback_ = callback;
+}
+
+inline void CHBMParam::SetCloseCallback(const std::tr1::function<bool(HBMSelectBtnNum)>& callback) {
+    closeCallback_ = callback;
+}
+
 inline CHBMParam::Flags operator|(CHBMParam::Flags a, CHBMParam::Flags b) {
     return static_cast<CHBMParam::Flags>(static_cast<u32>(a) | static_cast<u32>(b));
 }
@@ -67,12 +87,5 @@ bool IsOpen();
 void SetUpCoordinates();
 
 } // namespace HomeButton
-
-// The menu does not open while the object exists. An icon tells the player.
-class CDisableHBM {
-public:
-    CDisableHBM();
-    ~CDisableHBM();
-};
 
 #endif

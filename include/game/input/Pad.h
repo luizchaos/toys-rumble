@@ -97,13 +97,13 @@ void StartGameCubeRumble(int channel, const RumbleStep* steps);
 void StopGameCubeRumble(int channel);
 void EnableGameCubeRumble(bool enabled);
 
-// No controller rumbles while the object exists
-class CDisableRumble {
-public:
-    CDisableRumble();
-    ~CDisableRumble();
-};
-
 } // namespace Pad
+
+// No controller rumbles while the object exists
+class CDisablePadRumble {
+public:
+    CDisablePadRumble();
+    ~CDisablePadRumble();
+};
 
 #endif

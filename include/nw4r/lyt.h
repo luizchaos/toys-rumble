@@ -564,6 +564,7 @@ public:
     Pane* GetRootPane() const { return rootPane_; }
 
     // All the objects of the library use this memory
+    static void SetAllocator(MEMAllocator* allocator) { sAllocator = allocator; }
     static void* AllocMemory(u32 size) { return MEMAllocFromAllocator(sAllocator, size); }
     static void FreeMemory(void* memory) { MEMFreeToAllocator(sAllocator, memory); }
 

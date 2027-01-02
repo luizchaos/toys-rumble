@@ -14,10 +14,9 @@ public:
     virtual void Calc();
     virtual void Draw();
 
-    static std::tr1::shared_ptr<IStrapReminder> Create(bool background);
+    void Load(bool background);
 
 private:
-    void Load(bool background);
     void Run();
 
     CLayout layout_;
