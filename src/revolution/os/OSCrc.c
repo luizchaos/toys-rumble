@@ -1,4 +1,4 @@
-#include "types.h"
+#include "revolution/os/OSCrc.h"
 
 u32 OSCalcCRC32(const u8* data, s32 length) {
     static const u32 nibbleTable[16] = {

@@ -25,6 +25,9 @@ public:
         FLAG_NO_CONTROLLER = 1 << 8,
         FLAG_ABORTED = 1 << 9,
         FLAG_LOCKED = 1 << 10,
+        FLAG_READ_AGAIN = 1 << 11, // The connection changed, but the controller was not ready
+        // Only one of these, sometimes with FLAG_NO_DATA
+        FLAGS_STATE = FLAG_HAS_DATA | FLAG_NO_DATA | FLAG_OF_OTHER_GAME | FLAG_LOCKED,
     };
 
     CRemoteMemory(int channel, COyaInfo* owner);
@@ -45,6 +48,7 @@ public:
     bool HasFailed() const { return (flags_ & (FLAG_FATAL_ERROR | FLAG_NO_CONTROLLER)) != 0; }
     bool IsOfOtherGame() const { return (flags_ & FLAG_OF_OTHER_GAME) != 0; }
     bool IsLocked() const { return (flags_ & FLAG_LOCKED) != 0; }
+    bool HasData() const { return (flags_ >> 1) & 1; }
     bool HasConnectionChanged() const { return (flags_ >> 6) & 1; }
     // Forgets the error
     bool TakeFatalError() {
@@ -53,7 +57,19 @@ public:
         return (flags >> 7) & 1;
     }
 
+    static void* Run(void* argument); // The thread
+
 private:
+    static void Read(int channel);
+    static void FinishReading(int channel, long result);
+    static void WriteBlock(int channel);
+    static void ReadBack(int channel); // What WriteBlock wrote, to compare
+    static void FinishWriting(int channel, long result);
+
+    void SetState(Flags state);
+    void Fail(Flags error) { flags_ = (flags_ & ~FLAG_BUSY) | error; }
+    void ReadAgainLater();
+
     u32 flags_;
     COyaInfo* owner_;
     int channel_;
