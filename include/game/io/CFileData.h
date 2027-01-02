@@ -6,12 +6,27 @@
 #include <memory>
 #include <string>
 
+#include "game/io/CPath.h"
+
+#define FILE_FLAG_DEVICE_MASK 0x3FF // Of CPath
+#define FILE_FLAG_TYPE_MASK 0xC00
+#define FILE_FLAG_RESOURCE 0x400 // Of the graphics processor
+#define FILE_FLAG_BOUND_RESOURCE 0x800
+#define FILE_FLAG_RAW 0x1000 // Not a resource
 #define FILE_FLAG_OPTIONAL 0x2000 // LoadResourceFile adds it
 #define FILE_FLAG_TOP_DOWN 0x4000 // Allocates from the end of the heap
+#define FILE_FLAG_CAN_LACK_MEMORY 0x8000
+#define FILE_FLAG_CAN_BE_EMPTY 0x10000
+#define FILE_FLAG_MEMORY_MASK 0x60000 // Without these flags, the file goes to MEM2
+#define FILE_FLAG_MEM1 0x20000
+#define FILE_FLAG_MEM2_FIRST 0x40000
+#define FILE_FLAG_MEM1_FIRST 0x60000
 
 // A file in memory, or on its way there
 class CFileData {
 public:
+    class CWorker;
+
     CFileData();
     ~CFileData();
 
@@ -19,11 +34,22 @@ public:
     const std::string& GetPath() const { return path_; }
     void* GetData() const { return data_; }
     u32 GetSize() const { return size_; }
+    long GetError() const { return error_; }
 
-    void Wait();                  // Stops the whole game until the file is in memory
-    void WaitFor(int background); // With `background`, the other fibers run while it waits
+    // These return false after an error
+    bool Wait();                  // Stops the whole game until the file is in memory
+    bool WaitFor(int background); // With `background`, the other fibers run while it waits
 
 private:
+    friend std::tr1::shared_ptr<CFileData> OpenFile(const CPath& path, u32 flags, long& error);
+
+    bool HasBuffer() const;
+    bool OpenArchiveEntry();
+    void Bind();
+    void ReportError();
+    CPath::Drive GetDevice() const { return static_cast<CPath::Drive>(flags_ & FILE_FLAG_DEVICE_MASK); }
+    void SetDevice(CPath::Drive device);
+
     u32 flags_;
     std::string path_;
     u32 size_;

@@ -48,6 +48,14 @@ public:
     virtual R operator()(A a, B b) = 0;
 };
 
+template <typename R, typename A, typename B, typename C, typename D> class function_base<R (*)(A, B, C, D)> {
+public:
+    virtual ~function_base() {}
+    virtual function_base* clone() const = 0;
+    virtual function_base* clone(void* place) const = 0;
+    virtual R operator()(A a, B b, C c, D d) = 0;
+};
+
 // The last two parameters tell pointers to members and reference wrappers apart
 template <typename Signature, typename F, bool, bool> class function_imp;
 
@@ -58,6 +66,21 @@ public:
     virtual function_base<R (*)()>* clone() const { return new function_imp(*this); }
     virtual function_base<R (*)()>* clone(void* place) const { return new (place) function_imp(*this); }
     virtual R operator()() { return target_(); }
+
+private:
+    F target_;
+};
+
+template <typename R, typename A, typename B, typename C, typename D, typename F>
+class function_imp<R (*)(A, B, C, D), F, false, false> : public function_base<R (*)(A, B, C, D)> {
+    typedef function_base<R (*)(A, B, C, D)> base;
+
+public:
+    explicit function_imp(F target) : target_(target) {}
+
+    virtual base* clone() const { return new function_imp(*this); }
+    virtual base* clone(void* place) const { return new (place) function_imp(*this); }
+    virtual R operator()(A a, B b, C c, D d) { return target_(a, b, c, d); }
 
 private:
     F target_;
@@ -569,6 +592,111 @@ template <typename R, typename A, typename B> inline void function<R(A, B)>::swa
 }
 
 template <typename R, typename A, typename B> function<R(A, B)>::~function() {
+    if (target_ == local()) {
+        target_->~base();
+    } else if (target_ != NULL) {
+        delete target_;
+    }
+}
+
+// The same for four arguments. Incomplete: only what the game code uses so far.
+template <typename R, typename A, typename B, typename C, typename D> class function<R(A, B, C, D)> {
+    typedef detail::function_base<R (*)(A, B, C, D)> base;
+
+    struct bool_type {
+        int member;
+    };
+
+    // What the calls see of `base`. With `base` in them, the compiler writes its virtual table in another place.
+    class callable {
+    public:
+        virtual ~callable();
+        virtual callable* clone() const;
+        virtual callable* clone(void* place) const;
+        virtual R operator()(A a, B b, C c, D d);
+    };
+
+public:
+    function() : target_(NULL) {}
+    template <typename F> function(F target, detail::unused_argument* = NULL);
+    function(const function& other);
+    ~function();
+
+    function& operator=(const function& other) {
+        function copy(other);
+        swap(copy);
+        return *this;
+    }
+
+    void swap(function& other);
+
+    operator int bool_type::*() const { return target_ != NULL ? &bool_type::member : NULL; }
+
+    R operator()(A a, B b, C c, D d) const {
+        if (target_ == NULL) {
+            throw bad_function_call();
+        }
+        return (*reinterpret_cast<callable*>(target_))(a, b, c, d);
+    }
+
+private:
+    static bool is_empty(...) { return false; }
+    template <typename F> static bool is_empty(F* target) { return target == NULL; }
+
+    base* local() const { return reinterpret_cast<base*>(const_cast<char*>(local_)); }
+
+    base* target_;
+    union {
+        char local_[8];
+        unsigned long words_[2];
+    };
+};
+
+template <typename R, typename A, typename B, typename C, typename D>
+template <typename F>
+function<R(A, B, C, D)>::function(F target, detail::unused_argument*) : target_(NULL) {
+    if (!is_empty(target)) {
+        typedef detail::function_imp<R (*)(A, B, C, D), F, false, false> imp;
+        if (sizeof(imp) <= sizeof(local_)) {
+            target_ = new (local_) imp(target);
+        } else {
+            target_ = new imp(target);
+        }
+    }
+}
+
+template <typename R, typename A, typename B, typename C, typename D>
+inline function<R(A, B, C, D)>::function(const function& other) : target_(NULL) {
+    if (other.target_ != NULL) {
+        if (other.target_ == other.local()) {
+            target_ = other.target_->clone(local_);
+        } else {
+            target_ = other.target_->clone();
+        }
+    }
+}
+
+template <typename R, typename A, typename B, typename C, typename D>
+inline void function<R(A, B, C, D)>::swap(function& other) {
+    base* target = target_;
+    target_ = other.target_;
+    other.target_ = target;
+    for (unsigned int i = 0; i < sizeof(words_) / sizeof(words_[0]); i++) {
+        unsigned long word = words_[i];
+        words_[i] = other.words_[i];
+        other.words_[i] = word;
+    }
+
+    // The small objects moved with the words
+    if (other.target_ == local()) {
+        other.target_ = other.local();
+    }
+    if (target_ == other.local()) {
+        target_ = local();
+    }
+}
+
+template <typename R, typename A, typename B, typename C, typename D> function<R(A, B, C, D)>::~function() {
     if (target_ == local()) {
         target_->~base();
     } else if (target_ != NULL) {

@@ -8,7 +8,7 @@
 // "\\\\server\\a".
 class CPath {
 public:
-    enum Device {
+    enum Drive {
         DEVICE_DVD = 0,
         DEVICE_NAND = 1,
         DEVICE_FIRST_NUMBER = 2,
@@ -23,8 +23,12 @@ public:
 
     // The device is always in the paths of a computer
     std::string ToString(bool withDevice) const;
+    std::string ToString() const { return ToString(true); }
     std::string GetDeviceName() const;
+    int GetDevice() const { return device_; }
+    Drive GetDrive() const { return static_cast<Drive>(device_); }
     const std::list<std::string>& GetNames() const { return names_; }
+    void SetNames(const std::list<std::string>& names); // In CFileData.cpp, the only file that uses it
 
     // Paths without a device are in the disc
     void Set(const char* path);

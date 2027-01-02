@@ -210,12 +210,33 @@ game/ui/CDlgPiiList.cpp:
 	.sbss       start:0x804B8FD8 end:0x804B8FE0
 	.sdata2     start:0x804B9DE0 end:0x804B9DF0
 
+game/ui/CDlgPiiSelector.cpp:
+	extab       start:0x80012CD8 end:0x80014E20
+	extabindex  start:0x800467E8 end:0x8004794C
+	.text       start:0x80091360 end:0x8009FD38
+	.data       start:0x8039F4D0 end:0x803A1020
+	.sdata      start:0x804B64A8 end:0x804B6598
+	.sbss       start:0x804B8FE0 end:0x804B8FE8
+	.sdata2     start:0x804B9DF0 end:0x804B9E20
+
 game/toys/CDropPii.cpp:
 	extab       start:0x80014E20 end:0x80015000
 	extabindex  start:0x8004794C end:0x80047970
 	.text       start:0x8009FD40 end:0x800A0148
 	.data       start:0x803A1020 end:0x803A1108
 	.sdata      start:0x804B6598 end:0x804B65A0
+
+game/graphics/CEffect.cpp:
+	extab       start:0x80015000 end:0x80015608
+	extabindex  start:0x80047970 end:0x80047B2C
+	.text       start:0x800A0150 end:0x800A3B08
+	.ctors      start:0x803529CC end:0x803529D0
+	.rodata     start:0x80352B18 end:0x80352B90
+	.data       start:0x803A1108 end:0x803A14E8
+	.bss        start:0x803E65F0 end:0x803E6600
+	.sdata      start:0x804B65A0 end:0x804B6628
+	.sbss       start:0x804B8FE8 end:0x804B8FF8
+	.sdata2     start:0x804B9E20 end:0x804B9E58
 
 game/ui/CEnemyInfo.cpp:
 	extab       start:0x80015608 end:0x800159FC
@@ -478,6 +499,15 @@ game/session/CPlayer.cpp:
 	.data       start:0x803A9320 end:0x803A93C8
 	.sdata      start:0x804B7108 end:0x804B7120
 
+game/toys/CPlayerPii.cpp:
+	extab       start:0x80026418 end:0x800269D4
+	extabindex  start:0x8004AA84 end:0x8004B108
+	.text       start:0x800F8D60 end:0x800FD4F8
+	.rodata     start:0x80352E90 end:0x80352EA0
+	.data       start:0x803A93C8 end:0x803A9588
+	.sdata      start:0x804B7120 end:0x804B7128
+	.sbss       start:0x804B9030 end:0x804B9048
+
 game/graphics/CPostEffect.cpp:
 	extab       start:0x800269D4 end:0x80026DC4
 	extabindex  start:0x8004B108 end:0x8004B198
@@ -505,6 +535,23 @@ game/script/CPpuEnv.cpp:
 	.rodata     start:0x80352EB8 end:0x80354E20
 	.data       start:0x803A97D8 end:0x803AD120
 	.sdata      start:0x804B7168 end:0x804B7310
+
+game/io/CRemoteMemory.cpp:
+	extab       start:0x800284E0 end:0x800287B0
+	extabindex  start:0x8004B510 end:0x8004B5D0
+	.text       start:0x80106240 end:0x80108290
+	.ctors      start:0x803529E0 end:0x803529E4
+	.data       start:0x803AD120 end:0x803AD140
+	.bss        start:0x803E6660 end:0x803E8D28
+	.sbss       start:0x804B9068 end:0x804B9070
+
+game/io/CSaveManager.cpp:
+	extab       start:0x800287B0 end:0x80028E54
+	extabindex  start:0x8004B5D0 end:0x8004BC9C
+	.text       start:0x80108290 end:0x8010C488
+	.data       start:0x803AD140 end:0x803ADA30
+	.sdata      start:0x804B7310 end:0x804B7358
+	.sbss       start:0x804B9070 end:0x804B9080
 
 game/world/CShadowCamera.cpp:
 	extab       start:0x80028E54 end:0x80028F5C
@@ -700,6 +747,15 @@ game/io/l10n_files.cpp:
 	.sdata      start:0x804B7840 end:0x804B78A0
 	.sbss       start:0x804B90A0 end:0x804B90B8
 
+game/core/main.cpp:
+	extab       start:0x8002CBC8 end:0x8002DE28
+	extabindex  start:0x8004CB18 end:0x8004D07C
+	.text       start:0x8012B5F0 end:0x80131780
+	.rodata     start:0x8035BBA0 end:0x8035BC88
+	.data       start:0x803B4F80 end:0x803B65A0
+	.sdata      start:0x804B78A0 end:0x804B79A8
+	.sdata2     start:0x804BA1B0 end:0x804BA1B8
+
 game/script/ScriptCamera.cpp:
 	extab       start:0x8002DE28 end:0x8002E278
 	extabindex  start:0x8004D07C end:0x8004D520
@@ -868,6 +924,16 @@ game/io/PhotoSave.cpp:
 	.data       start:0x803B7D90 end:0x803B8298
 	.sdata      start:0x804B7B10 end:0x804B7B40
 	.sbss       start:0x804B90D8 end:0x804B90E0
+
+game/script/NPpuVM.cpp:
+	extab       start:0x80034D94 end:0x80034EBC
+	extabindex  start:0x8004FDC4 end:0x8004FF14
+	.text       start:0x8016FC10 end:0x80174D64
+	.data       start:0x803B8298 end:0x803B8440
+	.bss        start:0x803E9910 end:0x803E9980
+	.sdata      start:0x804B7B40 end:0x804B7B68
+	.sbss       start:0x804B90E0 end:0x804B90F8
+	.sdata2     start:0x804BA2F8 end:0x804BA320
 
 game/script/NPpuLibrary.cpp:
 	extab       start:0x80034EBC end:0x8003500C
@@ -1127,6 +1193,16 @@ game/core/CFiber.cpp:
 	.data       start:0x803BE408 end:0x803BE478
 	.sdata      start:0x804B80F8 end:0x804B8108
 	.sbss       start:0x804B9120 end:0x804B9128
+
+game/io/CFileData.cpp:
+	extab       start:0x800353CC end:0x80037AA8
+	extabindex  start:0x800500F4 end:0x800505E0
+	.text       start:0x8019EBA0 end:0x801AE664
+	.ctors      start:0x80352A10 end:0x80352A14
+	.data       start:0x803BE478 end:0x803BF000
+	.bss        start:0x803EA838 end:0x803EA890
+	.sdata      start:0x804B8108 end:0x804B81A0
+	.sbss       start:0x804B9128 end:0x804B9130
 
 game/io/CPath.cpp:
 	extab       start:0x80037AA8 end:0x80037BEC

@@ -413,7 +413,7 @@ template <typename T> class weak_ptr {
 public:
     weak_ptr() : ptr_(NULL), counts_(NULL) {}
     weak_ptr(const weak_ptr& other);
-    template <typename Y> weak_ptr(const shared_ptr<Y>& other);
+    template <typename Y> weak_ptr(const shared_ptr<Y>& other, void* = NULL);
     ~weak_ptr(); // Not after the assignments, for the order of the functions
 
     weak_ptr& operator=(const weak_ptr& other);
@@ -445,7 +445,7 @@ template <typename T> inline weak_ptr<T>::weak_ptr(const weak_ptr& other) : ptr_
 
 template <typename T>
 template <typename Y>
-inline weak_ptr<T>::weak_ptr(const shared_ptr<Y>& other) : ptr_(other.ptr_), counts_(other.counts_) {
+inline weak_ptr<T>::weak_ptr(const shared_ptr<Y>& other, void*) : ptr_(other.ptr_), counts_(other.counts_) {
     if (counts_ != NULL) {
         counts_->retain_weak();
     }

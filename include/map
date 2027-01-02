@@ -372,6 +372,13 @@ public:
         }
     }
 
+    void assign(const __tree_imp& other) {
+        if (this != &other) {
+            clear();
+            copy(other);
+        }
+    }
+
     void clear() {
         if (this->root_.value != NULL) {
             destroy(static_cast<node*>(this->root_.value));
@@ -598,6 +605,11 @@ public:
     __tree_base() {}
     __tree_base(const __tree_base& other) : base(other.compare()) { this->copy(other); }
 
+    __tree_base& operator=(const __tree_base& other) {
+        base::assign(other);
+        return *this;
+    }
+
     void swap(__tree_base& other) { base::swap(other); }
 
     using base::begin;
@@ -793,9 +805,17 @@ public:
 
     V& operator[](K* const& key) { return base::find_or_insert(reinterpret_cast<const void* const&>(key)).second; }
     iterator find(K* const& key) { return iterator(base::find(shared(key))); }
+    pair<iterator, bool> insert(const value_type& value) {
+        pair<typename base::iterator, bool> result =
+            base::insert_pair(reinterpret_cast<const typename base::value_type&>(value));
+        return pair<iterator, bool>(iterator(result.first), result.second);
+    }
+    iterator erase(iterator position) { return iterator(base::erase(position.get())); }
 
     iterator begin() { return iterator(base::begin()); }
     iterator end() { return iterator(base::end()); }
+
+    void swap(map& other) { base::swap(other); }
 
     using base::empty;
     using base::size;

@@ -10,7 +10,8 @@
 namespace std {
 
 // Only the version for iterators that go one step at a time
-template <typename Iterator> inline void __advance(Iterator& it, int count) {
+template <typename Iterator>
+inline void __advance(Iterator& it, int count, bidirectional_iterator_tag, __false_type) {
     if (count >= 0) {
         for (; count > 0; --count) {
             ++it;
@@ -21,8 +22,11 @@ template <typename Iterator> inline void __advance(Iterator& it, int count) {
         }
     }
 }
+template <typename Iterator> inline void __advance(Iterator& it, int count, bidirectional_iterator_tag tag) {
+    __advance(it, count, tag, __false_type());
+}
 template <typename Iterator, typename Distance> inline void advance(Iterator& it, Distance count) {
-    __advance(it, count);
+    __advance(it, count, bidirectional_iterator_tag());
 }
 
 // Owns the nodes of a list. They form a ring that starts and ends in `tail_`, which has no value.
@@ -103,6 +107,7 @@ public:
     const_iterator end() const { return const_iterator(&tail()); }
     T& front() { return tail_.value.next_->value_; }
     T& back() { return tail_.value.prev_->value_; }
+    const T& back() const { return tail().prev_->value_; }
 
     size_t size() const { return size_.value; }
     bool empty() const { return size_.value == 0; }
@@ -114,7 +119,8 @@ public:
     void pop_back() { erase(--end()); }
     void clear() { erase(this, begin(), end()); }
     void swap(__list_deleter& other);
-    const_iterator nth(size_t index) const; // From the nearest end
+    iterator locate(size_t index); // From the nearest end
+    const_iterator nth(size_t index) const { return const_cast<__list_deleter*>(this)->locate(index); }
     void splice(iterator position, __list_deleter& other); // Moves all the nodes
 
 protected:
@@ -227,9 +233,9 @@ template <typename T, typename Allocator> inline void __list_deleter<T, Allocato
 }
 
 template <typename T, typename Allocator>
-typename __list_deleter<T, Allocator>::const_iterator __list_deleter<T, Allocator>::nth(size_t index) const {
+typename __list_deleter<T, Allocator>::iterator __list_deleter<T, Allocator>::locate(size_t index) {
     size_t count = size();
-    const_iterator it;
+    iterator it;
     if (index <= count / 2) {
         it = begin();
         advance(it, index);
@@ -261,7 +267,9 @@ template <typename T, typename Allocator> class __list_imp : public __list_delet
 public:
     __list_imp() {}
     __list_imp(const __list_imp& other) { insert_range(other.begin(), other.end()); }
-    template <typename Iterator> __list_imp(Iterator first, Iterator last) { insert_range(first, last); }
+    template <typename Iterator> __list_imp(Iterator first, Iterator last) {
+        insert_range(first, last, __false_type());
+    }
     using __list_deleter<T, Allocator>::insert;
     template <typename Iterator> void insert(typename __list_deleter<T, Allocator>::iterator position, Iterator first,
                                              Iterator last) {
@@ -274,6 +282,9 @@ public:
     }
     void push_front(const T& value) { this->insert(this->begin(), value); }
     void push_back(const T& value) { this->insert(this->end(), value); }
+    template <typename Iterator> void insert_range(Iterator first, Iterator last, __false_type) {
+        insert_range(first, last);
+    }
     template <typename Iterator> void insert_range(Iterator first, Iterator last) {
         for (; first != last; ++first) {
             push_back(*first);
@@ -317,6 +328,7 @@ public:
     using base::size;
 
 private:
+    void splice(iterator position, base& other) { base::splice(position, other); }
     list& copy_from(const list& other) {
         if (this != &other) {
             assign(other.begin(), other.nth(std::min(this->size(), other.size())), other.end());
@@ -327,16 +339,10 @@ private:
     void assign(const_iterator first, const_iterator middle, const_iterator last) {
         if (middle != last) {
             base rest(middle, last);
-            this->splice(copy(first, middle, this->begin()), rest);
+            splice(std::copy(first, middle, this->begin()), rest);
         } else {
-            this->erase(copy(first, middle, this->begin()), this->end());
+            base::erase(this, std::copy(first, middle, this->begin()), this->end());
         }
-    }
-    static iterator copy(const_iterator first, const_iterator last, iterator result) {
-        for (; first != last; ++first, ++result) {
-            *result = *first;
-        }
-        return result;
     }
 };
 

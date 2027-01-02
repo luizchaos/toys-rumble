@@ -181,6 +181,9 @@ public:
     ~CNTHandleWithMutex();
 
     s32 Init(int content, MEMAllocator* allocator); // CNT_RESULT_OK, or an error
+    void Lock() { OSLockMutex(&mutex); }
+    void Unlock() { OSUnlockMutex(&mutex); }
+    bool TryLock() { return OSTryLockMutex(&mutex); }
 
     bool isInitialized;
     OSMutex mutex;

@@ -130,6 +130,8 @@ protected:
     void remove_last(size_t count, __true_type) { size_ -= count; }
     void remove_last(size_t count, __false_type);
 
+    void restart(size_t count, size_t capacity); // When the elements are not needed
+
     // The capacity to use when `extra` more elements are needed. Small vectors grow by at least 60%.
     size_t grow(size_t extra);
 
@@ -246,7 +248,7 @@ public:
     explicit __vector_buffer(Allocator& allocator);
     ~__vector_buffer();
 
-    void append(size_t count) { append(count, is_plain()); }
+    void append(size_t count);
     void append(size_t count, __false_type) {
         for (T* element = this->data_ + start_ + this->size_; count > 0; --count, ++element, ++this->size_) {
             this->capacity_.allocator().construct(element, T());
@@ -265,7 +267,7 @@ public:
     }
 
     // Copies the elements to the empty places before the first one
-    void prepend(T* first, T* last) { prepend(first, last, typename __is_movable<T>::type()); }
+    void prepend(T* first, T* last);
     void prepend(T* first, T* last, __true_type) {
         ptrdiff_t count = last - first;
         start_ -= count;
@@ -299,7 +301,7 @@ public:
     void allocate(size_t count, is_plain) { allocate_memory(count); }
     void allocate_memory(size_t count);
     // The count is what the vector needs now. The original does not use it.
-    void allocate(size_t count, size_t capacity) { allocate(count, capacity, is_plain()); }
+    void allocate(size_t count, size_t capacity);
     void allocate(size_t count, size_t capacity, is_plain) { memory::allocate_memory(count, capacity); }
 
     size_t start_;
@@ -323,6 +325,19 @@ template <typename T, typename Allocator> __vector_buffer<T, Allocator>::~__vect
         this->capacity_.allocator().destroy(--last);
     }
     this->size_ = 0;
+}
+
+template <typename T, typename Allocator> void __vector_buffer<T, Allocator>::append(size_t count) {
+    append(count, is_plain());
+}
+
+template <typename T, typename Allocator> void __vector_buffer<T, Allocator>::prepend(T* first, T* last) {
+    prepend(first, last, typename __is_movable<T>::type());
+}
+
+template <typename T, typename Allocator>
+void __vector_buffer<T, Allocator>::allocate(size_t count, size_t capacity) {
+    allocate(count, capacity, is_plain());
 }
 
 template <typename T, typename Allocator> class __vector_elements : protected __vector_memory<T, Allocator> {
@@ -391,22 +406,7 @@ protected:
     }
 
     template <typename Iterator> void assign(Iterator first, Iterator last) { assign(first, last, is_plain()); }
-    template <typename Iterator> void assign(Iterator first, Iterator last, __false_type) {
-        size_t capacity;
-        size_t count = last - first;
-        if (count <= this->capacity_.count || extend(count - this->capacity_.count, capacity)) {
-            Iterator middle = first + min(count, this->size_);
-            copy(first, middle, this->data_);
-            if (count < this->size_) {
-                this->remove_last(this->size_ - count);
-            } else if (this->size_ < count) {
-                construct_range(middle, last);
-            }
-        } else {
-            restart(count, capacity);
-            construct_range(first, last);
-        }
-    }
+    template <typename Iterator> void assign(Iterator first, Iterator last, __false_type);
 
     // Appends elements with the default value
     void append(size_t count) { append(count, is_plain()); }
@@ -426,16 +426,14 @@ protected:
         return false;
     }
 
-    // Changes the memory of a vector whose elements are not needed
-    void restart(size_t count, size_t capacity) {
-        this->deallocate();
-        this->allocate(count, capacity);
+    template <typename Iterator> static T* copy(Iterator first, Iterator last, T* result) {
+        return copy_each(first, last, result);
     }
-
-    template <typename Iterator> static void copy(Iterator first, Iterator last, T* result) {
+    template <typename Iterator> static T* copy_each(Iterator first, Iterator last, T* result) {
         for (; first < last; ++first, ++result) {
             *result = *first;
         }
+        return result;
     }
 
     template <typename Iterator> void construct_range(Iterator first, Iterator last) {
@@ -479,6 +477,31 @@ protected:
     void append_to_new_memory(size_t count);
 
 };
+
+template <typename T, typename Allocator>
+template <typename Iterator>
+void __vector_elements<T, Allocator>::assign(Iterator first, Iterator last, __false_type) {
+    size_t capacity;
+    size_t count = last - first;
+    if (count <= this->capacity_.count || extend(count - this->capacity_.count, capacity)) {
+        Iterator middle = first + min(count, this->size_);
+        copy(first, middle, this->data_);
+        if (count < this->size_) {
+            this->remove_last(this->size_ - count);
+        } else if (this->size_ < count) {
+            construct_range(middle, last);
+        }
+    } else {
+        this->restart(count, capacity);
+        construct_range(first, last);
+    }
+}
+
+template <typename T, typename Allocator>
+void __vector_memory<T, Allocator>::restart(size_t count, size_t capacity) {
+    this->deallocate();
+    this->allocate(count, capacity);
+}
 
 template <typename T, typename Allocator>
 void __vector_elements<T, Allocator>::push_back_slow(const T& value, __false_type) {
