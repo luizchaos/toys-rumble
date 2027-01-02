@@ -123,7 +123,7 @@ static inline void DispParticle_Normal(Particle* particle, const math::MTX34& mt
         math::VEC3 center;
         math::VEC3 diagonal0;
         math::VEC3 diagonal1;
-        math::VEC3Transform(&position, &mtx, &particle->parameter.position);
+        math::VEC3TransformCoord(&position, &mtx, &particle->parameter.position);
 
         float pivotX = pivot.x;
         float pivotY = pivot.y;
@@ -173,7 +173,7 @@ static inline void DispParticle_YBillboard(Particle* particle, const math::MTX34
     math::VEC3 rotation;
     particle->Draw_GetRotate(&rotation);
     math::VEC3 position;
-    math::VEC3Transform(&position, &mtx, &particle->parameter.position);
+    math::VEC3TransformCoord(&position, &mtx, &particle->parameter.position);
 
     float scaleYsin = scaleY * sin;
     float scaleYcos = scaleY * cos;
@@ -220,7 +220,7 @@ static inline void DispParticle_Directional(Particle* particle, const math::MTX3
                                             float cos, float sin, float sizeX, float sizeY, float stretch,
                                             const math::VEC2& pivot, int hasTexture) {
     math::VEC3 position;
-    math::VEC3Transform(&position, &mtx, &particle->parameter.position);
+    math::VEC3TransformCoord(&position, &mtx, &particle->parameter.position);
 
     float pivotX = pivot.x;
     float pivotY = pivot.y;

@@ -16,10 +16,10 @@ static void DrawQuad(const math::MTX34& mtx, const math::_VEC3* positions, int h
     math::VEC3 corner1;
     math::VEC3 corner2;
     math::VEC3 corner3;
-    math::VEC3Transform(&corner0, &mtx, static_cast<const math::VEC3*>(&positions[0]));
-    math::VEC3Transform(&corner1, &mtx, static_cast<const math::VEC3*>(&positions[1]));
-    math::VEC3Transform(&corner2, &mtx, static_cast<const math::VEC3*>(&positions[2]));
-    math::VEC3Transform(&corner3, &mtx, static_cast<const math::VEC3*>(&positions[3]));
+    math::VEC3TransformCoord(&corner0, &mtx, static_cast<const math::VEC3*>(&positions[0]));
+    math::VEC3TransformCoord(&corner1, &mtx, static_cast<const math::VEC3*>(&positions[1]));
+    math::VEC3TransformCoord(&corner2, &mtx, static_cast<const math::VEC3*>(&positions[2]));
+    math::VEC3TransformCoord(&corner3, &mtx, static_cast<const math::VEC3*>(&positions[3]));
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition(corner0);
@@ -370,7 +370,7 @@ void DrawDirectionalStrategy::DrawDirectionalBillboard(const DrawInfo& info, Par
         particle->previousAxis = axisZ;
 
         math::VEC3 position;
-        math::VEC3Transform(&position, &positionMtx, &particle->parameter.position);
+        math::VEC3TransformCoord(&position, &positionMtx, &particle->parameter.position);
         // clang-format off
         math::MTX34 directionMtx(
             scaleX * axisX.x, scaleY * axisY.x, scaleZ * axisZ.x, position.x,

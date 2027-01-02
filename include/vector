@@ -115,6 +115,7 @@ protected:
     const allocator_type& allocator() const { return capacity_.second(); }
     size_t& capacity() { return capacity_.first(); }
     const size_t& capacity() const { return capacity_.first(); }
+    size_t size() const { return size_; }
     size_t max_size() const { return allocator().max_size(); }
 
     T* first() { return data_; }
@@ -855,7 +856,7 @@ public:
     iterator end() { return iterator(elements() + this->size_); }
     const_iterator end() const { return const_iterator(elements() + this->size_); }
 
-    size_t size() const { return this->size_; }
+    using base::size;
     bool empty() const { return this->size_ == 0; }
 
 private:
