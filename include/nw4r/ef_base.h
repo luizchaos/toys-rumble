@@ -245,6 +245,23 @@ private:
 template <typename T> class Handle : public HandleBase {
 public:
     Handle() {}
+
+    Handle& operator=(T* object) {
+        HandleBase::operator=(object);
+        return *this;
+    }
+
+    T* GetPtr() const { return static_cast<T*>(HandleBase::GetPtr()); }
+
+    ReferencedObject::LifeStatus GetLifeStatus() const {
+        T* object = GetPtr();
+        return object == NULL ? ReferencedObject::LIFE_CLOSED : object->GetLifeStatus();
+    }
+    // Also when it was destroyed, and waits for the references
+    bool IsAlive() const {
+        ReferencedObject::LifeStatus status = GetLifeStatus();
+        return status == ReferencedObject::LIFE_ACTIVE || status == ReferencedObject::LIFE_WAIT;
+    }
 };
 
 } // namespace ef

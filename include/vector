@@ -869,6 +869,139 @@ void __vector_elements<T, Allocator>::append_to_new_memory(size_t count) {
     buffer.exchange(*this);
 }
 
+// One bit for each element, from the lowest one of each word
+
+class __bit_reference {
+public:
+    __bit_reference(unsigned int* word, unsigned int mask) : word_(word), mask_(mask) {}
+
+    operator bool() const { return (*word_ & mask_) != 0; }
+
+    __bit_reference& operator=(bool value) {
+        if (value) {
+            *word_ |= mask_;
+        } else {
+            *word_ &= ~mask_;
+        }
+        return *this;
+    }
+
+private:
+    unsigned int* word_;
+    unsigned int mask_;
+};
+
+class __bit_iterator {
+public:
+    __bit_iterator(unsigned int* word, unsigned int mask) : word_(word), mask_(mask) {}
+
+    __bit_reference operator*() const { return __bit_reference(word_, mask_); }
+
+private:
+    unsigned int* word_;
+    unsigned int mask_;
+};
+
+inline void __fill_bits(unsigned int* word, unsigned int mask, size_t& count, __true_type) {
+    size_t last = __cntlzw(mask);
+    while (true) {
+        size_t step = min(last + 1, count);
+        unsigned int bits = (~0u << (31 - last)) & (~0u >> (last + 1 - step));
+        *word |= bits;
+        count -= step;
+        if (count == 0) {
+            break;
+        }
+        last = 31;
+        ++word;
+    }
+}
+
+inline void __fill_bits(unsigned int* word, unsigned int mask, size_t& count, __false_type) {
+    size_t last = __cntlzw(mask);
+    while (true) {
+        size_t step = min(last + 1, count);
+        unsigned int bits = (~0u << (31 - last)) & (~0u >> (last + 1 - step));
+        *word &= ~bits;
+        count -= step;
+        if (count == 0) {
+            break;
+        }
+        last = 31;
+        ++word;
+    }
+}
+
+inline void __fill_bits(unsigned int* word, unsigned int mask, size_t count, const bool& value) {
+    if (count == 0) {
+        return;
+    }
+    if (value) {
+        __fill_bits(word, mask, count, __true_type());
+    } else {
+        __fill_bits(word, mask, count, __false_type());
+    }
+}
+
+// Owns the memory of a vector of bits
+template <typename Allocator> class __bit_vector_memory {
+protected:
+    typedef typename Allocator::template rebind<unsigned int>::other word_allocator;
+
+    __bit_vector_memory() : data_(NULL), size_(0) {}
+    ~__bit_vector_memory();
+
+    unsigned int* data_;
+    size_t size_; // In bits
+    __vector_capacity<word_allocator> capacity_;
+};
+
+template <typename Allocator> __bit_vector_memory<Allocator>::~__bit_vector_memory() {
+    if (data_ != NULL) {
+        capacity_.allocator().deallocate(data_, capacity_.count);
+    }
+}
+
+template <typename Allocator> class vector<bool, Allocator> : private __bit_vector_memory<Allocator> {
+public:
+    typedef __bit_reference reference;
+    typedef __bit_iterator iterator;
+
+    explicit vector(size_t count, bool value = false) {
+        if (count != 0) {
+            allocate(count);
+            this->size_ = count;
+            __fill_bits(this->data_, 1, count, value);
+        }
+    }
+    ~vector() {}
+
+    reference operator[](size_t index) { return *iterator(this->data_ + index / 32, 1u << index % 32); }
+
+    size_t size() const { return this->size_; }
+
+private:
+    void allocate(size_t count) {
+        size_t words = (count - 1) / 32 + 1;
+        this->data_ = this->capacity_.allocator().allocate(words);
+        this->capacity_.count = words;
+    }
+};
+
+namespace detail {
+
+// With one more check of the pointer, like the original
+template <typename Allocator> struct default_delete<vector<bool, Allocator> > {
+    void operator()(vector<bool, Allocator>* object) const {
+        if (object != NULL) {
+            object->~vector();
+            ::operator delete(object);
+        }
+    }
+};
+
+} // namespace detail
+
 } // namespace std
 
 #endif

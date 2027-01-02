@@ -112,6 +112,16 @@ public:
 
     MemoryManagerBase* GetMemoryManager() const { return memoryManager_; }
 
+    void SetMemoryManager(MemoryManagerBase* memoryManager, u32 count) {
+        memoryManager_ = memoryManager;
+        if (memoryManager != NULL) {
+            Initialize(count);
+        } else {
+            groupCount = 0;
+            activityLists = NULL;
+        }
+    }
+
 private:
     MemoryManagerBase* memoryManager_;
 

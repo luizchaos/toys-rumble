@@ -47,6 +47,13 @@ public:
     bool IsEndless() const { return flags_ & FLAG_ENDLESS; }
 
 private:
+    void SetAngle(float angle) {
+        float sin;
+        float cos;
+        nw4r::math::SinCosDeg(&sin, &cos, angle);
+        mtx_ = nw4r::math::MTX34(cos, 0.0f, sin, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, -sin, 0.0f, cos, 0.0f);
+    }
+
     enum Flags {
         FLAG_FINISHED = 1 << 0,
         FLAG_HAS_MTX = 1 << 1,
@@ -67,5 +74,9 @@ private:
     nw4r::math::VEC3 targetPosition_;
     std::tr1::weak_ptr<BWorldObj> target_;
 };
+
+// Creates the memory of the library of particles. The counts are the largest ones at the same time.
+void InitEffects(u32 effectCount, u16 emitterCount, u16 particleManagerCount, u32 particleCount, u32 groupCount);
+void QuitEffects();
 
 #endif

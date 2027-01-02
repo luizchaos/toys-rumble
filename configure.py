@@ -638,7 +638,7 @@ config.libs = [
             Object(Matching, "game/ui/CDlgPiiList.cpp"),
             Object(NonMatching, "game/ui/CDlgPiiSelector.cpp"),
             Object(Matching, "game/toys/CDropPii.cpp"),
-            Object(NonMatching, "game/graphics/CEffect.cpp"),
+            Object(Matching, "game/graphics/CEffect.cpp"),
             Object(Matching, "game/ui/CEnemyInfo.cpp"),
             Object(Matching, "game/toys/CEnemyPii.cpp"),
             Object(Matching, "game/world/CFacility.cpp"),

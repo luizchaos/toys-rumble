@@ -466,6 +466,13 @@ public:
     bool GetFlagDisableCalc() const { return flags & DISABLE_CALC; }
     bool GetFlagDisableDraw() const { return flags & DISABLE_DRAW; }
     bool GetFlagExistCalcRemain() const { return flags & HAS_REMAINING_CALCS; }
+    void SetFlagDisableDraw(bool isDisabled) {
+        if (isDisabled) {
+            flags |= DISABLE_DRAW;
+        } else {
+            flags &= ~DISABLE_DRAW;
+        }
+    }
     void SetFlagExistCalcRemain(bool hasRemainingCalcs) {
         if (hasRemainingCalcs) {
             flags |= HAS_REMAINING_CALCS;

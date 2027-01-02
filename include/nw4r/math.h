@@ -143,6 +143,10 @@ inline void SinCosDeg(float* sin, float* cos, float degrees) {
     SinCosFIdx(sin, cos, degrees * (256.0f / 360.0f));
 }
 
+inline void SinCosRad(float* sin, float* cos, float radians) {
+    SinCosFIdx(sin, cos, radians * (128.0f / 3.1415927f));
+}
+
 inline float TanFIdx(float index) {
     return tanf(index * (3.1415927f / 128.0f));
 }

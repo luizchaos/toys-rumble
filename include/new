@@ -25,5 +25,7 @@ void operator delete[](void* memory) throw();
 
 inline void* operator new(size_t, void* memory) { return memory; }
 inline void operator delete(void*, void*) {}
+inline void* operator new[](size_t, void* memory) { return memory; }
+inline void operator delete[](void*, void*) {}
 
 #endif
