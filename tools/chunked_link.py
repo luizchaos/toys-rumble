@@ -139,7 +139,7 @@ def digest(paths):
 
 def main():
     parser = argparse.ArgumentParser(description="Link a decomp DOL with mwld in cached partial-link chunks.")
-    parser.add_argument("wrapper", help="wibo path")
+    parser.add_argument("--wrapper", help="wibo or wine path; omit to run the linker directly (Windows)")
     parser.add_argument("linker", help="mwldeppc.exe path")
     parser.add_argument("args", nargs=argparse.REMAINDER, help="the original mwld arguments")
     parser.add_argument("--reference-elf", type=Path, default=Path("build/WPSE/main.reference.elf"))
@@ -147,6 +147,7 @@ def main():
     parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args()
 
+    linker_cmd = [args.wrapper, args.linker] if args.wrapper else [args.linker]
     mw_args = list(args.args)
     response = next(a for a in mw_args if a.startswith("@"))
     output = Path(mw_args[mw_args.index("-o") + 1])
@@ -157,7 +158,7 @@ def main():
 
     if not args.reference_elf.exists():
         print(f"no reference ELF at {args.reference_elf}; linking all objects directly (slow, once)", file=sys.stderr)
-        code = subprocess.call([args.wrapper, args.linker, *mw_args])
+        code = subprocess.call([*linker_cmd, *mw_args])
         if code == 0:
             args.reference_elf.write_bytes(output.read_bytes())
         sys.exit(code)
@@ -177,7 +178,7 @@ def main():
         if not chunk_output.exists():
             listing = CHUNK_DIR / f"chunk_{number:03d}.rsp"
             listing.write_text("\n".join(str(p) for p in paths) + "\n")
-            jobs.append([args.wrapper, args.linker, *flags, "-r", "-o", str(chunk_output), f"@{listing}"])
+            jobs.append([*linker_cmd, *flags, "-r", "-o", str(chunk_output), f"@{listing}"])
     for stale in CHUNK_DIR.glob("chunk_*.o"):
         if stale not in chunk_outputs:
             stale.unlink()
@@ -195,7 +196,7 @@ def main():
     write_lcf(lcf, final_lcf, force_active_symbols(root, objects))
     final_rsp = CHUNK_DIR / "final.rsp"
     final_rsp.write_text("\n".join(str(p) for p in chunk_outputs) + "\n")
-    code = subprocess.call([args.wrapper, args.linker, *flags, "-lcf", str(final_lcf), "-o", str(output), f"@{final_rsp}"])
+    code = subprocess.call([*linker_cmd, *flags, "-lcf", str(final_lcf), "-o", str(output), f"@{final_rsp}"])
     finished = time.monotonic()
     if code == 0:
         expected = {name: address for name, address, _, _ in read_elf_sections(args.reference_elf)}
