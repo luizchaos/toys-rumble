@@ -134,9 +134,17 @@ protected:
         node_base* ring = &tail();
         ring->prev_ = ring->next_ = static_cast<node*>(ring);
     }
+    explicit __list_deleter(const Allocator& allocator) : size_(allocator, 0), tail_(alloc()) {
+        node_base* ring = &tail();
+        ring->prev_ = ring->next_ = static_cast<node*>(ring);
+    }
     ~__list_deleter() { erase(this, begin(), end()); }
 
     static iterator erase(__list_deleter* list, iterator first, iterator last);
+
+    size_t& size_ref() { return size_.second(); }
+    const size_t& size_ref() const { return size_.second(); }
+    Allocator& alloc() { return size_.first(); }
 
 private:
     typedef allocator<node> node_allocator;
@@ -147,9 +155,6 @@ private:
     node_base& tail() { return tail_.second(); }
     const node_base& tail() const { return tail_.second(); }
 
-    size_t& size_ref() { return size_.second(); }
-    const size_t& size_ref() const { return size_.second(); }
-    Allocator& alloc() { return size_.first(); }
     node_allocator& node_alloc() { return tail_.first(); }
 
     // After the nodes of other list came to this one
@@ -264,7 +269,8 @@ template <typename T, typename Allocator> class __list_imp : public __list_delet
 public:
     __list_imp() {}
     __list_imp(const __list_imp& other) { insert_range(other.begin(), other.end()); }
-    template <typename Iterator> __list_imp(Iterator first, Iterator last) {
+    template <typename Iterator>
+    __list_imp(Iterator first, Iterator last, const Allocator& allocator) : __list_deleter<T, Allocator>(allocator) {
         insert_range(first, last, __false_type());
     }
     using __list_deleter<T, Allocator>::insert;
@@ -274,8 +280,11 @@ public:
     }
     template <typename Iterator> void insert(typename __list_deleter<T, Allocator>::iterator position, Iterator first,
                                              Iterator last, __false_type) {
-        __list_imp rest(first, last);
+        __list_imp rest(first, last, this->alloc());
         this->splice(position, rest);
+    }
+    void splice(typename __list_deleter<T, Allocator>::iterator position, __list_imp& other) {
+        __list_deleter<T, Allocator>::splice(position, other);
     }
     void push_front(const T& value) { this->insert(this->begin(), value); }
     void push_back(const T& value) { this->insert(this->end(), value); }
@@ -325,7 +334,7 @@ public:
     using base::size;
 
 private:
-    void splice(iterator position, base& other) { base::splice(position, other); }
+    using base::splice;
     list& copy_from(const list& other) {
         if (this != &other) {
             assign(other.begin(), other.nth(std::min(this->size(), other.size())), other.end());
@@ -335,7 +344,7 @@ private:
     // The elements before `middle` use the nodes that are already here
     void assign(const_iterator first, const_iterator middle, const_iterator last) {
         if (middle != last) {
-            base rest(middle, last);
+            base rest(middle, last, this->alloc());
             splice(std::copy(first, middle, this->begin()), rest);
         } else {
             base::erase(this, std::copy(first, middle, this->begin()), this->end());
@@ -442,7 +451,7 @@ public:
     using base::push_front;
 
 private:
-    void splice(typename base::iterator position, base& other) { base::splice(position, other); }
+    using base::splice;
     list& copy_from(const list& other) {
         if (this != &other) {
             assign(other.base::begin(), other.nth(std::min(this->size(), other.size())), other.base::end());
@@ -453,7 +462,7 @@ private:
     void assign(typename base::const_iterator first, typename base::const_iterator middle,
                 typename base::const_iterator last) {
         if (middle != last) {
-            base rest(middle, last);
+            base rest(middle, last, this->alloc());
             splice(std::copy(first, middle, base::begin()), rest);
         } else {
             base::erase(this, std::copy(first, middle, base::begin()), base::end());
