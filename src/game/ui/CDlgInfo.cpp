@@ -1,6 +1,7 @@
 #include "game/ui/IDlgInfo.h"
 
 #include <algorithm>
+#include <functional>
 #include <math.h>
 #include <string>
 #include <vector>
@@ -16,7 +17,6 @@
 #include "game/ui/CLayout.h"
 #include "game/ui/CUIList.h"
 #include "game/ui/CUIManager.h"
-#include "game/ui/Callbacks.h"
 #include "game/ui/IUIListItem.h"
 #include "game/ui/PaneRect.h"
 #include "game/world/IGameMap.h"
@@ -64,6 +64,8 @@ struct Page {
 inline float GetTextWidth(nw4r::lyt::TextBox* textBox) {
     return ceil(static_cast<double>(textBox->GetTextDrawRect().GetWidth()));
 }
+
+typedef std::vector<std::tr1::shared_ptr<Page> > Pages;
 
 // The layouts of the lines. All the pages share them, since only one page is visible.
 class CDlgInfoItemLine {
@@ -205,7 +207,7 @@ public:
         : player_(player), request_(REQUEST_NONE), manager_(new CUIManager), root_(new BUILayout), list_(new CUIList) {
     }
 
-    void Load(const std::vector<std::tr1::shared_ptr<Page> >& pages) {
+    void Load(const Pages& pages) {
         std::tr1::shared_ptr<FontMap> fonts = GetDefaultFonts();
         const char* const* paths = gCommonLayoutPaths;
         root_->Load(paths, "info_root", fonts, false);
@@ -217,8 +219,9 @@ public:
         lines_.reset(new CDlgInfoItemLine);
         lines_->Load(false);
         manager_->SetFocus(list_.get());
-        for (std::vector<std::tr1::shared_ptr<Page> >::const_iterator it = pages.begin(); it != pages.end(); ++it) {
-            std::tr1::shared_ptr<CDlgInfoItem> item(new CDlgInfoItem(lines_, **it));
+        for (Pages::const_iterator it = pages.begin(); it != pages.end(); ++it) {
+            const std::tr1::shared_ptr<Page>& page = *it;
+            std::tr1::shared_ptr<CDlgInfoItem> item(new CDlgInfoItem(lines_, *page));
             list_->GetItems().push_back(item);
         }
         list_->Update();
@@ -353,7 +356,7 @@ private:
     }
 
     std::tr1::shared_ptr<CDlgInfoImpl> impl_;
-    std::vector<std::tr1::shared_ptr<Page> > pages_;
+    Pages pages_;
 };
 
 } // namespace
@@ -361,3 +364,5 @@ private:
 std::tr1::shared_ptr<IDlgInfo> IDlgInfo::Create(bool) {
     return std::tr1::shared_ptr<CDlgInfo>(new CDlgInfo);
 }
+
+#include "game/ui/Callbacks.h"
