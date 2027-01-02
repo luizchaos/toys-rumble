@@ -8,9 +8,8 @@ namespace std {
 // Incomplete. A circular list of pointers.
 class __circular_pointers {
 public:
-    void* const* operator[](u32 index) const {
-        u32 size = capacity();
-        return data_ + (first_ + index) % size;
+    void* const& operator[](u32 index) const {
+        return data_[(first_ + index) % capacity()];
     }
 
 private:
@@ -28,7 +27,7 @@ public:
     u32 size() const { return size_; }
     const T& operator[](u32 index) const {
         index += first_;
-        return static_cast<const T*>(*blocks()[index / BLOCK_LENGTH])[index % BLOCK_LENGTH];
+        return static_cast<const T*>(blocks()[index / BLOCK_LENGTH])[index % BLOCK_LENGTH];
     }
 
 private:

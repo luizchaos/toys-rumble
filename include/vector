@@ -251,7 +251,11 @@ public:
     ~__vector_buffer();
 
     void append(size_t count);
-    void append(size_t count, __false_type);
+    void append(size_t count, __false_type) {
+        for (T* element = this->data_ + start_ + this->size_; count > 0; --count, ++element, ++this->size_) {
+            this->allocator().construct(element, T());
+        }
+    }
 
     void append(size_t count, const T& value);
     void append(size_t count, const T& value, __true_type) {
@@ -290,13 +294,6 @@ template <typename T, typename Allocator> __vector_buffer<T, Allocator>::~__vect
 
 template <typename T, typename Allocator> void __vector_buffer<T, Allocator>::append(size_t count) {
     append(count, is_plain());
-}
-
-template <typename T, typename Allocator>
-void __vector_buffer<T, Allocator>::append(size_t count, __false_type) {
-    for (T* element = this->data_ + start_ + this->size_; count > 0; --count, ++element, ++this->size_) {
-        this->allocator().construct(element, T());
-    }
 }
 
 template <typename T, typename Allocator>
