@@ -129,11 +129,12 @@ template <typename Iterator, typename Compare> void sort(Iterator first, Iterato
         if (++shuffle >= SHUFFLE_COUNT) {
             shuffle = 1 - SHUFFLE_COUNT;
         }
-        typename __iterator_value<Iterator>::type* pivot = &*(last - 1);
-        __sort132<Compare&, Iterator>(low, high, Iterator(pivot), compare);
+        Iterator pivotPosition = last - 1;
+        typename __iterator_value<Iterator>::type* pivot = &*pivotPosition;
+        __sort132<Compare&, Iterator>(low, high, pivotPosition, compare);
 
         low = first;
-        high = Iterator(pivot);
+        high = pivotPosition;
         while (compare(*low, *pivot)) {
             ++low;
         }

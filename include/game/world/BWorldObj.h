@@ -69,7 +69,7 @@ public:
     virtual void UpdateVisibility() {}
 
     u32 GetType() const { return type_; }
-    bool IsVisible() const { return flags_ & FLAG_VISIBLE; }
+    bool IsVisible() const { return GetFlags(FLAG_VISIBLE); }
     const nw4r::math::VEC3& GetCurrentPosition() const { return position_; }
     u32 GetID() const { return id_; }
     void SwapRegister(CPpuRegister* other);
@@ -100,6 +100,7 @@ protected:
         FLAG_VISIBLE_BEFORE_PAUSE = 1 << 5,
     };
 
+    u32 GetFlags(u32 flags) const { return flags_ & flags; }
     bool HasFlag(u32 flag) const { return (flags_ & flag) != 0; }
     void SetFlag(u32 flag, bool isSet) {
         if (isSet) {

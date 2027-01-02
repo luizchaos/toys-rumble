@@ -345,6 +345,7 @@ template <typename T, typename Allocator> class __vector_elements : protected __
     typedef typename memory::is_plain is_plain;
 
 protected:
+    void swap(__vector_elements& other) { __vector_memory<T, Allocator>::swap(other); }
     T& operator[](size_t index) { return this->data_[index]; }
     const T& operator[](size_t index) const { return this->data_[index]; }
 
@@ -674,7 +675,7 @@ public:
     typedef T* pointer;
 
     __vector_iterator() {}
-    explicit __vector_iterator(T* element) : element_(element) {}
+    explicit __vector_iterator(T* const& element) : element_(element) {}
     // To the iterator of constant elements
     template <typename U> __vector_iterator(const __vector_iterator<U>& other, void* = NULL) : element_(other.base()) {}
 
@@ -758,15 +759,18 @@ public:
     T& operator[](size_t index) { return base::operator[](index); }
     const T& operator[](size_t index) const { return base::operator[](index); }
 
-    iterator begin() { return iterator(this->data_); }
+    iterator begin() { return make_iterator(this->first()); }
     const_iterator begin() const { return const_iterator(this->data_); }
-    iterator end() { return iterator(this->last()); }
+    iterator end() { return make_iterator(this->last()); }
     const_iterator end() const { return const_iterator(this->data_ + this->size_); }
     const_reverse_iterator rbegin() const { return const_reverse_iterator(end()); }
     const_reverse_iterator rend() const { return const_reverse_iterator(begin()); }
 
     size_t size() const { return this->size_; }
     bool empty() const { return this->size_ == 0; }
+
+private:
+    iterator make_iterator(T* const& position) { return iterator(position); }
 };
 
 template <typename T, typename Allocator> inline void swap(vector<T, Allocator>& a, vector<T, Allocator>& b) {
