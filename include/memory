@@ -137,7 +137,7 @@ public:
         : ptr_(allocator, compressed_pair<Count, T*>(count, memory)) {}
     ~alloc_ptr() {
         if (get() != NULL) {
-            ptr_.first().deallocate(get(), ptr_.second().first());
+            allocator().deallocate(get(), count());
         }
     }
 
@@ -148,6 +148,9 @@ public:
         ptr_.second().second() = NULL;
         return memory;
     }
+
+    typename remove_reference<Allocator>::type& allocator() { return ptr_.first(); }
+    size_t count() { return ptr_.second().first(); }
 
 private:
     compressed_pair<Allocator, compressed_pair<Count, T*> > ptr_;

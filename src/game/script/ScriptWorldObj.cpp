@@ -182,6 +182,10 @@ int MoveObject(NPpu::CEngine* engine) {
     return 0;
 }
 
+static float GetWallDistance(const CBSPTree::Node* node, const VEC3& position) {
+    return node->GetDistance(position);
+}
+
 // Moves the position away from the wall that is in this direction. False when it was too near.
 static bool KeepFromWall(const CBSPTree* tree, VEC3& position, const VEC3& origin, const VEC3& direction,
                          float radius) {
@@ -193,7 +197,7 @@ static bool KeepFromWall(const CBSPTree* tree, VEC3& position, const VEC3& origi
     if (!tree->FindHit(trace, 0.0f, TRACE_MARGIN + 2.0f * (WALL_DISTANCE + radius))) {
         return true;
     }
-    float distance = trace.node->GetDistance(position);
+    float distance = GetWallDistance(trace.node, position);
     if (WALL_DISTANCE <= distance) {
         return true;
     }

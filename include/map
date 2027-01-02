@@ -43,13 +43,6 @@ struct __tree_node_base {
     __pointer_plus_bit<__tree_node_base*> parent_; // The bit tells that the node is red
 };
 
-// The start of the node after the last one. Only its left child exists, which is the root of the tree.
-struct __tree_end_node {
-    __tree_end_node(__tree_node_base* left = NULL) : left_(left) {}
-
-    __tree_node_base* left_;
-};
-
 // The same functions for the trees of all types
 template <typename Node> class __red_black_tree {
 public:
@@ -279,6 +272,12 @@ public:
     typedef __tree_node_base node_base;
     typedef __red_black_tree<node_base> algorithms;
 
+    // The place that stands after the last value: only the link to the root is kept
+    struct end_node_type {
+        end_node_type(node_base* left = NULL) : left_(left) {}
+
+        node_base* left_;
+    };
     struct node : node_base {
         T value_;
     };
@@ -382,7 +381,7 @@ protected:
     const Compare& compare() const { return begin_.first(); }
     node_base* end_node() { return reinterpret_cast<node_base*>(&root_.second()); }
     node_base* end_node() const {
-        return reinterpret_cast<node_base*>(const_cast<__tree_end_node*>(&root_.second()));
+        return reinterpret_cast<node_base*>(const_cast<end_node_type*>(&root_.second()));
     }
     node_base*& root() { return end_node()->left_; }
     node_base* root() const { return end_node()->left_; }
@@ -424,7 +423,7 @@ private:
     void destroy(node* top);
 
     Metrowerks::compressed_pair<Allocator, size_t> size_;
-    Metrowerks::compressed_pair<node_allocator, __tree_end_node> root_;
+    Metrowerks::compressed_pair<node_allocator, end_node_type> root_;
     Metrowerks::compressed_pair<Compare, node_base*> begin_;
 };
 
@@ -578,6 +577,7 @@ public:
         return *this;
     }
 
+    size_t size() const { return this->size_ref(); }
     void swap(__tree_base& other) { base::swap(other); }
 
     using base::begin;
@@ -587,7 +587,6 @@ public:
     using base::find;
     using base::find_or_insert;
     using base::insert;
-    using base::size;
 };
 
 template <typename T, typename Compare, typename Allocator>
