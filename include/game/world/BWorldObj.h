@@ -124,19 +124,19 @@ protected:
 // Empty when the object left the world
 std::tr1::shared_ptr<BWorldObj> LockInWorld(std::tr1::weak_ptr<BWorldObj> object);
 
-template <typename T, typename U> inline bool IsKindOf(const U* object) {
+template <typename T, typename U> bool IsKindOf(const U* object) {
     return object != NULL && (object->GetType() & T::TYPE);
 }
 // Without RTTI. NULL when the object is of another class.
-template <typename T, typename U> inline T* DynamicCast(U* object) {
+template <typename T, typename U> T* DynamicCast(U* object) {
     return IsKindOf<T>(object) ? static_cast<T*>(object) : NULL;
 }
 // The same for a shared object
-template <typename T, typename U> inline bool IsKindOf(const std::tr1::shared_ptr<U>& object) {
+template <typename T, typename U> bool IsKindOf(const std::tr1::shared_ptr<U>& object) {
     return object && (object->GetType() & T::TYPE);
 }
 template <typename T, typename U>
-inline std::tr1::shared_ptr<T> DynamicCast(const std::tr1::shared_ptr<U>& object) {
+std::tr1::shared_ptr<T> DynamicCast(const std::tr1::shared_ptr<U>& object) {
     return IsKindOf<T>(object) ? std::tr1::static_pointer_cast<T>(object) : std::tr1::shared_ptr<T>();
 }
 
