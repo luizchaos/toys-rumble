@@ -7,7 +7,7 @@
 
 class CPlayer;
 
-// Incomplete. The toy that a player moves.
+// The toy that a player moves
 class CPlayerPii : public CPii {
 public:
     enum { TYPE = TYPE_PLAYER_TOY };
@@ -29,8 +29,10 @@ public:
     const std::deque<nw4r::math::VEC3>& GetLastPositions() { return lastPositions_; } // The last one is the newest
 
 private:
+    void SetupEnvironment(CPpuEnv* environment) {}
+
     CPlayer* player_;
-    std::deque<nw4r::math::VEC3> lastPositions_;
+    std::deque<nw4r::math::VEC3> lastPositions_; // Of the last two seconds
 };
 
 #endif

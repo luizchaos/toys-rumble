@@ -19,7 +19,7 @@ template <typename Iterator>
 inline typename Iterator::difference_type __distance(Iterator first, Iterator last, random_access_iterator_tag) {
     return last - first;
 }
-template <typename Iterator> inline typename Iterator::difference_type distance(Iterator first, Iterator last) {
+template <typename Iterator> typename Iterator::difference_type distance(Iterator first, Iterator last) {
     return __distance(first, last, typename Iterator::iterator_category());
 }
 

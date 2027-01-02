@@ -101,7 +101,8 @@ public:
     Second& second() { return *this; }
     const Second& second() const { return *this; }
 
-    void swap(pair_storage& other) { std::swap(first_, other.first_); }
+    void swap(pair_storage& other) { swap_values(first_, other.first_); }
+    static void swap_values(First& a, First& b) { std::swap(a, b); }
 
 private:
     First first_;
