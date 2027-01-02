@@ -25,17 +25,13 @@ std::tr1::shared_ptr<ILayoutManager> ILayoutManager::Create() {
 }
 
 void CLayoutManager::Draw() {
-    const LayoutMap::iterator end = layouts_.end();
-    LayoutMap::iterator it = layouts_.begin();
-    for (; it != end; ++it) {
+    for (LayoutMap::iterator it = layouts_.begin(); it != layouts_.end(); ++it) {
         it->second->Draw();
     }
 }
 
 void CLayoutManager::Calc() {
-    const LayoutMap::iterator end = layouts_.end();
-    LayoutMap::iterator it = layouts_.begin();
-    for (; it != end; ++it) {
+    for (LayoutMap::iterator it = layouts_.begin(); it != layouts_.end(); ++it) {
         it->second->Calc();
     }
 }
@@ -58,6 +54,6 @@ std::tr1::shared_ptr<CLayout> CLayoutManager::Get(int id) {
 }
 
 int CLayoutManager::Add(const std::tr1::shared_ptr<CLayout>& layout) {
-    layouts_[nextID_] = layout;
+    layouts_.at(nextID_) = layout;
     return nextID_++;
 }

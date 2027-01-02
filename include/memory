@@ -27,6 +27,17 @@ template <typename T> struct const_argument<T&> {
     typedef T& type;
 };
 
+// The same for the first value of a pair that has no second one yet
+template <typename T> struct first_argument {
+    typedef const T& type;
+};
+template <typename T> struct first_argument<T*> {
+    typedef T* const type;
+};
+template <> struct first_argument<unsigned long> {
+    typedef const unsigned long type;
+};
+
 template <typename T> struct is_empty {
     struct derived : T {
         int member;
@@ -51,6 +62,8 @@ class pair_storage {
     typedef typename remove_reference<Second>::type second_type;
 
 public:
+    pair_storage() {}
+    explicit pair_storage(typename const_argument<First>::type first) : first_(first) {}
     pair_storage(typename const_argument<First>::type first, typename const_argument<Second>::type second)
         : first_(first), second_(second) {}
 
@@ -59,6 +72,11 @@ public:
     second_type& second() { return second_; }
     const second_type& second() const { return second_; }
 
+    void swap(pair_storage& other) {
+        std::swap(first_, other.first_);
+        std::swap(second_, other.second_);
+    }
+
 private:
     First first_;
     Second second_;
@@ -66,6 +84,7 @@ private:
 
 template <typename First, typename Second> class pair_storage<First, Second, true, false> : private First {
 public:
+    pair_storage() {}
     explicit pair_storage(const First first) : First(first) {}
     explicit pair_storage(const Second second) : second_(second) {}
     pair_storage(const First first, const Second second) : First(first), second_(second) {}
@@ -99,7 +118,8 @@ template <typename First, typename Second> class compressed_pair : private pair_
     typedef pair_storage<First, Second> storage;
 
 public:
-    explicit compressed_pair(typename const_argument<First>::type first) : storage(first) {}
+    compressed_pair() {}
+    explicit compressed_pair(typename first_argument<First>::type first) : storage(first) {}
     explicit compressed_pair(typename const_argument<Second>::type second) : storage(second) {}
     compressed_pair(typename const_argument<First>::type first, typename const_argument<Second>::type second)
         : storage(first, second) {}

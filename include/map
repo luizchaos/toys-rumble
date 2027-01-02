@@ -2,6 +2,7 @@
 #define MAP
 
 #include <functional>
+#include <limits>
 #include <memory>
 #include <stddef.h>
 #include <stdexcept>
@@ -15,7 +16,7 @@ public:
     __pointer_plus_bit(Pointer pointer) : bits_(reinterpret_cast<unsigned long>(pointer)) {}
 
     operator Pointer() const { return reinterpret_cast<Pointer>(bits_ & ~1); }
-    Pointer operator->() const { return *this; }
+    Pointer operator->() const { return reinterpret_cast<Pointer>(bits_ & ~1); }
 
     bool bit() const { return (bits_ & 1) == 1; }
     unsigned long color() const { return bits_ & 1; } // The same, for balance_erase
@@ -40,6 +41,13 @@ struct __tree_node_base {
     __tree_node_base* left_;
     __tree_node_base* right_;
     __pointer_plus_bit<__tree_node_base*> parent_; // The bit tells that the node is red
+};
+
+// The start of the node after the last one. Only its left child exists, which is the root of the tree.
+struct __tree_end_node {
+    __tree_end_node(__tree_node_base* left = NULL) : left_(left) {}
+
+    __tree_node_base* left_;
 };
 
 // The same functions for the trees of all types
@@ -297,82 +305,24 @@ public:
         node* node_;
     };
 
-    iterator begin() { return iterator(begin_.value); }
+    iterator begin() { return iterator(begin_ref()); }
     iterator end() { return iterator(end_node()); }
-    iterator begin() const { return iterator(begin_.value); }
-    iterator end() const { return iterator(const_cast<__tree_deleter*>(this)->end_node()); }
-    size_t size() const { return size_.value; }
+    iterator begin() const { return iterator(begin_ref()); }
+    iterator end() const { return iterator(end_node()); }
+    size_t size() const { return size_ref(); }
+    size_t max_size() const { return numeric_limits<size_t>::max(); }
 
-protected:
-    typedef allocator<node> node_allocator;
-
-    __tree_deleter() {
-        size_.value = 0;
-        root_.value = NULL;
-        begin_.value = end_node();
-    }
-    explicit __tree_deleter(const Compare& compare) : size_(0), root_(NULL), begin_(Compare(compare)) {
-        begin_.value = end_node();
-    }
-
-    Allocator& alloc() { return size_; }
-    Compare& compare() { return begin_; }
-    const Compare& compare() const { return begin_; }
-    node_allocator& node_alloc() { return root_; }
-    node_base* end_node() { return reinterpret_cast<node_base*>(&root_.value); }
-    node_base* end_node() const { return reinterpret_cast<node_base*>(const_cast<node_base**>(&root_.value)); }
-
-    // The allocators are empty base classes, which use no memory
-    struct size_place : Allocator {
-        size_place() {}
-        explicit size_place(size_t value) : value(value) {}
-
-        size_t value;
-    } size_;
-    struct root_place : node_allocator {
-        root_place() {}
-        explicit root_place(node_base* value) : value(value) {}
-
-        node_base* value;
-    } root_;
-    struct begin_place : Compare {
-        begin_place() {}
-        explicit begin_place(const Compare& compare) : Compare(compare) {}
-
-        node_base* value;
-    } begin_;
-
-private:
-    __tree_deleter(const __tree_deleter&);
-    __tree_deleter& operator=(const __tree_deleter&);
-};
-
-template <typename T, typename Compare, typename Allocator>
-class __tree_imp : public __tree_deleter<T, Compare, Allocator> {
-    typedef __tree_deleter<T, Compare, Allocator> base;
-
-public:
-    typedef typename base::iterator iterator;
-    typedef typename base::node node;
-    typedef typename base::node_base node_base;
-    typedef typename base::algorithms algorithms;
-
-    __tree_imp() {}
-    explicit __tree_imp(const Compare& compare) : base(compare) {}
-    ~__tree_imp();
-
-    void swap(__tree_imp& other) {
+    void swap(__tree_deleter& other) {
         if (this != &other) {
-            std::swap(this->size_.value, other.size_.value);
-            std::swap(this->root_.value, other.root_.value);
-            std::swap(this->compare(), other.compare());
-            std::swap(this->begin_.value, other.begin_.value);
+            size_.swap(other.size_);
+            root_.swap(other.root_);
+            begin_.swap(other.begin_);
             take_root();
             other.take_root();
         }
     }
 
-    void assign(const __tree_imp& other) {
+    void assign(const __tree_deleter& other) {
         if (this != &other) {
             clear();
             copy(other);
@@ -380,19 +330,19 @@ public:
     }
 
     void clear() {
-        if (this->root_.value != NULL) {
-            destroy(static_cast<node*>(this->root_.value));
-            this->size_.value = 0;
-            this->root_.value = NULL;
+        if (root() != NULL) {
+            destroy(static_cast<node*>(root()));
+            size_ref() = 0;
+            root() = NULL;
             // The other end_node() keeps the address of the root in a register
-            this->begin_.value = static_cast<const __tree_imp*>(this)->end_node();
+            begin_ref() = static_cast<const __tree_deleter*>(this)->end_node();
         }
     }
 
     template <typename Key> iterator find(const Key& key) {
-        node_base* found = lower_bound(key, this->root_.value, this->end_node());
-        if (found == this->end_node() || this->begin_(key, static_cast<node*>(found)->value_)) {
-            return this->end();
+        node_base* found = lower_bound(key, root(), end_node());
+        if (found == end_node() || compare()(key, static_cast<node*>(found)->value_)) {
+            return end();
         }
         return iterator(found);
     }
@@ -400,44 +350,64 @@ public:
     // Does nothing when the tree already has an equal value
     pair<iterator, bool> insert(const T& value);
 
-
-    // The same, with one more step, which gives other code. The sets and the maps to pointers use it.
-    pair<iterator, bool> insert_pair(const T& value) { return insert(value); }
-
     template <typename Key> T& find_or_insert(const Key& key);
 
     iterator erase(iterator position) {
         node* erased = position.get();
-        if (erased == this->begin_.value) {
+        if (erased == begin_ref()) {
             ++position;
-            this->begin_.value = position.get();
+            begin_ref() = position.get();
         }
-        node_base* next = base::algorithms::balance_erase(erased, this->root_.value);
-        this->alloc().destroy(&erased->value_);
-        this->node_alloc().deallocate(erased, 1);
-        --this->size_.value;
+        node_base* next = algorithms::balance_erase(erased, root());
+        alloc().destroy(&erased->value_);
+        node_alloc().deallocate(erased, 1);
+        --size_ref();
         return iterator(next);
     }
 
 protected:
-    void copy(const __tree_imp& other);
+    typedef allocator<node> node_allocator;
+
+    __tree_deleter() : size_(0) { begin_ref() = end_node(); }
+    explicit __tree_deleter(const Compare& compare) : size_(0), begin_(Compare(compare)) { begin_ref() = end_node(); }
+    ~__tree_deleter();
+
+    size_t& size_ref() { return size_.second(); }
+    const size_t& size_ref() const { return size_.second(); }
+    Allocator& alloc() { return size_.first(); }
+    node_allocator& node_alloc() { return root_.first(); }
+    node_base*& begin_ref() { return begin_.second(); }
+    node_base* const& begin_ref() const { return begin_.second(); }
+    Compare& compare() { return begin_.first(); }
+    const Compare& compare() const { return begin_.first(); }
+    node_base* end_node() { return reinterpret_cast<node_base*>(&root_.second()); }
+    node_base* end_node() const {
+        return reinterpret_cast<node_base*>(const_cast<__tree_end_node*>(&root_.second()));
+    }
+    node_base*& root() { return end_node()->left_; }
+    node_base* root() const { return end_node()->left_; }
+
+    void copy(const __tree_deleter& other);
 
 private:
+    __tree_deleter(const __tree_deleter&);
+    __tree_deleter& operator=(const __tree_deleter&);
+
     // Copies a child of `source`, and all the nodes below it, to the same side of `parent`
     void copy_children(node* parent, node* source, bool isLeft);
 
     // After the nodes of other tree came to this one
     void take_root() {
-        if (this->root_.value != NULL) {
-            this->root_.value->parent_.set_pointer(this->end_node());
+        if (root() != NULL) {
+            root()->parent_.set_pointer(end_node());
         } else {
-            this->begin_.value = this->end_node();
+            begin_ref() = end_node();
         }
     }
 
     template <typename Key> node_base* lower_bound(const Key& key, node_base* top, node_base* found) {
         while (top != NULL) {
-            if (!this->begin_(static_cast<node*>(top)->value_, key)) {
+            if (!compare()(static_cast<node*>(top)->value_, key)) {
                 found = top;
                 top = top->left_;
             } else {
@@ -452,37 +422,39 @@ private:
 
     node* insert_at(node_base* parent, bool isLeft, bool isFirst, const T& value);
     void destroy(node* top);
+
+    Metrowerks::compressed_pair<Allocator, size_t> size_;
+    Metrowerks::compressed_pair<node_allocator, __tree_end_node> root_;
+    Metrowerks::compressed_pair<Compare, node_base*> begin_;
 };
 
 template <typename T, typename Compare, typename Allocator>
-void __tree_imp<T, Compare, Allocator>::destroy(node* top) {
+void __tree_deleter<T, Compare, Allocator>::destroy(node* top) {
     if (top->left_ != NULL) {
         destroy(static_cast<node*>(top->left_));
     }
     if (top->right_ != NULL) {
         destroy(static_cast<node*>(top->right_));
     }
-    this->size_.destroy(&top->value_);
-    this->root_.deallocate(top, 1);
+    this->alloc().destroy(&top->value_);
+    this->node_alloc().deallocate(top, 1);
 }
 
-template <typename T, typename Compare, typename Allocator> __tree_imp<T, Compare, Allocator>::~__tree_imp() {
-    if (this->root_.value != NULL) {
-        this->destroy(static_cast<node*>(this->root_.value));
+template <typename T, typename Compare, typename Allocator> __tree_deleter<T, Compare, Allocator>::~__tree_deleter() {
+    if (this->root() != NULL) {
+        this->destroy(static_cast<node*>(this->root()));
     }
 }
 
 template <typename T, typename Compare, typename Allocator>
-void __tree_imp<T, Compare, Allocator>::copy_children(node* parent, node* source, bool isLeft) {
-    typedef typename base::node_allocator node_allocator;
-
+void __tree_deleter<T, Compare, Allocator>::copy_children(node* parent, node* source, bool isLeft) {
     Metrowerks::alloc_ptr<node, node_allocator&> holder(this->node_alloc().allocate(1), this->node_alloc());
     holder->right_ = NULL;
     holder->left_ = NULL;
     holder->parent_.set_pointer(parent);
     if (isLeft) {
         this->alloc().construct(&holder->value_, static_cast<node*>(source->left_)->value_);
-        this->begin_.value = holder.get();
+        this->begin_ref() = holder.get();
         parent->left_ = holder.get();
         parent = holder.release();
         source = static_cast<node*>(source->left_);
@@ -493,7 +465,7 @@ void __tree_imp<T, Compare, Allocator>::copy_children(node* parent, node* source
         source = static_cast<node*>(source->right_);
     }
     parent->parent_.copy_bit(source->parent_);
-    ++this->size_.value;
+    ++this->size_ref();
     if (source->right_ != NULL) {
         copy_children(parent, source, false);
     }
@@ -503,24 +475,22 @@ void __tree_imp<T, Compare, Allocator>::copy_children(node* parent, node* source
 }
 
 template <typename T, typename Compare, typename Allocator>
-void __tree_imp<T, Compare, Allocator>::copy(const __tree_imp& other) {
-    typedef typename base::node_allocator node_allocator;
-
-    if (other.root_.value != NULL) {
+void __tree_deleter<T, Compare, Allocator>::copy(const __tree_deleter& other) {
+    if (other.root() != NULL) {
         Metrowerks::alloc_ptr<node, node_allocator&> holder(this->node_alloc().allocate(1), this->node_alloc());
-        this->alloc().construct(&holder->value_, static_cast<node*>(other.root_.value)->value_);
-        __tree_imp copied(this->compare());
+        this->alloc().construct(&holder->value_, static_cast<node*>(other.root())->value_);
+        __tree_deleter copied(this->compare());
         holder->left_ = holder->right_ = NULL;
         holder->parent_.set_pointer(copied.end_node());
-        holder->parent_.copy_bit(other.root_.value->parent_);
-        copied.root_.value = holder.release();
-        copied.size_.value = 1;
-        copied.begin_.value = copied.root_.value;
-        if (other.root_.value->right_ != NULL) {
-            copied.copy_children(static_cast<node*>(copied.root_.value), static_cast<node*>(other.root_.value), false);
+        holder->parent_.copy_bit(other.root()->parent_);
+        copied.root() = holder.release();
+        copied.size_ref() = 1;
+        copied.begin_ref() = copied.root();
+        if (other.root()->right_ != NULL) {
+            copied.copy_children(static_cast<node*>(copied.root()), static_cast<node*>(other.root()), false);
         }
-        if (other.root_.value->left_ != NULL) {
-            copied.copy_children(static_cast<node*>(copied.root_.value), static_cast<node*>(other.root_.value), true);
+        if (other.root()->left_ != NULL) {
+            copied.copy_children(static_cast<node*>(copied.root()), static_cast<node*>(other.root()), true);
         }
         swap(copied);
     }
@@ -528,12 +498,12 @@ void __tree_imp<T, Compare, Allocator>::copy(const __tree_imp& other) {
 
 template <typename T, typename Compare, typename Allocator>
 pair<typename __tree_deleter<T, Compare, Allocator>::iterator, bool>
-__tree_imp<T, Compare, Allocator>::insert(const T& value) {
+__tree_deleter<T, Compare, Allocator>::insert(const T& value) {
     node* previous;
     bool isLeft;
     bool isFirst;
     node_base* parent = find_leaf(value, previous, isLeft, isFirst);
-    if (previous == NULL || this->begin_(previous->value_, value)) {
+    if (previous == NULL || this->compare()(previous->value_, value)) {
         return pair<iterator, bool>(iterator(insert_at(parent, isLeft, isFirst, value)), true);
     }
     return pair<iterator, bool>(iterator(previous), false);
@@ -542,15 +512,15 @@ __tree_imp<T, Compare, Allocator>::insert(const T& value) {
 template <typename T, typename Compare, typename Allocator>
 template <typename Key>
 typename __tree_deleter<T, Compare, Allocator>::node_base*
-__tree_imp<T, Compare, Allocator>::find_leaf(const Key& key, node*& previous, bool& isLeft, bool& isFirst) {
+__tree_deleter<T, Compare, Allocator>::find_leaf(const Key& key, node*& previous, bool& isLeft, bool& isFirst) {
     previous = NULL;
     node* leaf = static_cast<node*>(this->end_node());
-    node* top = static_cast<node*>(this->root_.value);
+    node* top = static_cast<node*>(this->root());
     isLeft = true;
     isFirst = true;
     while (top != NULL) {
         leaf = top;
-        if (this->begin_(key, top->value_)) {
+        if (this->compare()(key, top->value_)) {
             top = static_cast<node*>(top->left_);
             isLeft = true;
         } else {
@@ -565,10 +535,8 @@ __tree_imp<T, Compare, Allocator>::find_leaf(const Key& key, node*& previous, bo
 
 template <typename T, typename Compare, typename Allocator>
 typename __tree_deleter<T, Compare, Allocator>::node*
-__tree_imp<T, Compare, Allocator>::insert_at(node_base* parent, bool isLeft, bool isFirst, const T& value) {
-    typedef typename base::node_allocator node_allocator;
-
-    if (this->size_.value == size_t(-1)) {
+__tree_deleter<T, Compare, Allocator>::insert_at(node_base* parent, bool isLeft, bool isFirst, const T& value) {
+    if (this->size() == this->max_size()) {
         throw length_error("tree::insert length error");
     }
 
@@ -583,17 +551,17 @@ __tree_imp<T, Compare, Allocator>::insert_at(node_base* parent, bool isLeft, boo
     } else {
         parent->right_ = inserted;
     }
-    ++this->size_.value;
-    base::algorithms::balance_insert(inserted, this->root_.value);
+    ++this->size_ref();
+    algorithms::balance_insert(inserted, this->root());
     if (isFirst) {
-        this->begin_.value = inserted;
+        this->begin_ref() = inserted;
     }
     return inserted;
 }
 
 template <typename T, typename Compare, typename Allocator>
-class __tree_base : private __tree_imp<T, Compare, Allocator> {
-    typedef __tree_imp<T, Compare, Allocator> base;
+class __tree_base : private __tree_deleter<T, Compare, Allocator> {
+    typedef __tree_deleter<T, Compare, Allocator> base;
 
 public:
     typedef typename base::iterator iterator;
@@ -619,17 +587,16 @@ public:
     using base::find;
     using base::find_or_insert;
     using base::insert;
-    using base::insert_pair;
     using base::size;
 };
 
 template <typename T, typename Compare, typename Allocator>
-template <typename Key> T& __tree_imp<T, Compare, Allocator>::find_or_insert(const Key& key) {
+template <typename Key> T& __tree_deleter<T, Compare, Allocator>::find_or_insert(const Key& key) {
     node* previous;
     bool isLeft;
     bool isFirst;
     node_base* parent = find_leaf(key, previous, isLeft, isFirst);
-    if (previous == NULL || this->begin_(previous->value_, key)) {
+    if (previous == NULL || this->compare()(previous->value_, key)) {
         return insert_at(parent, isLeft, isFirst, T(key, typename T::second_type()))->value_;
     }
     return previous->value_;
@@ -648,17 +615,17 @@ public:
     __tree() {}
     __tree(const __tree& other) : base(other) {}
 
-    // With one step less, the compiler writes other code
+    iterator begin() { return base::begin(); }
+    iterator end() { return base::end(); }
+    iterator begin() const { return base::begin(); }
+    iterator end() const { return base::end(); }
     template <typename Key> iterator find(const Key& key) { return base::find(key); }
+    pair<iterator, bool> insert(const T& value) { return base::insert(value); }
+    void clear() { base::clear(); }
     void swap(__tree& other) { base::swap(other); }
 
-    using base::begin;
-    using base::clear;
-    using base::end;
     using base::erase;
     using base::find_or_insert;
-    using base::insert;
-    using base::insert_pair;
     using base::size;
 };
 
@@ -667,6 +634,9 @@ template <typename T> struct __is_word {
     enum { value = false };
 };
 template <typename T> struct __is_word<T*> {
+    enum { value = true };
+};
+template <> struct __is_word<bool> {
     enum { value = true };
 };
 template <> struct __is_word<int> {
@@ -700,14 +670,20 @@ private:
 };
 
 // The smaller version, which uses no memory
-template <typename K, typename V, typename Compare> class __map_compare<K, V, Compare, true> : private Compare {
+template <typename K, typename V, typename Compare> class __map_compare<K, V, Compare, true> {
 public:
-    bool operator()(const pair<const K, V>& a, const pair<const K, V>& b) const { return compare()(a.first, b.first); }
-    bool operator()(const pair<const K, V>& a, const K& b) const { return compare()(a.first, b); }
-    bool operator()(const K& a, const pair<const K, V>& b) const { return compare()(a, b.first); }
-
-private:
-    const Compare& compare() const { return *this; }
+    bool operator()(const pair<const K, V>& a, const pair<const K, V>& b) const {
+        Compare compare;
+        return compare(a.first, b.first);
+    }
+    bool operator()(const pair<const K, V>& a, const K& b) const {
+        Compare compare;
+        return compare(a.first, b);
+    }
+    bool operator()(const K& a, const pair<const K, V>& b) const {
+        Compare compare;
+        return compare(a, b.first);
+    }
 };
 
 template <typename K> struct __is_int {
@@ -730,12 +706,30 @@ template <typename K, typename V, typename Compare, typename Allocator> class __
 
 public:
     typedef pair<const K, V> value_type;
-    typedef typename tree::iterator iterator;
+    typedef typename tree::iterator tree_iterator;
 
-    V& operator[](const K& key) { return find_or_insert(tree_, key).second; }
-    pair<const K, V>& find_or_insert(const K& key) { return tree_.find_or_insert(key); }
-    pair<iterator, bool> insert(const pair<const K, V>& value) { return tree_.insert(value); }
-    pair<iterator, bool> insert_pair(const pair<const K, V>& value) { return tree_.insert_pair(value); }
+    class iterator : public tree::iterator {
+        typedef typename tree::iterator base;
+    public:
+        iterator() {}
+        iterator(const typename tree::iterator& position) : base(position) {}
+
+        value_type& operator*() const { return base::operator*(); }
+        value_type* operator->() const { return base::operator->(); }
+        iterator& operator++() {
+            base::operator++();
+            return *this;
+        }
+
+        bool operator==(const iterator& other) const { return base::operator==(other); }
+        bool operator!=(const iterator& other) const { return base::operator!=(other); }
+    };
+
+    V& operator[](const K& key) { return find_or_insert(key).second; }
+    // The same, but the compiler writes the functions that it uses in another place
+    V& at(const K& key);
+    pair<typename tree::iterator, bool> insert(const value_type& value) { return tree_.insert(value); }
+    value_type& find_or_insert(const K& key) { return tree_.find_or_insert(key); }
     void clear() { tree_.clear(); }
     iterator find(const K& key) { return tree_.find(key); }
     iterator erase(iterator position) { return tree_.erase(position); }
@@ -747,33 +741,50 @@ public:
     size_t size() const { return tree_.size(); }
     bool empty() const { return tree_.size() == 0; }
 
-private:
-    // The second function does the same, but the compiler writes the functions that it uses in another place
-    template <typename Tree> static pair<const K, V>& find_or_insert(Tree& tree, const K& key) {
-        return tree.find_or_insert(key);
-    }
-    typedef typename __select_type<__is_int<K>::value && !__is_word<V>::value, tree, __map_base>::type late_tree;
-    static pair<const K, V>& find_or_insert(late_tree& tree, const K& key);
-
+protected:
     tree tree_;
 };
 
 template <typename K, typename V, typename Compare, typename Allocator>
-pair<const K, V>& __map_base<K, V, Compare, Allocator>::find_or_insert(late_tree& tree, const K& key) {
-    return tree.find_or_insert(key);
+V& __map_base<K, V, Compare, Allocator>::at(const K& key) {
+    return find_or_insert(key).second;
 }
 
 template <typename K, typename V, typename Compare = less<K>, typename Allocator = allocator<pair<const K, V> > >
 class map : public __map_base<K, V, Compare, Allocator> {
+    typedef __map_base<K, V, Compare, Allocator> base;
+
 public:
     map() {}
+
+    pair<typename base::tree_iterator, bool> insert(const typename base::value_type& value) {
+        return base::insert(value);
+    }
+};
+
+// The maps with keys that are pointers and with another comparison share nothing
+template <typename K, typename V, typename Compare> class map<K*, V, Compare, allocator<pair<K* const, V> > >
+    : private __map_base<K*, V, Compare, allocator<pair<K* const, V> > > {
+    typedef __map_base<K*, V, Compare, allocator<pair<K* const, V> > > base;
+
+public:
+    typedef pair<K* const, V> value_type;
+    typedef typename base::tree_iterator iterator;
+
+    map() {}
+
+    V& operator[](K* const& key) { return base::find_or_insert(key).second; }
+    pair<iterator, bool> insert(const value_type& value) { return base::insert(value); }
+    iterator find(K* const& key) { return base::tree_.find(key); }
+    iterator begin() { return base::tree_.begin(); }
+    iterator end() { return base::tree_.end(); }
 };
 
 // An iterator of the shared map as if it had the pointers of the right type
 template <typename Iterator, typename T> class __pointer_map_iterator {
 public:
     __pointer_map_iterator() {}
-    explicit __pointer_map_iterator(const Iterator& position) : position_(position) {}
+    __pointer_map_iterator(const Iterator& position) : position_(position) {}
 
     T& operator*() const { return reinterpret_cast<T&>(*position_); }
     T* operator->() const { return &**this; }
@@ -806,8 +817,8 @@ public:
     V& operator[](K* const& key) { return base::find_or_insert(reinterpret_cast<const void* const&>(key)).second; }
     iterator find(K* const& key) { return iterator(base::find(shared(key))); }
     pair<iterator, bool> insert(const value_type& value) {
-        pair<typename base::iterator, bool> result =
-            base::insert_pair(reinterpret_cast<const typename base::value_type&>(value));
+        pair<typename base::tree_iterator, bool> result =
+            base::insert(reinterpret_cast<const typename base::value_type&>(value));
         return pair<iterator, bool>(iterator(result.first), result.second);
     }
     iterator erase(iterator position) { return iterator(base::erase(position.get())); }
@@ -837,8 +848,8 @@ public:
     map() {}
 
     pair<iterator, bool> insert(const value_type& value) {
-        pair<typename base::iterator, bool> result =
-            base::insert_pair(reinterpret_cast<const typename base::value_type&>(value));
+        pair<typename base::tree_iterator, bool> result =
+            base::insert(reinterpret_cast<const typename base::value_type&>(value));
         return pair<iterator, bool>(iterator(result.first), result.second);
     }
     iterator find(const K& key) { return iterator(base::find(key)); }
@@ -865,8 +876,8 @@ public:
     map() {}
 
     pair<iterator, bool> insert(const value_type& value) {
-        pair<typename base::iterator, bool> result =
-            base::insert_pair(reinterpret_cast<const typename base::value_type&>(value));
+        pair<typename base::tree_iterator, bool> result =
+            base::insert(reinterpret_cast<const typename base::value_type&>(value));
         return pair<iterator, bool>(iterator(result.first), result.second);
     }
     iterator find(K* const& key) { return iterator(base::find(reinterpret_cast<const void* const&>(key))); }

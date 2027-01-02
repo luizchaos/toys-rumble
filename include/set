@@ -13,21 +13,21 @@ namespace std {
 struct __enabled {};
 
 template <typename T, typename Compare = less<T>, typename Allocator = allocator<T> >
-class set : private __tree<T, Compare, Allocator> {
-    typedef __tree<T, Compare, Allocator> base;
+class set {
+    typedef __tree<T, Compare, Allocator> tree;
 
 public:
     // The values can't change, or they would be in the wrong place
     class iterator {
     public:
         iterator() {}
-        iterator(const typename base::iterator& position) : node_(position.get()) {}
+        iterator(const typename tree::iterator& position) : node_(position.get()) {}
 
         const T& operator*() const { return node_->value_; }
         const T* operator->() const { return &node_->value_; }
 
         iterator& operator++() {
-            base::algorithms::increment(reinterpret_cast<typename base::node_base*&>(node_));
+            tree::algorithms::increment(reinterpret_cast<typename tree::node_base*&>(node_));
             return *this;
         }
 
@@ -37,24 +37,26 @@ public:
     private:
         friend class set;
 
-        typename base::node* node_;
+        typename tree::node* node_;
     };
 
     set() {}
-    set(const set& other) : base(other) {}
+    set(const set& other) : tree_(other.tree_) {}
 
-    using base::clear;
-    using base::size;
+    pair<iterator, bool> insert(const T& value) { return tree_.insert(value); }
+    iterator erase(iterator position) { return tree_.erase(typename tree::iterator(position.node_)); }
+    iterator find(const T& value) { return tree_.find(value); }
+    iterator begin() { return tree_.begin(); }
+    iterator end() { return tree_.end(); }
+    iterator begin() const { return tree_.begin(); }
+    iterator end() const { return tree_.end(); }
+    void swap(set& other) { tree_.swap(other.tree_); }
+    void clear() { tree_.clear(); }
+    size_t size() const { return tree_.size(); }
+    bool empty() const { return tree_.size() == 0; }
 
-    pair<iterator, bool> insert(const T& value) { return base::insert_pair(value); }
-    iterator erase(iterator position) { return base::erase(typename base::iterator(position.node_)); }
-    iterator find(const T& value) { return base::find(value); }
-    iterator begin() { return base::begin(); }
-    iterator end() { return base::end(); }
-    iterator begin() const { return base::begin(); }
-    iterator end() const { return base::end(); }
-    void swap(set& other) { base::swap(other); }
-    bool empty() const { return size() == 0; }
+private:
+    tree tree_;
 };
 
 // The sets of pointers of all types share the same functions
@@ -106,7 +108,7 @@ public:
     set() {}
 
     pair<iterator, bool> insert(T* const& value) {
-        pair<tree_iterator, bool> result = tree_.insert(reinterpret_cast<const void* const&>(value));
+        pair<tree_iterator, bool> result = insert_shared(reinterpret_cast<const void* const&>(value));
         iterator position = reinterpret_cast<iterator&>(result.first);
         return pair<iterator, bool>(convert(position, __enabled(), __enabled()), result.second);
     }
@@ -150,6 +152,7 @@ private:
 
     static const iterator& convert(const iterator& position, __enabled, __enabled) { return position; }
 
+    pair<tree_iterator, bool> insert_shared(const void* const& value) { return tree_.insert(value); }
     shared_iterator find_shared(T* const& value) {
         tree_iterator position = tree_.find(reinterpret_cast<const void* const&>(value));
         return reinterpret_cast<shared_iterator&>(position);

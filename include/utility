@@ -15,14 +15,18 @@ struct __second_of {
     }
 };
 
+template <typename A, typename B> inline A& __get_first(const pair<A, B>& from) { return __first_of()(from); }
+template <typename A, typename B> inline B& __get_second(const pair<A, B>& from) { return __second_of()(from); }
+
 template <typename First, typename Second> struct pair {
     typedef First first_type;
     typedef Second second_type;
 
     pair() : first(First()), second(Second()) {}
     pair(const First& first, const Second& second) : first(first), second(second) {}
+    // The original has an argument that accepts only some types
     template <typename A, typename B>
-    pair(const pair<A, B>& other) : first(__first_of()(other)), second(__second_of()(other)) {}
+    pair(const pair<A, B>& other, void* = NULL) : first(__get_first(other)), second(__get_second(other)) {}
 
     First first;
     Second second;

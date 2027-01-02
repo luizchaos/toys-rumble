@@ -1525,7 +1525,7 @@ void CEngine::CollectGarbage(int limit, int) {
 namespace std {
 
 typedef pair<const void* const, unsigned long> __shared_pair;
-typedef __tree_imp<__shared_pair, __map_compare<const void*, unsigned long, less<const void*>, true>,
+typedef __tree_deleter<__shared_pair, __map_compare<const void*, unsigned long, less<const void*>, true>,
                    allocator<__shared_pair> >
     __shared_tree;
 
@@ -1536,7 +1536,7 @@ template <> inline pair<__shared_tree::iterator, bool> __shared_tree::insert(con
     bool isLeft;
     bool isFirst;
     node_base* parent = find_leaf(value, previous, isLeft, isFirst);
-    if (previous == NULL || begin_(previous->value_, value)) {
+    if (previous == NULL || compare()(previous->value_, value)) {
         return pair<iterator, bool>(iterator(insert_at(parent, isLeft, isFirst, value)), true);
     }
     return pair<iterator, bool>(iterator(previous), false);
