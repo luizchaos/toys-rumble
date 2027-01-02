@@ -764,7 +764,7 @@ std::list<BWorldObj*> BWorld::FindObjectsInArc(u32 type, const VEC3& center, flo
         } else if (start.GetDistance(circle) < 0.0f && end.GetDistance(circle) < 0.0f) {
             continue;
         }
-        objects.insert(objects.end(), object);
+        objects.push_back(object);
     }
     return objects;
 }
@@ -799,7 +799,7 @@ std::list<BWorldObj*> BWorld::FindObjectsInRing(u32 type, const VEC3& center, fl
                 continue;
             }
         }
-        objects.insert(objects.end(), object);
+        objects.push_back(object);
     }
     return objects;
 }
@@ -839,7 +839,7 @@ std::list<BWorldObj*> BWorld::FindObjectsInRect(u32 type, const VEC3& center, fl
         float maxX = right + radius;
         float minX = left - radius;
         if (minZ <= position.z && position.z <= maxZ && minX <= position.x && position.x <= maxX) {
-            objects.insert(objects.end(), object);
+            objects.push_back(object);
         }
     }
     return objects;

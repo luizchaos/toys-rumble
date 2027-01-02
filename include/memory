@@ -1,6 +1,7 @@
 #ifndef MEMORY
 #define MEMORY
 
+#include <algorithm>
 #include <limits>
 #include <new>
 #include <stddef.h>
@@ -85,12 +86,16 @@ private:
 
 template <typename First, typename Second> class pair_storage<First, Second, true, false> : private First {
 public:
+    explicit pair_storage(const First first) : First(first) {}
+    explicit pair_storage(const Second second) : second_(second) {}
     pair_storage(const First first, const Second second) : First(first), second_(second) {}
 
     First& first() { return *this; }
     const First& first() const { return *this; }
     Second& second() { return second_; }
     const Second& second() const { return second_; }
+
+    void swap(pair_storage& other) { std::swap(second_, other.second_); }
 
 private:
     Second second_;
@@ -115,11 +120,14 @@ template <typename First, typename Second> class compressed_pair : private pair_
 
 public:
     explicit compressed_pair(typename const_argument<First>::type first) : storage(first) {}
+    explicit compressed_pair(typename const_argument<Second>::type second) : storage(second) {}
     compressed_pair(typename const_argument<First>::type first, typename const_argument<Second>::type second)
         : storage(first, second) {}
 
     using storage::first;
     using storage::second;
+
+    void swap(compressed_pair& other) { storage::swap(other); }
 };
 
 // Frees the memory of objects that could not be built
@@ -156,6 +164,7 @@ public:
     };
 
     allocator() {}
+    template <typename U> allocator(const allocator<U>&) {}
 
     T* allocate(size_t count, const void* = NULL) { return static_cast<T*>(operator new(count * sizeof(T))); }
     void deallocate(T* memory, size_t) { operator delete(memory); }

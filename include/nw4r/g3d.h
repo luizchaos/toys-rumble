@@ -364,7 +364,7 @@ public:
     ResNode GetChildNode() const { return GetObject<ResNode>(ref().childOffset); }
     ResNode GetNextSibling() const { return GetObject<ResNode>(ref().nextOffset); }
     ResNode GetParentNode() const { return FromOffset(ref().parentOffset); }
-    u32 GetID() const { return IsValid() ? data_->id : 0; }
+    u32 GetID() const { return IsValid() ? ptr()->id : 0; }
     u32 GetMtxID() const { return IsValid() ? data_->matrixId : 0; }
     ResUserData GetResUserData();
 

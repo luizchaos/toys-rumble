@@ -29,15 +29,30 @@ template <typename Iterator, typename Distance> inline void advance(Iterator& it
     __advance(it, count, bidirectional_iterator_tag());
 }
 
+// Where a node is in the list
+template <typename Node> struct __list_links {
+    Node* prev_;
+    Node* next_;
+};
+
+} // namespace std
+
+namespace Metrowerks {
+
+template <typename Node> struct is_empty<std::__list_links<Node> > {
+    enum { value = false };
+};
+
+} // namespace Metrowerks
+
+namespace std {
+
 // Owns the nodes of a list. They form a ring that starts and ends in `tail_`, which has no value.
 template <typename T, typename Allocator> class __list_deleter {
 public:
     struct node;
 
-    struct node_base {
-        node* prev_;
-        node* next_;
-    };
+    typedef __list_links<node> node_base;
 
     struct node : node_base {
         T value_;
@@ -52,6 +67,7 @@ public:
 
         iterator() {}
         iterator(const iterator& other) : node_(other.node_) {}
+        explicit iterator(node* position) : node_(position) {}
         explicit iterator(node_base* position) : node_(static_cast<node*>(position)) {}
 
         T& operator*() const { return node_->value_; }
@@ -80,6 +96,7 @@ public:
     public:
         const_iterator() {}
         const_iterator(const iterator& other) : node_(other.node_) {}
+        explicit const_iterator(const node* position) : node_(position) {}
         explicit const_iterator(const node_base* position) : node_(static_cast<const node*>(position)) {}
 
         const T& operator*() const { return node_->value_; }
@@ -100,17 +117,16 @@ public:
         const node* node_;
     };
 
-    iterator begin() { return iterator(tail_.value.next_); }
-    const node_base& tail() const { return tail_.value; }
+    iterator begin() { return iterator(tail().next_); }
     const_iterator begin() const { return const_iterator(tail().next_); }
-    iterator end() { return iterator(end_node()); }
+    iterator end() { return iterator(&tail()); }
     const_iterator end() const { return const_iterator(&tail()); }
-    T& front() { return tail_.value.next_->value_; }
-    T& back() { return tail_.value.prev_->value_; }
+    T& front() { return tail_.second().next_->value_; }
+    T& back() { return tail_.second().prev_->value_; }
     const T& back() const { return tail().prev_->value_; }
 
-    size_t size() const { return size_.value; }
-    bool empty() const { return size_.value == 0; }
+    size_t size() const { return size_ref(); }
+    bool empty() const { return size_.second() == 0; }
 
     iterator insert(iterator position, const T& value);
     iterator erase(iterator position);
@@ -124,9 +140,9 @@ public:
     void splice(iterator position, __list_deleter& other); // Moves all the nodes
 
 protected:
-    __list_deleter() {
-        size_.value = 0;
-        make_empty_ring();
+    __list_deleter() : size_(0), tail_(alloc()) {
+        node_base* ring = &tail();
+        ring->prev_ = ring->next_ = static_cast<node*>(ring);
     }
     ~__list_deleter() { erase(this, begin(), end()); }
 
@@ -138,27 +154,23 @@ private:
     __list_deleter(const __list_deleter&);
     __list_deleter& operator=(const __list_deleter&);
 
-    // With `&tail_.value` in `end`, the compiler writes other code
-    node_base* end_node() { return &tail_.value; }
+    node_base& tail() { return tail_.second(); }
+    const node_base& tail() const { return tail_.second(); }
 
-    size_t& size_ref() { return size_.value; }
-    Allocator& alloc() { return size_; }
-    node_allocator& node_alloc() { return tail_; }
-
-    void make_empty_ring() {
-        node_base* tail = end_node();
-        tail->prev_ = tail->next_ = static_cast<node*>(tail);
-    }
+    size_t& size_ref() { return size_.second(); }
+    const size_t& size_ref() const { return size_.second(); }
+    Allocator& alloc() { return size_.first(); }
+    node_allocator& node_alloc() { return tail_.first(); }
 
     // After the nodes of other list came to this one
     void take_ring() {
-        node_base* tail = &tail_.value;
-        if (size_.value != 0) {
-            tail->prev_->next_ = static_cast<node*>(tail);
-            tail->next_->prev_ = static_cast<node*>(tail);
+        node_base* ring = &tail();
+        if (size_.second() != 0) {
+            ring->prev_->next_ = static_cast<node*>(ring);
+            ring->next_->prev_ = static_cast<node*>(ring);
         } else {
-            tail->prev_ = static_cast<node*>(tail);
-            tail->next_ = static_cast<node*>(tail);
+            ring->prev_ = static_cast<node*>(ring);
+            ring->next_ = static_cast<node*>(ring);
         }
     }
 
@@ -174,13 +186,8 @@ private:
         last->next_ = static_cast<node*>(position);
     }
 
-    // The allocators are empty base classes, which use no memory
-    struct : Allocator {
-        size_t value;
-    } size_;
-    struct : node_allocator {
-        node_base value;
-    } tail_;
+    Metrowerks::compressed_pair<Allocator, size_t> size_;
+    Metrowerks::compressed_pair<node_allocator, node_base> tail_;
 };
 
 template <typename T, typename Allocator>
@@ -208,7 +215,7 @@ __list_deleter<T, Allocator>::insert(iterator position, const T& value) {
     alloc().construct(&holder->value_, value);
     node* inserted = holder.release();
     link(position.get(), inserted, inserted);
-    ++size_.value;
+    ++size_.second();
     return iterator(inserted);
 }
 
@@ -219,14 +226,14 @@ inline typename __list_deleter<T, Allocator>::iterator __list_deleter<T, Allocat
     unlink(erased, erased);
     alloc().destroy(&erased->value_);
     node_alloc().deallocate(erased, 1);
-    --size_.value;
+    --size_.second();
     return position;
 }
 
 template <typename T, typename Allocator> inline void __list_deleter<T, Allocator>::swap(__list_deleter& other) {
     if (this != &other) {
-        std::swap(size_.value, other.size_.value);
-        std::swap(tail_.value, other.tail_.value);
+        size_.swap(other.size_);
+        tail_.swap(other.tail_);
         take_ring();
         other.take_ring();
     }
@@ -252,11 +259,11 @@ void __list_deleter<T, Allocator>::splice(iterator position, __list_deleter& oth
         if (alloc() != other.alloc()) {
             throw runtime_error("list::splice called with unequal allocators");
         }
-        node_base* tail = other.end_node();
-        node_base* first = tail->next_;
-        node_base* last = tail->prev_;
-        tail->next_ = static_cast<node*>(tail);
-        tail->prev_ = static_cast<node*>(tail);
+        node_base* ring = &other.tail();
+        node_base* first = ring->next_;
+        node_base* last = ring->prev_;
+        ring->next_ = static_cast<node*>(ring);
+        ring->prev_ = static_cast<node*>(ring);
         link(position.get(), first, last);
         size_ref() += other.size_ref();
         other.size_ref() = 0;
@@ -342,6 +349,124 @@ private:
             splice(std::copy(first, middle, this->begin()), rest);
         } else {
             base::erase(this, std::copy(first, middle, this->begin()), this->end());
+        }
+    }
+};
+
+
+// The iterators of a list of pointers have their own class
+template <typename T, typename Allocator> class list<T*, Allocator> : private __list_imp<T*, Allocator> {
+    typedef __list_imp<T*, Allocator> base;
+
+public:
+    class const_iterator;
+
+    class iterator {
+    public:
+        typedef T*& reference;
+        typedef T** pointer;
+
+        iterator() {}
+        iterator(const typename base::iterator& position) : position_(position) {}
+
+        T*& operator*() const { return *position_; }
+        T** operator->() const { return &*position_; }
+        iterator& operator++() {
+            ++position_;
+            return *this;
+        }
+        iterator& operator--() {
+            --position_;
+            return *this;
+        }
+
+        bool operator==(const iterator& other) const { return position_ == other.position_; }
+        bool operator!=(const iterator& other) const { return position_ != other.position_; }
+
+    private:
+        friend class list;
+        friend class const_iterator;
+
+        typename base::iterator position_;
+    };
+
+    class const_iterator {
+    public:
+        const_iterator() {}
+        const_iterator(const iterator& other) : position_(other.position_) {}
+        const_iterator(const typename base::const_iterator& position) : position_(position) {}
+
+        T* const& operator*() const { return *position_; }
+        T* const* operator->() const { return &*position_; }
+        const_iterator& operator++() {
+            ++position_;
+            return *this;
+        }
+        const_iterator& operator--() {
+            --position_;
+            return *this;
+        }
+
+        bool operator==(const const_iterator& other) const { return position_ == other.position_; }
+        bool operator!=(const const_iterator& other) const { return position_ != other.position_; }
+
+    private:
+        typename base::const_iterator position_;
+    };
+
+    typedef std::reverse_iterator<iterator> reverse_iterator;
+
+    list() {}
+    list(const list& other) : base(other) {}
+
+    list& operator=(const list& other) {
+        copy_from(other);
+        return *this;
+    }
+
+    void swap(list& other) { base::swap(other); }
+
+    iterator begin() { return base::begin(); }
+    const_iterator begin() const { return base::begin(); }
+    iterator end() { return base::end(); }
+    const_iterator end() const { return base::end(); }
+    using base::size;
+
+    iterator insert(iterator position, T* const& value) { return base::insert(position.position_, value); }
+    template <typename Iterator> void insert(iterator position, Iterator first, Iterator last) {
+        base::insert(position.position_, first, last);
+    }
+    iterator erase(iterator position) { return base::erase(position.position_); }
+    iterator erase(iterator first, iterator last) { return base::erase(first.position_, last.position_); }
+
+    reverse_iterator rbegin() { return reverse_iterator(this->end()); }
+    reverse_iterator rend() { return reverse_iterator(this->begin()); }
+
+    using base::back;
+    using base::clear;
+    using base::empty;
+    using base::front;
+    using base::pop_back;
+    using base::pop_front;
+    void push_back(T* const& value) { base::push_back(value); }
+    using base::push_front;
+
+private:
+    void splice(typename base::iterator position, base& other) { base::splice(position, other); }
+    list& copy_from(const list& other) {
+        if (this != &other) {
+            assign(other.base::begin(), other.nth(std::min(this->size(), other.size())), other.base::end());
+        }
+        return *this;
+    }
+    // The elements before `middle` use the nodes that are already here
+    void assign(typename base::const_iterator first, typename base::const_iterator middle,
+                typename base::const_iterator last) {
+        if (middle != last) {
+            base rest(middle, last);
+            splice(std::copy(first, middle, base::begin()), rest);
+        } else {
+            base::erase(this, std::copy(first, middle, base::begin()), base::end());
         }
     }
 };
