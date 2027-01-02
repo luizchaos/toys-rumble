@@ -23,6 +23,26 @@ template <typename Iterator> typename Iterator::difference_type distance(Iterato
     return __distance(first, last, typename Iterator::iterator_category());
 }
 
+// Only the version for iterators that go one step at a time
+template <typename Iterator>
+inline void __advance(Iterator& it, int count, bidirectional_iterator_tag, __false_type) {
+    if (count >= 0) {
+        for (; count > 0; --count) {
+            ++it;
+        }
+    } else {
+        for (; count < 0; ++count) {
+            --it;
+        }
+    }
+}
+template <typename Iterator> inline void __advance(Iterator& it, int count, bidirectional_iterator_tag tag) {
+    __advance(it, count, tag, __false_type());
+}
+template <typename Iterator, typename Distance> inline void advance(Iterator& it, Distance count) {
+    __advance(it, count, bidirectional_iterator_tag());
+}
+
 // Goes from the end to the beginning
 template <typename Iterator> class reverse_iterator {
 public:

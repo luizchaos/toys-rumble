@@ -9,26 +9,6 @@
 
 namespace std {
 
-// Only the version for iterators that go one step at a time
-template <typename Iterator>
-inline void __advance(Iterator& it, int count, bidirectional_iterator_tag, __false_type) {
-    if (count >= 0) {
-        for (; count > 0; --count) {
-            ++it;
-        }
-    } else {
-        for (; count < 0; ++count) {
-            --it;
-        }
-    }
-}
-template <typename Iterator> inline void __advance(Iterator& it, int count, bidirectional_iterator_tag tag) {
-    __advance(it, count, tag, __false_type());
-}
-template <typename Iterator, typename Distance> inline void advance(Iterator& it, Distance count) {
-    __advance(it, count, bidirectional_iterator_tag());
-}
-
 // Where a node is in the list
 template <typename Node> struct __list_links {
     Node* prev_;
@@ -118,6 +98,7 @@ public:
     size_t size() const { return size_ref(); }
     bool empty() const { return size_.second() == 0; }
 
+    iterator locate(size_t index); // From the nearest end
     iterator insert(iterator position, const T& value);
     iterator erase(iterator position);
     iterator erase(iterator first, iterator last) { return erase(this, first, last); }
@@ -125,7 +106,6 @@ public:
     void pop_back() { erase(--end()); }
     void clear() { erase(this, begin(), end()); }
     void swap(__list_deleter& other);
-    iterator locate(size_t index); // From the nearest end
     const_iterator nth(size_t index) const { return const_cast<__list_deleter*>(this)->locate(index); }
     void splice(iterator position, __list_deleter& other); // Moves all the nodes
 
@@ -342,7 +322,7 @@ private:
         return *this;
     }
     // The elements before `middle` use the nodes that are already here
-    void assign(const_iterator first, const_iterator middle, const_iterator last) {
+    template <typename Iterator> void assign(Iterator first, Iterator middle, Iterator last) {
         if (middle != last) {
             base rest(middle, last, this->alloc());
             splice(std::copy(first, middle, this->begin()), rest);
