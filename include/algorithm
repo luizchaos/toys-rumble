@@ -14,14 +14,14 @@ template <typename T> inline const T& min(const T& a, const T& b) {
 }
 
 // Keeps the type of a reference
-template <typename T> inline T& __forward(T& object) {
-    return object;
-}
-
 template <typename T> inline void swap(T& a, T& b) {
     T previous(__forward(a));
     a = __forward(b);
     b = __forward(previous);
+}
+
+template <typename T> inline T& __forward(T& object) {
+    return object;
 }
 
 template <typename Iterator, typename Result> inline Result copy(Iterator first, Iterator last, Result result) {

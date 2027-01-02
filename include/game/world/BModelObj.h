@@ -59,6 +59,7 @@ public:
     void ResumeMotion();
 
     const std::tr1::shared_ptr<CModel>& GetModel() const { return model_; }
+    bool HasModel() const { return model_; }
 
     // The outlines have an alpha for each object, so that two of them do not mix
     enum OutlineType {

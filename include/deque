@@ -8,9 +8,7 @@ namespace std {
 // Incomplete. A circular list of pointers.
 class __circular_pointers {
 public:
-    void* const& operator[](u32 index) const {
-        return data_[(first_ + index) % capacity()];
-    }
+    void* const& operator[](u32 index) const { return data_[(first_ + index) % capacity()]; }
 
 private:
     const u32& capacity() const { return capacity_; }
@@ -21,23 +19,45 @@ private:
     u32 capacity_;
 };
 
+class __circular_plain : private __circular_pointers {
+public:
+    void* const& operator[](u32 index) const { return __circular_pointers::operator[](index); }
+};
+
+template <typename T> class __circular_vector;
+
+template <typename T> class __circular_vector<T*> : private __circular_plain {
+public:
+    T* const& operator[](u32 index) const {
+        return reinterpret_cast<T* const&>(__circular_plain::operator[](index));
+    }
+};
+
 // Incomplete. The elements are in blocks of 1 KB.
-template <typename T> class deque {
+template <typename T> class __deque_imp {
 public:
     u32 size() const { return size_; }
     const T& operator[](u32 index) const {
         index += first_;
-        return static_cast<const T*>(blocks()[index / BLOCK_LENGTH])[index % BLOCK_LENGTH];
+        return blocks()[index / BLOCK_LENGTH][index % BLOCK_LENGTH];
     }
 
 private:
     enum { BLOCK_LENGTH = 1024 / sizeof(T) };
 
-    const __circular_pointers& blocks() const { return blocks_; }
+    const __circular_vector<T*>& blocks() const { return blocks_; }
 
     u32 first_; // In the first block
     u32 size_;
-    __circular_pointers blocks_;
+    __circular_vector<T*> blocks_;
+};
+
+template <typename T> class deque : private __deque_imp<T> {
+    typedef __deque_imp<T> base;
+
+public:
+    u32 size() const { return base::size(); }
+    const T& operator[](u32 index) const { return base::operator[](index); }
 };
 
 } // namespace std

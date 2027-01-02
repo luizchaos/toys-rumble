@@ -7,23 +7,6 @@
 #include <stddef.h>
 #include <typeinfo>
 
-namespace std {
-namespace detail {
-
-template <typename T> struct default_delete {
-    default_delete() {}
-
-    void operator()(T* object) const { delete object; }
-};
-
-template <typename T> struct default_delete<T[]> {
-    void operator()(T* array) const { delete[] array; }
-};
-
-} // namespace detail
-
-} // namespace std
-
 namespace Metrowerks {
 
 template <typename T, T N> struct number {
@@ -44,11 +27,11 @@ template <typename T> struct const_argument<T&> {
     typedef T& type;
 };
 
-template <typename First, typename Second> class compressed_pair;
-
-// Incomplete: the other classes that the game code puts in pairs so far have no members
 template <typename T> struct is_empty {
-    enum { value = true };
+    struct derived : T {
+        int member;
+    };
+    enum { value = sizeof(derived) == sizeof(int) };
 };
 template <typename T> struct is_empty<T*> {
     enum { value = false };
@@ -57,9 +40,6 @@ template <typename T> struct is_empty<T&> {
     enum { value = false };
 };
 template <> struct is_empty<unsigned long> {
-    enum { value = false };
-};
-template <typename First, typename Second> struct is_empty<compressed_pair<First, Second> > {
     enum { value = false };
 };
 
@@ -141,8 +121,8 @@ public:
         }
     }
 
-    T* get() const { return ptr_.second().second(); }
     T* operator->() const { return get(); }
+    T* get() const { return ptr_.second().second(); }
     T* release() {
         T* memory = get();
         ptr_.second().second() = NULL;
@@ -180,6 +160,23 @@ template <typename T, typename U> inline bool operator!=(const allocator<T>&, co
 template <typename T> void allocator<T>::destroy(T* object) {
     object->~T();
 }
+
+} // namespace std
+
+namespace std {
+namespace detail {
+
+template <typename T> struct default_delete {
+    default_delete() {}
+
+    void operator()(T* object) const { delete object; }
+};
+
+template <typename T> struct default_delete<T[]> {
+    void operator()(T* array) const { delete[] array; }
+};
+
+} // namespace detail
 
 } // namespace std
 
@@ -462,7 +459,8 @@ public:
 private:
     template <typename Y> friend class shared_ptr;
 
-    weak_ptr(T* object, detail::shared_ptr_deleter_common* counts) : ptr_(object), counts_(counts) {
+    template <typename Y>
+    weak_ptr(Y* object, detail::shared_ptr_deleter_common* counts) : ptr_(object), counts_(counts) {
         counts_->retain_weak();
     }
 

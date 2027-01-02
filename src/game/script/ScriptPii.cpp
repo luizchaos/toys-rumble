@@ -136,7 +136,7 @@ static int CreateToy(CPpuEngine* engine, bool isDropped) {
     return 0;
 }
 
-int CreateStageToy(NPpu::CEngine* engine) {
+int NewToy(NPpu::CEngine* engine) {
     return CreateToy(static_cast<CPpuEngine*>(engine), false);
 }
 

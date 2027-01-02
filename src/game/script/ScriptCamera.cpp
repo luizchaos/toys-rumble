@@ -588,8 +588,6 @@ static VEC3 ProjectToHeight(const MTX34& inverseView, const VEC3& viewPosition, 
 // Goes back up to a limit, and then holds the toys that try to leave.
 class PlayerFraming {
 public:
-    PlayerFraming();
-
     bool Calc(BWorldCamera* camera, u32 aspectRatio, float maxDistance, float margin) {
         if (camera == NULL) {
             return false;
@@ -805,5 +803,3 @@ int FramePlayers(NPpu::CEngine* engine) {
     }
     return 0;
 }
-
-inline PlayerFraming::PlayerFraming() {}

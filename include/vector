@@ -149,9 +149,8 @@ protected:
     void push_back_slow(const T& value, __true_type);
     void push_back_slow(const T& value, __false_type);
 
-    void move(T* first, T* last) { move(first, last, is_plain()); }
-    void move(T* first, T* last, __false_type tag) { construct(first, last, tag); }
-    void move(T* first, T* last, __true_type) {
+    void move(T* first, T* last) { construct(first, last, is_plain()); }
+    void construct(T* first, T* last, __true_type) {
         ptrdiff_t count = last - first;
         memcpy(data_ + size_, first, count * sizeof(T));
         memset(first, 0, count * sizeof(T));
@@ -299,7 +298,7 @@ template <typename T, typename Allocator> void __vector_buffer<T, Allocator>::ap
 template <typename T, typename Allocator>
 void __vector_buffer<T, Allocator>::prepend(T* first, T* last, __false_type) {
     for (T* element = this->data_ + start_; first < last; --start_, ++this->size_) {
-        this->allocator().construct(--element, __forward(*--last));
+        this->allocator().construct(--element, __forward<const T>(*--last));
     }
 }
 
@@ -341,6 +340,9 @@ template <typename T, typename Allocator> class __vector_elements : protected __
     typedef typename memory::is_plain is_plain;
 
 protected:
+    T& operator[](size_t index) { return this->data_[index]; }
+    const T& operator[](size_t index) const { return this->data_[index]; }
+
     __vector_elements() {}
     explicit __vector_elements(size_t count) { fill(count); }
     __vector_elements(const T* first, const T* last) { fill(first, last); }
@@ -670,8 +672,8 @@ public:
     void clear() { base::clear(); }
     void swap(vector& other) { base::swap(other); }
 
-    T& operator[](size_t index) { return this->data_[index]; }
-    const T& operator[](size_t index) const { return this->data_[index]; }
+    T& operator[](size_t index) { return base::operator[](index); }
+    const T& operator[](size_t index) const { return base::operator[](index); }
 
     iterator begin() { return iterator(this->data_); }
     const_iterator begin() const { return const_iterator(this->data_); }
