@@ -278,7 +278,7 @@ public:
                         ShowStage(best->stage);
                     }
                     warpLayout_->GetLayout()->SetText(
-                        "TITLE", GetMessageText(gStageAreas[best->stage.stage].message, NULL));
+                        "TITLE", GetMessageOrEmpty(gStageAreas[best->stage.stage].message));
                     layout_->AttachChild(isLow ? "above_site" : "below_site", warpLayout_);
                 } else {
                     messageLayout_->GetLayout()->SetText("TEXT", best->text.c_str());
@@ -394,12 +394,13 @@ public:
         warpLayout_->Load(paths, "msg_balloon_warp", fonts, background);
 
         // The other texts are the Japanese ones
-        warpLayout_->SetText("LABEL_c", GetMessageText(0x600C8, L"なかまに できる \x30DD\x30B1\x30E2\x30F3"));
-        warpLayout_->SetText("UNKNOWN_c", GetMessageText(0x600C5, L"まだ クリアしていません"));
-        warpLayout_->SetText("LABEL_CLEAR_BR", GetMessageText(0x600CA, L"クリアタイム"));
+        warpLayout_->SetText("LABEL_c", GetMessageOrEmpty(0x600C8, L"なかまに できる \x30DD\x30B1\x30E2\x30F3"));
+        warpLayout_->SetText("UNKNOWN_c", GetMessageOrEmpty(0x600C5, L"まだ クリアしていません"));
+        warpLayout_->SetText("LABEL_CLEAR_BR", GetMessageOrEmpty(0x600CA, L"クリアタイム"));
         warpLayout_->SetText("EXTRA_c",
-                             GetMessageText(0x600CB, L"いろんな \x30DD\x30B1\x30E2\x30F3が とうじょうします"));
-        warpLayout_->SetText("CLEAR_00", GetMessageText(0x600C6, L"クリア"));
+                             GetMessageOrEmpty(0x600CB,
+                                               L"いろんな \x30DD\x30B1\x30E2\x30F3が とうじょうします"));
+        warpLayout_->SetText("CLEAR_00", GetMessageOrEmpty(0x600C6, L"クリア"));
 
         for (int i = 0; i < MODEL_COUNT; i++) {
             std::tr1::shared_ptr<BUILayout> model(new BUILayout);
@@ -454,8 +455,8 @@ private:
                            IsGameFlagSet(FLAG_EXTRA_BATTLE_ROYAL_HALF) - 1;
             }
             if (progress > 1) {
-                layout->SetText("UNKNOWN", FormatText(GetMessageText(0x600CC, L"さいこうきろく {1}-{2}"), progress / 2,
-                                                      progress % 2 + 1)
+                layout->SetText("UNKNOWN", FormatText(GetMessageOrEmpty(0x600CC, L"さいこうきろく {1}-{2}"),
+                                                      progress / 2, progress % 2 + 1)
                                                .c_str());
             }
         } else {
@@ -470,11 +471,11 @@ private:
             layout->SetVisible("EXTRA", false);
             layout->SetVisible("CLEAR", isCleared);
             if (isCleared) {
-                layout->SetText("CLEAR", NIntl::FormatMessage(GetMessageText(0x600C7, NULL), clearCount).c_str());
+                layout->SetText("CLEAR", NIntl::FormatMessage(GetMessageOrEmpty(0x600C7), clearCount).c_str());
                 int minutes = time / 100 / 60;
                 int seconds = time / 100 % 60;
                 int hundredths = time % 100;
-                NIntl::basic_formatter<wchar_t> formatter(GetMessageText(0x70010, L"{1}'{2}\"{3}"));
+                NIntl::basic_formatter<wchar_t> formatter(GetMessageOrEmpty(0x70010, L"{1}'{2}\"{3}"));
                 formatter % minutes;
                 formatter.SetNextFormat(L"%02d") % seconds;
                 formatter.SetNextFormat(L"%02d") % hundredths;
@@ -497,7 +498,7 @@ private:
         layout->SetVisible("EXTRA", isExtra);
         layout->SetVisible("CLEAR", clearCount > 0);
         if (isCleared) {
-            layout->SetText("CLEAR", NIntl::FormatMessage(GetMessageText(0x600C7, NULL), clearCount).c_str());
+            layout->SetText("CLEAR", NIntl::FormatMessage(GetMessageOrEmpty(0x600C7), clearCount).c_str());
         }
     }
 
@@ -614,7 +615,7 @@ private:
         }
         total = toys.size();
         warpLayout_->GetLayout()->SetText("OBTAIN",
-                                          FormatText(GetMessageText(0x600C9, NULL), ownedCount, total).c_str());
+                                          FormatText(GetMessageOrEmpty(0x600C9), ownedCount, total).c_str());
     }
 
     bool isEnabled_;

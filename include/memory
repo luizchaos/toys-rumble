@@ -28,16 +28,6 @@ template <typename T> struct const_argument<T&> {
 };
 
 // The same for the first value of a pair that has no second one yet
-template <typename T> struct first_argument {
-    typedef const T& type;
-};
-template <typename T> struct first_argument<T*> {
-    typedef T* const type;
-};
-template <> struct first_argument<unsigned long> {
-    typedef const unsigned long type;
-};
-
 template <typename T> struct is_empty {
     struct derived : T {
         int member;
@@ -119,7 +109,7 @@ template <typename First, typename Second> class compressed_pair : private pair_
 
 public:
     compressed_pair() {}
-    explicit compressed_pair(typename first_argument<First>::type first) : storage(first) {}
+    explicit compressed_pair(typename const_argument<First>::type first) : storage(first) {}
     explicit compressed_pair(typename const_argument<Second>::type second) : storage(second) {}
     compressed_pair(typename const_argument<First>::type first, typename const_argument<Second>::type second)
         : storage(first, second) {}
@@ -298,7 +288,7 @@ private:
 template <typename T, typename D> class shared_ptr_deleter : public shared_ptr_deleter_common {
 public:
     explicit shared_ptr_deleter(T* object) : target_(object) {}
-    shared_ptr_deleter(T* object, const D& deleter) : target_(object, deleter) {}
+    shared_ptr_deleter(T* object, D& deleter) : target_(object, deleter) {}
 
     virtual const void* get_deleter(const type_info& type) const {
         return type == typeid(D) ? &target_.second() : NULL;
@@ -331,7 +321,8 @@ public:
             counts_->retain();
         }
     }
-    template <typename Y> explicit shared_ptr(const weak_ptr<Y>& other); // Throws bad_weak_ptr without the object
+    // Throws bad_weak_ptr without the object
+    template <typename Y> explicit shared_ptr(const weak_ptr<Y>& other, void* = NULL);
     ~shared_ptr() throw();
 
     shared_ptr& operator=(const shared_ptr& other);
@@ -548,7 +539,7 @@ template <typename T> shared_ptr<T> weak_ptr<T>::lock() const {
 
 template <typename T>
 template <typename Y>
-shared_ptr<T>::shared_ptr(const weak_ptr<Y>& other) : ptr_(NULL), counts_(NULL) {
+shared_ptr<T>::shared_ptr(const weak_ptr<Y>& other, void*) : ptr_(NULL), counts_(NULL) {
     shared_ptr locked(other.lock());
     if (locked.use_count() == 0) {
         throw bad_weak_ptr();

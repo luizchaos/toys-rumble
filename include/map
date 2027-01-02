@@ -368,7 +368,11 @@ protected:
     typedef allocator<node> node_allocator;
 
     __tree_deleter() : size_(0) { begin_ref() = end_node(); }
-    explicit __tree_deleter(const Compare& compare) : size_(0), begin_(Compare(compare)) { begin_ref() = end_node(); }
+    // The original makes one more copy of the comparison
+    explicit __tree_deleter(const Compare& compare)
+        : size_(0), begin_(static_cast<const Compare&>(Compare(compare))) {
+        begin_ref() = end_node();
+    }
     ~__tree_deleter();
 
     size_t& size_ref() { return size_.second(); }

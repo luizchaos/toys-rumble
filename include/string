@@ -170,21 +170,21 @@ private:
     int compare_start(size_t count, const C* text, size_t length) const;
     static void throw_out_of_range();
 
-    bool is_long() const { return value().long_text.is_long; }
-    void set_long(bool isLong) { value().long_text.is_long = isLong; }
-    C* short_text() { return value().short_text.text; }
-    const C* short_text() const { return value().short_text.text; }
-    unsigned char short_size() const { return value().short_text.size; }
-    void set_short_size(unsigned char size) { value().short_text.size = size; }
-    C*& long_text() { return value().long_text.text; }
-    const C* long_text() const { return value().long_text.text; }
-    size_t& long_size() { return value().long_text.size; }
-    const size_t& long_size() const { return value().long_text.size; }
-    size_t long_capacity() const { return value().long_text.capacity; }
-    void set_long_capacity(size_t capacity) { value().long_text.capacity = capacity; }
+    bool is_long() const { return words_.second().long_text.is_long; }
+    void set_long(bool isLong) { words_.second().long_text.is_long = isLong; }
+    C* short_text() { return words_.second().short_text.text; }
+    const C* short_text() const { return words_.second().short_text.text; }
+    unsigned char short_size() const { return words_.second().short_text.size; }
+    void set_short_size(size_t size) { words_.second().short_text.size = static_cast<unsigned char>(size); }
+    C*& long_text() { return words_.second().long_text.text; }
+    const C* long_text() const { return words_.second().long_text.text; }
+    size_t& long_size() { return words_.second().long_text.size; }
+    const size_t& long_size() const { return words_.second().long_text.size; }
+    size_t long_capacity() const { return words_.second().long_text.capacity; }
+    void set_long_capacity(size_t capacity) { words_.second().long_text.capacity = capacity; }
 
     void clear_words() {
-        size_t* values = value().values;
+        size_t* values = raw_words();
         for (unsigned int i = 0; i < WORD_COUNT; i++) {
             values[i] = 0;
         }
@@ -206,8 +206,7 @@ private:
         size_t values[WORD_COUNT];
     };
 
-    words& value() { return words_.second(); }
-    const words& value() const { return words_.second(); }
+    size_t* raw_words() { return words_.second().values; }
     Allocator& allocator() { return words_.first(); }
     const Allocator& allocator() const { return words_.first(); }
 
@@ -254,7 +253,7 @@ inline basic_string<C, Traits, Allocator>::basic_string(const C* first, const C*
 template <typename C, typename Traits, typename Allocator>
 inline basic_string<C, Traits, Allocator>::basic_string(const basic_string& other) : words_(other.allocator()) {
     if (!other.is_long()) {
-        value() = other.value();
+        words_.second() = other.words_.second();
     } else {
         clear_words();
         reserve(other.long_size());
@@ -267,7 +266,7 @@ template <typename C, typename Traits, typename Allocator>
 inline basic_string<C, Traits, Allocator>& basic_string<C, Traits, Allocator>::assign(const basic_string& other) {
     const bool wasLong = is_long();
     if (!wasLong && !other.is_long()) {
-        value() = other.value();
+        words_.second() = other.words_.second();
         return *this;
     }
     return replace(0, wasLong ? long_size() : short_size(), other);

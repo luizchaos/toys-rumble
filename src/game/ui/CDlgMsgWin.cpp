@@ -120,8 +120,8 @@ public:
         layout_.SetVisible("4ITEMS", false);
         layout_.SetVisible("FOOTNOTE", false);
         CColorBtnTagProc::Attach(layout_.SetText("MESSAGE", text));
-        layout_.SetText("YES", GetMessageText(0x10046, L"はい"));
-        layout_.SetText("NO", GetMessageText(0x10047, L"いいえ"));
+        layout_.SetText("YES", GetMessageOrEmpty(0x10046, L"はい"));
+        layout_.SetText("NO", GetMessageOrEmpty(0x10047, L"いいえ"));
         motion_ = layout_.PlayMotion("begin");
     }
 
