@@ -612,10 +612,7 @@ public:
         return result;
     }
     __vector_iterator operator-(ptrdiff_t count) const { return *this + -count; }
-    ptrdiff_t operator-(__vector_iterator other) const {
-        T* element = element_; // Needed to load this pointer first
-        return element - other.element_;
-    }
+    ptrdiff_t operator-(const __vector_iterator& other) const { return base() - other.base(); }
 
     T* base() const { return element_; }
     bool operator==(const __vector_iterator& other) const { return base() == other.base(); }

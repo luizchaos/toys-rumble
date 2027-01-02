@@ -409,10 +409,7 @@ template <typename T> inline void shared_ptr<T>::swap(shared_ptr& other) {
     other.ptr_ = static_cast<T*>(old);
 
     old = counts_;
-    // The second cast has no use, but with it the compiler gives the same registers to std::sort
-    detail::shared_ptr_deleter_common* counts = other.counts_;
-    counts = static_cast<detail::shared_ptr_deleter_common*>(counts);
-    counts_ = counts;
+    counts_ = other.counts_;
     other.counts_ = static_cast<detail::shared_ptr_deleter_common*>(old);
 }
 

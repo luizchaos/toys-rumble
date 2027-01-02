@@ -482,8 +482,8 @@ void Update() {
 
     if (!sIsOpen) {
         bool opened;
-        const BOOL wasIconVisible = sIsIconVisible;
-        if (!wasIconVisible) {
+        BOOL wasIconVisible;
+        if (!(wasIconVisible = sIsIconVisible)) {
             opened = false;
             for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
                 if (errors[i] == WPAD_ERR_NONE &&

@@ -205,7 +205,7 @@ __list_deleter<T, Allocator>::insert(iterator position, const T& value) {
     alloc().construct(&holder->value_, value);
     node* inserted = holder.release();
     link(position.get(), inserted, inserted);
-    ++size_.second();
+    ++size_ref();
     return iterator::make(inserted);
 }
 
