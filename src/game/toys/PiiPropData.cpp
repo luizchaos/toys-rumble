@@ -75,8 +75,6 @@ bool PiiPropData::IsBefore(const LevelMove& a, const LevelMove& b) {
     return a.move < b.move;
 }
 
-// The original compiler gave up on expanding calls in the next two functions
-#pragma dont_inline on
 void PiiPropData::SetMoves(u16 species, u8 form, int range, const std::vector<s16>& values) {
     Moves moves;
     int group = 0;
@@ -137,4 +135,3 @@ std::vector<s16> PiiPropData::GetMoves(u16 species, u8 form, int levelOrGroup) c
     }
     return result;
 }
-#pragma dont_inline reset

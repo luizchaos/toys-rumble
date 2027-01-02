@@ -122,6 +122,8 @@ protected:
     T* last() { return data_ + size_; }
     const T* last() const { return data_ + size_; }
 
+    T& back() { return data_[size_ - 1]; }
+
     void clear() { remove_last(size_); }
     void allocate(size_t count) { allocate(count, is_plain()); }
     void allocate(size_t count, is_plain);
@@ -142,6 +144,8 @@ protected:
     // The capacity to use when `extra` more elements are needed. Small vectors grow by at least 60%.
     size_t grow(size_t extra);
 
+    // Not used. The compiler needs the whole class of the buffer here to get the order of its functions.
+    void append(__vector_buffer<T, Allocator> buffer);
     void append_to_new_memory(size_t count, const T& value);
     void append_to_new_memory(size_t count);
 
@@ -346,7 +350,7 @@ protected:
     __vector_elements() {}
     explicit __vector_elements(size_t count) { fill(count); }
     __vector_elements(const T* first, const T* last) { fill(first, last); }
-    __vector_elements(const __vector_elements& other) { fill(other.data_, other.data_ + other.size_); }
+    __vector_elements(const __vector_elements& other) { fill(other.first(), other.last()); }
 
     // For a new vector
     void fill(size_t count) {
@@ -372,13 +376,11 @@ protected:
         }
     }
 
-    T& back() { return this->data_[this->size_ - 1]; }
-
     void push_back(const T& value) { push_back(value, typename __is_copyable<T>::type()); }
     void push_back(const T& value, __true_type) {
         if (this->size_ < this->capacity()) {
             ++this->size_;
-            back() = value;
+            this->back() = value;
         } else {
             push_back_slow(value);
         }
@@ -405,8 +407,6 @@ protected:
     // Appends elements with the default value
     void append(size_t count) { append(count, is_plain()); }
     void append(size_t count, is_plain);
-    // Not used. The compiler needs the whole class of the buffer here to get the order of its functions.
-    void append(__vector_buffer<T, Allocator> buffer);
 
     template <typename Iterator> static T* copy(Iterator first, Iterator last, T* result) {
         return copy_each(first, last, result);
@@ -520,11 +520,71 @@ void __vector_memory<T, Allocator>::append_to_new_memory(size_t count, const T& 
 }
 
 // Plain data can be copied as raw memory
-template <typename T, typename Allocator> class __vector_plain : protected __vector_elements<T, Allocator> {
+template <typename T, typename Allocator> class __vector_plain : protected __vector_memory<T, Allocator> {
 protected:
+    T& operator[](size_t index) { return this->data_[index]; }
+    const T& operator[](size_t index) const { return this->data_[index]; }
+
     __vector_plain() {}
-    explicit __vector_plain(size_t count) : __vector_elements<T, Allocator>(count) {}
-    __vector_plain(const T* first, const T* last) : __vector_elements<T, Allocator>(first, last) {}
+    explicit __vector_plain(size_t count) { fill(count); }
+    __vector_plain(const T* first, const T* last) { fill(first, last); }
+    __vector_plain(const __vector_plain& other) { fill(other.first(), other.last()); }
+
+    // For a new vector
+    void fill(size_t count) {
+        if (count != 0) {
+            this->allocate(count);
+            construct(count);
+        }
+    }
+
+    void fill(const T* first, const T* last) {
+        size_t count = last - first;
+        if (count != 0) {
+            this->allocate(count);
+            construct_range(first, last);
+        }
+    }
+
+    void resize(size_t count) {
+        if (count > this->size_) {
+            append(count - this->size_);
+        } else if (count < this->size_) {
+            this->remove_last(this->size_ - count);
+        }
+    }
+
+    void reserve(size_t count) {
+        if (count > this->capacity()) {
+            this->move_to_new_memory(count);
+        }
+    }
+
+    // Appends zeros
+    void append(size_t count);
+
+    template <typename Iterator> void construct_range(Iterator first, Iterator last) {
+        construct_range(first, last, __true_type());
+    }
+    void construct_range(const T* first, const T* last, __true_type) {
+        ptrdiff_t count = last - first;
+        copy_memory(const_cast<T*>(first), const_cast<T*>(last), this->data_ + this->size_);
+        this->size_ += count;
+    }
+    static void copy_memory(T* first, T* last, T* result) {
+        size_t count = last - first;
+        memmove(result, first, count * sizeof(T));
+    }
+    template <typename Iterator> void construct_range(Iterator first, Iterator last, __false_type) {
+        for (T* element = this->data_ + this->size_; first != last; ++first, ++element, ++this->size_) {
+            this->allocator().construct(element, *first);
+        }
+    }
+
+    void construct(size_t count) {
+        memset(this->data_ + this->size_, 0, count * sizeof(T));
+        this->size_ += count;
+    }
 
     void pop_back() { pop_back(__true_type()); }
     void pop_back(__true_type) { --this->size_; }
@@ -536,7 +596,7 @@ protected:
             ++this->size_;
             this->back() = value;
         } else {
-            this->push_back_slow(value, __true_type());
+            this->push_back_slow(value);
         }
     }
 
@@ -574,11 +634,33 @@ private:
     }
 };
 
+template <typename T, typename Allocator> void __vector_plain<T, Allocator>::append(size_t count) {
+    if ((count <= this->capacity() && this->size_ <= this->capacity() - count) ||
+        this->extend(this->size_ + count - this->capacity())) {
+        construct(count);
+    } else {
+        this->append_to_new_memory(count);
+    }
+}
+
+// Numbers that share the functions of another type with the same size
+template <typename T, typename U, typename Allocator>
+class __vector_numbers : protected __vector_plain<U, Allocator> {
+    typedef __vector_plain<U, Allocator> base;
+
+protected:
+    __vector_numbers() {}
+    explicit __vector_numbers(size_t count) : base(count) {}
+    __vector_numbers(const __vector_numbers& other) : base(other) {}
+
+    void push_back(const U& value) { base::push_back(value); }
+};
+
 template <typename T, typename Allocator, typename IsPlain> struct __vector_base {
     typedef __vector_elements<T, Allocator> type;
 };
 template <typename T, typename Allocator> struct __vector_base<T, Allocator, __true_type> {
-    typedef __vector_plain<T, Allocator> type;
+    typedef __vector_numbers<T, T, Allocator> type;
 };
 
 template <typename T> class __vector_iterator {
@@ -712,9 +794,18 @@ private:
 
 // All the vectors of pointers share the functions of one type
 template <typename T, typename Allocator>
-class vector<T*, Allocator>
-    : private __vector_plain<void*, typename Allocator::template rebind<void*>::other> {
+class __vector_pointers : protected __vector_plain<void*, typename Allocator::template rebind<void*>::other> {
     typedef __vector_plain<void*, typename Allocator::template rebind<void*>::other> base;
+
+protected:
+    __vector_pointers() {}
+    __vector_pointers(const __vector_pointers& other) : base(other) {}
+
+    void push_back(T* const& value) { base::push_back((void* const&)value); }
+};
+
+template <typename T, typename Allocator> class vector<T*, Allocator> : private __vector_pointers<T, Allocator> {
+    typedef __vector_pointers<T, Allocator> base;
 
 public:
     typedef __vector_iterator<T*> iterator;
@@ -725,7 +816,7 @@ public:
     ~vector() {}
 
     void reserve(size_t count) { base::reserve(count); }
-    void push_back(T* const& value) { base::push_back((void* const&)value); }
+    void push_back(T* const& value) { base::push_back(value); }
     T*& back() { return reinterpret_cast<T*&>(base::back()); }
     void pop_back() { base::pop_back(); }
 
@@ -770,11 +861,11 @@ private:
 };
 
 // The vector of these numbers shares the functions of the vector of another type with the same size
-#define VECTOR_OF_NUMBERS(T, U)                                                                                        \
+#define VECTOR_OF_NUMBERS(T, U, Argument)                                                                              \
     template <typename Allocator>                                                                                      \
     class vector<T, Allocator>                                                                                         \
-        : private __vector_plain<U, typename Allocator::template rebind<U>::other> {                                   \
-        typedef __vector_plain<U, typename Allocator::template rebind<U>::other> base;                                 \
+        : private __vector_numbers<T, U, typename Allocator::template rebind<U>::other> {                              \
+        typedef __vector_numbers<T, U, typename Allocator::template rebind<U>::other> base;                            \
                                                                                                                        \
     public:                                                                                                            \
         typedef __vector_iterator<T> iterator;                                                                         \
@@ -796,7 +887,7 @@ private:
         ~vector() {}                                                                                                   \
                                                                                                                        \
         void reserve(size_t count) { base::reserve(count); }                                                           \
-        void push_back(const T& value) { base::push_back((U)value     ); }                                             \
+        void push_back(const T& value) { base::push_back((Argument)value); }                                           \
                                                                                                                        \
         vector& operator=(const vector& other) {                                                                       \
             if (this != &other) {                                                                                      \
@@ -825,8 +916,9 @@ private:
         const T* elements() const { return reinterpret_cast<const T*>(this->data_); }                                  \
     };
 
-VECTOR_OF_NUMBERS(short, unsigned short)
-VECTOR_OF_NUMBERS(unsigned long, void*)
+VECTOR_OF_NUMBERS(short, unsigned short, const unsigned short&)
+VECTOR_OF_NUMBERS(unsigned long, void*, void*)
+
 
 #undef VECTOR_OF_NUMBERS
 
