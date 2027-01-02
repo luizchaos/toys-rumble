@@ -223,6 +223,15 @@ template <typename A, typename B> inline B& argument(placeholders::detail::ph<2>
     return __tuple_pair<A, B>(call).second();
 }
 
+template <typename R, typename F, typename Arguments, typename Call>
+inline R call_bound(F& target, Arguments& bound, Call& call, Metrowerks::number<int, 2>) {
+    return target(argument(get<0>(bound), call), argument(get<1>(bound), call));
+}
+template <typename R, typename F, typename T, typename U, typename Call>
+inline R call_bound(F& target, tuple<T, U>& bound, Call& call) {
+    return call_bound<R>(target, bound, call, Metrowerks::number<int, 2>());
+}
+
 // A function and some of its arguments. The others come from the call.
 template <typename R, typename F, typename Arguments> class bound_func;
 
@@ -245,6 +254,10 @@ template <typename R, typename F, typename T, typename U> class bound_func<R, F,
 public:
     bound_func(const F& target, const arguments& bound) : target_(target), bound_(bound) {}
 
+    R operator()() {
+        tuple<> call;
+        return call_bound<R>(target_, bound_, call);
+    }
     template <typename A> R operator()(A& a) {
         tuple<A&> call(a);
         return target_(argument(bound_.first(), call), argument(bound_.second(), call));
@@ -305,11 +318,15 @@ inline detail::bound_func<R, detail::mem_fn_0<R, C>, tuple<T> > bind(R (C::*targ
     return detail::bound_func<R, function, arguments>(function(target), arguments(first));
 }
 
+template <typename R, typename C, typename A> inline detail::mem_fn_1<R, C, A> mem_fn(R (C::*target)(A)) {
+    return detail::mem_fn_1<R, C, A>(target);
+}
+
 template <typename R, typename C, typename A, typename T, typename U>
 inline detail::bound_func<R, detail::mem_fn_1<R, C, A>, tuple<T, U> > bind(R (C::*target)(A), T first, U second) {
     typedef tuple<T, U> arguments;
     typedef detail::mem_fn_1<R, C, A> function;
-    return detail::bound_func<R, function, arguments>(function(target), arguments(first, second));
+    return detail::bound_func<R, function, arguments>(mem_fn(target), arguments(first, second));
 }
 
 template <typename R, typename C, typename A, typename B, typename T, typename U, typename V>
@@ -351,7 +368,7 @@ template <typename R> class function<R()> {
     };
 
 public:
-    function() : target_(NULL) {}
+    function(detail::unused_argument* = NULL) : target_(NULL) {}
     template <typename F> function(F target, detail::unused_argument* = NULL);
     function(const function& other);
     ~function();
@@ -445,7 +462,7 @@ template <typename R, typename A> class function<R(A)> {
     };
 
 public:
-    function() : target_(NULL) {}
+    function(detail::unused_argument* = NULL) : target_(NULL) {}
     template <typename F> function(F target, detail::unused_argument* = NULL);
     function(const function& other);
     ~function();
@@ -541,7 +558,7 @@ template <typename R, typename A, typename B> class function<R(A, B)> {
     };
 
 public:
-    function() : target_(NULL) {}
+    function(detail::unused_argument* = NULL) : target_(NULL) {}
     template <typename F> function(F target, detail::unused_argument* = NULL);
     function(const function& other);
     ~function();
@@ -645,7 +662,7 @@ template <typename R, typename A, typename B, typename C, typename D> class func
     };
 
 public:
-    function() : target_(NULL) {}
+    function(detail::unused_argument* = NULL) : target_(NULL) {}
     template <typename F> function(F target, detail::unused_argument* = NULL);
     function(const function& other);
     ~function();

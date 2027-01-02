@@ -92,13 +92,16 @@ private:
 
 template <typename First, typename Second> class pair_storage<First, Second, false, true> : private Second {
 public:
-    explicit pair_storage(const First first) : first_(first) {}
-    pair_storage(const First first, const Second second) : Second(second), first_(first) {}
+    pair_storage() {}
+    explicit pair_storage(typename const_argument<First>::type first) : first_(first) {}
+    pair_storage(typename const_argument<First>::type first, const Second second) : Second(second), first_(first) {}
 
     First& first() { return first_; }
     const First& first() const { return first_; }
     Second& second() { return *this; }
     const Second& second() const { return *this; }
+
+    void swap(pair_storage& other) { std::swap(first_, other.first_); }
 
 private:
     First first_;

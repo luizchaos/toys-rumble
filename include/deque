@@ -1,63 +1,833 @@
 #ifndef _DEQUE
 #define _DEQUE
 
-#include "types.h"
+#include <algorithm>
+#include <iterator>
+#include <limits>
+#include <memory>
+#include <stddef.h>
+#include <stdexcept>
+#include <string.h>
 
 namespace std {
 
-// Incomplete. A circular list of pointers.
-class __circular_pointers {
-public:
-    void* const& operator[](u32 index) const { return data_[(first_ + index) % capacity()]; }
+template <typename T> inline T* __copy_plain(const T* first, const T* last, T* result) {
+    size_t count = last - first;
+    memmove(result, first, count * sizeof(T));
+    return result + count;
+}
+template <typename Iterator, typename T> inline T* __copy_run(Iterator first, Iterator last, T* result) {
+    return __copy_plain(first, last, result);
+}
+template <typename T> inline T* __copy_plain_backward(const T* first, const T* last, T* result) {
+    size_t count = last - first;
+    result -= count;
+    memmove(result, first, count * sizeof(T));
+    return result;
+}
+template <typename Iterator, typename T> inline T* __copy_run_backward(Iterator first, Iterator last, T* result) {
+    return __copy_plain_backward(first, last, result);
+}
 
-private:
-    const u32& capacity() const { return capacity_; }
+inline void __throw_length_error(const char* text) {
+    throw length_error(text);
+}
+
+template <typename T, typename Value> class __circular_iterator;
+
+template <typename T> struct __reference_argument {
+    typedef const T& type;
+};
+template <typename T> struct __reference_argument<T&> {
+    typedef T& type;
+};
+
+// A list in memory that goes around: after the last place comes the first one. One place is always empty, so the end
+// is never equal to the begin.
+template <bool B> class __circular_common {
+protected:
+    static void throw_length_error();
+};
+
+template <bool B> void __circular_common<B>::throw_length_error() {
+    throw length_error("cdeque length error");
+}
+
+// The one of a full list is replaced by another with a reference to the same allocator
+template <typename Allocator> class __circular_memory : protected __circular_common<true> {
+public:
+    typedef __true_type is_plain;
+    typedef typename Metrowerks::remove_reference<Allocator>::type allocator_type;
+    typedef __circular_iterator<void*, void*> iterator;
+    typedef __circular_iterator<void*, void* const> const_iterator;
+
+    __circular_memory() : data_(NULL), first_(0), size_(0), place_count_(0) {}
+    explicit __circular_memory(typename __reference_argument<Allocator>::type allocator)
+        : data_(NULL), first_(0), size_(0), place_count_(0, allocator) {}
+    ~__circular_memory() {
+        if (data_ != NULL) {
+            clear();
+            allocator().deallocate(data_, place_count());
+        }
+    }
+
+    size_t& place_count() { return place_count_.first(); }
+    const size_t& place_count() const { return place_count_.first(); }
+    allocator_type& allocator() { return place_count_.second(); }
+    const allocator_type& allocator() const { return place_count_.second(); }
+
+    void clear() { erase_back(size_); }
+    void erase_back(size_t count) { erase_back(count, is_plain()); }
+    void erase_back(size_t count, __true_type) { size_ -= count; }
+
+    size_t max_size() const {
+        static const size_t size =
+            min<size_t>(allocator().max_size(), static_cast<size_t>(numeric_limits<ptrdiff_t>::max()) / 2) - 1;
+        return size;
+    }
+    void allocate(size_t count) { allocate(count, is_plain()); }
+    void allocate(size_t count, __true_type) {
+        if (count > max_size()) {
+            throw_length_error();
+        }
+        data_ = allocator().allocate(count + 1, NULL);
+        place_count() = count + 1;
+    }
+    void swap(__circular_memory& other) {
+        std::swap(data_, other.data_);
+        std::swap(first_, other.first_);
+        std::swap(size_, other.size_);
+        place_count_.swap(other.place_count_);
+    }
+    // The count is what the list needs now. The original does not use it.
+    void allocate(size_t count, size_t capacity) { allocate(count, capacity, is_plain()); }
+    void allocate(size_t, size_t capacity, __true_type tag) { allocate(capacity, tag); }
+
+    void forget() { forget(is_plain()); }
+    void forget(__true_type) { size_ = 0; }
+
+    void append(const iterator& first, const iterator& last) { append(first, last, is_plain()); }
+    void append(const iterator& first, const iterator& last, __true_type);
+    void prepend(const iterator& first, const iterator& last) { prepend(first, last, is_plain()); }
+    void prepend(const iterator& first, const iterator& last, __true_type);
 
     void** data_;
-    u32 first_;
-    u32 size_;
-    u32 capacity_;
+    size_t first_;
+    size_t size_;
+    Metrowerks::compressed_pair<size_t, Allocator> place_count_;
 };
 
-class __circular_plain : private __circular_pointers {
+// Where an element is. The order is the one of the list, which starts at `start_`.
+template <typename T, typename Value> class __circular_iterator {
 public:
-    void* const& operator[](u32 index) const { return __circular_pointers::operator[](index); }
+    typedef random_access_iterator_tag iterator_category;
+    typedef T value_type;
+    typedef ptrdiff_t difference_type;
+    typedef Value* pointer;
+    typedef Value& reference;
+
+    __circular_iterator() {}
+    template <typename Memory>
+    __circular_iterator(Memory& memory, Value* current)
+        : current_(current), memory_(memory.data_), start_(memory_ + memory.first_),
+          limit_(memory_ + memory.place_count()) {}
+    __circular_iterator(const __circular_iterator<T, T>& other)
+        : current_(other.current_), memory_(other.memory_), start_(other.start_), limit_(other.limit_) {}
+
+    Value& operator*() const { return *current_; }
+    __circular_iterator& operator++() {
+        if (++current_ == limit_) {
+            current_ = memory_;
+        }
+        return *this;
+    }
+    __circular_iterator& operator--() {
+        if (current_ == memory_) {
+            current_ = limit_;
+        }
+        --current_;
+        return *this;
+    }
+    __circular_iterator& operator+=(ptrdiff_t count) {
+        ptrdiff_t length = limit_ - memory_;
+        count += current_ - memory_;
+        if (count < 0) {
+            count += length;
+        } else if (count >= length) {
+            count -= length;
+        }
+        current_ = memory_ + count;
+        return *this;
+    }
+    ptrdiff_t distance_from(const __circular_iterator& other) const {
+        Value* start = start_;
+        ptrdiff_t result = current_ - other.current_;
+        if (current_ >= start) {
+            if (other.current_ < start) {
+                result -= limit_ - memory_;
+            }
+        } else if (other.current_ >= start) {
+            result += limit_ - memory_;
+        }
+        return result;
+    }
+    __circular_iterator& operator-=(ptrdiff_t count) { return *this += -count; }
+    __circular_iterator operator+(ptrdiff_t count) const { return __circular_iterator(*this) += count; }
+    __circular_iterator operator-(ptrdiff_t count) const { return __circular_iterator(*this) -= count; }
+    ptrdiff_t operator-(const __circular_iterator& other) const { return distance_from(other); }
+    bool operator==(const __circular_iterator& other) const { return current_ == other.current_; }
+    bool operator!=(const __circular_iterator& other) const { return !(*this == other); }
+
+    // For the functions that copy many elements at once
+    Value*& current() { return current_; }
+    Value* base() const { return current_; }
+    Value* limit() const { return limit_; }
+    Value* run_begin() const { return current_ >= start_ ? start_ : memory_; }
+    bool is_in_run_of(const __circular_iterator& other) const {
+        return (current_ >= start_) == (other.current_ >= other.start_);
+    }
+
+    Value* current_;
+    Value* memory_;
+    Value* start_;
+    Value* limit_;
 };
 
-template <typename T> class __circular_vector;
+template <typename T, typename Value>
+__circular_iterator<T, T> copy(__circular_iterator<T, Value> first, __circular_iterator<T, Value> last,
+                               __circular_iterator<T, T> result) {
+    while (first != last) {
+        ptrdiff_t room = result.limit() - result.base();
+        ptrdiff_t count;
+        if (first.is_in_run_of(last)) {
+            count = min<ptrdiff_t>(last.base() - first.base(), room);
+        } else {
+            count = min<ptrdiff_t>(first.limit() - first.base(), room);
+        }
+        __copy_run(first.base(), first.base() + count, result.base());
+        first.current() += count - 1;
+        ++first;
+        result.current() += count - 1;
+        ++result;
+    }
+    return result;
+}
 
-template <typename T> class __circular_vector<T*> : private __circular_plain {
+template <typename T, typename Value>
+T* copy(__circular_iterator<T, Value> first, __circular_iterator<T, Value> last, T* result) {
+    while (first != last) {
+        ptrdiff_t count;
+        if (first.is_in_run_of(last)) {
+            count = last.base() - first.base();
+        } else {
+            count = first.limit() - first.base();
+        }
+        result = __copy_run(first.base(), first.base() + count, result);
+        first.current() += count - 1;
+        ++first;
+    }
+    return result;
+}
+
+template <typename T, typename Value>
+__circular_iterator<T, T> copy_backward(__circular_iterator<T, Value> first, __circular_iterator<T, Value> last,
+                                        __circular_iterator<T, T> result) {
+    while (first != last) {
+        --last;
+        --result;
+        ptrdiff_t room = result.base() - result.run_begin();
+        ptrdiff_t count;
+        if (first.is_in_run_of(last)) {
+            count = min<ptrdiff_t>(last.base() - first.base(), room);
+        } else {
+            count = min<ptrdiff_t>(last.base() - last.run_begin(), room);
+        }
+        last.current() -= count;
+        __copy_run_backward(last.base(), last.base() + (count + 1), result.base() + 1);
+        result.current() -= count;
+    }
+    return result;
+}
+
+template <typename Iterator, typename T>
+__circular_iterator<T, T> copy(Iterator first, Iterator last, __circular_iterator<T, T> result) {
+    if (first != last) {
+        ptrdiff_t left = last - first;
+        for (;;) {
+            ptrdiff_t room = result.limit() - result.base();
+            ptrdiff_t count = min(left, room);
+            Iterator middle = first + count;
+            copy(first, middle, result.base());
+            left -= count;
+            result.current() += count - 1;
+            ++result;
+            if (left == 0) {
+                break;
+            }
+            first = middle;
+        }
+    }
+    return result;
+}
+
+template <typename Allocator>
+void __circular_memory<Allocator>::append(const iterator& first, const iterator& last, __true_type) {
+    void** end = data_ + (first_ + size_) % place_count();
+    if (first.current_ <= last.current_) {
+        __copy_run(first.current_, last.current_, end);
+        size_ += last.current_ - first.current_;
+    } else {
+        end = __copy_run(first.current_, first.limit_, end);
+        __copy_run(last.memory_, last.current_, end);
+        size_ += (first.limit_ - first.current_) + (last.current_ - last.memory_);
+    }
+}
+
+template <typename Allocator>
+void __circular_memory<Allocator>::prepend(const iterator& first, const iterator& last, __true_type) {
+    void** begin = data_ + first_;
+    if (first.current_ <= last.current_) {
+        __copy_run_backward(first.current_, last.current_, begin);
+        ptrdiff_t count = last.current_ - first.current_;
+        size_ += count;
+        first_ -= count;
+    } else {
+        begin = __copy_run_backward(last.memory_, last.current_, begin);
+        __copy_run_backward(first.current_, first.limit_, begin);
+        ptrdiff_t count = (last.current_ - last.memory_) + (first.limit_ - first.current_);
+        first_ -= count;
+        size_ += count;
+    }
+}
+
+// All the kinds of pointers use this same code
+class __circular_plain : private __circular_memory<allocator<void*> > {
+    typedef __circular_memory<std::allocator<void*> > base;
+    typedef __circular_memory<std::allocator<void*>&> buffer_type;
+    template <typename T, typename Value> friend class __circular_iterator;
+
 public:
-    T* const& operator[](u32 index) const {
-        return reinterpret_cast<T* const&>(__circular_plain::operator[](index));
+    typedef base::iterator iterator;
+    typedef base::const_iterator const_iterator;
+
+    __circular_plain() {}
+    explicit __circular_plain(const std::allocator<void*>& allocator) : base(allocator) {}
+    __circular_plain(const __circular_plain& other) : base(other.allocator()) {
+        append(other.begin(), other.end(), random_access_iterator_tag());
+    }
+
+    using base::clear;
+
+    bool empty() const { return size_ == 0; }
+    size_t size() const { return size_; }
+    size_t capacity() const { return place_count() == 0 ? 0 : place_count() - 1; }
+    void reserve(size_t count);
+
+    iterator begin() { return iterator(*this, data_ + first_); }
+    iterator end() {
+        return iterator(*this, data_ + (place_count() != 0 ? (first_ + size_) % place_count() : 0));
+    }
+    const_iterator begin() const { return const_iterator(*this, data_ + first_); }
+    const_iterator end() const {
+        return const_iterator(*this, data_ + (place_count() != 0 ? (first_ + size_) % place_count() : 0));
+    }
+
+    void*& front() { return data_[first_]; }
+    void*& back() { return data_[(first_ + size_ - 1) % place_count()]; }
+    void* const& operator[](size_t index) const { return data_[(first_ + index) % place_count()]; }
+    void*& operator[](size_t index) { return data_[(first_ + index) % place_count()]; }
+
+    void push_back(void* const& value);
+    void pop_front() { pop_front(is_plain()); }
+    template <typename Iterator>
+    void insert(const iterator& position, Iterator first, Iterator last, forward_iterator_tag) {
+        insert(position, first, last, is_plain());
+    }
+    template <typename Iterator>
+    void insert(const iterator& position, Iterator& first, Iterator& last, __true_type);
+
+    void swap(__circular_plain& other) { base::swap(other); }
+
+protected:
+    size_t grow(size_t extra);
+    void pop_front(__true_type) {
+        if (++first_ == place_count()) {
+            first_ = 0;
+        }
+        --size_;
+    }
+    void append(const_iterator first, const const_iterator& last, forward_iterator_tag) {
+        size_t count = distance(first, last);
+        if (count != 0) {
+            allocate(count);
+            construct_range(first, last);
+        }
+    }
+    void construct_range(const const_iterator& first, const const_iterator& last) {
+        construct_range(first, last, is_plain());
+    }
+    void construct_range(const const_iterator& first, const const_iterator& last, __true_type);
+};
+
+inline void __circular_plain::construct_range(const const_iterator& first, const const_iterator& last, __true_type) {
+    if (data_ != NULL) {
+        void** place = data_ + (first_ + size_) % place_count();
+        ptrdiff_t left = last - first;
+        ptrdiff_t count = data_ + place_count() - place;
+        count = min(count, left);
+        size_ += left;
+        copy(first, first + count, place);
+        left -= count;
+        if (left != 0) {
+            copy(first + count, last, data_);
+        }
+    }
+}
+
+inline void __circular_plain::reserve(size_t count) {
+    if (count > capacity()) {
+        buffer_type buffer(allocator());
+        buffer.allocate(count);
+        buffer.append(begin(), end());
+        forget();
+        std::swap(data_, buffer.data_);
+        std::swap(first_, buffer.first_);
+        std::swap(size_, buffer.size_);
+        std::swap(place_count(), buffer.place_count());
+    }
+}
+
+inline size_t __circular_plain::grow(size_t extra) {
+    size_t limit = max_size();
+    size_t capacity = this->capacity();
+    if (extra > limit - capacity) {
+        throw_length_error();
+    }
+
+    if (capacity < limit / 3) {
+        return capacity + max(3 * (capacity + 1) / 5, extra);
+    } else if (capacity < limit / 3 * 2) {
+        return capacity + max((capacity + 1) / 2, extra);
+    } else {
+        return limit;
+    }
+}
+
+inline void __circular_plain::push_back(void* const& value) {
+    if (size_ + 1 < place_count()) {
+        allocator().construct(data_ + (first_ + size_) % place_count(), value);
+        ++size_;
+    } else {
+        buffer_type buffer(allocator());
+        buffer.allocate(size_ + 1, grow(1));
+        buffer.first_ = size_;
+        buffer.allocator().construct(buffer.data_ + buffer.first_, value);
+        ++buffer.size_;
+        buffer.prepend(begin(), end());
+        forget();
+        std::swap(data_, buffer.data_);
+        std::swap(first_, buffer.first_);
+        std::swap(size_, buffer.size_);
+        std::swap(place_count(), buffer.place_count());
+    }
+}
+
+template <typename Iterator>
+void __circular_plain::insert(const iterator& position, Iterator& first, Iterator& last, __true_type) {
+    size_t count = distance(first, last);
+    if (count != 0) {
+        size_t index = position.current_ - (data_ + first_);
+        if (position.current_ < data_ + first_) {
+            index += place_count();
+        }
+        size_t limit = capacity();
+        if (count <= limit && size_ <= limit - count) {
+            iterator place = begin();
+            size_t after = size_ - index;
+            if (index < after) {
+                iterator old(place);
+                place -= count;
+                first_ = &*place - data_;
+                size_ += count;
+                if (index != 0) {
+                    place = copy(old, old + index, place);
+                }
+            } else {
+                size_ += count;
+                place = end();
+                if (after != 0) {
+                    place = copy_backward(place - (count + after), place - count, place);
+                }
+                place -= count;
+            }
+            copy(first, last, place);
+        } else {
+            buffer_type buffer(allocator());
+            buffer.allocate(size_ + count, grow(count));
+            buffer.first_ = index;
+            for (void** place = buffer.data_ + index; count != 0; --count, ++place, ++buffer.size_, ++first) {
+                buffer.allocator().construct(place, *first);
+            }
+            buffer.append(position, end());
+            buffer.prepend(begin(), position);
+            forget();
+            std::swap(data_, buffer.data_);
+            std::swap(first_, buffer.first_);
+            std::swap(size_, buffer.size_);
+            std::swap(place_count(), buffer.place_count());
+        }
+    }
+}
+
+// An iterator whose elements go through a function
+template <typename Iterator, typename Function> class __transform_iterator {
+public:
+    typedef random_access_iterator_tag iterator_category;
+    typedef typename Function::result_type value_type;
+    typedef ptrdiff_t difference_type;
+    typedef value_type* pointer;
+    typedef value_type reference;
+
+    explicit __transform_iterator(const Iterator& iterator) : iterator_(iterator) {}
+
+    value_type operator*() const { return function_(iterator_); }
+    __transform_iterator& operator++() {
+        ++iterator_;
+        return *this;
+    }
+    __transform_iterator& operator+=(ptrdiff_t count) {
+        iterator_ += count;
+        return *this;
+    }
+    __transform_iterator operator+(ptrdiff_t count) const { return __transform_iterator(*this) += count; }
+    ptrdiff_t operator-(const __transform_iterator& other) const { return iterator_ - other.iterator_; }
+    bool operator==(const __transform_iterator& other) const { return iterator_ == other.iterator_; }
+    bool operator!=(const __transform_iterator& other) const { return !(*this == other); }
+
+private:
+    Iterator iterator_;
+    Function function_;
+};
+
+// Reads a pointer of any kind as a void*
+struct __read_pointer {
+    typedef void* result_type;
+    template <typename Iterator> void* operator()(Iterator iterator) const { return read(iterator, __true_type()); }
+    template <typename Iterator> void* read(Iterator iterator, __true_type) const { return *iterator; }
+};
+
+template <typename T> class __pointer_iterator : private __circular_iterator<void*, void*> {
+    template <typename U, typename A> friend class __circular_pointers;
+    typedef __circular_iterator<void*, void*> base_type;
+
+public:
+    typedef random_access_iterator_tag iterator_category;
+    typedef T* value_type;
+    typedef ptrdiff_t difference_type;
+    typedef T** pointer;
+    typedef T*& reference;
+
+    __pointer_iterator() {}
+    __pointer_iterator(const __pointer_iterator& other) : base_type(other) {}
+
+    T*& operator*() const { return reinterpret_cast<T*&>(base_type::operator*()); }
+    __pointer_iterator& operator++() {
+        base_type::operator++();
+        return *this;
+    }
+    __pointer_iterator& operator+=(ptrdiff_t count) {
+        base_type::operator+=(count);
+        return *this;
+    }
+    __pointer_iterator& operator-=(ptrdiff_t count) { return *this += -count; }
+    __pointer_iterator operator+(ptrdiff_t count) const { return __pointer_iterator(*this) += count; }
+    __pointer_iterator operator-(ptrdiff_t count) const { return __pointer_iterator(*this) -= count; }
+    ptrdiff_t operator-(const __pointer_iterator& other) const {
+        return static_cast<const base_type&>(*this) - static_cast<const base_type&>(other);
+    }
+    bool operator==(const __pointer_iterator& other) const {
+        return static_cast<const base_type&>(*this) == static_cast<const base_type&>(other);
+    }
+    friend bool operator!=(const __pointer_iterator& a, const __pointer_iterator& b) {
+        return static_cast<const base_type&>(a) != static_cast<const base_type&>(b);
+    }
+
+    base_type base() const { return *this; }
+
+private:
+    __pointer_iterator(const base_type& other) : base_type(other) {}
+};
+
+template <typename T, typename Allocator> class __circular_pointers : private __circular_plain {
+    typedef __circular_plain base;
+
+public:
+    typedef __pointer_iterator<T> iterator;
+
+    __circular_pointers() {}
+    explicit __circular_pointers(const Allocator& allocator) : base(std::allocator<void*>(allocator)) {}
+
+    using base::capacity;
+    using base::clear;
+    using base::empty;
+    using base::pop_front;
+    using base::reserve;
+    using base::size;
+
+    iterator begin() { return base::begin(); }
+    iterator end() { return base::end(); }
+    T*& front() { return reinterpret_cast<T*&>(base::front()); }
+    T*& back() { return reinterpret_cast<T*&>(base::back()); }
+    T* const& operator[](size_t index) const { return reinterpret_cast<T* const&>(base::operator[](index)); }
+    T*& operator[](size_t index) { return reinterpret_cast<T*&>(base::operator[](index)); }
+
+    void push_back(T* const& value) { base::push_back(reinterpret_cast<void* const&>(value)); }
+    template <typename Iterator> void insert(const iterator& position, Iterator first, Iterator last, void* = NULL) {
+        insert_range(position, first, last, typename Iterator::iterator_category());
+    }
+    void swap(__circular_pointers& other) { base::swap(other); }
+
+private:
+    template <typename Iterator>
+    void insert_range(const iterator& position, Iterator first, Iterator last, forward_iterator_tag) {
+        insert_plain(position, first, last, __true_type(), __true_type());
+    }
+    template <typename Iterator>
+    void insert_plain(const iterator& position, Iterator first, Iterator last, __true_type, __true_type) {
+        typedef __transform_iterator<Iterator, __read_pointer> reader;
+        base::insert(position.base(), reader(first), reader(last), random_access_iterator_tag());
     }
 };
 
-// Incomplete. The elements are in blocks of 1 KB.
-template <typename T> class __deque_imp {
+template <typename T, typename Allocator = allocator<T> > class __circular_vector;
+
+template <typename T, typename Allocator>
+class __circular_vector<T*, Allocator> : private __circular_pointers<T, Allocator> {
+    typedef __circular_pointers<T, Allocator> base;
+
 public:
-    u32 size() const { return size_; }
-    const T& operator[](u32 index) const {
+    typedef typename base::iterator iterator;
+
+    __circular_vector() {}
+    explicit __circular_vector(const Allocator& allocator) : base(allocator) {}
+
+    using base::back;
+    using base::begin;
+    using base::capacity;
+    using base::clear;
+    using base::empty;
+    using base::end;
+    using base::front;
+    using base::insert;
+    using base::reserve;
+    using base::size;
+
+    T* const& operator[](size_t index) const { return base::operator[](index); }
+    T*& operator[](size_t index) { return base::operator[](index); }
+    void push_back(T* const& value) { base::push_back(value); }
+    void pop_front() { base::pop_front(); }
+    void swap(__circular_vector& other) { base::swap(other); }
+};
+
+} // namespace std
+
+namespace Metrowerks {
+
+// To copy a list twice is slow
+template <typename T, typename Allocator> struct const_argument<std::__circular_vector<T, Allocator> > {
+    typedef const std::__circular_vector<T, Allocator>& type;
+};
+
+} // namespace Metrowerks
+
+namespace std {
+
+// The elements are in blocks of 1 KB. The list of blocks ends with NULL.
+// Where an element is: its block, and its place in it
+template <typename T, typename BlockIterator> class __deque_iterator {
+public:
+    __deque_iterator(const BlockIterator& block, T* element) : block_(block), element_(element) {}
+
+    T& operator*() const { return *element_; }
+    T* base() const { return element_; }
+
+private:
+    BlockIterator block_;
+    T* element_;
+};
+
+template <typename T, typename Allocator> class __deque_memory {
+public:
+    enum { BLOCK_LENGTH = 1024 / sizeof(T) };
+    typedef typename Allocator::template rebind<T*>::other block_allocator;
+    typedef __circular_vector<T*, block_allocator> block_list;
+
+    typedef __deque_iterator<T, typename block_list::iterator> iterator;
+
+    __deque_memory() : first_(0), size_(0) {}
+    explicit __deque_memory(const Allocator& allocator)
+        : first_(0), size_(0), blocks_(block_list(block_allocator(allocator)), allocator) {}
+    ~__deque_memory();
+
+    block_list& blocks() { return blocks_.first(); }
+    const block_list& blocks() const { return blocks_.first(); }
+    size_t front_spare() const { return first_; }
+    size_t max_size() const {
+        static const size_t size = (numeric_limits<size_t>::max() / BLOCK_LENGTH - 1) * BLOCK_LENGTH;
+        return size;
+    }
+    size_t capacity() const { return blocks().empty() ? 0 : (blocks().size() - 1) * BLOCK_LENGTH; }
+    iterator make_iterator(size_t index);
+    iterator end() { return make_iterator(size_); }
+    Allocator& allocator() { return blocks_.second(); }
+
+    bool empty() const { return size_ == 0; }
+    size_t size() const { return size_; }
+    T& front() { return blocks()[first_ / BLOCK_LENGTH][first_ % BLOCK_LENGTH]; }
+    const T& operator[](size_t index) const {
         index += first_;
         return blocks()[index / BLOCK_LENGTH][index % BLOCK_LENGTH];
     }
 
-private:
-    enum { BLOCK_LENGTH = 1024 / sizeof(T) };
+    void push_back(const T& value) { push_back(value, __true_type()); }
+    void push_back(const T& value, __true_type);
+    size_t back_spare() const { return capacity() - (first_ + size_); }
+    void add_back_capacity(size_t count);
+    void erase_front(size_t count) { erase_front(count, __true_type()); }
+    void erase_front(size_t count, __true_type);
+    void clear() { clear(__true_type()); }
+    void clear(__true_type) { size_ = 0; }
 
-    const __circular_vector<T*>& blocks() const { return blocks_; }
 
-    u32 first_; // In the first block
-    u32 size_;
-    __circular_vector<T*> blocks_;
+
+    size_t first_; // In the first block
+    size_t size_;
+    Metrowerks::compressed_pair<block_list, Allocator> blocks_;
 };
 
-template <typename T> class deque : private __deque_imp<T> {
-    typedef __deque_imp<T> base;
+template <typename T, typename Allocator> __deque_memory<T, Allocator>::~__deque_memory() {
+    clear();
+    block_list& blocks = this->blocks();
+    if (!blocks.empty()) {
+        Allocator& allocator = this->allocator();
+        for (typename block_list::iterator last = blocks.end(), it = blocks.begin(); it != last; ++it) {
+            if (*it != NULL) {
+                allocator.deallocate(*it, BLOCK_LENGTH);
+            }
+        }
+    }
+}
+
+template <typename T, typename Allocator> void __deque_memory<T, Allocator>::add_back_capacity(size_t count) {
+    block_list& blocks = this->blocks();
+    Allocator& allocator = this->allocator();
+    size_t added;
+    size_t blockCount = count / BLOCK_LENGTH + (count % BLOCK_LENGTH != 0);
+    for (; blockCount != 0 && front_spare() >= BLOCK_LENGTH; --blockCount) {
+        T* block = blocks.front();
+        blocks.pop_front();
+        blocks.back() = block;
+        blocks.push_back(NULL);
+        first_ -= BLOCK_LENGTH;
+    }
+    if (blockCount != 0) {
+        added = blockCount * BLOCK_LENGTH;
+        if (added > max_size() || capacity() > max_size() - added) {
+            __throw_length_error("deque:: length error");
+        }
+        if (blocks.size() + blockCount <= blocks.capacity()) {
+            for (; blockCount != 0; --blockCount) {
+                blocks.back() = allocator.allocate(BLOCK_LENGTH, NULL);
+                blocks.push_back(NULL);
+            }
+        } else {
+            __deque_memory other(allocator);
+            block_list& newBlocks = other.blocks();
+            newBlocks.reserve(max<size_t>(blocks.capacity() * 2, blocks.size() + blockCount + 1));
+            newBlocks.push_back(NULL);
+            for (; blockCount != 0; --blockCount) {
+                newBlocks.back() = allocator.allocate(BLOCK_LENGTH, NULL);
+                newBlocks.push_back(NULL);
+            }
+            if (!blocks.empty()) {
+                newBlocks.insert(newBlocks.begin(), blocks.begin(), blocks.end() - 1);
+            }
+            blocks.swap(newBlocks);
+            newBlocks.clear();
+        }
+    }
+}
+
+template <typename T, typename Allocator> void __deque_memory<T, Allocator>::push_back(const T& value, __true_type) {
+    if (back_spare() == 0) {
+        add_back_capacity(1);
+    }
+    allocator().construct(end().base(), value);
+    ++size_;
+}
+
+template <typename T, typename Allocator> void __deque_memory<T, Allocator>::erase_front(size_t count, __true_type) {
+    if (count != 0) {
+        Allocator& allocator = this->allocator();
+        block_list& blocks = this->blocks();
+        size_ -= count;
+        first_ += count;
+        // Keeps one empty block for the next elements
+        while (first_ >= 2 * BLOCK_LENGTH) {
+            allocator.deallocate(blocks.front(), BLOCK_LENGTH);
+            blocks.pop_front();
+            first_ -= BLOCK_LENGTH;
+        }
+        if (size_ == 0) {
+            first_ = BLOCK_LENGTH / 2;
+        }
+    }
+}
+
+template <typename T, typename Allocator>
+typename __deque_memory<T, Allocator>::iterator __deque_memory<T, Allocator>::make_iterator(size_t index) {
+    index += first_;
+    block_list& blocks = this->blocks();
+    typename block_list::iterator block = blocks.begin() + index / BLOCK_LENGTH;
+    return iterator(block, (blocks.empty() ? NULL : *block) + index % BLOCK_LENGTH);
+}
+
+template <typename T, typename Allocator> class __deque_elements : private __deque_memory<T, Allocator> {
+    typedef __deque_memory<T, Allocator> base;
 
 public:
-    u32 size() const { return base::size(); }
-    const T& operator[](u32 index) const { return base::operator[](index); }
+    using base::empty;
+    using base::erase_front;
+    using base::front;
+    using base::push_back;
+    using base::size;
+    using base::operator[];
+};
+
+template <typename T, typename Allocator> class __deque_imp : private __deque_elements<T, Allocator> {
+    typedef __deque_elements<T, Allocator> base;
+
+public:
+    using base::empty;
+    using base::size;
+    using base::operator[];
+
+    T& front() { return base::front(); }
+    void push_back(const T& value) { base::push_back(value); }
+    void pop_front() { base::erase_front(1); }
+};
+
+template <typename T, typename Allocator = allocator<T> > class deque : private __deque_imp<T, Allocator> {
+    typedef __deque_imp<T, Allocator> base;
+
+public:
+    bool empty() const { return base::empty(); }
+    size_t size() const { return base::size(); }
+    T& front() { return base::front(); }
+    const T& operator[](size_t index) const { return base::operator[](index); }
+
+    void push_back(const T& value) { base::push_back(value); }
+    void pop_front() { base::pop_front(); }
 };
 
 } // namespace std

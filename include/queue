@@ -1,0 +1,21 @@
+#ifndef QUEUE
+#define QUEUE
+
+#include <deque>
+
+namespace std {
+
+template <typename T, typename Container = deque<T> > class queue {
+public:
+    bool empty() const { return elements_.empty(); }
+    T& front() { return elements_.front(); }
+    void push(const T& value) { elements_.push_back(value); }
+    void pop() { elements_.pop_front(); }
+
+protected:
+    Container elements_;
+};
+
+} // namespace std
+
+#endif

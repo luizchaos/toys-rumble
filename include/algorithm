@@ -38,10 +38,13 @@ template <typename Iterator, typename T> inline Iterator find(Iterator first, It
     return first;
 }
 
-template <typename T> inline void fill_n(T* place, unsigned long count, const T& value) {
+template <typename T> inline void __fill_n(T* place, unsigned long count, const T& value) {
     for (; count != 0; --count, ++place) {
         *place = value;
     }
+}
+template <typename T> inline void fill_n(T* place, unsigned long count, const T& value) {
+    __fill_n(place, count, value);
 }
 
 template <typename Iterator, typename Compare>

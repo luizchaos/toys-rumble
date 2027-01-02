@@ -16,6 +16,8 @@ class tuple;
 template <typename T0> class __tuple_first;
 template <typename T0, typename T1> class __tuple_pair;
 
+template <> class tuple<nat, nat, nat, nat, nat, nat, nat, nat, nat, nat> {};
+
 template <typename T0> class tuple<T0&, nat, nat, nat, nat, nat, nat, nat, nat, nat> {
 public:
     explicit tuple(T0& first) : first_(first) {}
@@ -55,9 +57,46 @@ public:
     T1& second() { return second_; }
 
 private:
+    template <int N, typename Tuple> friend class __tuple_get;
+
     T0 first_;
     T1 second_;
 };
+
+// Reads an element of the tuple above
+template <int N, typename Tuple> class __tuple_get;
+
+template <typename T0, typename T1> class __tuple_get<0, tuple<T0, T1> > {
+public:
+    explicit __tuple_get(tuple<T0, T1>& tuple) : tuple_(tuple) {}
+
+    T0& get() { return tuple_.first_; }
+
+private:
+    tuple<T0, T1>& tuple_;
+};
+
+template <typename T0, typename T1> class __tuple_get<1, tuple<T0, T1> > {
+public:
+    explicit __tuple_get(tuple<T0, T1>& tuple) : tuple_(tuple) {}
+
+    T1& get() { return tuple_.second_; }
+
+private:
+    tuple<T0, T1>& tuple_;
+};
+
+template <int N, typename Tuple> struct __tuple_element;
+template <typename T0, typename T1> struct __tuple_element<0, tuple<T0, T1> > {
+    typedef T0 type;
+};
+template <typename T0, typename T1> struct __tuple_element<1, tuple<T0, T1> > {
+    typedef T1 type;
+};
+
+template <int N, typename Tuple> inline typename __tuple_element<N, Tuple>::type& get(Tuple& tuple) {
+    return __tuple_get<N, Tuple>(tuple).get();
+}
 
 template <typename T0, typename T1> class tuple<T0&, T1&, nat, nat, nat, nat, nat, nat, nat, nat> {
 public:

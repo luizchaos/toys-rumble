@@ -1,9 +1,8 @@
 #ifndef GAME_IO_ISAVEMANAGER_H
 #define GAME_IO_ISAVEMANAGER_H
 
-#include <memory>
-
 #include "game/core/ICalcDraw.h"
+#include <memory>
 
 // Reads and writes the save data in a fiber of its own
 class ISaveManager : public ICalcDraw {

@@ -11,6 +11,11 @@ public:
     static unsigned long max() throw() { return 0xFFFFFFFF; }
 };
 
+template <> class numeric_limits<long> {
+public:
+    static long max() throw() { return 0x7FFFFFFF; }
+};
+
 } // namespace std
 
 #endif

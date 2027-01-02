@@ -87,6 +87,9 @@ protected:
     typedef typename __is_plain<T>::type is_plain;
     typedef typename Metrowerks::remove_reference<Allocator>::type allocator_type;
 
+    allocator_type& allocator() { return capacity_.second(); }
+    const allocator_type& allocator() const { return capacity_.second(); }
+
     // Tries to have more memory in the same place. No allocator can do it, but the original still calculates the size.
     bool extend(size_t extra) {
         size_t capacity;
@@ -111,8 +114,6 @@ protected:
         : data_(NULL), size_(0), capacity_(0, allocator) {}
     ~__vector_memory();
 
-    allocator_type& allocator() { return capacity_.second(); }
-    const allocator_type& allocator() const { return capacity_.second(); }
     size_t& capacity() { return capacity_.first(); }
     const size_t& capacity() const { return capacity_.first(); }
     size_t size() const { return size_; }
@@ -494,7 +495,7 @@ template <typename T, typename Allocator>
 void __vector_memory<T, Allocator>::push_back_slow(const T& value, __true_type) {
     if (extend(1)) {
         ++size_;
-        data_[size_ - 1] = value;
+        back() = value;
     } else {
         append_to_new_memory(1, value);
     }
