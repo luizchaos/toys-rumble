@@ -36,7 +36,7 @@ public:
     void SetMoves(u16 species, u8 form, int range, const std::vector<s16>& values);
 
     // The moves up to a level from 1 to 100, or all the moves of a group
-    std::vector<s16> GetMoves(u16 species, u8 form, int levelOrGroup) const;
+    std::vector<s16> GetMoves(u16 species, u8 form, int levelOrGroup);
 
 private:
     struct LevelMove {

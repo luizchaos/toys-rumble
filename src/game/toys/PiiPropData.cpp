@@ -114,7 +114,7 @@ void PiiPropData::SetMoves(u16 species, u8 form, int range, const std::vector<s1
     }
 }
 
-std::vector<s16> PiiPropData::GetMoves(u16 species, u8 form, int levelOrGroup) const {
+std::vector<s16> PiiPropData::GetMoves(u16 species, u8 form, int levelOrGroup) {
     const Moves& moves = moves_[GetRow(species, form)];
     std::vector<s16> result;
     if (1 <= levelOrGroup && levelOrGroup <= 100) {

@@ -353,12 +353,7 @@ protected:
     __vector_elements(const __vector_elements& other) { fill(other.first(), other.last()); }
 
     // For a new vector
-    void fill(size_t count) {
-        if (count != 0) {
-            this->allocate(count);
-            construct(count);
-        }
-    }
+    void fill(size_t count);
 
     void fill(const T* first, const T* last) {
         size_t count = last - first;
@@ -449,6 +444,14 @@ protected:
     }
 
 };
+
+template <typename T, typename Allocator>
+void __vector_elements<T, Allocator>::fill(size_t count) {
+    if (count != 0) {
+        this->allocate(count);
+        construct(count);
+    }
+}
 
 template <typename T, typename Allocator>
 template <typename Iterator>
