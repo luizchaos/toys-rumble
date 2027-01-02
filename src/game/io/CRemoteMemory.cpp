@@ -314,7 +314,7 @@ void CRemoteMemory::Update() {
     }
 }
 
-__declspec(noinline) void CRemoteMemory::Read(int channel) {
+void CRemoteMemory::Read(int channel) {
     CRemoteMemory* memory = spMemories[channel];
     switch (WPADReadGameData(channel, sBuffers[channel], sizeof(sBuffers[channel]), 0, OnRead)) {
     case WPAD_ERR_NONE:
@@ -532,8 +532,8 @@ void CRemoteMemory::FinishWriting(int channel, long result) {
     if (isDone) {
         memcpy(reinterpret_cast<u8*>(sBlocks[channel]) + memory->blockOffset_, sBuffers[channel], 540);
         memory->currentBlock_ = memory->currentBlock_ == NO_BLOCK ? 0 : (memory->currentBlock_ + 1) % BLOCK_COUNT;
-        memory->flags_ = (memory->flags_ & ~(FLAG_BUSY | FLAG_NO_DATA | FLAG_OF_OTHER_GAME | FLAG_LOCKED | FLAG_READ_AGAIN)) |
-                         FLAG_HAS_DATA | FLAG_BOX_READY | FLAG_WRITTEN;
+        u32 kept = memory->flags_ & ~(FLAG_BUSY | FLAG_NO_DATA | FLAG_OF_OTHER_GAME | FLAG_LOCKED | FLAG_READ_AGAIN);
+        memory->flags_ = kept | FLAG_HAS_DATA | FLAG_BOX_READY | FLAG_WRITTEN;
     }
 }
 
